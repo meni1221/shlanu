@@ -14,11 +14,21 @@ import { ApiTags, ApiOperation, ApiBody, ApiParam, ApiQuery, ApiResponse } from 
 import { StatusCodes } from 'http-status-codes';
 import { CalendarService } from './calendar.service';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
-import { ApiNotFound, ApiSessionAuth } from '../../api-docs';
+import {
+  ApiCreatedData,
+  ApiData,
+  ApiNotFound,
+  ApiRawList,
+  ApiSessionAuth,
+  ApiStandardErrors,
+  ApiSuccess,
+  CalendarEventDto,
+} from '../../api-docs';
 import { CreateEventDto, UpdateEventDto } from './dto/index';
 
 @ApiTags('calendar')
 @ApiSessionAuth()
+@ApiStandardErrors()
 @Controller('api/v1/calendar')
 export class CalendarController {
   constructor(private readonly calendarService: CalendarService) {}
@@ -27,13 +37,14 @@ export class CalendarController {
   @ApiOperation({ summary: 'List events by date range (defaults to the current month)' })
   @ApiQuery({ name: 'start', type: String, required: false })
   @ApiQuery({ name: 'end', type: String, required: false })
+  @ApiRawList(CalendarEventDto)
   async getEvents(
     @Query('start') start: string,
     @Query('end') end: string,
     @Req() req: AuthenticatedRequest
   ) {
     const user = req.user;
-    if (!user) return { data: [] };
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
 
     const { start: from, end: to } = this.resolveRange(start, end);
     return this.calendarService.getEvents(user.familyId, from, to);
@@ -59,6 +70,7 @@ export class CalendarController {
   @Post()
   @ApiOperation({ summary: 'Create a new event' })
   @ApiBody({ type: CreateEventDto })
+  @ApiCreatedData(CalendarEventDto)
   @ApiResponse({
     status: StatusCodes.BAD_REQUEST,
     description: 'The event ends before it starts.',
@@ -73,6 +85,7 @@ export class CalendarController {
   @ApiOperation({ summary: 'Update an event' })
   @ApiParam({ name: 'id', type: String })
   @ApiBody({ type: UpdateEventDto })
+  @ApiData(CalendarEventDto)
   @ApiResponse({
     status: StatusCodes.BAD_REQUEST,
     description: 'The event ends before it starts.',
@@ -91,6 +104,7 @@ export class CalendarController {
   @Delete(':id')
   @ApiOperation({ summary: 'Delete an event' })
   @ApiParam({ name: 'id', type: String })
+  @ApiSuccess('The event was deleted.')
   @ApiNotFound('event')
   async deleteEvent(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
     const user = req.user;

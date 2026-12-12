@@ -13,7 +13,20 @@
 import { ApiTags, ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
 import { BudgetService } from './budget.service';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
-import { ApiNotFound, ApiPagination, ApiSessionAuth } from '../../api-docs';
+import {
+  ApiCreatedData,
+  ApiData,
+  ApiList,
+  ApiNotFound,
+  ApiPagination,
+  ApiRawList,
+  ApiSessionAuth,
+  ApiStandardErrors,
+  ApiSuccess,
+  BudgetDto,
+  BudgetSummaryDto,
+  ExpenseDto,
+} from '../../api-docs';
 import { PageQueryDto } from '../../pagination/pagination';
 import {
   CreateBudgetDto,
@@ -24,21 +37,24 @@ import {
 
 @ApiTags('budget')
 @ApiSessionAuth()
+@ApiStandardErrors()
 @Controller('api/v1/budget')
 export class BudgetController {
   constructor(private readonly budgetService: BudgetService) {}
 
   @Get()
   @ApiOperation({ summary: 'List budgets' })
+  @ApiRawList(BudgetDto)
   async getBudgets(@Req() req: AuthenticatedRequest) {
     const user = req.user;
-    if (!user) return { data: [] };
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
     return this.budgetService.getBudgets(user.familyId);
   }
 
   @Post()
   @ApiOperation({ summary: 'Create a budget' })
   @ApiBody({ type: CreateBudgetDto })
+  @ApiCreatedData(BudgetDto)
   async createBudget(@Body() body: CreateBudgetDto, @Req() req: AuthenticatedRequest) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
@@ -47,6 +63,7 @@ export class BudgetController {
 
   @Get('summary')
   @ApiOperation({ summary: 'Monthly totals for the budget page' })
+  @ApiData(BudgetSummaryDto)
   async getSummary(@Req() req: AuthenticatedRequest) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
@@ -56,15 +73,17 @@ export class BudgetController {
   @Get('expenses')
   @ApiOperation({ summary: 'List expenses' })
   @ApiPagination()
+  @ApiList(ExpenseDto)
   async getExpenses(@Query() query: PageQueryDto, @Req() req: AuthenticatedRequest) {
     const user = req.user;
-    if (!user) return { data: [], hasMore: false };
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
     return this.budgetService.getExpenses(user.familyId, query);
   }
 
   @Post('expenses')
   @ApiOperation({ summary: 'Create an expense' })
   @ApiBody({ type: CreateExpenseDto })
+  @ApiCreatedData(ExpenseDto)
   async createExpense(@Body() body: CreateExpenseDto, @Req() req: AuthenticatedRequest) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
@@ -75,6 +94,7 @@ export class BudgetController {
   @ApiOperation({ summary: 'Update an expense' })
   @ApiParam({ name: 'id', type: String })
   @ApiBody({ type: UpdateExpenseDto })
+  @ApiData(ExpenseDto)
   @ApiNotFound('expense')
   async updateExpense(
     @Param('id') id: string,
@@ -89,6 +109,7 @@ export class BudgetController {
   @Delete('expenses/:id')
   @ApiOperation({ summary: 'Delete an expense' })
   @ApiParam({ name: 'id', type: String })
+  @ApiSuccess('The expense was deleted.')
   @ApiNotFound('expense')
   async deleteExpense(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
     const user = req.user;
@@ -100,6 +121,7 @@ export class BudgetController {
   @ApiOperation({ summary: 'Update a budget' })
   @ApiParam({ name: 'id', type: String })
   @ApiBody({ type: UpdateBudgetDto })
+  @ApiData(BudgetDto)
   @ApiNotFound('budget')
   async updateBudget(
     @Param('id') id: string,
@@ -114,6 +136,7 @@ export class BudgetController {
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a budget' })
   @ApiParam({ name: 'id', type: String })
+  @ApiSuccess('The budget was deleted.')
   @ApiNotFound('budget')
   async deleteBudget(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
     const user = req.user;

@@ -16,6 +16,7 @@ import { AuthMiddleware } from './middleware/auth.middleware';
 import { Session } from './database/models/session.model';
 import { bindSessionModel } from './modules/auth/session.store';
 import { AppModule } from './app.module';
+import { ErrorResponseDto, RESPONSE_MODELS } from './api-docs';
 
 /**
  * Applies every global concern — cookies, security headers, rate limiting, CSRF,
@@ -57,15 +58,25 @@ export const configureApp = (app: NestExpressApplication): NestExpressApplicatio
     .setTitle('Shlanu API')
     .setDescription(
       [
-        'Family life management API.',
+        'Family life management API — tasks, calendar, the baby routine and the household budget, for one family at a time.',
         '',
-        'Protected routes authenticate with the `session` cookie that',
-        '`POST /api/v1/auth/login` sets — there is no bearer token. Browser',
-        'requests that change state also have to pass the CSRF origin check: a',
-        'mismatched `Origin` or `Referer` is refused with 403.',
+        '**Authentication.** Protected routes authenticate with the `session` cookie that',
+        '`POST /api/v1/auth/login` sets. It is `HttpOnly`, so browser code cannot read it,',
+        'and there is no bearer token to copy. Use **Authorize** below after a login call',
+        'if you are trying routes from this page.',
+        '',
+        '**CSRF.** Requests that change state are also checked against `Origin`/`Referer`;',
+        'a mismatch is refused with `403 CSRF_ORIGIN_MISMATCH`.',
+        '',
+        '**Envelopes.** Reads answer `{ data }`, paginated reads `{ data, hasMore }`,',
+        'and writes either the document or `{ success: true }`.',
+        '',
+        '**Errors.** `{ statusCode, message, error }`, with `X-Request-Id` on every',
+        'response so a report can be traced in the server log.',
       ].join('\n')
     )
     .setVersion('1.0')
+    .setContact('Shlanu', 'https://github.com/meni1221/shlanu', 'levi-tec')
     .addCookieAuth(
       'session',
       {
@@ -87,7 +98,11 @@ export const configureApp = (app: NestExpressApplication): NestExpressApplicatio
     .addTag('dashboard', 'The one-screen summary')
     .addTag('health', 'Liveness and database check')
     .build();
-  const document = SwaggerModule.createDocument(app, config);
+  const document = SwaggerModule.createDocument(app, config, {
+    // Responses are documented with `$ref`s to these classes; registering them
+    // up front keeps "/api/docs-json" free of dangling references.
+    extraModels: [ErrorResponseDto, ...RESPONSE_MODELS],
+  });
   SwaggerModule.setup('api/docs', app, document, {
     customSiteTitle: 'Shlanu API',
     swaggerOptions: {
@@ -95,6 +110,10 @@ export const configureApp = (app: NestExpressApplication): NestExpressApplicatio
       docExpansion: 'none',
       operationsSorter: 'method',
       tagsSorter: 'alpha',
+      persistAuthorization: true,
+      displayRequestDuration: true,
+      filter: true,
+      tryItOutEnabled: true,
     },
   });
 

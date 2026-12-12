@@ -36,3 +36,6 @@ coverage/
 
 # Docker
 .dockerignore
+
+# Wrangler
+.wrangler/

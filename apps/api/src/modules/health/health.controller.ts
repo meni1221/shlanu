@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { ApiPlain, HealthDto } from '../../api-docs';
 import { Connection } from 'mongoose';
 import { InjectConnection } from '@nestjs/mongoose';
 
@@ -9,7 +10,12 @@ export class HealthController {
   constructor(@InjectConnection() private connection: Connection) {}
 
   @Get()
-  @ApiOperation({ summary: 'Health check endpoint' })
+  @ApiOperation({
+    summary: 'Health check',
+    description:
+      'Pings MongoDB. Answers 200 with `status: "healthy"` when the database responds, and 200 with `status: "unhealthy"` when it does not, so a load balancer can read the body rather than the status alone.',
+  })
+  @ApiPlain(HealthDto)
   async check() {
     try {
       await this.connection.db?.admin()?.ping();

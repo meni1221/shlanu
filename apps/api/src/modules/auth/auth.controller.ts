@@ -15,10 +15,26 @@ import { PasswordResetService } from './password-reset.service';
 import { RegisterDto, LoginDto, ForgotPasswordDto, ResetPasswordDto } from './dto/index';
 import { Response, Request } from 'express';
 import { ValidationPipe } from '@nestjs/common';
-import { ApiSessionAuth } from '../../api-docs';
+import {
+  ApiPlain,
+  ApiSessionAuth,
+  ApiStandardErrors,
+  ApiSuccess,
+  AuthSessionDto,
+  SessionUserDto,
+  SuccessResponseDto,
+} from '../../api-docs';
 import { SESSION_COOKIE_OPTIONS, SESSION_MAX_AGE_MS } from './session-cookie';
 
+const SESSION_COOKIE_HEADER = {
+  'Set-Cookie': {
+    description: '`session=<opaque token>; HttpOnly; SameSite=Lax; Path=/`',
+    schema: { type: 'string' },
+  },
+} as const;
+
 @ApiTags('auth')
+@ApiStandardErrors()
 @Controller('api/v1/auth')
 export class AuthController {
   constructor(
@@ -27,8 +43,18 @@ export class AuthController {
   ) {}
 
   @Post('register')
-  @ApiOperation({ summary: 'Register a new user' })
+  @ApiOperation({
+    summary: 'Register a new user',
+    description:
+      'Creates the account and its first family, signs the caller in, and sets the session cookie.',
+  })
   @ApiBody({ type: RegisterDto })
+  @ApiResponse({
+    status: StatusCodes.CREATED,
+    description: 'The account was created and is now signed in.',
+    type: AuthSessionDto,
+    headers: SESSION_COOKIE_HEADER,
+  })
   @ApiResponse({
     status: StatusCodes.CONFLICT,
     description: 'That email address already has an account.',
@@ -37,42 +63,46 @@ export class AuthController {
     @Body(new ValidationPipe({ whitelist: true, transform: true })) dto: RegisterDto,
     @Res() res: Response
   ) {
-    const result = await this.authService.register(dto);
-    res.cookie('session', result.sessionToken, {
+    const { sessionToken, ...body } = await this.authService.register(dto);
+    res.cookie('session', sessionToken, {
       ...SESSION_COOKIE_OPTIONS,
       maxAge: SESSION_MAX_AGE_MS,
     });
-    res.json(result);
+    // The token travels only in the HttpOnly cookie: a copy in the JSON body
+    // would hand it back to any script that can read the response.
+    res.json(body);
   }
 
   @Post('login')
   @ApiOperation({ summary: 'Login with email and password' })
   @ApiBody({ type: LoginDto })
+  @ApiPlain(AuthSessionDto, 'The signed-in user; sets the session cookie.')
+  @ApiResponse({ status: StatusCodes.UNAUTHORIZED, description: 'The email or password is wrong.' })
   // A login creates a session, not a resource: 200, not Nest's POST default.
   @HttpCode(StatusCodes.OK)
-  @ApiResponse({
-    status: StatusCodes.UNAUTHORIZED,
-    description: 'The email or password is wrong.',
-  })
   async login(
     @Body(new ValidationPipe({ whitelist: true, transform: true })) dto: LoginDto,
     @Res() res: Response
   ) {
-    const result = await this.authService.login(dto);
-    res.cookie('session', result.sessionToken, {
+    const { sessionToken, ...body } = await this.authService.login(dto);
+    res.cookie('session', sessionToken, {
       ...SESSION_COOKIE_OPTIONS,
       maxAge: SESSION_MAX_AGE_MS,
     });
-    res.json(result);
+    res.json(body);
   }
 
   @Post('forgot-password')
-  @ApiOperation({ summary: 'Send a password reset link' })
+  @ApiOperation({
+    summary: 'Send a password reset link',
+    description:
+      'Answers the same way whether or not the address has an account. Without SMTP configured the link is only written to the server log in development.',
+  })
   @ApiBody({ type: ForgotPasswordDto })
   @ApiResponse({
     status: StatusCodes.ACCEPTED,
-    description:
-      'The request was accepted. The answer is the same whether or not the address has an account.',
+    description: 'The request was accepted.',
+    type: SuccessResponseDto,
   })
   @HttpCode(StatusCodes.ACCEPTED)
   async forgotPassword(
@@ -83,12 +113,16 @@ export class AuthController {
   }
 
   @Post('reset-password')
-  @ApiOperation({ summary: 'Set a new password with a reset token' })
+  @ApiOperation({
+    summary: 'Set a new password with a reset token',
+    description: 'Every existing session is revoked once the password changes.',
+  })
   @ApiBody({ type: ResetPasswordDto })
   @ApiResponse({
     status: StatusCodes.BAD_REQUEST,
     description: 'The token is unknown, already used, or expired.',
   })
+  @ApiSuccess('The password was changed.')
   @HttpCode(StatusCodes.OK)
   async resetPassword(
     @Body(new ValidationPipe({ whitelist: true, transform: true })) dto: ResetPasswordDto
@@ -98,7 +132,8 @@ export class AuthController {
   }
 
   @Post('logout')
-  @ApiOperation({ summary: 'Logout current user' })
+  @ApiOperation({ summary: 'Logout current user', description: 'Clears the session cookie.' })
+  @ApiSuccess('The session was ended and the cookie cleared.')
   @HttpCode(StatusCodes.OK)
   async logout(@Req() req: Request, @Res() res: Response) {
     const token = req.cookies?.session;
@@ -114,6 +149,7 @@ export class AuthController {
   @Get('me')
   @ApiOperation({ summary: 'Get current user' })
   @ApiSessionAuth()
+  @ApiPlain(SessionUserDto, 'The user behind the session cookie.')
   async me(@Req() req: Request) {
     const token = req.cookies?.session;
     const user = token ? await this.authService.validateSession(token) : null;

@@ -1,6 +1,6 @@
 import { Controller, Get, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
-import { ApiSessionAuth } from '../../api-docs';
+import { ApiPlain, ApiSessionAuth, ApiStandardErrors, DashboardDto } from '../../api-docs';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
 import { Model, Types } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
@@ -19,6 +19,7 @@ interface CategoryTotal {
 
 @ApiTags('dashboard')
 @ApiSessionAuth()
+@ApiStandardErrors()
 @Controller('api/v1/dashboard')
 export class DashboardController {
   constructor(
@@ -32,7 +33,12 @@ export class DashboardController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Aggregated overview for the current family' })
+  @ApiOperation({
+    summary: 'Aggregated overview for the current family',
+    description:
+      'One call for the app home screen: today, overdue and upcoming tasks, the same for events, the latest baby logs, the monthly budget and the unread notifications. An empty, well-formed object is returned when the caller has no family yet.',
+  })
+  @ApiPlain(DashboardDto, 'Everything the home screen renders, in one payload.')
   async getDashboard(@Req() req: AuthenticatedRequest) {
     const user = req.user;
 

@@ -4,6 +4,45 @@
 
 מדריך זה מסביר כיצד לפרוס את שלנו לסביבת פרודקשן באופן מאובטח ואמין.
 
+## שתי אפשרויות פריסה
+
+| רכיב | Cloudflare (מומלץ) | Docker Compose |
+| --- | --- | --- |
+| אתר הווב (React) | Cloudflare Workers + Assets | nginx בקונטיינר |
+| ה-API (NestJS) | שירות Node חיצוני (Render / Railway / Fly / VPS) | קונטיינר `api` |
+| מסד נתונים | MongoDB Atlas או שירות MongoDB מנוהל | MongoDB בקונטיינר או Atlas |
+
+ה-API הוא תהליך Node ארוך־טווח עם Mongoose ו-Socket.IO, ולכן **אינו יכול לרוץ על
+Cloudflare Workers**. הפריסה המומלצת משאירה את הווב על Cloudflare, ואת ה-API על
+שירות Node. ה-Worker משמש כפרוקסי ל-`/api/*` ול-`/socket.io/*`, כך שהדפדפן ממשיך
+לעבוד מול מקור אחד (origin אחד): קוקיית ה-`session` נשארת first-party ובדיקת ה-CSRF
+ממשיכה להתאים.
+
+### פריסה ל-Cloudflare
+
+1. צרו API Token בחשבון Cloudflare בהרשאות `Workers Scripts: Edit` ו-`Account Settings: Read`.
+2. הוסיפו ב-GitHub את הסודות:
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`
+   - `API_DEPLOY_HOOK` (אופציונלי) — כתובת ה-deploy hook של שירות ה-API.
+3. קבעו את כתובת ה-API ב-Worker (משתנה מוצפן, לא בקוד):
+   ```bash
+   cd apps/web
+   npx wrangler secret put API_ORIGIN
+   # לדוגמה: https://api.shlanu.app
+   ```
+4. דחפו ל-`master`. ה-workflow `.github/workflows/deploy.yml` בונה את הווב ומפרסם
+   אותו עם `wrangler deploy`, ואז קורא ל-`API_DEPLOY_HOOK` אם הוגדר.
+
+בצד ה-API הגדירו `FRONTEND_URL` לכתובת ה-Worker (למשל `https://shlanu.workers.dev`
+או הדומיין שלכם). בלעדיו בדיקת ה-CSRF תדחה בקשות שמשנות מצב.
+
+### CI
+
+`.github/workflows/ci.yml` רץ על כל push ו-PR ל-`master`: lint, בדיקת טיפוסים,
+טסטים, build וטסטי e2e מול MongoDB בקונטיינר. אין צורך בסודות כדי שהוא יעבור.
+
+
 ## דרישות מקדימות
 
 - Docker ו-Docker Compose מותקנים

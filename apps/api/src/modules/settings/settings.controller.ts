@@ -15,7 +15,13 @@ import { StatusCodes } from 'http-status-codes';
 import { SettingsService } from './settings.service';
 import { AccountService } from './account.service';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
-import { ApiSessionAuth } from '../../api-docs';
+import {
+  ApiData,
+  ApiSessionAuth,
+  ApiStandardErrors,
+  ApiSuccess,
+  UserProfileDto,
+} from '../../api-docs';
 import { SESSION_COOKIE_OPTIONS } from '../auth/session-cookie';
 import {
   UpdateProfileDto,
@@ -26,6 +32,7 @@ import {
 
 @ApiTags('settings')
 @ApiSessionAuth()
+@ApiStandardErrors()
 @Controller('api/v1/settings')
 export class SettingsController {
   constructor(
@@ -35,6 +42,7 @@ export class SettingsController {
 
   @Get('profile')
   @ApiOperation({ summary: 'Get user profile settings' })
+  @ApiData(UserProfileDto)
   async getProfile(@Req() req: AuthenticatedRequest) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
@@ -44,6 +52,7 @@ export class SettingsController {
   @Patch('profile')
   @ApiOperation({ summary: 'Update user profile' })
   @ApiBody({ type: UpdateProfileDto })
+  @ApiData(UserProfileDto, 'The profile after the update.')
   async updateProfile(@Body() body: UpdateProfileDto, @Req() req: AuthenticatedRequest) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
@@ -53,6 +62,7 @@ export class SettingsController {
   @Patch('preferences')
   @ApiOperation({ summary: 'Update user preferences' })
   @ApiBody({ type: UpdatePreferencesDto })
+  @ApiData(UserProfileDto, 'The profile after the update.')
   async updatePreferences(@Body() body: UpdatePreferencesDto, @Req() req: AuthenticatedRequest) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
@@ -62,6 +72,7 @@ export class SettingsController {
   @Post('password')
   @ApiOperation({ summary: 'Change the current user password' })
   @ApiBody({ type: ChangePasswordDto })
+  @ApiSuccess('The password was changed.')
   @ApiResponse({
     status: StatusCodes.UNAUTHORIZED,
     description: 'The current password is wrong.',
@@ -101,6 +112,7 @@ export class SettingsController {
   @Delete('account')
   @ApiOperation({ summary: 'Delete the account (and the family, if it has no other members)' })
   @ApiBody({ type: DeleteAccountDto })
+  @ApiSuccess('The account was deleted and the session cookie cleared.')
   @ApiResponse({
     status: StatusCodes.UNAUTHORIZED,
     description: 'The password is wrong.',

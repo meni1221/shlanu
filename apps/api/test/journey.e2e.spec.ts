@@ -23,7 +23,10 @@ const apiRoot = process.cwd();
 
 const TEST_PORT = 3997;
 const TEST_DB = `Shlanu_e2e_${process.pid}`;
-const TEST_DB_URL = `mongodb://localhost:27017/${TEST_DB}`;
+// `TEST_DB_URL` lets a developer point the suite at a MongoDB that only
+// listens on IPv4, where `localhost` would resolve to `::1` and be refused.
+const TEST_DB_URL =
+  process.env.TEST_DB_URL ?? `mongodb://localhost:27017/${TEST_DB}`;
 
 let server: ChildProcess | undefined;
 let serverLog = '';

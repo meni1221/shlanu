@@ -81,6 +81,25 @@ npm run dev
 - **Email**: demo@shlanu.app / **Password**: demo1234
 - **Email**: sarah@shlanu.app / **Password**: demo1234
 
+### API Documentation
+
+The API serves interactive OpenAPI 3 documentation at
+**http://localhost:3001/api/docs** while the dev server runs, and the raw
+document at `/api/docs-json`. Every route is grouped by tag and lists its
+request body, response envelopes (`{ data }`, `{ data, hasMore }`,
+`{ success: true }`) and error codes. Protected routes use the `session`
+cookie, so sign in first and then use **Authorize** in the UI.
+
+### CI/CD
+
+- `.github/workflows/ci.yml` runs on every push and PR to `master`: lint, type
+  checks, unit tests, build and the API end-to-end suite against a MongoDB
+  service container.
+- `.github/workflows/deploy.yml` builds the web app and deploys it to
+  Cloudflare Workers (`apps/web/wrangler.jsonc`), then optionally triggers the
+  API host through `API_DEPLOY_HOOK`. See [DEPLOYMENT.md](DEPLOYMENT.md) for the
+  required secrets and the `API_ORIGIN` / `FRONTEND_URL` pair.
+
 ## Project Structure
 
 ```

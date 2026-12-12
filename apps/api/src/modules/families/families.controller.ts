@@ -12,17 +12,35 @@ import { ApiTags, ApiOperation, ApiBody, ApiParam, ApiResponse } from '@nestjs/s
 import { StatusCodes } from 'http-status-codes';
 import { FamiliesService } from './families.service';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
-import { ApiNotFound, ApiSessionAuth } from '../../api-docs';
+import {
+  ApiCreatedData,
+  ApiData,
+  ApiNotFound,
+  ApiPlain,
+  ApiRawList,
+  ApiSessionAuth,
+  ApiStandardErrors,
+  ApiSuccess,
+  AcceptInvitationResultDto,
+  CurrentFamilyDto,
+  FamilyDto,
+  FamilyInvitationDto,
+  FamilyMemberDto,
+  FamilySummaryDto,
+  InvitationCreatedDto,
+} from '../../api-docs';
 import { CreateFamilyDto, CreateInvitationDto, AcceptInvitationDto } from './dto';
 
 @ApiTags('families')
 @ApiSessionAuth()
+@ApiStandardErrors()
 @Controller('api/v1/families')
 export class FamiliesController {
   constructor(private readonly familiesService: FamiliesService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get current user families' })
+  @ApiRawList(FamilySummaryDto)
   async getFamilies(@Req() req: AuthenticatedRequest) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
@@ -32,6 +50,7 @@ export class FamiliesController {
   @Post()
   @ApiOperation({ summary: 'Create a new family' })
   @ApiBody({ type: CreateFamilyDto })
+  @ApiCreatedData(FamilyDto)
   async createFamily(@Body() body: CreateFamilyDto, @Req() req: AuthenticatedRequest) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
@@ -40,6 +59,7 @@ export class FamiliesController {
 
   @Get('current')
   @ApiOperation({ summary: 'Get the current family' })
+  @ApiData(CurrentFamilyDto)
   async getCurrentFamily(@Req() req: AuthenticatedRequest) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
@@ -48,6 +68,7 @@ export class FamiliesController {
 
   @Get('members')
   @ApiOperation({ summary: 'List the members of the current family' })
+  @ApiRawList(FamilyMemberDto)
   async getMembers(@Req() req: AuthenticatedRequest) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
@@ -56,6 +77,7 @@ export class FamiliesController {
 
   @Get('invitations')
   @ApiOperation({ summary: 'List invitations for the current family' })
+  @ApiRawList(FamilyInvitationDto)
   async getInvitations(@Req() req: AuthenticatedRequest) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
@@ -65,6 +87,7 @@ export class FamiliesController {
   @Post('invitations')
   @ApiOperation({ summary: 'Invite someone to the current family' })
   @ApiBody({ type: CreateInvitationDto })
+  @ApiCreatedData(InvitationCreatedDto)
   @ApiResponse({
     status: StatusCodes.FORBIDDEN,
     description: 'Only the family owner can invite.',
@@ -82,6 +105,7 @@ export class FamiliesController {
   @Delete('invitations/:id')
   @ApiOperation({ summary: 'Revoke a pending invitation' })
   @ApiParam({ name: 'id', type: String })
+  @ApiSuccess('The invitation was revoked.')
   @ApiResponse({
     status: StatusCodes.FORBIDDEN,
     description: 'Only the family owner can revoke an invitation.',
@@ -96,6 +120,7 @@ export class FamiliesController {
   @Post('invitations/accept')
   @ApiOperation({ summary: 'Accept a family invitation' })
   @ApiBody({ type: AcceptInvitationDto })
+  @ApiPlain(AcceptInvitationResultDto, 'The membership was created and the session switched to that family.')
   @ApiResponse({
     status: StatusCodes.NOT_FOUND,
     description: 'The invitation is unknown, revoked, already used, or expired.',
