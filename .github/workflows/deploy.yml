@@ -25,6 +25,9 @@ jobs:
     name: Web → Cloudflare Workers
     runs-on: ubuntu-latest
     environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -43,11 +46,22 @@ jobs:
           npm run build -w packages/shared-types
           npm run build -w apps/web
 
+      - name: Check Cloudflare credentials
+        id: cf
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping the Cloudflare deploy: CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set."
+          fi
+
       - name: Deploy to Cloudflare
+        if: steps.cf.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/web
           command: deploy
 
@@ -70,6 +84,6 @@ jobs:
       - name: Explain the missing hook
         if: ${{ env.API_DEPLOY_HOOK == '' }}
         run: |
-          echo "::notice::The web app was deployed. The API was not: set the"
-          echo "::notice::API_DEPLOY_HOOK secret to your host's deploy hook to"
-          echo "::notice::ship both together (see DEPLOYMENT.md)."
+          echo "::notice::The web app build finished. The API was not redeployed:"
+          echo "::notice::set the API_DEPLOY_HOOK secret to your host's deploy hook"
+          echo "::notice::to ship both together (see DEPLOYMENT.md)."
