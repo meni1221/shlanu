@@ -184,6 +184,35 @@ export interface Expense {
   updatedAt: string;
 }
 
+/**
+ * The family's budget month. It starts on `startDay` (1–28), or later when the
+ * owner reset the running cycle, and ends when the next one starts.
+ */
+export interface BudgetCycle {
+  start: string;
+  end: string;
+  configuredStart: string;
+  startDay: number;
+  isManuallyReset: boolean;
+}
+
+/** `GET /api/v1/budget/summary`. */
+export interface BudgetSummary {
+  monthlyExpenses: number;
+  budgetTotal: number;
+  remaining: number;
+  cycle: BudgetCycle;
+}
+
+/** `GET /api/v1/families/invitations/preview` — what an invite link opens. */
+export interface InvitationPreview {
+  email: string;
+  familyName: string;
+  role: UserRole;
+  status: InvitationStatus;
+  expiresAt: string;
+}
+
 export interface Notification {
   id: string;
   familyId: string;

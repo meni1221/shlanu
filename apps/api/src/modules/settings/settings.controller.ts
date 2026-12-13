@@ -10,10 +10,11 @@
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { ApiTags, ApiOperation, ApiBody, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiBody, ApiProduces, ApiResponse } from '@nestjs/swagger';
 import { StatusCodes } from 'http-status-codes';
 import { SettingsService } from './settings.service';
 import { AccountService } from './account.service';
+import { buildAccountWorkbook } from '../../export';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
 import {
   ApiData,
@@ -88,25 +89,31 @@ export class SettingsController {
   }
 
   @Get('export')
-  @ApiOperation({ summary: 'Download the account and its family data as one JSON file' })
+  @ApiOperation({ summary: 'Download the account and its family data as an Excel workbook' })
+  @ApiProduces('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
   @ApiResponse({
     status: StatusCodes.OK,
-    description: 'The file is sent as an attachment; it contains no password material.',
+    description:
+      'An .xlsx file in Hebrew, one sheet per kind of data. It contains no password material.',
   })
   async exportAccount(
     @Req() req: AuthenticatedRequest,
-    @Res({ passthrough: true }) res: Response
+    @Res() res: Response
   ) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
 
     const exported = await this.accountService.export(user.id, user.familyId);
+    const workbook = await buildAccountWorkbook(exported);
     const stamp = new Date().toISOString().slice(0, 10);
 
-    res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="shlanu-export-${stamp}.json"`);
-
-    return exported;
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader('Content-Disposition', `attachment; filename="shlanu-export-${stamp}.xlsx"`);
+    res.setHeader('Content-Length', String(workbook.length));
+    res.end(workbook);
   }
 
   @Delete('account')

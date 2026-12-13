@@ -1,8 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { isValidObjectId, Model, Types } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 import { Budget, BudgetDocument } from '../../database/models/budget.model';
 import { Expense, ExpenseDocument } from '../../database/models/expense.model';
+import { Family, FamilyDocument } from '../../database/models/family.model';
+import {
+  FamilyMembership,
+  FamilyMembershipDocument,
+} from '../../database/models/family-membership.model';
+import { resolveBudgetCycle, type BudgetCycle } from './budget-cycle';
 import {
   CreateBudgetDto,
   UpdateBudgetDto,
@@ -17,6 +23,9 @@ export class BudgetService {
   constructor(
     @InjectModel(Budget.name) private budgetModel: Model<BudgetDocument>,
     @InjectModel(Expense.name) private expenseModel: Model<ExpenseDocument>,
+    @InjectModel(Family.name) private familyModel: Model<FamilyDocument>,
+    @InjectModel(FamilyMembership.name)
+    private membershipModel: Model<FamilyMembershipDocument>,
     private readonly realtime: RealtimeGateway,
   ) {}
 
@@ -85,11 +94,78 @@ export class BudgetService {
    * Computed here rather than in the browser: the expenses list is paginated, so
    * a client that adds up the rows it happens to hold would show a monthly total
    * that shrinks as pages load and changes when a page is not fetched at all.
+   *
+   * "The month" is the family's cycle, not necessarily the calendar one: see
+   * `budget-cycle.ts` for the configured start day and the manual reset.
    */
   async getSummary(familyId: string) {
-    const startOfMonth = new Date();
-    startOfMonth.setDate(1);
-    startOfMonth.setHours(0, 0, 0, 0);
+    return { data: await this.summaryFor(familyId) };
+  }
+
+  /** The current cycle's expenses and the family header, for the Excel export. */
+  async getExpensesForExport(familyId: string) {
+    const cycle = await this.cycleFor(familyId);
+    const family = isValidObjectId(familyId)
+      ? await this.familyModel.findById(familyId).lean().exec()
+      : null;
+
+    const expenses = await this.expenseModel
+      .find({ familyId, occurredAt: { $gte: cycle.start, $lt: cycle.end } })
+      .sort({ occurredAt: 1 })
+      .exec();
+
+    return {
+      familyName: family?.name ?? 'המשפחה',
+      currency: family?.defaultCurrency ?? 'ILS',
+      timeZone: family?.timezone ?? 'Asia/Jerusalem',
+      cycle: this.serializeCycle(cycle),
+      expenses: expenses.map((expense) => ({
+        id: expense._id.toString(),
+        amount: expense.amount,
+        currency: expense.currency,
+        category: expense.category,
+        description: expense.description,
+        occurredAt: expense.occurredAt,
+      })),
+    };
+  }
+
+  /** Moves the cycle start to a new day of the month and clears a manual reset. */
+  async updateCycle(familyId: string, userId: string, startDay: number) {
+    await this.assertOwner(familyId, userId);
+
+    const family = await this.requireFamily(familyId);
+    family.budgetStartDay = startDay;
+    family.budgetCycleResetAt = null;
+    await family.save();
+
+    return { data: await this.summaryFor(familyId) };
+  }
+
+  /** Starts counting the running cycle again from now; expenses are kept. */
+  async resetCycle(familyId: string, userId: string) {
+    await this.assertOwner(familyId, userId);
+
+    const family = await this.requireFamily(familyId);
+    family.budgetCycleResetAt = new Date();
+    await family.save();
+
+    return { data: await this.summaryFor(familyId) };
+  }
+
+  /** Undoes a manual reset, returning to the configured start day. */
+  async clearCycleReset(familyId: string, userId: string) {
+    await this.assertOwner(familyId, userId);
+
+    const family = await this.requireFamily(familyId);
+    family.budgetCycleResetAt = null;
+    await family.save();
+
+    return { data: await this.summaryFor(familyId) };
+  }
+
+  private async summaryFor(familyId: string) {
+    const cycle = await this.cycleFor(familyId);
 
     const [budgets, totals] = await Promise.all([
       this.budgetModel.find({ familyId }).select('amount period').exec(),
@@ -98,7 +174,7 @@ export class BudgetService {
           {
             $match: {
               familyId: new Types.ObjectId(familyId),
-              occurredAt: { $gte: startOfMonth },
+              occurredAt: { $gte: cycle.start, $lt: cycle.end },
             },
           },
           { $group: { _id: null, total: { $sum: '$amount' } } },
@@ -112,12 +188,57 @@ export class BudgetService {
       .reduce((total, budget) => total + budget.amount, 0);
 
     return {
-      data: {
-        monthlyExpenses,
-        budgetTotal,
-        remaining: budgetTotal - monthlyExpenses,
-      },
+      monthlyExpenses,
+      budgetTotal,
+      remaining: budgetTotal - monthlyExpenses,
+      cycle: this.serializeCycle(cycle),
     };
+  }
+
+  private async cycleFor(familyId: string): Promise<BudgetCycle> {
+    const family = isValidObjectId(familyId)
+      ? await this.familyModel.findById(familyId).lean().exec()
+      : null;
+
+    return resolveBudgetCycle({
+      now: new Date(),
+      startDay: family?.budgetStartDay,
+      timeZone: family?.timezone,
+      manualResetAt: family?.budgetCycleResetAt ?? null,
+    });
+  }
+
+  private serializeCycle(cycle: BudgetCycle) {
+    return {
+      start: cycle.start.toISOString(),
+      end: cycle.end.toISOString(),
+      configuredStart: cycle.configuredStart.toISOString(),
+      startDay: cycle.startDay,
+      isManuallyReset: cycle.isManuallyReset,
+    };
+  }
+
+  private async requireFamily(familyId: string): Promise<FamilyDocument> {
+    if (!isValidObjectId(familyId)) {
+      throw new NotFoundException('משפחה לא נמצאה');
+    }
+
+    const family = await this.familyModel.findById(familyId).exec();
+    if (!family) {
+      throw new NotFoundException('משפחה לא נמצאה');
+    }
+
+    return family;
+  }
+
+  private async assertOwner(familyId: string, userId: string): Promise<void> {
+    const membership = isValidObjectId(familyId)
+      ? await this.membershipModel.findOne({ familyId, userId }).exec()
+      : null;
+
+    if (!membership || membership.role !== 'OWNER') {
+      throw new ForbiddenException('רק בעל/ת המשפחה יכולים לשנות את מחזור התקציב');
+    }
   }
 
   async getExpenses(familyId: string, query: PageQueryDto = {}) {

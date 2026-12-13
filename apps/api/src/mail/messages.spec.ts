@@ -1,4 +1,4 @@
-import { passwordResetMessage } from './messages';
+import { invitationMessage, passwordResetMessage } from './messages';
 
 const LINK = 'https://shlanu.app/reset-password?token=abc123';
 
@@ -20,5 +20,41 @@ describe('passwordResetMessage', () => {
     expect(message.subject).toContain('סיסמה');
     expect(message.text).toContain('שעה');
     expect(message.text).toContain('לא השתנתה');
+  });
+});
+
+describe('invitationMessage', () => {
+  const invite = () =>
+    invitationMessage({
+      familyName: 'משפחת לוי',
+      inviterName: 'דנה',
+      link: 'https://shlanu.app/invite/abc123',
+    });
+
+  it('names the inviter and the family, in the text and the subject', () => {
+    const message = invite();
+
+    expect(message.subject).toContain('דנה');
+    expect(message.text).toContain('דנה');
+    expect(message.text).toContain('משפחת לוי');
+  });
+
+  it('carries the invitation link exactly once in the text', () => {
+    const message = invite();
+
+    expect(message.text).toContain('https://shlanu.app/invite/abc123');
+    expect(message.html).toContain('href="https://shlanu.app/invite/abc123"');
+  });
+
+  it('escapes names typed by people instead of injecting their markup', () => {
+    const message = invitationMessage({
+      familyName: '<script>alert(1)</script>',
+      inviterName: 'דנה & שותפה',
+      link: 'https://shlanu.app/invite/abc123',
+    });
+
+    expect(message.html).not.toContain('<script>');
+    expect(message.html).toContain('&lt;script&gt;');
+    expect(message.html).toContain('דנה &amp; שותפה');
   });
 });

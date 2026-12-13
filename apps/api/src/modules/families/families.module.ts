@@ -12,9 +12,11 @@ import {
   FamilyInvitationSchema,
 } from '../../database/models/family-invitation.model';
 import { User, UserSchema } from '../../database/models/user.model';
+import { MailModule } from '../../mail/mail.module';
 
 @Module({
   imports: [
+    MailModule,
     MongooseModule.forFeature([
       { name: Family.name, schema: FamilySchema },
       { name: FamilyMembership.name, schema: FamilyMembershipSchema },

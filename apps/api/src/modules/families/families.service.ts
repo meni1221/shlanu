@@ -1,7 +1,9 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { isValidObjectId, Model } from 'mongoose';
@@ -18,18 +20,23 @@ import {
 } from '../../database/models/family-invitation.model';
 import { User, UserDocument } from '../../database/models/user.model';
 import { hashToken, sessionStore } from '../auth/session.store';
+import { MailService } from '../../mail/mail.service';
+import { invitationMessage } from '../../mail/messages';
 import { CreateInvitationDto } from './dto';
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 @Injectable()
 export class FamiliesService {
+  private readonly logger = new Logger(FamiliesService.name);
+
   constructor(
     @InjectModel(Family.name) private familyModel: Model<FamilyDocument>,
     @InjectModel(FamilyMembership.name) private membershipModel: Model<FamilyMembershipDocument>,
     @InjectModel(FamilyInvitation.name)
     private invitationModel: Model<FamilyInvitationDocument>,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
+    private readonly mail: MailService,
   ) {}
 
   async getUserFamilies(userId: string) {
@@ -201,7 +208,25 @@ export class FamiliesService {
 
     const inviteUrl = `${
       process.env.FRONTEND_URL ?? 'http://localhost:5173'
-    }/app/settings?invite=${rawToken}`;
+    }/invite/${rawToken}`;
+
+    const [family, inviter] = await Promise.all([
+      this.familyModel.findById(familyId).lean().exec(),
+      this.userModel.findById(currentUserId).lean().exec(),
+    ]);
+
+    const emailSent = await this.mail.send(
+      invitation.email,
+      invitationMessage({
+        familyName: family?.name ?? 'המשפחה',
+        inviterName: inviter?.displayName ?? 'בן/בת המשפחה',
+        link: inviteUrl,
+      })
+    );
+
+    if (!emailSent && process.env.NODE_ENV !== 'production') {
+      this.logger.warn(`Mail is not configured. Invitation link for ${email}: ${inviteUrl}`);
+    }
 
     return {
       data: {
@@ -209,6 +234,42 @@ export class FamiliesService {
         email: invitation.email,
         role: invitation.role,
         inviteUrl,
+        emailSent,
+        expiresAt: invitation.expiresAt,
+      },
+    };
+  }
+
+  /**
+   * What an invitation link opens: the family name and the invited address,
+   * without requiring a session. No token hash and no member data goes out.
+   */
+  async previewInvitation(token: string) {
+    if (!token) {
+      throw new BadRequestException('קישור ההזמנה חסר');
+    }
+
+    const invitation = await this.invitationModel
+      .findOne({ tokenHash: hashToken(token), revokedAt: null })
+      .exec();
+
+    if (!invitation) {
+      throw new NotFoundException('ההזמנה אינה תקפה');
+    }
+
+    const family = await this.familyModel.findById(invitation.familyId).lean().exec();
+    const now = Date.now();
+
+    return {
+      data: {
+        email: invitation.email,
+        familyName: family?.name ?? 'המשפחה',
+        role: invitation.role,
+        status: invitation.acceptedAt
+          ? 'ACCEPTED'
+          : invitation.expiresAt.getTime() < now
+            ? 'EXPIRED'
+            : 'PENDING',
         expiresAt: invitation.expiresAt,
       },
     };

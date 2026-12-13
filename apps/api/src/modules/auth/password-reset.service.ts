@@ -54,8 +54,8 @@ export class PasswordResetService {
 
     const link = `${this.frontendUrl()}/reset-password?token=${token}`;
 
-    if (this.mail.isConfigured) {
-      await this.mail.send(user.email, passwordResetMessage(link));
+    const sent = await this.mail.send(user.email, passwordResetMessage(link));
+    if (sent) {
       return;
     }
 
@@ -64,12 +64,12 @@ export class PasswordResetService {
     // reads it could take over the account.
     if (this.config.get('NODE_ENV') === 'production') {
       this.logger.error(
-        'A password reset was requested, but SMTP is not configured, so no mail was sent.',
+        'A password reset was requested, but mail is not configured, so no message was sent.',
       );
       return;
     }
 
-    this.logger.warn(`SMTP is not configured. Password reset link for ${user.email}: ${link}`);
+    this.logger.warn(`Mail is not configured. Password reset link for ${user.email}: ${link}`);
   }
 
   async reset(token: string, password: string): Promise<void> {

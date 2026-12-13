@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,15 +14,27 @@ const LoginPage = () => {
   useSeo({ title: 'התחברות', noIndex: true, path: '/login' });
 
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [error, setError] = useState('');
+  const invite = searchParams.get('invite');
+  const invitedEmail = searchParams.get('email') ?? '';
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
+    defaultValues: { email: invitedEmail },
   });
+
+  const registerLink = () => {
+    const params = new URLSearchParams();
+    if (invite) params.set('invite', invite);
+    if (invitedEmail) params.set('email', invitedEmail);
+    return params.size > 0 ? `/register?${params.toString()}` : '/register';
+  };
 
   const onSubmit = async (data: LoginFormData) => {
     setError('');
@@ -32,7 +44,7 @@ const LoginPage = () => {
       // Seed the auth cache before navigating: `ProtectedRoute` reads it
       // immediately, and a stale `null` would bounce the user back here.
       queryClient.setQueryData(['auth'], result.user);
-      navigate('/app');
+      navigate(invite ? `/app/settings?invite=${encodeURIComponent(invite)}` : '/app');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'שגיאה בהתחברות');
     }
@@ -80,7 +92,7 @@ const LoginPage = () => {
 
       <p className="mt-4 text-center text-sm text-ink-secondary">
         אין לכם חשבון?{' '}
-        <Link to="/register" className="font-medium text-forest hover:underline">
+        <Link to={registerLink()} className="font-medium text-forest hover:underline">
           הירשמו
         </Link>
       </p>

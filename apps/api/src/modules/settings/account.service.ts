@@ -66,7 +66,7 @@ export class AccountService {
       throw new NotFoundException('משתמש לא נמצא');
     }
 
-    const [family, members, tasks, events, budgets, expenses, babyProfiles, babyLogs, notifications] =
+    const [family, memberships, tasks, events, budgets, expenses, babyProfiles, babyLogs, notifications] =
       await Promise.all([
         this.familyModel.findById(familyId).lean().exec(),
         this.membershipModel.find({ familyId }).lean().exec(),
@@ -78,6 +78,12 @@ export class AccountService {
         this.babyLogModel.find({ familyId }).lean().exec(),
         this.notificationModel.find({ familyId, recipientUserId: userId }).lean().exec(),
       ]);
+
+    const memberUsers = await this.userModel
+      .find({ _id: { $in: memberships.map((membership) => membership.userId) } })
+      .lean()
+      .exec();
+    const usersById = new Map(memberUsers.map((member) => [String(member._id), member]));
 
     return {
       generatedAt: new Date().toISOString(),
@@ -98,8 +104,10 @@ export class AccountService {
             timezone: family.timezone,
           }
         : null,
-      members: members.map((member) => ({
+      members: memberships.map((member) => ({
         userId: String(member.userId),
+        displayName: usersById.get(String(member.userId))?.displayName ?? '',
+        email: usersById.get(String(member.userId))?.email ?? '',
         role: member.role,
         joinedAt: member.joinedAt,
       })),

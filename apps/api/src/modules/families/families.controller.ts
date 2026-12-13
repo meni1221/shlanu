@@ -5,6 +5,7 @@
   Delete,
   Body,
   Param,
+  Query,
   Req,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -28,6 +29,7 @@ import {
   FamilyMemberDto,
   FamilySummaryDto,
   InvitationCreatedDto,
+  InvitationPreviewDto,
 } from '../../api-docs';
 import { CreateFamilyDto, CreateInvitationDto, AcceptInvitationDto } from './dto';
 
@@ -73,6 +75,19 @@ export class FamiliesController {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
     return this.familiesService.getMembers(user.familyId, user.id);
+  }
+
+  @Get('invitations/preview')
+  @ApiOperation({
+    summary: 'Look up an invitation link before signing in',
+    security: [],
+    description:
+      'Public: the invitation page needs the family name and the invited address before the person has a session. No member data and no token hash is returned.',
+  })
+  @ApiData(InvitationPreviewDto)
+  @ApiNotFound('invitation')
+  async previewInvitation(@Query('token') token: string) {
+    return this.familiesService.previewInvitation(token);
   }
 
   @Get('invitations')

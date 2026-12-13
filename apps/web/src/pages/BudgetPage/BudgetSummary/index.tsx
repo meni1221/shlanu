@@ -1,7 +1,7 @@
 import { formatCurrency } from '../../../lib/format';
 
 interface BudgetSummaryProps {
-  /** Expenses recorded in the current calendar month. */
+  /** Expenses recorded in the current budget cycle. */
   monthlyExpenses: number;
   /** Sum of the monthly budgets. */
   budgetTotal: number;
@@ -20,7 +20,7 @@ const BudgetSummary = ({
   return (
     <div className="mb-6 grid gap-4 md:grid-cols-3">
       <div className="card">
-        <p className="text-label mb-1">הוצאות החודש</p>
+        <p className="text-label mb-1">הוצאות המחזור</p>
         <p className="text-2xl font-bold text-error text-numeric">
           {formatCurrency(monthlyExpenses, currency)}
         </p>

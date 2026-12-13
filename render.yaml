@@ -1,0 +1,39 @@
+# Render Blueprint for the Shlanu API.
+#
+# The web app is a Cloudflare Worker (apps/web/wrangler.jsonc); this service is
+# the long-running NestJS process it proxies to. The database is MongoDB Atlas.
+#
+# Apply it from Render: New → Blueprint → pick this repository. Render reads
+# this file, builds apps/api/Dockerfile and asks for the `sync: false` values
+# (DATABASE_URL, FRONTEND_URL, API_URL, RESEND_API_KEY) once.
+services:
+  - type: web
+    name: shlanu-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: LOG_FORMAT
+        value: json
+      - key: DATABASE_NAME
+        value: Shlanu
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: API_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        value: 'שלנו <no-reply@shlanu.app>'
+      - key: SMTP_FROM
+        value: 'שלנו <no-reply@shlanu.app>'

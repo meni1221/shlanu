@@ -59,6 +59,8 @@
 - Expiration (7 days)
 - Single-use enforcement
 - Revocation support
+- The public preview returns the invited address and family name only; it
+  never echoes the token back or exposes a member list
 
 ### Password Reset
 - A 32-byte random token, stored only as a SHA-256 hash
@@ -76,8 +78,8 @@
 - `X-Request-Id` is validated before being echoed and logged
 
 ### Account Deletion and Export
-- The export contains the account and its family data, and no password hash or
-  session token
+- The export is an Excel workbook with one sheet per kind of data, and no
+  password hash or session token
 - Deletion requires the account's password, and the session is revoked afterwards
 - A non-owner's records stay with the family; an absent assignee is cleared
   rather than left pointing at a deleted user

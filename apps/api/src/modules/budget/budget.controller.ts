@@ -8,9 +8,13 @@
   Param,
   Query,
   Req,
+  Res,
+  HttpCode,
   UnauthorizedException,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { StatusCodes } from 'http-status-codes';
+import { ApiTags, ApiOperation, ApiBody, ApiParam, ApiProduces, ApiResponse } from '@nestjs/swagger';
 import { BudgetService } from './budget.service';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
 import {
@@ -28,11 +32,13 @@ import {
   ExpenseDto,
 } from '../../api-docs';
 import { PageQueryDto } from '../../pagination/pagination';
+import { buildExpensesWorkbook } from '../../export';
 import {
   CreateBudgetDto,
   UpdateBudgetDto,
   CreateExpenseDto,
   UpdateExpenseDto,
+  UpdateBudgetCycleDto,
 } from './dto/index';
 
 @ApiTags('budget')
@@ -68,6 +74,31 @@ export class BudgetController {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
     return this.budgetService.getSummary(user.familyId);
+  }
+
+  @Get('expenses/export')
+  @ApiOperation({ summary: "Download the running cycle's expenses as an Excel workbook" })
+  @ApiProduces('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+  @ApiResponse({
+    status: 200,
+    description:
+      'An .xlsx file in Hebrew: a summary, every expense of the current cycle and totals by category.',
+  })
+  async exportExpenses(@Req() req: AuthenticatedRequest, @Res() res: Response) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+
+    const exported = await this.budgetService.getExpensesForExport(user.familyId);
+    const workbook = await buildExpensesWorkbook(exported);
+    const stamp = new Date().toISOString().slice(0, 10);
+
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader('Content-Disposition', `attachment; filename="shlanu-expenses-${stamp}.xlsx"`);
+    res.setHeader('Content-Length', String(workbook.length));
+    res.end(workbook);
   }
 
   @Get('expenses')
@@ -115,6 +146,50 @@ export class BudgetController {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
     return this.budgetService.deleteExpense(user.familyId, id);
+  }
+
+  @Patch('cycle')
+  @ApiOperation({ summary: 'Set the day of the month the budget cycle starts on' })
+  @ApiBody({ type: UpdateBudgetCycleDto })
+  @ApiData(BudgetSummaryDto, 'The summary recalculated for the new cycle.')
+  @ApiResponse({
+    status: 403,
+    description: 'Only the family owner can move the budget cycle.',
+  })
+  async updateCycle(
+    @Body() body: UpdateBudgetCycleDto,
+    @Req() req: AuthenticatedRequest
+  ) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    return this.budgetService.updateCycle(user.familyId, user.id, body.budgetStartDay);
+  }
+
+  @Post('cycle/reset')
+  @HttpCode(StatusCodes.OK)
+  @ApiOperation({ summary: 'Start the running budget cycle again from now' })
+  @ApiData(BudgetSummaryDto, 'The summary after the reset.')
+  @ApiResponse({
+    status: 403,
+    description: 'Only the family owner can reset the budget cycle.',
+  })
+  async resetCycle(@Req() req: AuthenticatedRequest) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    return this.budgetService.resetCycle(user.familyId, user.id);
+  }
+
+  @Delete('cycle/reset')
+  @ApiOperation({ summary: 'Undo a manual reset of the budget cycle' })
+  @ApiData(BudgetSummaryDto, 'The summary recalculated for the configured cycle.')
+  @ApiResponse({
+    status: 403,
+    description: 'Only the family owner can undo the reset.',
+  })
+  async clearCycleReset(@Req() req: AuthenticatedRequest) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    return this.budgetService.clearCycleReset(user.familyId, user.id);
   }
 
   @Patch(':id')

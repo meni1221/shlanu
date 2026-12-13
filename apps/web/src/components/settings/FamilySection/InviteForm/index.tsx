@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { IconCopy, IconUserPlus } from '@tabler/icons-react';
+import { IconCopy, IconMail, IconUserPlus } from '@tabler/icons-react';
 import { useCreateInvitation } from '../../../../hooks/useFamily';
 import { useToast } from '../../../../hooks/useToast';
 import { inviteSchema, type InviteFormData } from '../schemas';
@@ -19,6 +19,8 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
   const createInvitation = useCreateInvitation();
   const toast = useToast();
   const [inviteUrl, setInviteUrl] = useState('');
+  const [invitedEmail, setInvitedEmail] = useState('');
+  const [emailSent, setEmailSent] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const {
@@ -35,8 +37,10 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
     setCopied(false);
     const response = await createInvitation.mutateAsync(values);
     setInviteUrl(response.data.inviteUrl);
+    setInvitedEmail(response.data.email);
+    setEmailSent(response.data.emailSent);
     reset({ email: '', role: 'MEMBER' });
-    toast.success('ההזמנה נוצרה');
+    toast.success(response.data.emailSent ? 'ההזמנה נשלחה באימייל' : 'ההזמנה נוצרה');
   };
 
   const copyInvite = async () => {
@@ -108,14 +112,18 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
 
       {inviteUrl && (
         <div className="mb-3 rounded-4 border border-forest/30 bg-sage-light px-3 py-2">
-          <p className="text-xs font-medium text-forest">קישור ההזמנה נוצר</p>
-          <p className="mb-2 text-xs text-ink-secondary">
-            שליחת אימייל אינה מוגדרת בשרת — העבירו את הקישור ידנית למוזמן/ת.
+          <p className="text-xs font-medium text-forest">
+            {emailSent ? 'ההזמנה נשלחה באימייל' : 'קישור ההזמנה נוצר'}
           </p>
-          <div className="flex items-center gap-2">
+          <p className="mb-2 text-xs text-ink-secondary">
+            {emailSent
+              ? `האימייל נשלח לכתובת ${invitedEmail}. אפשר גם להעביר את הקישור ידנית.`
+              : 'שליחת אימייל אינה מוגדרת בשרת — העבירו את הקישור ידנית למוזמן/ת.'}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
             <input
               dir="ltr"
-              className="input text-xs"
+              className="input min-w-0 flex-1 text-xs"
               value={inviteUrl}
               readOnly
               onFocus={(event) => event.target.select()}
@@ -125,6 +133,15 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
               <IconCopy className="h-4 w-4" />
               {copied ? 'הועתק' : 'העתקה'}
             </button>
+            <a
+              className="btn-secondary btn-sm shrink-0"
+              href={`mailto:${invitedEmail}?subject=${encodeURIComponent(
+                'הזמנה להצטרף למשפחה ב״שלנו״'
+              )}&body=${encodeURIComponent(`הוזמנתם להצטרף למשפחה ב״שלנו״.\n\n${inviteUrl}`)}`}
+            >
+              <IconMail className="h-4 w-4" />
+              שליחה במייל
+            </a>
           </div>
         </div>
       )}

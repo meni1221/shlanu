@@ -11,6 +11,8 @@ import { Expense, ExpenseDocument } from '../../database/models/expense.model';
 import { Budget, BudgetDocument } from '../../database/models/budget.model';
 import { BabyLog, BabyLogDocument } from '../../database/models/baby-log.model';
 import { BabyProfile, BabyProfileDocument } from '../../database/models/baby-profile.model';
+import { Family, FamilyDocument } from '../../database/models/family.model';
+import { resolveBudgetCycle } from '../budget/budget-cycle';
 
 interface CategoryTotal {
   _id: string;
@@ -30,6 +32,7 @@ export class DashboardController {
     @InjectModel(Budget.name) private budgetModel: Model<BudgetDocument>,
     @InjectModel(BabyLog.name) private babyLogModel: Model<BabyLogDocument>,
     @InjectModel(BabyProfile.name) private babyProfileModel: Model<BabyProfileDocument>,
+    @InjectModel(Family.name) private familyModel: Model<FamilyDocument>,
   ) {}
 
   @Get()
@@ -52,7 +55,17 @@ export class DashboardController {
     startOfToday.setHours(0, 0, 0, 0);
     const startOfTomorrow = new Date(startOfToday);
     startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-    const startOfMonth = new Date(startOfToday.getFullYear(), startOfToday.getMonth(), 1);
+
+    // "This month" on the home screen is the family's budget cycle, the same
+    // window the budget page uses — a salary that lands on the 10th makes the
+    // 10th the reset, and the two screens must not disagree about it.
+    const family = await this.familyModel.findById(familyId).lean().exec();
+    const cycle = resolveBudgetCycle({
+      now: new Date(),
+      startDay: family?.budgetStartDay,
+      timeZone: family?.timezone,
+      manualResetAt: family?.budgetCycleResetAt ?? null,
+    });
 
     const [
       todayTasks,
@@ -65,7 +78,7 @@ export class DashboardController {
       unreadNotifications,
       unreadCount,
       monthlyBudget,
-      expensesThisMonth,
+      expensesThisCycle,
       categoryTotals,
     ] = await Promise.all([
       this.taskModel
@@ -106,20 +119,27 @@ export class DashboardController {
         .select('amount currency period name')
         .exec(),
       this.expenseModel
-        .find({ familyId, occurredAt: { $gte: startOfMonth } })
+        .find({ familyId, occurredAt: { $gte: cycle.start, $lt: cycle.end } })
         .select('amount currency category occurredAt description')
         .sort({ occurredAt: -1 })
         .limit(20)
         .exec(),
       this.expenseModel
         .aggregate<CategoryTotal>([
-          { $match: { familyId: toObjectId(familyId), occurredAt: { $gte: startOfMonth } } },
+          {
+            $match: {
+              familyId: toObjectId(familyId),
+              occurredAt: { $gte: cycle.start, $lt: cycle.end },
+            },
+          },
           { $group: { _id: '$category', total: { $sum: '$amount' } } },
         ])
         .exec(),
     ]);
 
-    const budgetAmount = monthlyBudget.reduce((sum, budget) => sum + budget.amount, 0);
+    const budgetAmount = monthlyBudget
+      .filter((budget) => budget.period === 'MONTHLY')
+      .reduce((sum, budget) => sum + budget.amount, 0);
     const monthlyExpenses = categoryTotals.reduce((sum, entry) => sum + entry.total, 0);
 
     return {
@@ -133,7 +153,7 @@ export class DashboardController {
         categoryBreakdown: Object.fromEntries(
           categoryTotals.map((entry) => [entry._id ?? 'אחר', entry.total]),
         ),
-        recentExpenses: expensesThisMonth,
+        recentExpenses: expensesThisCycle,
       },
       notifications: { unread: unreadNotifications, unreadCount },
     };

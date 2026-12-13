@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,15 +14,27 @@ const RegisterPage = () => {
   useSeo({ title: 'הרשמה', noIndex: true, path: '/register' });
 
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [error, setError] = useState('');
+  const invite = searchParams.get('invite');
+  const invitedEmail = searchParams.get('email') ?? '';
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
+    defaultValues: { email: invitedEmail },
   });
+
+  const loginLink = () => {
+    const params = new URLSearchParams();
+    if (invite) params.set('invite', invite);
+    if (invitedEmail) params.set('email', invitedEmail);
+    return params.size > 0 ? `/login?${params.toString()}` : '/login';
+  };
 
   const onSubmit = async (data: RegisterFormData) => {
     setError('');
@@ -36,7 +48,7 @@ const RegisterPage = () => {
       // Seed the auth cache before navigating, otherwise `ProtectedRoute` still
       // sees the cached anonymous session and sends the user back to /login.
       queryClient.setQueryData(['auth'], result.user);
-      navigate('/app');
+      navigate(invite ? `/app/settings?invite=${encodeURIComponent(invite)}` : '/app');
     } catch (err) {
       // `ApiError` carries the server's Hebrew message (e.g. the 409 for an
       // address that is already registered).
@@ -111,7 +123,7 @@ const RegisterPage = () => {
 
       <p className="mt-4 text-center text-sm text-ink-secondary">
         כבר יש לכם חשבון?{' '}
-        <Link to="/login" className="font-medium text-forest hover:underline">
+        <Link to={loginLink()} className="font-medium text-forest hover:underline">
           התחברו
         </Link>
       </p>

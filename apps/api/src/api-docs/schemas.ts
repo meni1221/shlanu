@@ -205,10 +205,33 @@ export class InvitationCreatedDto {
   role: string;
 
   @ApiProperty({
-    example: 'http://localhost:5173/app/settings?invite=8f2c…',
+    example: 'https://shlanu.app/invite/8f2c…',
     description: 'The one-time link to send to the invitee. The token is not stored in clear text.',
   })
   inviteUrl: string;
+
+  @ApiProperty({
+    example: true,
+    description: 'Whether the invitation mail left the server (false when mail is not configured).',
+  })
+  emailSent: boolean;
+
+  @ApiProperty({ example: '2026-01-19T09:00:00.000Z' })
+  expiresAt: string;
+}
+
+export class InvitationPreviewDto {
+  @ApiProperty({ example: 'sarah@example.com', description: 'The only address that can accept.' })
+  email: string;
+
+  @ApiProperty({ example: 'משפחת לוי' })
+  familyName: string;
+
+  @ApiProperty({ enum: ['OWNER', 'MEMBER'], example: 'MEMBER' })
+  role: string;
+
+  @ApiProperty({ enum: ['PENDING', 'ACCEPTED', 'EXPIRED'], example: 'PENDING' })
+  status: string;
 
   @ApiProperty({ example: '2026-01-19T09:00:00.000Z' })
   expiresAt: string;
@@ -391,8 +414,28 @@ export class BudgetDto {
   updatedAt: string;
 }
 
+export class BudgetCycleDto {
+  @ApiProperty({ example: '2026-12-10T00:00:00.000Z', description: 'The cycle starts here.' })
+  start: string;
+
+  @ApiProperty({ example: '2027-01-10T00:00:00.000Z', description: 'The next cycle starts here.' })
+  end: string;
+
+  @ApiProperty({
+    example: '2026-12-10T00:00:00.000Z',
+    description: 'The configured start, before any manual reset.',
+  })
+  configuredStart: string;
+
+  @ApiProperty({ example: 10, description: 'The day of month the family chose, 1–28.' })
+  startDay: number;
+
+  @ApiProperty({ example: false, description: 'True when the owner reset the running cycle.' })
+  isManuallyReset: boolean;
+}
+
 export class BudgetSummaryDto {
-  @ApiProperty({ example: 2030, description: 'Expenses in the current month.' })
+  @ApiProperty({ example: 2030, description: 'Expenses in the current cycle.' })
   monthlyExpenses: number;
 
   @ApiProperty({ example: 15000, description: 'Sum of the monthly budgets.' })
@@ -400,6 +443,9 @@ export class BudgetSummaryDto {
 
   @ApiProperty({ example: 12970 })
   remaining: number;
+
+  @ApiProperty({ type: BudgetCycleDto })
+  cycle: BudgetCycleDto;
 }
 
 export class ExpenseDto {
@@ -595,6 +641,7 @@ export const RESPONSE_MODELS = [
   FamilyMemberDto,
   FamilyInvitationDto,
   InvitationCreatedDto,
+  InvitationPreviewDto,
   AcceptInvitationResultDto,
   TaskDto,
   CalendarEventDto,
@@ -602,6 +649,7 @@ export const RESPONSE_MODELS = [
   BabyLogDto,
   BudgetDto,
   BudgetSummaryDto,
+  BudgetCycleDto,
   ExpenseDto,
   NotificationDto,
   UnreadCountDto,

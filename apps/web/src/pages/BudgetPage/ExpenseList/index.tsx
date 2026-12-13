@@ -1,4 +1,4 @@
-import { IconCoin, IconPlus } from '@tabler/icons-react';
+import { IconCoin, IconFileSpreadsheet, IconPlus } from '@tabler/icons-react';
 import Badge from '../../../components/ui/Badge';
 import DeleteButton from '../../../components/ui/DeleteButton';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -9,15 +9,37 @@ interface ExpenseListProps {
   expenses: Expense[];
   /** A deletion is in flight, so every delete button waits. */
   isDeleting: boolean;
+  /** The Excel export is being prepared. */
+  isExporting: boolean;
   onCreate: () => void;
   onDelete: (id: string) => void;
+  onExport: () => void;
 }
 
-/** Every expense recorded, newest first as the API returns them. */
-const ExpenseList = ({ expenses, isDeleting, onCreate, onDelete }: ExpenseListProps) => {
+/** Every expense recorded, newest first as the API returns them. The export
+ * next to the heading is the running cycle only — its label says so. */
+const ExpenseList = ({
+  expenses,
+  isDeleting,
+  isExporting,
+  onCreate,
+  onDelete,
+  onExport,
+}: ExpenseListProps) => {
   return (
     <div>
-      <h2 className="section-title mb-3">הוצאות</h2>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="section-title">הוצאות</h2>
+        <button
+          type="button"
+          className="btn-secondary btn-sm"
+          onClick={onExport}
+          disabled={isExporting}
+        >
+          <IconFileSpreadsheet className="h-4 w-4" />
+          {isExporting ? 'מכין קובץ…' : 'ייצוא המחזור לאקסל'}
+        </button>
+      </div>
 
       {expenses.length === 0 ? (
         <div className="card">

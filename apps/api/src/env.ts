@@ -54,6 +54,8 @@ const envSchema = z.object({
   // Optional: an installation without a mail server must still boot. When these
   // are absent the app says so at startup, and in production a password reset
   // is refused loudly rather than silently doing nothing.
+  RESEND_API_KEY: optionalString,
+  MAIL_FROM: optionalString.default('שלנו <no-reply@shlanu.app>'),
   SMTP_HOST: optionalString,
   SMTP_PORT: optionalNumber(587, 1, 65535),
   SMTP_SECURE: z.preprocess(

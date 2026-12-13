@@ -3,12 +3,20 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { IconPlus, IconWallet } from '@tabler/icons-react';
 import { api } from '../../lib/api';
 import { errorMessage } from '../../lib/errorMessage';
-import { useCurrentFamily } from '../../hooks/useFamily';
+import { saveFile } from '../../lib/download';
+import { useCurrentFamily, useFamilyMembers } from '../../hooks/useFamily';
 import { useToast } from '../../hooks/useToast';
+import { useConfirm } from '../../hooks/useConfirm';
+import {
+  useResetBudgetCycle,
+  useUndoBudgetCycleReset,
+  useUpdateBudgetCycle,
+} from '../../hooks/useBudgetCycle';
 import LoadMore from '../../components/ui/LoadMore';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
-import type { Budget, Currency, Expense, Page } from '../../lib/types';
-import BudgetSummary from './BudgetSummary';
+import type { Budget, BudgetSummary, Currency, Expense, Page } from '../../lib/types';
+import BudgetSummaryCards from './BudgetSummary';
+import BudgetCycleCard from './BudgetCycleCard';
 import BudgetList from './BudgetList';
 import ExpenseList from './ExpenseList';
 import BudgetFormModal from './BudgetFormModal';
@@ -16,12 +24,6 @@ import ExpenseFormModal from './ExpenseFormModal';
 import type { BudgetFormData, ExpenseFormData } from './schemas';
 
 const EXPENSES_PAGE_SIZE = 30;
-
-interface BudgetSummaryData {
-  monthlyExpenses: number;
-  budgetTotal: number;
-  remaining: number;
-}
 
 const fetchExpensePage = async (offset: number): Promise<Page<Expense>> => {
   const params = new URLSearchParams({
@@ -32,14 +34,18 @@ const fetchExpensePage = async (offset: number): Promise<Page<Expense>> => {
 };
 
 /**
- * The family budget: what was budgeted, what was spent this month, and the two
+ * The family budget: what was budgeted, what was spent this cycle, and the two
  * dialogs that add to either list. The pieces live next to this file.
  */
 const BudgetPage = () => {
   const client = useQueryClient();
   const toast = useToast();
+  const confirm = useConfirm();
   const { data: family } = useCurrentFamily();
+  const { data: members } = useFamilyMembers();
   const defaultCurrency: Currency = family?.defaultCurrency ?? 'ILS';
+  const canManageCycle =
+    members?.some((member) => member.isYou && member.role === 'OWNER') ?? false;
 
   const [budgetFormOpen, setBudgetFormOpen] = useState(false);
   const [expenseFormOpen, setExpenseFormOpen] = useState(false);
@@ -65,12 +71,12 @@ const BudgetPage = () => {
 
   const expenses = expensePages?.pages.flatMap((page) => page.data) ?? [];
 
-  // The totals cover every expense of the month, not only the pages the
+  // The totals cover every expense of the cycle, not only the pages the
   // browser has loaded, so they are asked for rather than added up here.
   const { data: summary } = useQuery({
     queryKey: ['budget', 'summary'],
     queryFn: async () =>
-      (await api.get<{ data: BudgetSummaryData }>('/api/v1/budget/summary')).data,
+      (await api.get<{ data: BudgetSummary }>('/api/v1/budget/summary')).data,
   });
 
   const invalidate = () => {
@@ -121,6 +127,50 @@ const BudgetPage = () => {
     onError: (error) => toast.error('מחיקת ההוצאה נכשלה', errorMessage(error)),
   });
 
+  const exportExpenses = useMutation({
+    mutationFn: () => api.download('/api/v1/budget/expenses/export'),
+    onSuccess: (file) => {
+      saveFile(file);
+      toast.success('קובץ האקסל הורד');
+    },
+    onError: (error) => toast.error('הייצוא נכשל', errorMessage(error)),
+  });
+
+  const updateCycle = useUpdateBudgetCycle();
+  const resetCycle = useResetBudgetCycle();
+  const undoReset = useUndoBudgetCycleReset();
+
+  const changeStartDay = (day: number) => {
+    if (day === summary?.cycle.startDay) return;
+
+    updateCycle.mutate(day, {
+      onSuccess: () => toast.success('יום האיפוס עודכן'),
+      onError: (error) => toast.error('עדכון יום האיפוס נכשל', errorMessage(error)),
+    });
+  };
+
+  const resetCurrentCycle = async () => {
+    const ok = await confirm({
+      title: 'לאפס את המחזור הנוכחי?',
+      description:
+        'הסיכום וההוצאות יתחילו להיספר מאפס מעכשיו. ההוצאות עצמן נשמרות בהיסטוריה, ואפשר לבטל את האיפוס.',
+      confirmLabel: 'איפוס המחזור',
+    });
+    if (!ok) return;
+
+    resetCycle.mutate(undefined, {
+      onSuccess: () => toast.success('המחזור אופס'),
+      onError: (error) => toast.error('איפוס המחזור נכשל', errorMessage(error)),
+    });
+  };
+
+  const undoCurrentReset = () => {
+    undoReset.mutate(undefined, {
+      onSuccess: () => toast.success('האיפוס בוטל'),
+      onError: (error) => toast.error('ביטול האיפוס נכשל', errorMessage(error)),
+    });
+  };
+
   if (budgetsLoading || expensesLoading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -145,12 +195,24 @@ const BudgetPage = () => {
         </div>
       </div>
 
-      <BudgetSummary
+      <BudgetSummaryCards
         monthlyExpenses={summary?.monthlyExpenses ?? 0}
         budgetTotal={summary?.budgetTotal ?? 0}
         remaining={summary?.remaining ?? 0}
         currency={defaultCurrency}
       />
+
+      {summary && (
+        <BudgetCycleCard
+          cycle={summary.cycle}
+          canManage={canManageCycle}
+          isSaving={updateCycle.isPending}
+          isResetting={resetCycle.isPending || undoReset.isPending}
+          onChangeStartDay={changeStartDay}
+          onReset={() => void resetCurrentCycle()}
+          onUndoReset={undoCurrentReset}
+        />
+      )}
 
       {(deleteExpense.isError || deleteBudget.isError) && (
         <p className="mb-3 text-sm text-error" role="alert">
@@ -168,8 +230,10 @@ const BudgetPage = () => {
       <ExpenseList
         expenses={expenses}
         isDeleting={deleteExpense.isPending}
+        isExporting={exportExpenses.isPending}
         onCreate={() => setExpenseFormOpen(true)}
         onDelete={(id) => deleteExpense.mutate(id)}
+        onExport={() => exportExpenses.mutate()}
       />
 
       <LoadMore

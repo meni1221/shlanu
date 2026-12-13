@@ -42,7 +42,14 @@ export const useCreateInvitation = () => {
   return useMutation({
     mutationFn: (payload: { email: string; role: UserRole }) =>
       api.post<{
-        data: { id: string; email: string; role: UserRole; inviteUrl: string; expiresAt: string };
+        data: {
+          id: string;
+          email: string;
+          role: UserRole;
+          inviteUrl: string;
+          emailSent: boolean;
+          expiresAt: string;
+        };
       }>('/api/v1/families/invitations', payload),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: invitationsKey });

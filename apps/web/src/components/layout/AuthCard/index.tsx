@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { IconHome } from '@tabler/icons-react';
 import BrandLogo from '../../ui/BrandLogo';
 
 interface AuthCardProps {
@@ -14,8 +16,16 @@ const AuthCard = ({ title, subtitle, error, children }: AuthCardProps) => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
       <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <BrandLogo to="/" size="md" />
+        <div className="mb-8">
+          <div className="mb-3">
+            <Link to="/" className="btn-ghost btn-sm" aria-label="חזרה לדף הבית">
+              <IconHome className="h-4 w-4" />
+              חזרה לדף הבית
+            </Link>
+          </div>
+          <div className="text-center">
+            <BrandLogo to="/" size="md" />
+          </div>
         </div>
         <div className="card">
           <h1 className="mb-1 text-center text-xl font-bold text-ink">{title}</h1>

@@ -11,6 +11,7 @@ import { Expense, ExpenseSchema } from '../../database/models/expense.model';
 import { Budget, BudgetSchema } from '../../database/models/budget.model';
 import { BabyLog, BabyLogSchema } from '../../database/models/baby-log.model';
 import { BabyProfile, BabyProfileSchema } from '../../database/models/baby-profile.model';
+import { Family, FamilySchema } from '../../database/models/family.model';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { BabyProfile, BabyProfileSchema } from '../../database/models/baby-profi
       { name: Budget.name, schema: BudgetSchema },
       { name: BabyLog.name, schema: BabyLogSchema },
       { name: BabyProfile.name, schema: BabyProfileSchema },
+      { name: Family.name, schema: FamilySchema },
     ]),
   ],
   controllers: [DashboardController],

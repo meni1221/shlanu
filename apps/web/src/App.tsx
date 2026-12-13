@@ -11,6 +11,7 @@ import AppShell from './components/layout/AppShell';
 import AccessibilityPage from './pages/AccessibilityPage';
 import PrivacyPage from './pages/PrivacyPage';
 import TermsPage from './pages/TermsPage';
+import InvitePage from './pages/InvitePage';
 import LoadingSpinner from './components/ui/LoadingSpinner';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import PageTransition from './components/layout/PageTransition';
@@ -141,6 +142,7 @@ const App = () => {
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/terms" element={<TermsPage />} />
+              <Route path="/invite/:token" element={<InvitePage />} />
               <Route
                 path="/app"
                 element={

@@ -1,6 +1,7 @@
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
 import { spawn, type ChildProcess } from 'child_process';
 import mongoose from 'mongoose';
+import ExcelJS from 'exceljs';
 import { io, type Socket } from 'socket.io-client';
 import { StatusCodes } from 'http-status-codes';
 
@@ -660,14 +661,15 @@ describe('Shlanu end-to-end journey', () => {
   });
 
   it('creates, lists and revokes an invitation', async () => {
-    const created = await request<{ data: { inviteUrl: string; expiresAt: string } }>(
-      'POST',
-      '/api/v1/families/invitations',
-      { body: { email: guest.email, role: 'MEMBER' } }
-    );
+    const created = await request<{
+      data: { inviteUrl: string; emailSent: boolean; expiresAt: string };
+    }>('POST', '/api/v1/families/invitations', {
+      body: { email: guest.email, role: 'MEMBER' },
+    });
 
     expect(created.status).toBe(StatusCodes.CREATED);
-    expect(created.json.data.inviteUrl).toContain('/app/settings?invite=');
+    expect(created.json.data.inviteUrl).toContain('/invite/');
+    expect(created.json.data.emailSent).toBe(false);
     expect(created.json.data.expiresAt).toBeTruthy();
 
     // The raw token is only ever returned once: the API stores its hash, so the
@@ -683,6 +685,28 @@ describe('Shlanu end-to-end journey', () => {
     });
     const revoked = await request('DELETE', `/api/v1/families/invitations/${revocable.json.data.id}`);
     expect(revoked.json.success).toBe(true);
+  });
+
+  it('previews an invitation without a session, and refuses an unknown token', async () => {
+    const token = guestInviteUrl.split('/invite/')[1];
+
+    // Deliberately no cookie: the invitation page is read before signing in, by
+    // someone who may not have an account yet.
+    const preview = await request<{
+      data: { email: string; familyName: string; role: string; status: string };
+    }>('GET', `/api/v1/families/invitations/preview?token=${token}`, { cookie: '' });
+
+    expect(preview.status).toBe(StatusCodes.OK);
+    expect(preview.json.data.email).toBe(guest.email);
+    expect(preview.json.data.familyName).toBeTruthy();
+    expect(preview.json.data.status).toBe('PENDING');
+    // Nothing that would let a reader of the response accept on their own.
+    expect(preview.text).not.toContain(token);
+
+    const unknown = await request('GET', '/api/v1/families/invitations/preview?token=nope', {
+      cookie: '',
+    });
+    expect(unknown.status).toBe(StatusCodes.NOT_FOUND);
   });
 
   it('lets the invited member join and switches the session family', async () => {
@@ -702,7 +726,7 @@ describe('Shlanu end-to-end journey', () => {
     );
     expect(invitations.json.data.some((item) => item.email === guest.email)).toBe(true);
 
-    const token = guestInviteUrl.split('invite=')[1];
+    const token = guestInviteUrl.split('/invite/')[1];
     expect(token).toBeTruthy();
 
     const accepted = await request('POST', '/api/v1/families/invitations/accept', {
@@ -725,6 +749,75 @@ describe('Shlanu end-to-end journey', () => {
       body: { token },
     });
     expect(reused.status).toBe(StatusCodes.NOT_FOUND);
+  });
+
+  it('moves the budget cycle, resets it without deleting an expense, and exports it', async () => {
+    const budget = await request<{ data: { id: string } }>('POST', '/api/v1/budget', {
+      body: { name: 'תקציב מחזור', amount: 500 },
+    });
+    const expense = await request<{ data: { id: string } }>('POST', '/api/v1/budget/expenses', {
+      body: { amount: 80, category: 'מחזור', occurredAt: new Date().toISOString() },
+    });
+
+    // The cleanup runs even if an assertion below fails, so one failure cannot
+    // leave an expense behind and break the tests that count expenses later.
+    try {
+      const moved = await request<{
+        data: { monthlyExpenses: number; cycle: { startDay: number; isManuallyReset: boolean } };
+      }>('PATCH', '/api/v1/budget/cycle', { body: { budgetStartDay: 10 } });
+      expect(moved.status).toBe(StatusCodes.OK);
+      expect(moved.json.data.cycle.startDay).toBe(10);
+      expect(moved.json.data.cycle.isManuallyReset).toBe(false);
+      expect(moved.json.data.monthlyExpenses).toBe(80);
+
+      // The day must exist in every month.
+      const impossibleDay = await request('PATCH', '/api/v1/budget/cycle', {
+        body: { budgetStartDay: 31 },
+      });
+      expect(impossibleDay.status).toBe(StatusCodes.BAD_REQUEST);
+
+      // A member sees the cycle but cannot move it.
+      const refused = await request('PATCH', '/api/v1/budget/cycle', {
+        cookie: guestCookie,
+        body: { budgetStartDay: 5 },
+      });
+      expect(refused.status).toBe(StatusCodes.FORBIDDEN);
+
+      const reset = await request<{
+        data: { monthlyExpenses: number; cycle: { isManuallyReset: boolean } };
+      }>('POST', '/api/v1/budget/cycle/reset');
+      expect(reset.status).toBe(StatusCodes.OK);
+      expect(reset.json.data.cycle.isManuallyReset).toBe(true);
+      // The summary starts again at the reset, but the expense itself remains.
+      expect(reset.json.data.monthlyExpenses).toBe(0);
+      expect((await request('GET', '/api/v1/budget/expenses')).json.data).toHaveLength(1);
+
+      const workbook = new ExcelJS.Workbook();
+      const exported = await fetch(`${baseUrl}/api/v1/budget/expenses/export`, {
+        headers: { cookie: ownerCookie },
+      });
+      expect(exported.status).toBe(StatusCodes.OK);
+      expect(exported.headers.get('content-type')).toContain('spreadsheetml.sheet');
+      await workbook.xlsx.load(await exported.arrayBuffer());
+      expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual([
+        'סיכום',
+        'הוצאות',
+        'לפי קטגוריה',
+      ]);
+      // Header, the one expense and the total row.
+      expect(workbook.getWorksheet('הוצאות')?.actualRowCount).toBe(3);
+
+      const undone = await request<{
+        data: { monthlyExpenses: number; cycle: { isManuallyReset: boolean } };
+      }>('DELETE', '/api/v1/budget/cycle/reset');
+      expect(undone.status).toBe(StatusCodes.OK);
+      expect(undone.json.data.cycle.isManuallyReset).toBe(false);
+      expect(undone.json.data.monthlyExpenses).toBe(80);
+    } finally {
+      await request('PATCH', '/api/v1/budget/cycle', { body: { budgetStartDay: 1 } });
+      await request('DELETE', `/api/v1/budget/expenses/${expense.json.data.id}`);
+      await request('DELETE', `/api/v1/budget/${budget.json.data.id}`);
+    }
   });
 
   it('notifies the assignee when a task is assigned to them', async () => {
@@ -893,29 +986,39 @@ describe('Shlanu end-to-end journey', () => {
     expect(carried.headers.get('x-request-id')).toBe('gateway.request_42');
   });
 
-  it('exports the family data as a file, without a single credential in it', async () => {
+  it('exports the family data as an Excel workbook, without a single credential in it', async () => {
     const response = await fetch(`${baseUrl}/api/v1/settings/export`, {
       headers: { cookie: ownerCookie },
     });
 
     expect(response.status).toBe(StatusCodes.OK);
+    expect(response.headers.get('content-type')).toContain('spreadsheetml.sheet');
+    expect(response.headers.get('content-disposition')).toContain('.xlsx');
     expect(response.headers.get('content-disposition')).toContain('attachment');
 
-    const text = await response.text();
-    const exported = JSON.parse(text) as {
-      account: { email: string };
-      family: { name: string } | null;
-      data: { tasks: unknown[]; expenses: unknown[] };
-    };
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(await response.arrayBuffer());
+    const sheets = workbook.worksheets.map((sheet) => sheet.name);
 
-    expect(exported.account.email).toBe(owner.email);
-    expect(exported.family).not.toBeNull();
-    expect(Array.isArray(exported.data.tasks)).toBe(true);
-    expect(Array.isArray(exported.data.expenses)).toBe(true);
+    expect(sheets).toContain('החשבון');
+    expect(sheets).toContain('המשפחה');
+    expect(sheets).toContain('משימות');
+    expect(sheets).toContain('הוצאות');
 
-    // An export is a copy of the data, not of the credentials.
-    expect(text).not.toContain('passwordHash');
-    expect(text).not.toContain('password_hash');
+    // The download is the account's own copy: its address is in it, and there is
+    // no password material anywhere in the file.
+    const account = workbook.getWorksheet('החשבון');
+    const values = account
+      ? account.getSheetValues().flat().filter((value) => typeof value === 'string')
+      : [];
+    expect(values).toContain(owner.email);
+
+    const allText = workbook.worksheets
+      .flatMap((sheet) => sheet.getSheetValues().flat())
+      .filter((value) => typeof value === 'string')
+      .join(' ');
+    expect(allText).not.toContain('passwordHash');
+    expect(allText).not.toContain('password_hash');
   });
 
   it('deletes an account only with its password, and then it is gone', async () => {
@@ -1053,6 +1156,10 @@ describe('Shlanu end-to-end journey', () => {
     // A path from each kind of route: the twins work and the session scheme.
     expect(spec.paths['/api/v1/baby/profiles']).toBeDefined();
     expect(spec.paths['/api/v1/baby/logs']).toBeDefined();
+    // The cycle endpoints and the public invitation preview are documented too.
+    expect(spec.paths['/api/v1/budget/cycle']).toBeDefined();
+    expect(spec.paths['/api/v1/budget/cycle/reset']).toBeDefined();
+    expect(spec.paths['/api/v1/families/invitations/preview']).toBeDefined();
     expect(spec.components?.securitySchemes?.session).toBeDefined();
   });
 });

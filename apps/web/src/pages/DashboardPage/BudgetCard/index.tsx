@@ -6,10 +6,10 @@ interface BudgetCardProps {
   budget: DashboardPayload['budget'] | undefined;
 }
 
-/** This month's spending against the budget. */
+/** This cycle's spending against the budget. */
 const BudgetCard = ({ budget }: BudgetCardProps) => {
   return (
-    <DashboardCard title="תקציב החודש" to="/app/budget">
+    <DashboardCard title="תקציב המחזור" to="/app/budget">
       {budget ? (
         <dl className="space-y-1 text-sm">
           <div className="flex justify-between">

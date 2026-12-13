@@ -8,6 +8,7 @@ import { useConfirm } from '../../../hooks/useConfirm';
 import { useToast } from '../../../hooks/useToast';
 import { api } from '../../../lib/api';
 import { errorMessage } from '../../../lib/errorMessage';
+import { saveFile } from '../../../lib/download';
 
 /**
  * Taking your data with you, and closing the account.
@@ -26,14 +27,9 @@ const AccountSection = () => {
 
   const download = useMutation({
     mutationFn: () => api.download('/api/v1/settings/export'),
-    onSuccess: ({ blob, filename }) => {
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = filename;
-      anchor.click();
-      URL.revokeObjectURL(url);
-      toast.success('הקובץ הורד');
+    onSuccess: (file) => {
+      saveFile(file);
+      toast.success('קובץ האקסל הורד');
     },
     onError: (error) => toast.error('הייצוא נכשל', errorMessage(error)),
   });
@@ -70,7 +66,7 @@ const AccountSection = () => {
             <div>
               <p className="text-sm font-medium text-ink">הורדת הנתונים</p>
               <p className="text-xs text-ink-secondary">
-                קובץ JSON עם הפרופיל וכל נתוני המשפחה.
+                קובץ אקסל בעברית עם הפרופיל וכל נתוני המשפחה — גיליון לכל סוג נתונים.
               </p>
             </div>
             <button

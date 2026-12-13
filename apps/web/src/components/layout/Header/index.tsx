@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconBell, IconLogout, IconSettings, IconUser } from '@tabler/icons-react';
+import { IconBell, IconHome, IconLogout, IconSettings, IconUser } from '@tabler/icons-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth, useLogout } from '../../../hooks/useAuth';
 import { useUnreadCount } from '../../../hooks/useUnreadCount';
@@ -48,6 +48,15 @@ const Header = () => {
       <BrandLogo to="/app" size="lg" />
 
       <div className="flex items-center gap-2 md:gap-3">
+        <Link
+          to="/app"
+          className="flex h-11 w-11 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
+          aria-label="חזרה לדף הבית"
+          title="דף הבית"
+        >
+          <IconHome className="h-5 w-5" />
+        </Link>
+
         <Link
           to="/app/notifications"
           className="relative flex h-11 w-11 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
