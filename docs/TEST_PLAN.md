@@ -9,15 +9,15 @@ fail when the feature breaks is not listed.
 | Suite | Command | Needs | What it covers |
 |-------|---------|-------|----------------|
 | API unit | `npm run test -w apps/api` | nothing | env schema, pagination helpers, log lines, request ids, origin matching, reset-mail text |
-| API end-to-end | `npm run test:e2e -w apps/api` | MongoDB on `localhost:27017` | the whole HTTP + socket surface, against a built server |
+| API end-to-end | `npm run test:e2e -w apps/api` | PostgreSQL on `127.0.0.1:5432` (`npm run db:start -w apps/api`) | the whole HTTP + socket surface, against a built server |
 | Web unit | `npm run test -w apps/web` | nothing | currency/date helpers |
 | Types | `npx tsc -p apps/api/tsconfig.json`, `npx tsc -p apps/api/tsconfig.e2e.json`, `npx tsc -p apps/web/tsconfig.json` | nothing | every type in the repository |
 | Lint | `npm run lint` | nothing | zero warnings, no `any`, arrow functions only |
 | Build | `npm run build` | nothing | both apps produce a deployable bundle |
 
-The e2e suite builds `dist-e2e`, starts the server on port 3997 against its own
-database, and drops that database around the run. It never touches the
-development data.
+The e2e suite builds `dist-e2e`, starts the server on port 3997 against the
+`Shlanu_e2e` database, and resets that database's schema (`prisma db push
+--force-reset`) around the run. It never touches the development data.
 
 ## What the end-to-end suite asserts
 
@@ -71,6 +71,6 @@ development data.
 ## CI
 
 `.github/workflows/ci.yml` runs on every push to `master`: lint, the three type
-checks, unit tests, build, then the e2e suite against a MongoDB service
+checks, unit tests, build, then the e2e suite against a PostgreSQL service
 container. `npm audit` reports but does not fail the build, so a new advisory is
 visible without blocking unrelated work.

@@ -54,7 +54,7 @@ Deliverables:
 
 Responsibilities:
 - NestJS modules and REST API
-- MongoDB data model
+- PostgreSQL data model (Prisma schema)
 - Authentication and session management
 - Family membership and authorization
 - Business rules and validation

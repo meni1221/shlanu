@@ -34,6 +34,9 @@ yarn-error.log*
 # Test coverage
 coverage/
 
+# Local PostgreSQL cluster used by `npm run db:start -w apps/api`
+.pgdata/
+
 # Docker
 
 # Wrangler

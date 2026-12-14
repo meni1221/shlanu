@@ -1,24 +1,23 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { ApiPlain, HealthDto } from '../../api-docs';
-import { Connection } from 'mongoose';
-import { InjectConnection } from '@nestjs/mongoose';
+import { PrismaService } from '../../database/prisma.service';
 
 @ApiTags('health')
 @Controller('health')
 export class HealthController {
-  constructor(@InjectConnection() private connection: Connection) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   @Get()
   @ApiOperation({
     summary: 'Health check',
     description:
-      'Pings MongoDB. Answers 200 with `status: "healthy"` when the database responds, and 200 with `status: "unhealthy"` when it does not, so a load balancer can read the body rather than the status alone.',
+      'Pings the database. Answers 200 with `status: "healthy"` when it responds, and 200 with `status: "unhealthy"` when it does not, so a load balancer can read the body rather than the status alone.',
   })
   @ApiPlain(HealthDto)
   async check() {
     try {
-      await this.connection.db?.admin()?.ping();
+      await this.prisma.$queryRaw`SELECT 1`;
 
       return {
         status: 'healthy',
@@ -35,7 +34,7 @@ export class HealthController {
         services: {
           database: 'disconnected',
         },
-        error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+        error: process.env.NODE_ENV === 'development' && error instanceof Error ? error.message : undefined,
       };
     }
   }

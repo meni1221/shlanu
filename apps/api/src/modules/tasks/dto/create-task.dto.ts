@@ -1,5 +1,6 @@
-import { IsString, IsOptional, IsIn, IsDateString, IsMongoId, IsNotEmpty } from 'class-validator';
+import { IsString, IsOptional, IsIn, IsDateString, IsNotEmpty } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsRecordId } from '../../../validation/record-id';
 
 export class CreateTaskDto {
   @ApiProperty({ example: 'קניות שבועיות' })
@@ -27,8 +28,8 @@ export class CreateTaskDto {
   @IsDateString()
   dueAt?: string;
 
-  @ApiPropertyOptional({ example: '507f1f77bcf86cd799439011' })
+  @ApiPropertyOptional({ example: 'cm4x9r0tq0000v8m7h2f6b1zq' })
   @IsOptional()
-  @IsMongoId({ message: 'מזהה המשתמש שהוקצה אינו תקין' })
+  @IsRecordId({ message: 'מזהה המשתמש שהוקצה אינו תקין' })
   assigneeUserId?: string;
 }

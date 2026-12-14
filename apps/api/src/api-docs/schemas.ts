@@ -4,7 +4,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
  * Response shapes for the API docs.
  *
  * These classes exist only so `/api/docs` can show what a route returns: the
- * server itself serializes Mongoose documents. Every field mirrors the model
+ * server itself serializes Prisma rows. Every field mirrors the model
  * and the shared types in `@shlanu/shared-types`, so a change to either side
  * has one obvious place to land here as well.
  */

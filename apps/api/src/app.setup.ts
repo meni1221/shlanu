@@ -1,9 +1,7 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { getModelToken } from '@nestjs/mongoose';
 import { NestApplicationOptions } from '@nestjs/common/interfaces/nest-application-options.interface';
-import { Model } from 'mongoose';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { createLogger } from './logging/logger';
@@ -13,8 +11,8 @@ import { SecurityHeadersMiddleware } from './middleware/security-headers.middlew
 import { RateLimitMiddleware } from './middleware/rate-limit.middleware';
 import { CsrfMiddleware } from './middleware/csrf.middleware';
 import { AuthMiddleware } from './middleware/auth.middleware';
-import { Session } from './database/models/session.model';
-import { bindSessionModel } from './modules/auth/session.store';
+import { PrismaService } from './database/prisma.service';
+import { bindPrismaClient } from './modules/auth/session.store';
 import { AppModule } from './app.module';
 import { ErrorResponseDto, RESPONSE_MODELS } from './api-docs';
 
@@ -33,8 +31,8 @@ export const configureApp = (app: NestExpressApplication): NestExpressApplicatio
   app.set('trust proxy', 1);
 
   // The session store is a module singleton (the auth middleware is built by
-  // hand below), so it receives its model once, here.
-  bindSessionModel(app.get<Model<Session>>(getModelToken(Session.name)));
+  // hand below), so it receives the database client once, here.
+  bindPrismaClient(app.get(PrismaService));
 
   app.use(cookieParser());
   app.use(new RequestIdMiddleware().use.bind(new RequestIdMiddleware()));

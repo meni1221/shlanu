@@ -1,13 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { isValidObjectId, Model, Types } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
-import { Budget, BudgetDocument } from '../../database/models/budget.model';
-import { Expense, ExpenseDocument } from '../../database/models/expense.model';
-import { Family, FamilyDocument } from '../../database/models/family.model';
-import {
-  FamilyMembership,
-  FamilyMembershipDocument,
-} from '../../database/models/family-membership.model';
+import type { Family, Prisma } from '@prisma/client';
+import { PrismaService } from '../../database/prisma.service';
 import { resolveBudgetCycle, type BudgetCycle } from './budget-cycle';
 import {
   CreateBudgetDto,
@@ -21,68 +14,61 @@ import { PageQueryDto, resolvePage, toPage } from '../../pagination/pagination';
 @Injectable()
 export class BudgetService {
   constructor(
-    @InjectModel(Budget.name) private budgetModel: Model<BudgetDocument>,
-    @InjectModel(Expense.name) private expenseModel: Model<ExpenseDocument>,
-    @InjectModel(Family.name) private familyModel: Model<FamilyDocument>,
-    @InjectModel(FamilyMembership.name)
-    private membershipModel: Model<FamilyMembershipDocument>,
+    private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
   ) {}
 
   async getBudgets(familyId: string) {
-    const budgets = await this.budgetModel
-      .find({ familyId })
-      .sort({ createdAt: -1 })
-      .limit(200)
-      .exec();
+    const budgets = await this.prisma.budget.findMany({
+      where: { familyId },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+
     return { data: budgets };
   }
 
   async createBudget(familyId: string, dto: CreateBudgetDto) {
-    const budget = await this.budgetModel.create({
-      familyId,
-      name: dto.name,
-      amount: dto.amount,
-      currency: dto.currency ?? 'ILS',
-      period: dto.period ?? 'MONTHLY',
+    const budget = await this.prisma.budget.create({
+      data: {
+        familyId,
+        name: dto.name,
+        amount: dto.amount,
+        currency: dto.currency ?? 'ILS',
+        period: dto.period ?? 'MONTHLY',
+      },
     });
 
-    this.realtime.emitBudgetCreated(familyId, budget.toJSON());
+    this.realtime.emitBudgetCreated(familyId, budget);
 
     return { data: budget };
   }
 
   async updateBudget(familyId: string, budgetId: string, dto: UpdateBudgetDto) {
-    if (!isValidObjectId(budgetId)) {
-      throw new NotFoundException('תקציב לא נמצא');
-    }
-
-    const update: Record<string, unknown> = {};
+    const update: Prisma.BudgetUncheckedUpdateInput = {};
     if (dto.name !== undefined) update.name = dto.name;
     if (dto.amount !== undefined) update.amount = dto.amount;
     if (dto.currency !== undefined) update.currency = dto.currency;
     if (dto.period !== undefined) update.period = dto.period;
 
-    const budget = await this.budgetModel
-      .findOneAndUpdate({ _id: budgetId, familyId }, { $set: update }, { new: true })
-      .exec();
+    const { count } = await this.prisma.budget.updateMany({
+      where: { id: budgetId, familyId },
+      data: update,
+    });
 
-    if (!budget) {
+    if (count === 0) {
       throw new NotFoundException('תקציב לא נמצא');
     }
 
-    this.realtime.emitBudgetUpdated(familyId, budget.toJSON());
+    const budget = await this.prisma.budget.findUniqueOrThrow({ where: { id: budgetId } });
+    this.realtime.emitBudgetUpdated(familyId, budget);
 
     return { data: budget };
   }
 
   async deleteBudget(familyId: string, budgetId: string) {
-    if (!isValidObjectId(budgetId)) {
-      throw new NotFoundException('תקציב לא נמצא');
-    }
-
-    const result = await this.budgetModel.deleteOne({ _id: budgetId, familyId }).exec();
-    if (result.deletedCount === 0) {
+    const { count } = await this.prisma.budget.deleteMany({ where: { id: budgetId, familyId } });
+    if (count === 0) {
       throw new NotFoundException('תקציב לא נמצא');
     }
     return { success: true };
@@ -105,14 +91,12 @@ export class BudgetService {
   /** The current cycle's expenses and the family header, for the Excel export. */
   async getExpensesForExport(familyId: string) {
     const cycle = await this.cycleFor(familyId);
-    const family = isValidObjectId(familyId)
-      ? await this.familyModel.findById(familyId).lean().exec()
-      : null;
+    const family = await this.prisma.family.findUnique({ where: { id: familyId } });
 
-    const expenses = await this.expenseModel
-      .find({ familyId, occurredAt: { $gte: cycle.start, $lt: cycle.end } })
-      .sort({ occurredAt: 1 })
-      .exec();
+    const expenses = await this.prisma.expense.findMany({
+      where: { familyId, occurredAt: { gte: cycle.start, lt: cycle.end } },
+      orderBy: { occurredAt: 'asc' },
+    });
 
     return {
       familyName: family?.name ?? 'המשפחה',
@@ -120,11 +104,11 @@ export class BudgetService {
       timeZone: family?.timezone ?? 'Asia/Jerusalem',
       cycle: this.serializeCycle(cycle),
       expenses: expenses.map((expense) => ({
-        id: expense._id.toString(),
+        id: expense.id,
         amount: expense.amount,
         currency: expense.currency,
         category: expense.category,
-        description: expense.description,
+        description: expense.description ?? undefined,
         occurredAt: expense.occurredAt,
       })),
     };
@@ -133,11 +117,12 @@ export class BudgetService {
   /** Moves the cycle start to a new day of the month and clears a manual reset. */
   async updateCycle(familyId: string, userId: string, startDay: number) {
     await this.assertOwner(familyId, userId);
+    await this.requireFamily(familyId);
 
-    const family = await this.requireFamily(familyId);
-    family.budgetStartDay = startDay;
-    family.budgetCycleResetAt = null;
-    await family.save();
+    await this.prisma.family.update({
+      where: { id: familyId },
+      data: { budgetStartDay: startDay, budgetCycleResetAt: null },
+    });
 
     return { data: await this.summaryFor(familyId) };
   }
@@ -145,10 +130,12 @@ export class BudgetService {
   /** Starts counting the running cycle again from now; expenses are kept. */
   async resetCycle(familyId: string, userId: string) {
     await this.assertOwner(familyId, userId);
+    await this.requireFamily(familyId);
 
-    const family = await this.requireFamily(familyId);
-    family.budgetCycleResetAt = new Date();
-    await family.save();
+    await this.prisma.family.update({
+      where: { id: familyId },
+      data: { budgetCycleResetAt: new Date() },
+    });
 
     return { data: await this.summaryFor(familyId) };
   }
@@ -156,10 +143,12 @@ export class BudgetService {
   /** Undoes a manual reset, returning to the configured start day. */
   async clearCycleReset(familyId: string, userId: string) {
     await this.assertOwner(familyId, userId);
+    await this.requireFamily(familyId);
 
-    const family = await this.requireFamily(familyId);
-    family.budgetCycleResetAt = null;
-    await family.save();
+    await this.prisma.family.update({
+      where: { id: familyId },
+      data: { budgetCycleResetAt: null },
+    });
 
     return { data: await this.summaryFor(familyId) };
   }
@@ -168,21 +157,14 @@ export class BudgetService {
     const cycle = await this.cycleFor(familyId);
 
     const [budgets, totals] = await Promise.all([
-      this.budgetModel.find({ familyId }).select('amount period').exec(),
-      this.expenseModel
-        .aggregate<{ _id: null; total: number }>([
-          {
-            $match: {
-              familyId: new Types.ObjectId(familyId),
-              occurredAt: { $gte: cycle.start, $lt: cycle.end },
-            },
-          },
-          { $group: { _id: null, total: { $sum: '$amount' } } },
-        ])
-        .exec(),
+      this.prisma.budget.findMany({ where: { familyId }, select: { amount: true, period: true } }),
+      this.prisma.expense.aggregate({
+        where: { familyId, occurredAt: { gte: cycle.start, lt: cycle.end } },
+        _sum: { amount: true },
+      }),
     ]);
 
-    const monthlyExpenses = totals[0]?.total ?? 0;
+    const monthlyExpenses = totals._sum.amount ?? 0;
     const budgetTotal = budgets
       .filter((budget) => budget.period === 'MONTHLY')
       .reduce((total, budget) => total + budget.amount, 0);
@@ -196,9 +178,10 @@ export class BudgetService {
   }
 
   private async cycleFor(familyId: string): Promise<BudgetCycle> {
-    const family = isValidObjectId(familyId)
-      ? await this.familyModel.findById(familyId).lean().exec()
-      : null;
+    const family = await this.prisma.family.findUnique({
+      where: { id: familyId },
+      select: { budgetStartDay: true, timezone: true, budgetCycleResetAt: true },
+    });
 
     return resolveBudgetCycle({
       now: new Date(),
@@ -218,12 +201,8 @@ export class BudgetService {
     };
   }
 
-  private async requireFamily(familyId: string): Promise<FamilyDocument> {
-    if (!isValidObjectId(familyId)) {
-      throw new NotFoundException('משפחה לא נמצאה');
-    }
-
-    const family = await this.familyModel.findById(familyId).exec();
+  private async requireFamily(familyId: string): Promise<Family> {
+    const family = await this.prisma.family.findUnique({ where: { id: familyId } });
     if (!family) {
       throw new NotFoundException('משפחה לא נמצאה');
     }
@@ -232,9 +211,10 @@ export class BudgetService {
   }
 
   private async assertOwner(familyId: string, userId: string): Promise<void> {
-    const membership = isValidObjectId(familyId)
-      ? await this.membershipModel.findOne({ familyId, userId }).exec()
-      : null;
+    const membership = await this.prisma.familyMembership.findFirst({
+      where: { familyId, userId },
+      select: { role: true },
+    });
 
     if (!membership || membership.role !== 'OWNER') {
       throw new ForbiddenException('רק בעל/ת המשפחה יכולים לשנות את מחזור התקציב');
@@ -243,63 +223,64 @@ export class BudgetService {
 
   async getExpenses(familyId: string, query: PageQueryDto = {}) {
     const { limit, offset } = resolvePage(query);
-    const expenses = await this.expenseModel
-      .find({ familyId })
-      .sort({ occurredAt: -1 })
-      .skip(offset)
-      .limit(limit + 1)
-      .exec();
+
+    const expenses = await this.prisma.expense.findMany({
+      where: { familyId },
+      orderBy: { occurredAt: 'desc' },
+      skip: offset,
+      take: limit + 1,
+    });
+
     return toPage(expenses, limit);
   }
 
   async createExpense(familyId: string, userId: string, dto: CreateExpenseDto) {
-    const expense = await this.expenseModel.create({
-      familyId,
-      amount: dto.amount,
-      currency: dto.currency ?? 'ILS',
-      category: dto.category,
-      description: dto.description,
-      occurredAt: new Date(dto.occurredAt),
-      createdByUserId: userId,
+    const expense = await this.prisma.expense.create({
+      data: {
+        familyId,
+        amount: dto.amount,
+        currency: dto.currency ?? 'ILS',
+        category: dto.category,
+        description: dto.description ?? null,
+        occurredAt: new Date(dto.occurredAt),
+        createdByUserId: userId,
+      },
     });
 
-    this.realtime.emitExpenseCreated(familyId, expense.toJSON());
+    this.realtime.emitExpenseCreated(familyId, expense);
 
     return { data: expense };
   }
 
   async updateExpense(familyId: string, expenseId: string, dto: UpdateExpenseDto) {
-    if (!isValidObjectId(expenseId)) {
-      throw new NotFoundException('הוצאה לא נמצאה');
-    }
-
-    const update: Record<string, unknown> = {};
+    const update: Prisma.ExpenseUncheckedUpdateInput = {};
     if (dto.amount !== undefined) update.amount = dto.amount;
     if (dto.currency !== undefined) update.currency = dto.currency;
     if (dto.category !== undefined) update.category = dto.category;
     if (dto.description !== undefined) update.description = dto.description;
     if (dto.occurredAt !== undefined) update.occurredAt = new Date(dto.occurredAt);
 
-    const expense = await this.expenseModel
-      .findOneAndUpdate({ _id: expenseId, familyId }, { $set: update }, { new: true })
-      .exec();
+    const { count } = await this.prisma.expense.updateMany({
+      where: { id: expenseId, familyId },
+      data: update,
+    });
 
-    if (!expense) {
+    if (count === 0) {
       throw new NotFoundException('הוצאה לא נמצאה');
     }
 
-    this.realtime.emitExpenseUpdated(familyId, expense.toJSON());
+    const expense = await this.prisma.expense.findUniqueOrThrow({ where: { id: expenseId } });
+    this.realtime.emitExpenseUpdated(familyId, expense);
 
     return { data: expense };
   }
 
   async deleteExpense(familyId: string, expenseId: string) {
-    if (!isValidObjectId(expenseId)) {
-      throw new NotFoundException('הוצאה לא נמצאה');
-    }
+    const { count } = await this.prisma.expense.deleteMany({
+      where: { id: expenseId, familyId },
+    });
 
-    const result = await this.expenseModel.deleteOne({ _id: expenseId, familyId }).exec();
-    if (result.deletedCount === 0) {
+    if (count === 0) {
       throw new NotFoundException('הוצאה לא נמצאה');
     }
 

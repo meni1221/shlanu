@@ -1,14 +1,13 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
-import { CalendarEvent, CalendarEventDocument } from '../../database/models/calendar-event.model';
+import type { Prisma } from '@prisma/client';
+import { PrismaService } from '../../database/prisma.service';
 import { CreateEventDto, UpdateEventDto } from './dto/index';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 @Injectable()
 export class CalendarService {
   constructor(
-    @InjectModel(CalendarEvent.name) private eventModel: Model<CalendarEventDocument>,
+    private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
   ) {}
 
@@ -19,14 +18,12 @@ export class CalendarService {
   }
 
   async getEvents(familyId: string, start: Date, end: Date) {
-    const events = await this.eventModel
-      .find({
-        familyId,
-        startsAt: { $gte: start, $lte: end },
-      })
-      .sort({ startsAt: 1 })
-      .limit(500)
-      .exec();
+    const events = await this.prisma.calendarEvent.findMany({
+      where: { familyId, startsAt: { gte: start, lte: end } },
+      orderBy: { startsAt: 'asc' },
+      take: 500,
+    });
+
     return { data: events };
   }
 
@@ -35,24 +32,27 @@ export class CalendarService {
     const endsAt = new Date(data.endsAt);
     this.assertValidRange(startsAt, endsAt);
 
-    const event = await this.eventModel.create({
-      familyId,
-      title: data.title,
-      description: data.description,
-      startsAt,
-      endsAt,
-      isAllDay: data.isAllDay ?? false,
-      timezone: data.timezone ?? 'Asia/Jerusalem',
-      location: data.location,
-      category: data.category,
-      createdByUserId: userId,
+    const event = await this.prisma.calendarEvent.create({
+      data: {
+        familyId,
+        title: data.title,
+        description: data.description ?? null,
+        startsAt,
+        endsAt,
+        isAllDay: data.isAllDay ?? false,
+        timezone: data.timezone ?? 'Asia/Jerusalem',
+        location: data.location ?? null,
+        category: data.category ?? null,
+        createdByUserId: userId,
+      },
     });
-    this.realtime.emitEventCreated(familyId, event.toJSON());
+
+    this.realtime.emitEventCreated(familyId, event);
     return { data: event };
   }
 
   async updateEvent(familyId: string, eventId: string, data: UpdateEventDto) {
-    const update: Record<string, unknown> = { ...data };
+    const update: Prisma.CalendarEventUncheckedUpdateInput = { ...data };
 
     if (data.startsAt !== undefined) {
       update.startsAt = new Date(data.startsAt);
@@ -62,7 +62,9 @@ export class CalendarService {
     }
 
     if (data.startsAt !== undefined || data.endsAt !== undefined) {
-      const existing = await this.eventModel.findOne({ _id: eventId, familyId }).exec();
+      const existing = await this.prisma.calendarEvent.findFirst({
+        where: { id: eventId, familyId },
+      });
       if (!existing) {
         throw new NotFoundException('אירוע לא נמצא');
       }
@@ -71,24 +73,29 @@ export class CalendarService {
       this.assertValidRange(effectiveStart, effectiveEnd);
     }
 
-    const event = await this.eventModel.findOneAndUpdate(
-      { _id: eventId, familyId },
-      update,
-      { new: true },
-    ).exec();
+    const { count } = await this.prisma.calendarEvent.updateMany({
+      where: { id: eventId, familyId },
+      data: update,
+    });
 
-    if (!event) {
+    if (count === 0) {
       throw new NotFoundException('אירוע לא נמצא');
     }
-    this.realtime.emitEventUpdated(familyId, event.toJSON());
+
+    const event = await this.prisma.calendarEvent.findUniqueOrThrow({ where: { id: eventId } });
+    this.realtime.emitEventUpdated(familyId, event);
     return { data: event };
   }
 
   async deleteEvent(familyId: string, eventId: string) {
-    const result = await this.eventModel.deleteOne({ _id: eventId, familyId }).exec();
-    if (result.deletedCount === 0) {
+    const { count } = await this.prisma.calendarEvent.deleteMany({
+      where: { id: eventId, familyId },
+    });
+
+    if (count === 0) {
       throw new NotFoundException('אירוע לא נמצא');
     }
+
     this.realtime.emitEventDeleted(familyId, eventId);
     return { success: true };
   }

@@ -150,7 +150,7 @@ export const buildAccountWorkbook = async (exported: AccountExport): Promise<Buf
   });
 
   const babyNames = new Map(
-    data.babyProfiles.map((profile) => [String(profile._id), profile.displayName])
+    data.babyProfiles.map((profile) => [profile.id, profile.displayName])
   );
 
   addSheet(workbook, 'שגרת התינוק', {

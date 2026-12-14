@@ -1,7 +1,7 @@
 # Shlanu — Architecture
 
 ## Overview
-Shlanu is a modular monolith SaaS application built with a React frontend and NestJS backend, using MongoDB (through Mongoose) as the primary data store.
+Shlanu is a modular monolith SaaS application built with a React frontend and NestJS backend, using PostgreSQL (through Prisma) as the primary data store.
 
 ## Technology Stack
 
@@ -19,12 +19,12 @@ Shlanu is a modular monolith SaaS application built with a React frontend and Ne
 ### Backend
 - Node.js 20+ with NestJS
 - TypeScript (strict mode)
-- Mongoose ODM
+- Prisma ORM
 - Swagger/OpenAPI (documentation)
 - class-validator (validation)
 
 ### Database
-- MongoDB 6+
+- PostgreSQL 15+ (Supabase in production, embedded Postgres locally)
 
 ### Testing
 - Vitest + React Testing Library (frontend)
@@ -85,7 +85,7 @@ The application uses a modular monolith pattern:
 ## Security Architecture
 - Family-scoped authorization on every operation
 - Input validation on all boundaries
-- Injection prevention through Mongoose's typed schemas
+- Injection prevention through Prisma's parameterized queries
 - XSS prevention through React escaping
 - CSRF protection on state-changing requests
 - Security headers (CSP, HSTS, X-Frame-Options)
@@ -95,7 +95,7 @@ The application uses a modular monolith pattern:
 ## Deployment Architecture
 - Docker Compose for local development
 - Separate dev/prod configurations
-- Managed MongoDB in production
+- Managed PostgreSQL (Supabase) in production
 - Health check endpoints
 - Structured logging
 - Environment-based secrets management

@@ -1,6 +1,5 @@
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
 import { spawn, type ChildProcess } from 'child_process';
-import mongoose from 'mongoose';
 import ExcelJS from 'exceljs';
 import { io, type Socket } from 'socket.io-client';
 import { StatusCodes } from 'http-status-codes';
@@ -16,18 +15,19 @@ import { StatusCodes } from 'http-status-codes';
  * emit, so importing the application in-process is not an option; the build is
  * what makes this suite possible.
  *
- * Requires MongoDB on localhost:27017 (`npm run test:e2e -w apps/api`).
+ * Requires PostgreSQL (`npm run db:start -w apps/api` starts a local one, and
+ * `pretest:e2e` points it at a throwaway database).
  */
 
 /** Vitest runs with the API package as its working directory. */
 const apiRoot = process.cwd();
 
 const TEST_PORT = 3997;
-const TEST_DB = `Shlanu_e2e_${process.pid}`;
-// `TEST_DB_URL` lets a developer point the suite at a MongoDB that only
-// listens on IPv4, where `localhost` would resolve to `::1` and be refused.
+// `TEST_DB_URL` lets a developer point the suite at another Postgres; the
+// schema of whatever database it names is dropped and recreated first.
 const TEST_DB_URL =
-  process.env.TEST_DB_URL ?? `mongodb://localhost:27017/${TEST_DB}`;
+  process.env.TEST_DB_URL ??
+  'postgresql://postgres:postgres@127.0.0.1:5432/Shlanu_e2e?schema=public';
 
 let server: ChildProcess | undefined;
 let serverLog = '';
@@ -167,11 +167,7 @@ const connectSocket = (options: { cookie?: string; token?: string }): Promise<So
 
 describe('Shlanu end-to-end journey', () => {
   beforeAll(async () => {
-    // Start from an empty database so repeated runs stay independent.
-    const connection = await mongoose.createConnection(TEST_DB_URL).asPromise();
-    await connection.dropDatabase();
-    await connection.close();
-
+    // `pretest:e2e` has already reset the schema this runs against.
     server = spawn(process.execPath, ['dist-e2e/main.js'], {
       cwd: apiRoot,
       env: {
@@ -179,7 +175,6 @@ describe('Shlanu end-to-end journey', () => {
         NODE_ENV: 'development',
         PORT: String(TEST_PORT),
         DATABASE_URL: TEST_DB_URL,
-        DATABASE_NAME: TEST_DB,
         // The journey is what this suite tests; the auth limiter would only make
         // it fail on the browser-like request count instead of on a bug.
         AUTH_RATE_LIMIT_MAX_REQUESTS: '1000',

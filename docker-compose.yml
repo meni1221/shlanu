@@ -1,19 +1,25 @@
 version: '3.8'
 
+# Optional: `npm run db:start -w apps/api` already runs a PostgreSQL cluster
+# from apps/api/.pgdata without Docker, which is what local development uses by
+# default. This file is the container alternative; run one or the other, they
+# both listen on 5432.
 services:
-  mongodb:
-    image: mongo:7-jammy
+  postgres:
+    image: postgres:16-alpine
     environment:
-      MONGO_INITDB_DATABASE: Shlanu
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: Shlanu
     ports:
-      - '27017:27017'
+      - '5432:5432'
     volumes:
-      - mongodb_data:/data/db
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD', 'mongosh', '--eval', 'db.runCommand({ping:1})']
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d Shlanu']
       interval: 5s
       timeout: 5s
       retries: 5
 
 volumes:
-  mongodb_data:
+  postgres_data:

@@ -5,31 +5,29 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
-import { Model } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
-import { User, UserDocument } from '../../database/models/user.model';
+import type { Prisma, User } from '@prisma/client';
+import { PrismaService } from '../../database/prisma.service';
+import { withNotificationDefaults } from '../../database/notification-prefs';
 import { UpdateProfileDto, UpdatePreferencesDto, ChangePasswordDto } from './dto';
 
 @Injectable()
 export class SettingsService {
-  constructor(
-    @InjectModel(User.name) private userModel: Model<UserDocument>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  private toPublicProfile(user: UserDocument) {
+  private toPublicProfile(user: User) {
     return {
-      id: user._id.toString(),
+      id: user.id,
       email: user.email,
       displayName: user.displayName,
       preferredLocale: user.preferredLocale,
       timezone: user.timezone,
-      notificationPreferences: user.notificationPreferences,
+      notificationPreferences: withNotificationDefaults(user.notificationPreferences),
       createdAt: user.createdAt,
     };
   }
 
   async getProfile(userId: string) {
-    const user = await this.userModel.findById(userId).exec();
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('משתמש לא נמצא');
     }
@@ -37,46 +35,51 @@ export class SettingsService {
   }
 
   async updateProfile(userId: string, dto: UpdateProfileDto) {
-    const update: Record<string, unknown> = {};
+    const update: Prisma.UserUpdateInput = {};
     if (dto.displayName !== undefined) update.displayName = dto.displayName;
     if (dto.preferredLocale !== undefined) update.preferredLocale = dto.preferredLocale;
     if (dto.timezone !== undefined) update.timezone = dto.timezone;
 
-    const user = await this.userModel
-      .findByIdAndUpdate(userId, { $set: update }, { new: true })
-      .exec();
-
-    if (!user) {
+    const { count } = await this.prisma.user.updateMany({ where: { id: userId }, data: update });
+    if (count === 0) {
       throw new NotFoundException('משתמש לא נמצא');
     }
+
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     return { data: this.toPublicProfile(user) };
   }
 
   async updatePreferences(userId: string, dto: UpdatePreferencesDto) {
-    const update: Record<string, unknown> = {};
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException('משתמש לא נמצא');
+    }
+
+    const update: Prisma.UserUpdateInput = {};
     if (dto.preferredLocale !== undefined) update.preferredLocale = dto.preferredLocale;
     if (dto.timezone !== undefined) update.timezone = dto.timezone;
 
     if (dto.notificationPreferences) {
+      // One switch at a time is what the settings page sends; the rest of the
+      // object has to survive, so the stored values are merged rather than
+      // replaced. Defaults fill in anything a row never had.
+      const merged = { ...withNotificationDefaults(user.notificationPreferences) };
+
       for (const [key, value] of Object.entries(dto.notificationPreferences)) {
-        if (value !== undefined) {
-          update[`notificationPreferences.${key}`] = value;
+        if (typeof value === 'boolean' && key in merged) {
+          merged[key as keyof typeof merged] = value;
         }
       }
+
+      update.notificationPreferences = merged as Prisma.InputJsonValue;
     }
 
-    const user = await this.userModel
-      .findByIdAndUpdate(userId, { $set: update }, { new: true })
-      .exec();
-
-    if (!user) {
-      throw new NotFoundException('משתמש לא נמצא');
-    }
-    return { data: this.toPublicProfile(user) };
+    const updated = await this.prisma.user.update({ where: { id: userId }, data: update });
+    return { data: this.toPublicProfile(updated) };
   }
 
   async changePassword(userId: string, dto: ChangePasswordDto) {
-    const user = await this.userModel.findById(userId).exec();
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('משתמש לא נמצא');
     }
@@ -92,8 +95,8 @@ export class SettingsService {
       throw new BadRequestException('הסיסמה החדשה חייבת להיות שונה מהסיסמה הנוכחית');
     }
 
-    user.passwordHash = await bcrypt.hash(dto.newPassword, 12);
-    await user.save();
+    const passwordHash = await bcrypt.hash(dto.newPassword, 12);
+    await this.prisma.user.update({ where: { id: userId }, data: { passwordHash } });
 
     return { success: true };
   }

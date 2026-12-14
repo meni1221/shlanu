@@ -6,49 +6,30 @@
 
 ## שתי אפשרויות פריסה
 
-| רכיב | Cloudflare (מומלץ) | Docker Compose |
+| רכיב | Cloudflare + Render (מומלץ) | Docker Compose |
 | --- | --- | --- |
 | אתר הווב (React) | Cloudflare Workers + Assets | nginx בקונטיינר |
 | ה-API (NestJS) | שירות Node חיצוני (Render / Railway / Fly / VPS) | קונטיינר `api` |
-| מסד נתונים | MongoDB Atlas או שירות MongoDB מנוהל | MongoDB בקונטיינר או Atlas |
+| מסד נתונים | PostgreSQL מנוהל (Supabase) | PostgreSQL בקונטיינר או Supabase |
 
-ה-API הוא תהליך Node ארוך־טווח עם Mongoose ו-Socket.IO, ולכן **אינו יכול לרוץ על
+ה-API הוא תהליך Node ארוך־טווח עם Prisma ו-Socket.IO, ולכן **אינו יכול לרוץ על
 Cloudflare Workers**. הפריסה המומלצת משאירה את הווב על Cloudflare, ואת ה-API על
 שירות Node. ה-Worker משמש כפרוקסי ל-`/api/*` ול-`/socket.io/*`, כך שהדפדפן ממשיך
 לעבוד מול מקור אחד (origin אחד): קוקיית ה-`session` נשארת first-party ובדיקת ה-CSRF
 ממשיכה להתאים.
 
-### פריסה ל-Cloudflare
-
-1. צרו API Token בחשבון Cloudflare בהרשאות `Workers Scripts: Edit` ו-`Account Settings: Read`.
-2. הוסיפו ב-GitHub את הסודות:
-   - `CLOUDFLARE_API_TOKEN`
-   - `CLOUDFLARE_ACCOUNT_ID`
-   - `API_DEPLOY_HOOK` (אופציונלי) — כתובת ה-deploy hook של שירות ה-API.
-3. קבעו את כתובת ה-API ב-Worker (משתנה מוצפן, לא בקוד):
-   ```bash
-   cd apps/web
-   npx wrangler secret put API_ORIGIN
-   # לדוגמה: https://api.shlanu.app
-   ```
-4. דחפו ל-`master`. ה-workflow `.github/workflows/deploy.yml` בונה את הווב ומפרסם
-   אותו עם `wrangler deploy`, ואז קורא ל-`API_DEPLOY_HOOK` אם הוגדר.
-
-בצד ה-API הגדירו `FRONTEND_URL` לכתובת ה-Worker (למשל `https://shlanu.workers.dev`
-או הדומיין שלכם). בלעדיו בדיקת ה-CSRF תדחה בקשות שמשנות מצב.
-
 ### CI
 
 `.github/workflows/ci.yml` רץ על כל push ו-PR ל-`master`: lint, בדיקת טיפוסים,
-טסטים, build וטסטי e2e מול MongoDB בקונטיינר. אין צורך בסודות כדי שהוא יעבור.
-
+טסטים, build וטסטי e2e מול PostgreSQL בקונטיינר. אין צורך בסודות כדי שהוא יעבור.
 
 ## דרישות מקדימות
 
-- Docker ו-Docker Compose מותקנים
-- דומיין מוגדר עם רשומות DNS
-- אישור SSL/TLS (מומלץ Let's Encrypt)
-- מסד נתונים MongoDB (MongoDB Atlas, או שרת MongoDB משלך)
+- Node.js 20+
+- חשבון Supabase (חינמי)
+- חשבון Render (חינמי) — או שירות Node אחר
+- חשבון Cloudflare עם Workers
+- דומיין (אופציונלי אך מומלץ)
 
 ## שלב 1: הכנת סביבה
 
@@ -69,14 +50,15 @@ PORT=3001
 FRONTEND_URL=https://app.shlanu.app
 API_URL=https://api.shlanu.app
 
-DATABASE_URL="mongodb://USER:PASSWORD@HOST:27017/Shlanu?authSource=admin"
-DATABASE_NAME=Shlanu
+# Supabase: השתמשו ב-Session pooler (פורט 5432), לא ב-Transaction pooler.
+DATABASE_URL="postgresql://postgres.PROJECT_REF:PASSWORD@REGION.pooler.supabase.com:5432/postgres"
 
 RATE_LIMIT_WINDOW_MS=900000
 RATE_LIMIT_MAX_REQUESTS=300
 AUTH_RATE_LIMIT_MAX_REQUESTS=20
 
 LOG_LEVEL=warn
+LOG_FORMAT=json
 
 # שליחת דואר (קישורי איפוס סיסמה והזמנות למשפחה). מומלץ Resend: מפתח API אחד
 # מעל HTTPS, בלי לפתוח פורטי SMTP. הכתובת ב-MAIL_FROM חייבת להיות מאומתת בחשבון.
@@ -98,56 +80,119 @@ MAIL_FROM="שלנו <no-reply@shlanu.app>"
 בפרודקשן הוא **לא** נרשם — לוג אינו ערוץ פרטי, ומי שקורא אותו היה יכול להשתלט
 על החשבון.
 
-## שלב 2: אתחול מסד הנתונים
+## שלב 2: מסד נתונים ב-Supabase
 
-לפרויקט אין מיגרציות. הסכמות מוגדרות ב-Mongoose, והאוספים והאינדקסים נוצרים
-אוטומטית כשהאפליקציה עולה מול מסד נתונים ריק — כלומר אין צעד נפרד שצריך להריץ
-לפני העלייה.
+1. היכנסו ל-[supabase.com](https://supabase.com) וצרו פרויקט חדש. בחרו אזור
+   קרוב לשרת ה-API (למשל `Frankfurt`), כי כל שאילתה חוצה יבשות.
+2. שמרו את סיסמת מסד הנתונים שמוצגת ביצירת הפרויקט. אם אבדה — אפשר לאפס אותה
+   תחת **Project Settings → Database → Reset database password**.
+3. העתיקו את מחרוזת החיבור: **Project Settings → Database → Connection string →
+   Session pooler**. היא נראית כך:
 
-אם רוצים נתוני דמו בסביבה שאינה פרודקשן:
+   ```
+   postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
+   ```
 
-```bash
-npm run db:seed
-```
+   זו הכתובת ל-`DATABASE_URL`. ה-API רץ כשירות ארוך־טווח, ולכן ה-session pooler
+   מתאים לו יותר מה-transaction pooler, והוא גם מאפשר את שלב המיגרציה.
 
-בפרודקשן אמיתי דלגו על הפקודה הזו — היא יוצרת חשבונות דמו עם סיסמה ידועה מראש.
+4. אם הסיסמה מכילה תווים מיוחדים (`@`, `#`, `:` וכו'), קודדו אותה ב-URL
+   (`@` → `%40`). אי אפשר להעתיק מחרוזת לא מקודדת ולצפות שהיא תתפרש נכון.
 
-### חיבור ל-MongoDB Atlas
+### מיגרציות
 
-כתובת `mongodb+srv` מחייבת פתרון רשומות SRV. ה-API פותר אותן דרך ה-resolver של
-Node עצמו (c-ares), ולא דרך מנגנון ה-DNS של מערכת ההפעלה — ולכן ייתכן מצב שבו
-`dig` או `Resolve-DnsName` מחזירים תשובה תקינה, אבל ה-API נכשל בלוג עם
-`querySrv ECONNREFUSED`. זה קורה כשהמארח מצביע על resolver מקומי שלא מאזין
-(קונטיינר, VPN, או תצורת Windows מסוימת), ולא כשפרטי הגישה או Atlas שגויים.
+הסכמה מוגדרת ב-`apps/api/prisma/schema.prisma`, והמיגרציה הראשונה נמצאת ב-
+`apps/api/prisma/migrations`. הקונטיינר מריץ `prisma migrate deploy` **לפני**
+שהוא מתחיל להאזין, כך שמסד נתונים ריק אצל Supabase מקבל את כל הטבלאות בעלייה
+הראשונה, ואין צעד ידני חובה.
 
-אם זה קורה, אפשר להצביע את ה-API על שרתי DNS מפורשים. ההגדרה חלה על תהליך ה-API
-בלבד, ואינה משנה את המארח:
-
-```env
-DNS_SERVERS=1.1.1.1,8.8.8.8
-```
-
-אין צורך להגדיר אותה כהחיבור עובד — כשהמשתנה חסר, Node משתמש ב-resolver של
-המארח בדיוק כפי שהיה. לחלופין, אפשר להעתיק מ-Atlas את ה-URI הרגיל (בלי `+srv`),
-שכולל את שלושת השרתים ואת `replicaSet` ו-`authSource` ב-query; אז אין צורך
-בפתרון SRV כלל.
-
-בכל מקרה, ב-Atlas יש לוודא תחת **Network Access** שכתובת ה-IP היוצאת של השרת
-(או טווח הכתובות של ספק הענן) מורשית. אחרת החיבור נכשל ב-timeout גם כשה-DNS
-תקין.
-
-## שלב 3: בנייה והרצה עם Docker Compose
+אם בוחרים להריץ את המיגרציה ידנית (למשל מול מסד מקומי):
 
 ```bash
-# בנה והרץ את כל השירותים
+DATABASE_URL="postgresql://..." npm run db:migrate -w apps/api
+```
+
+אל תריצו `prisma db push` על מסד פרודקשן — הוא משנה את הסכמה בלי לרשום מיגרציה,
+ואז `migrate deploy` ייכשל על טבלאות קיימות (שגיאה `P3005`). אם זה כבר קרה,
+בצעו baseline:
+
+```bash
+DATABASE_URL="postgresql://..." npx prisma migrate resolve --applied 20261214120000_init \
+  --schema apps/api/prisma/schema.prisma
+```
+
+### נתוני דמו
+
+```bash
+DATABASE_URL="postgresql://..." npm run db:seed
+```
+
+בפרודקשן אמיתי דלגו על הפקודה — היא יוצרת חשבונות דמו עם סיסמה ידועה מראש,
+ומוחקת את כל הנתונים הקיימים לפני שהיא כותבת.
+
+### מגבלות התוכנית החינמית
+
+- פרויקט שלא מקבל תנועה במשך שבוע מושהה (paused). אחרי השהיה צריך להפעיל אותו
+  ידנית מדשבורד Supabase, והנתונים נשמרים.
+- אין גיבויים אוטומטיים בתוכנית החינמית; ראו "גיבוי מסד נתונים" בהמשך.
+
+## שלב 3: פריסת ה-API ב-Render
+
+הריפו כולל `render.yaml` (Blueprint), שמגדיר שירות Docker אחד מתוך
+`apps/api/Dockerfile` עם בדיקת בריאות על `/health`.
+
+1. ב-Render: **New → Blueprint**, חברו את הריפו ובחרו את הענף `master`.
+2. Render קורא את `render.yaml` ומבקש את הערכים המסומנים `sync: false`:
+   - `DATABASE_URL` — מחרוזת ה-Session pooler מ-Supabase.
+   - `FRONTEND_URL` — כתובת האתר כפי שהדפדפן מגיע אליה (למשל
+     `https://shlanu.workers.dev` או הדומיין שלכם).
+   - `API_URL` — הכתובת הציבורית של ה-API (למשל `https://shlanu-api.onrender.com`).
+     היא משמשת לבניית קישורי ההזמנה והאיפוס.
+   - `RESEND_API_KEY` — או השאירו ריק והשלימו `SMTP_*` ידנית.
+3. אשרו את ה-Blueprint. הבנייה מריצה `npm install` (כולל `prisma generate`),
+   `nest build`, ובהרצה — `prisma migrate deploy` ואז `node dist/main`.
+
+הערות:
+
+- בתוכנית החינמית השירות נרדם אחרי כ-15 דקות ללא תנועה, והבקשה הראשונה שאחרי
+  זה ממתינה לקור־סטארט של כ-50 שניות (ועוד כמה שניות למיגרציה). בדיקת
+  `/health` של Render עצמה מעירה אותו.
+- אם המיגרציה נכשלת, השירות לא עולה והלוג מציג את הודעת Prisma. הסיבה הנפוצה
+  היא `DATABASE_URL` בפורט 6543 (transaction pooler) — DDL לא עובר דרכו. עברו
+  לפורט 5432 של ה-session pooler.
+- אין צורך לפתוח חשבון Supabase לחיבורים נכנסים: ה-pooler מקבל חיבורים מכל
+  כתובת IP, להבדיל מחיבור ישיר (`db.<ref>.supabase.co`) שדורש IPv4 add-on או
+  הרשאת רשת.
+
+## שלב 4: פריסת הווב ל-Cloudflare
+
+1. צרו API Token בחשבון Cloudflare בהרשאות `Workers Scripts: Edit` ו-`Account Settings: Read`.
+2. הוסיפו ב-GitHub את הסודות:
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`
+   - `API_DEPLOY_HOOK` (אופציונלי) — כתובת ה-deploy hook של שירות ה-API.
+3. קבעו את כתובת ה-API ב-Worker (משתנה מוצפן, לא בקוד):
+   ```bash
+   cd apps/web
+   npx wrangler secret put API_ORIGIN
+   # לדוגמה: https://api.shlanu.app
+   ```
+4. דחפו ל-`master`. ה-workflow `.github/workflows/deploy.yml` בונה את הווב ומפרסם
+   אותו עם `wrangler deploy`, ואז קורא ל-`API_DEPLOY_HOOK` אם הוגדר.
+
+בצד ה-API הגדירו `FRONTEND_URL` לכתובת ה-Worker. בלעדיו בדיקת ה-CSRF תדחה
+בקשות שמשנות מצב.
+
+## שלב 5 (חלופה): Docker Compose
+
+```bash
 docker-compose -f docker-compose.prod.yml up -d --build
-
-# בדוק סטטוס שירותים
 docker-compose -f docker-compose.prod.yml ps
-
-# בדוק לוגים
 docker-compose -f docker-compose.prod.yml logs -f
 ```
+
+הקובץ מרים PostgreSQL בקונטיינר כברירת מחדל, אבל אפשר להצביע על Supabase דרך
+`DATABASE_URL` ולמחוק את שירות ה-`postgres` מהקובץ.
 
 ### עמודים ציבוריים ו-SEO
 
@@ -155,9 +200,10 @@ docker-compose -f docker-compose.prod.yml logs -f
 
 תמונת השיתוף `apps/web/public/og.png` (1200x630) נכללת בבנייה. אם משנים דומיין, עדכנו את `apps/web/src/seo/content.json`, ואת `apps/web/public/robots.txt` ו-`apps/web/public/sitemap.xml`.
 
-## שלב 4: הגדרת פרוקסי הפוך (Nginx)
+## שלב 6: פרוקסי הפוך (Nginx)
 
-צור קובץ הגדרת Nginx לדומיין שלך:
+רלוונטי לפריסה עצמית ללא Cloudflare. ב-Render וב-Cloudflare ה-TLS והפרוקסי
+מסופקים על ידי הספק.
 
 ```nginx
 server {
@@ -201,26 +247,38 @@ server {
 }
 ```
 
-## שלב 5: גיבוי מסד נתונים
+## שלב 7: גיבוי מסד נתונים
 
-הוסף עבודה מתוזמנת לגיבוי יומי:
+בתוכנית החינמית של Supabase אין גיבויים אוטומטיים, ולכן גיבוי יזום הוא חלק
+מהפריסה. `pg_dump` מגיע עם כל התקנת PostgreSQL, ואפשר להריץ אותו מכל מכונה:
 
 ```bash
 #!/bin/bash
 # backup.sh
-mongodump --uri="$DATABASE_URL" --archive="backup_$(date +%Y%m%d).gz" --gzip
-aws s3 cp backup_$(date +%Y%m%d).gz s3://shlanu-backups/
+pg_dump "$DATABASE_URL" --no-owner --format=custom \
+  --file="shlanu_$(date +%Y%m%d).dump"
 ```
 
-## שלב 6: ניטור והתראות
+שחזור:
+
+```bash
+pg_restore --dbname="$DATABASE_URL" --clean --no-owner shlanu_20261214.dump
+```
+
+בתוכנית בתשלום אפשר להסתמך על הגיבויים היומיים של Supabase (Project Settings →
+Database → Backups). בכל מקרה, גיבוי שלא נבדק אינו גיבוי: שחזרו פעם אחת לסביבה
+נפרדת וודאו שהנתונים שלמים.
+
+## שלב 8: ניטור והתראות
 
 ה-API חושף `GET /health`, שמחזיר את מצב החיבור למסד הנתונים. חברו אליו שירות
 ניטור חיצוני (UptimeRobot, Better Stack, בדיקת uptime של ספק הענן) בבדיקה כל דקה,
-והגדירו התראה כשהבדיקה נכשלת פעמיים ברצף.
+והגדירו התראה כשהבדיקה נכשלת פעמיים ברצף. שימו לב שבדיקות תכופות גם מונעות
+השהיה של פרויקט Supabase ושל שירות Render בתוכניות החינמיות.
 
 אין עדיין אינטגרציית דיווח שגיאות בתוך האפליקציה. עד שתתווסף, שגיאות נרשמות
-ללוג של המכולה (`docker-compose -f docker-compose.prod.yml logs -f api`), ורמת
-הפירוט נקבעת ב-`LOG_LEVEL`.
+ללוג של השירות (`docker-compose -f docker-compose.prod.yml logs -f api` או
+לוגים בדשבורד Render), ורמת הפירוט נקבעת ב-`LOG_LEVEL`.
 
 בפרודקשן הלוג נכתב כ-JSON — שורה אחת לכל אירוע (`LOG_FORMAT=json`), כך שכל
 כלי איסוף לוגים יכול לאנדקס אותו בלי מפענח ייעודי. כל תשובה כוללת כותרת
@@ -229,10 +287,7 @@ aws s3 cp backup_$(date +%Y%m%d).gz s3://shlanu-backups/
 
 ## בדיקת בריאות מערכת
 
-בדוק שהמערכת פועלת:
-
 ```bash
-# בדיקת בריאות API
 curl https://api.shlanu.app/health
 
 # תגובה מצופה:
@@ -243,14 +298,16 @@ curl https://api.shlanu.app/health
 
 | בעיה | פתרון |
 |------|--------|
-| שגיאת חיבור למסד נתונים | בדוק DATABASE_URL ודא שהמסד נגיש |
-| `querySrv ECONNREFUSED` בלוג | ה-resolver של Node במארח אינו תקין: הגדירו `DNS_SERVERS` (למשל `1.1.1.1,8.8.8.8`) או השתמשו ב-URI רגיל ללא `+srv` |
-| timeout בחיבור ל-Atlas | ודאו ב-Atlas תחת Network Access שכתובת ה-IP של השרת מורשית |
-| 429 לכל המשתמשים בבת אחת | ודא שה-Proxy מעביר `X-Forwarded-For` ושהמכולה מריצה גרסה אחרונה של ה-API |
-| שגיאת CORS | עדכן FRONTEND_URL ב-.env |
-| 403 עם `CSRF_ORIGIN_MISMATCH` | FRONTEND_URL ו-API_URL חייבים להיות בדיוק הכתובות שהדפדפן שולח |
+| שגיאת חיבור למסד נתונים | בדוק `DATABASE_URL` (Session pooler, פורט 5432) ואת הסיסמה המקודדת ב-URL |
+| `P1001` — לא ניתן להגיע למסד | הפרויקט ב-Supabase מושהה, או שהכתובת שגויה. הפעילו אותו בדשבורד |
+| `P3005` בעלייה | הטבלאות קיימות בלי היסטוריית מיגרציות (מישהו הריץ `db push`). הריצו `prisma migrate resolve --applied` |
+| המיגרציה נתקעת על `prepared statement` | ה-`DATABASE_URL` מצביע על transaction pooler (6543). עברו ל-session pooler (5432) |
+| `429` לכל המשתמשים בבת אחת | ודא שה-Proxy מעביר `X-Forwarded-For` ושהמכונה מריצה גרסה אחרונה של ה-API |
+| שגיאת CORS | עדכן `FRONTEND_URL` |
+| `403` עם `CSRF_ORIGIN_MISMATCH` | `FRONTEND_URL` ו-`API_URL` חייבים להיות בדיוק הכתובות שהדפדפן שולח |
+| הקישור בהזמנה מצביע על localhost | `API_URL` (או `FRONTEND_URL` לקישור האיפוס) לא עודכן בסביבת הפרודקשן |
+| בקשת איפוס סיסמה לא מגיעה | ודא ש-Resend (או SMTP) מוגדר; בלעדיו השרת רושם שגיאה ולא שולח דואר |
 | משתמש מדווח על תקלה | בקש ממנו את `X-Request-Id` מתגובת השרת (מופיע בכל תשובה), וחפש אותו בלוג |
-| בקשת איפוס סיסמה לא מגיעה | ודא ש-SMTP מוגדר; בלעדיו השרת רושם שגיאה ולא שולח דואר |
 
 ## תמיכה
 

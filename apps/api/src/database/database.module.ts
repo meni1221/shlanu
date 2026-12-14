@@ -1,48 +1,18 @@
-import { Module, Global, Logger } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
-import mongoose from 'mongoose';
-import { applyDnsServers } from '../dns';
-
-const DEFAULT_URI = 'mongodb://localhost:27017/Shlanu';
-const DEFAULT_DB_NAME = 'Shlanu';
+import { Global, Module } from '@nestjs/common';
+import { PrismaService } from './prisma.service';
 
 /**
- * Serializes every document with a stable `id` string instead of `_id`/`__v`,
- * so API responses are consistent for the frontend and shared types.
+ * Database access, as a global provider.
+ *
+ * The connection is opened by Prisma on first use rather than here, so a
+ * missing or unreachable database fails the first query with a readable error
+ * instead of a module that never finishes loading. `main.ts` waits for the
+ * schema to answer before it starts listening, which surfaces the same problem
+ * at boot.
  */
-const configureMongooseSerialization = () => {
-  mongoose.set('toJSON', {
-    versionKey: false,
-    transform: (_doc, ret: Record<string, unknown>) => {
-      if (ret._id) {
-        ret.id = String(ret._id);
-        delete ret._id;
-      }
-      return ret;
-    },
-  });
-};
-
 @Global()
 @Module({
-  imports: [
-    MongooseModule.forRootAsync({
-      useFactory: () => {
-        configureMongooseSerialization();
-
-        // Must run before Mongoose resolves a `mongodb+srv` URI. Unset means
-        // "use the host's resolver list", so healthy deployments are untouched.
-        const dnsServers = applyDnsServers(process.env.DNS_SERVERS);
-        if (dnsServers.length > 0) {
-          new Logger('Database').log(`Resolving through DNS servers: ${dnsServers.join(', ')}`);
-        }
-
-        const uri = process.env.DATABASE_URL ?? DEFAULT_URI;
-        const dbName = process.env.DATABASE_NAME ?? DEFAULT_DB_NAME;
-
-        return { uri, dbName };
-      },
-    }),
-  ],
+  providers: [PrismaService],
+  exports: [PrismaService],
 })
 export class DatabaseModule {}

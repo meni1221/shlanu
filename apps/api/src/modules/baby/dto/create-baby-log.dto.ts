@@ -1,5 +1,6 @@
-import { IsString, IsOptional, IsDateString, IsIn, IsMongoId } from 'class-validator';
+import { IsString, IsOptional, IsDateString, IsIn } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsRecordId } from '../../../validation/record-id';
 
 export class CreateBabyLogDto {
   @ApiProperty({ example: 'FEEDING', enum: ['FEEDING', 'SLEEP', 'DIAPER', 'NOTE'] })
@@ -7,9 +8,9 @@ export class CreateBabyLogDto {
   @IsIn(['FEEDING', 'SLEEP', 'DIAPER', 'NOTE'], { message: 'סוג לוג לא תקין' })
   type: 'FEEDING' | 'SLEEP' | 'DIAPER' | 'NOTE';
 
-  @ApiPropertyOptional({ example: '507f1f77bcf86cd799439011' })
+  @ApiPropertyOptional({ example: 'cm4x9r0tq0000v8m7h2f6b1zq' })
   @IsOptional()
-  @IsMongoId({ message: 'מזהה פרופיל התינוק אינו תקין' })
+  @IsRecordId({ message: 'מזהה פרופיל התינוק אינו תקין' })
   babyProfileId?: string;
 
   @ApiProperty({ example: '2024-12-25T10:00:00Z' })

@@ -2,38 +2,15 @@ import { Controller, Get, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { ApiPlain, ApiSessionAuth, ApiStandardErrors, DashboardDto } from '../../api-docs';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
-import { Model, Types } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
-import { Task, TaskDocument } from '../../database/models/task.model';
-import { CalendarEvent, CalendarEventDocument } from '../../database/models/calendar-event.model';
-import { Notification, NotificationDocument } from '../../database/models/notification.model';
-import { Expense, ExpenseDocument } from '../../database/models/expense.model';
-import { Budget, BudgetDocument } from '../../database/models/budget.model';
-import { BabyLog, BabyLogDocument } from '../../database/models/baby-log.model';
-import { BabyProfile, BabyProfileDocument } from '../../database/models/baby-profile.model';
-import { Family, FamilyDocument } from '../../database/models/family.model';
+import { PrismaService } from '../../database/prisma.service';
 import { resolveBudgetCycle } from '../budget/budget-cycle';
-
-interface CategoryTotal {
-  _id: string;
-  total: number;
-}
 
 @ApiTags('dashboard')
 @ApiSessionAuth()
 @ApiStandardErrors()
 @Controller('api/v1/dashboard')
 export class DashboardController {
-  constructor(
-    @InjectModel(Task.name) private taskModel: Model<TaskDocument>,
-    @InjectModel(CalendarEvent.name) private eventModel: Model<CalendarEventDocument>,
-    @InjectModel(Notification.name) private notificationModel: Model<NotificationDocument>,
-    @InjectModel(Expense.name) private expenseModel: Model<ExpenseDocument>,
-    @InjectModel(Budget.name) private budgetModel: Model<BudgetDocument>,
-    @InjectModel(BabyLog.name) private babyLogModel: Model<BabyLogDocument>,
-    @InjectModel(BabyProfile.name) private babyProfileModel: Model<BabyProfileDocument>,
-    @InjectModel(Family.name) private familyModel: Model<FamilyDocument>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   @Get()
   @ApiOperation({
@@ -59,7 +36,11 @@ export class DashboardController {
     // "This month" on the home screen is the family's budget cycle, the same
     // window the budget page uses — a salary that lands on the 10th makes the
     // 10th the reset, and the two screens must not disagree about it.
-    const family = await this.familyModel.findById(familyId).lean().exec();
+    const family = await this.prisma.family.findUnique({
+      where: { id: familyId },
+      select: { budgetStartDay: true, timezone: true, budgetCycleResetAt: true },
+    });
+
     const cycle = resolveBudgetCycle({
       now: new Date(),
       startDay: family?.budgetStartDay,
@@ -81,66 +62,82 @@ export class DashboardController {
       expensesThisCycle,
       categoryTotals,
     ] = await Promise.all([
-      this.taskModel
-        .find({ familyId, status: { $ne: 'COMPLETED' }, dueAt: { $gte: startOfToday, $lt: startOfTomorrow } })
-        .limit(5)
-        .exec(),
-      this.taskModel
-        .find({ familyId, status: { $ne: 'COMPLETED' }, dueAt: { $lt: startOfToday } })
-        .sort({ dueAt: 1 })
-        .limit(5)
-        .exec(),
-      this.taskModel
-        .find({ familyId, status: { $ne: 'COMPLETED' }, dueAt: { $gte: startOfTomorrow } })
-        .sort({ dueAt: 1 })
-        .limit(5)
-        .exec(),
-      this.eventModel
-        .find({ familyId, startsAt: { $gte: startOfToday, $lt: startOfTomorrow } })
-        .sort({ startsAt: 1 })
-        .exec(),
-      this.eventModel
-        .find({ familyId, startsAt: { $gte: startOfTomorrow } })
-        .sort({ startsAt: 1 })
-        .limit(5)
-        .exec(),
-      this.babyLogModel.find({ familyId }).sort({ occurredAt: -1 }).limit(5).exec(),
-      this.babyProfileModel.find({ familyId }).sort({ createdAt: 1 }).exec(),
-      this.notificationModel
-        .find({ familyId, recipientUserId: userId, readAt: null })
-        .sort({ createdAt: -1 })
-        .limit(5)
-        .exec(),
-      this.notificationModel
-        .countDocuments({ familyId, recipientUserId: userId, readAt: null })
-        .exec(),
-      this.budgetModel
-        .find({ familyId })
-        .select('amount currency period name')
-        .exec(),
-      this.expenseModel
-        .find({ familyId, occurredAt: { $gte: cycle.start, $lt: cycle.end } })
-        .select('amount currency category occurredAt description')
-        .sort({ occurredAt: -1 })
-        .limit(20)
-        .exec(),
-      this.expenseModel
-        .aggregate<CategoryTotal>([
-          {
-            $match: {
-              familyId: toObjectId(familyId),
-              occurredAt: { $gte: cycle.start, $lt: cycle.end },
-            },
-          },
-          { $group: { _id: '$category', total: { $sum: '$amount' } } },
-        ])
-        .exec(),
+      this.prisma.task.findMany({
+        where: {
+          familyId,
+          status: { not: 'COMPLETED' },
+          dueAt: { gte: startOfToday, lt: startOfTomorrow },
+        },
+        orderBy: { dueAt: 'asc' },
+        take: 5,
+      }),
+      this.prisma.task.findMany({
+        where: { familyId, status: { not: 'COMPLETED' }, dueAt: { lt: startOfToday } },
+        orderBy: { dueAt: 'asc' },
+        take: 5,
+      }),
+      this.prisma.task.findMany({
+        where: {
+          familyId,
+          status: { not: 'COMPLETED' },
+          dueAt: { gte: startOfTomorrow },
+        },
+        orderBy: { dueAt: 'asc' },
+        take: 5,
+      }),
+      this.prisma.calendarEvent.findMany({
+        where: { familyId, startsAt: { gte: startOfToday, lt: startOfTomorrow } },
+        orderBy: { startsAt: 'asc' },
+      }),
+      this.prisma.calendarEvent.findMany({
+        where: { familyId, startsAt: { gte: startOfTomorrow } },
+        orderBy: { startsAt: 'asc' },
+        take: 5,
+      }),
+      this.prisma.babyLog.findMany({
+        where: { familyId },
+        orderBy: { occurredAt: 'desc' },
+        take: 5,
+      }),
+      this.prisma.babyProfile.findMany({ where: { familyId }, orderBy: { createdAt: 'asc' } }),
+      this.prisma.notification.findMany({
+        where: { familyId, recipientUserId: userId, readAt: null },
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+      }),
+      this.prisma.notification.count({
+        where: { familyId, recipientUserId: userId, readAt: null },
+      }),
+      this.prisma.budget.findMany({
+        where: { familyId },
+        select: { amount: true, currency: true, period: true, name: true },
+      }),
+      this.prisma.expense.findMany({
+        where: { familyId, occurredAt: { gte: cycle.start, lt: cycle.end } },
+        select: {
+          amount: true,
+          currency: true,
+          category: true,
+          occurredAt: true,
+          description: true,
+        },
+        orderBy: { occurredAt: 'desc' },
+        take: 20,
+      }),
+      this.prisma.expense.groupBy({
+        by: ['category'],
+        where: { familyId, occurredAt: { gte: cycle.start, lt: cycle.end } },
+        _sum: { amount: true },
+      }),
     ]);
 
     const budgetAmount = monthlyBudget
       .filter((budget) => budget.period === 'MONTHLY')
       .reduce((sum, budget) => sum + budget.amount, 0);
-    const monthlyExpenses = categoryTotals.reduce((sum, entry) => sum + entry.total, 0);
+    const monthlyExpenses = categoryTotals.reduce(
+      (sum, entry) => sum + (entry._sum.amount ?? 0),
+      0,
+    );
 
     return {
       tasks: { today: todayTasks, overdue: overdueTasks, upcoming: upcomingTasks },
@@ -151,7 +148,7 @@ export class DashboardController {
         budgetAmount,
         remaining: budgetAmount - monthlyExpenses,
         categoryBreakdown: Object.fromEntries(
-          categoryTotals.map((entry) => [entry._id ?? 'אחר', entry.total]),
+          categoryTotals.map((entry) => [entry.category ?? 'אחר', entry._sum.amount ?? 0]),
         ),
         recentExpenses: expensesThisCycle,
       },
@@ -159,10 +156,6 @@ export class DashboardController {
     };
   }
 }
-
-const toObjectId = (value: string) => {
-  return new Types.ObjectId(value);
-};
 
 const emptyDashboard = () => {
   return {

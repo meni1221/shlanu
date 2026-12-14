@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { isValidObjectId, Model } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
-import { Task, TaskDocument } from '../../database/models/task.model';
+import type { Prisma, Task } from '@prisma/client';
+import { PrismaService } from '../../database/prisma.service';
 import { CreateTaskDto, ListTasksQueryDto, UpdateTaskDto } from './dto/index';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -10,7 +9,7 @@ import { resolvePage, toPage } from '../../pagination/pagination';
 @Injectable()
 export class TasksService {
   constructor(
-    @InjectModel(Task.name) private taskModel: Model<TaskDocument>,
+    private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
     private readonly notifications: NotificationsService,
   ) {}
@@ -18,27 +17,23 @@ export class TasksService {
   async getFamilyTasks(familyId: string, query: ListTasksQueryDto = {}) {
     const { limit, offset } = resolvePage(query);
 
-    const filter: Record<string, unknown> = { familyId };
-    if (query.status === 'open') filter.status = { $ne: 'COMPLETED' };
-    if (query.status === 'completed') filter.status = 'COMPLETED';
+    const where: Prisma.TaskWhereInput = { familyId };
+    if (query.status === 'open') where.status = { not: 'COMPLETED' };
+    if (query.status === 'completed') where.status = 'COMPLETED';
 
-    const tasks = await this.taskModel
-      .find(filter)
-      .sort({ createdAt: -1 })
-      .skip(offset)
+    const tasks = await this.prisma.task.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip: offset,
       // One extra record tells the caller whether another page exists.
-      .limit(limit + 1)
-      .exec();
+      take: limit + 1,
+    });
 
     return toPage(tasks, limit);
   }
 
   async getTask(familyId: string, taskId: string) {
-    if (!isValidObjectId(taskId)) {
-      throw new NotFoundException('משימה לא נמצאה');
-    }
-
-    const task = await this.taskModel.findOne({ _id: taskId, familyId }).exec();
+    const task = await this.prisma.task.findFirst({ where: { id: taskId, familyId } });
     if (!task) {
       throw new NotFoundException('משימה לא נמצאה');
     }
@@ -47,30 +42,28 @@ export class TasksService {
   }
 
   async createTask(familyId: string, userId: string, data: CreateTaskDto) {
-    const task = await this.taskModel.create({
-      familyId,
-      title: data.title,
-      description: data.description,
-      priority: data.priority,
-      category: data.category,
-      dueAt: data.dueAt ? new Date(data.dueAt) : undefined,
-      assigneeUserId: data.assigneeUserId,
-      createdByUserId: userId,
-      status: 'OPEN',
+    const task = await this.prisma.task.create({
+      data: {
+        familyId,
+        title: data.title,
+        description: data.description ?? null,
+        priority: data.priority ?? 'MEDIUM',
+        category: data.category ?? null,
+        dueAt: data.dueAt ? new Date(data.dueAt) : null,
+        assigneeUserId: data.assigneeUserId ?? null,
+        createdByUserId: userId,
+        status: 'OPEN',
+      },
     });
 
     await this.notifyAssignee(familyId, userId, task, 'TASK_ASSIGNED', 'שויכה לך משימה חדשה');
-    this.realtime.emitTaskCreated(familyId, task.toJSON());
+    this.realtime.emitTaskCreated(familyId, task);
 
     return { data: task };
   }
 
   async updateTask(familyId: string, taskId: string, data: UpdateTaskDto) {
-    if (!isValidObjectId(taskId)) {
-      throw new NotFoundException('משימה לא נמצאה');
-    }
-
-    const update: Record<string, unknown> = {};
+    const update: Prisma.TaskUncheckedUpdateInput = {};
 
     if (data.title !== undefined) update.title = data.title;
     if (data.description !== undefined) update.description = data.description;
@@ -87,29 +80,28 @@ export class TasksService {
       update.completedAt = null;
     }
 
-    const task = await this.taskModel
-      .findOneAndUpdate({ _id: taskId, familyId }, { $set: update }, { new: true })
-      .exec();
+    const { count } = await this.prisma.task.updateMany({
+      where: { id: taskId, familyId },
+      data: update,
+    });
 
-    if (!task) {
+    if (count === 0) {
       throw new NotFoundException('משימה לא נמצאה');
     }
+
+    const task = await this.prisma.task.findUniqueOrThrow({ where: { id: taskId } });
 
     if (data.assigneeUserId) {
       await this.notifyAssignee(familyId, '', task, 'TASK_ASSIGNED', 'שויכה לך משימה');
     }
-    this.realtime.emitTaskUpdated(familyId, task.toJSON());
+    this.realtime.emitTaskUpdated(familyId, task);
 
     return { data: task };
   }
 
   async deleteTask(familyId: string, taskId: string) {
-    if (!isValidObjectId(taskId)) {
-      throw new NotFoundException('משימה לא נמצאה');
-    }
-
-    const result = await this.taskModel.deleteOne({ _id: taskId, familyId }).exec();
-    if (result.deletedCount === 0) {
+    const { count } = await this.prisma.task.deleteMany({ where: { id: taskId, familyId } });
+    if (count === 0) {
       throw new NotFoundException('משימה לא נמצאה');
     }
 
@@ -122,11 +114,11 @@ export class TasksService {
   private async notifyAssignee(
     familyId: string,
     actingUserId: string,
-    task: TaskDocument,
+    task: Task,
     type: string,
     title: string,
   ) {
-    const assignee = task.assigneeUserId?.toString();
+    const assignee = task.assigneeUserId;
     if (!assignee || assignee === actingUserId) return;
 
     await this.notifications.create(familyId, assignee, {
@@ -134,7 +126,7 @@ export class TasksService {
       title,
       message: task.title,
       relatedEntityType: 'Task',
-      relatedEntityId: task._id.toString(),
+      relatedEntityId: task.id,
     });
   }
 }

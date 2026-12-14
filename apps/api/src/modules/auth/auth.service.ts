@@ -1,14 +1,8 @@
 import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
-import { Model } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
-import { User, UserDocument } from '../../database/models/user.model';
-import { Family, FamilyDocument } from '../../database/models/family.model';
-import {
-  FamilyMembership,
-  FamilyMembershipDocument,
-} from '../../database/models/family-membership.model';
+import type { User } from '@prisma/client';
+import { PrismaService } from '../../database/prisma.service';
 import { hashToken, sessionStore } from './session.store';
 import { RegisterDto, LoginDto } from './dto';
 
@@ -16,16 +10,11 @@ const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 @Injectable()
 export class AuthService {
-  constructor(
-    @InjectModel(User.name) private userModel: Model<UserDocument>,
-    @InjectModel(Family.name) private familyModel: Model<FamilyDocument>,
-    @InjectModel(FamilyMembership.name)
-    private membershipModel: Model<FamilyMembershipDocument>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async register(dto: RegisterDto) {
     const email = dto.email.toLowerCase().trim();
-    const existing = await this.userModel.findOne({ email }).exec();
+    const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) {
       // 409, not 401: the request is well-formed, the address simply exists.
       // A 401 here made a failed sign-up look like a session problem in the UI.
@@ -34,37 +23,41 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(dto.password, 12);
 
-    const user = await this.userModel.create({
-      email,
-      displayName: dto.displayName,
-      passwordHash,
-      preferredLocale: dto.preferredLocale ?? 'he',
-      families: [],
+    // The account, its first family and the membership that joins them are one
+    // unit: a user whose family failed to be created can sign in and see nothing.
+    const { user, family } = await this.prisma.$transaction(async (tx) => {
+      const createdUser = await tx.user.create({
+        data: {
+          email,
+          displayName: dto.displayName,
+          passwordHash,
+          preferredLocale: dto.preferredLocale ?? 'he',
+        },
+      });
+
+      // Every new account starts with its own family so the app is usable immediately.
+      const createdFamily = await tx.family.create({
+        data: {
+          name: `המשפחה של ${dto.displayName}`,
+          defaultLocale: dto.preferredLocale ?? 'he',
+          defaultCurrency: 'ILS',
+          timezone: 'Asia/Jerusalem',
+        },
+      });
+
+      await tx.familyMembership.create({
+        data: { familyId: createdFamily.id, userId: createdUser.id, role: 'OWNER' },
+      });
+
+      return { user: createdUser, family: createdFamily };
     });
 
-    // Every new account starts with its own family so the app is usable immediately.
-    const family = await this.familyModel.create({
-      name: `המשפחה של ${dto.displayName}`,
-      defaultLocale: dto.preferredLocale ?? 'he',
-      defaultCurrency: 'ILS',
-      timezone: 'Asia/Jerusalem',
-    });
-
-    await this.membershipModel.create({
-      familyId: family._id,
-      userId: user._id,
-      role: 'OWNER',
-    });
-
-    user.families = [family._id];
-    await user.save();
-
-    return this.createSession(user, family._id.toString());
+    return this.createSession(user, family.id);
   }
 
   async login(dto: LoginDto) {
     const email = dto.email.toLowerCase().trim();
-    const user = await this.userModel.findOne({ email }).exec();
+    const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || !user.passwordHash) {
       throw new UnauthorizedException('אימייל או סיסמה שגויים');
     }
@@ -74,7 +67,7 @@ export class AuthService {
       throw new UnauthorizedException('אימייל או סיסמה שגויים');
     }
 
-    const familyId = await this.resolveFamilyId(user._id.toString());
+    const familyId = await this.resolveFamilyId(user.id);
     return this.createSession(user, familyId);
   }
 
@@ -88,15 +81,15 @@ export class AuthService {
       return null;
     }
 
-    const user = await this.userModel.findById(session.userId).exec();
+    const user = await this.prisma.user.findUnique({ where: { id: session.userId } });
     if (!user) {
       return null;
     }
 
-    const familyId = session.familyId ?? (await this.resolveFamilyId(user._id.toString()));
+    const familyId = session.familyId ?? (await this.resolveFamilyId(user.id));
 
     return {
-      id: user._id.toString(),
+      id: user.id,
       email: user.email,
       displayName: user.displayName,
       preferredLocale: user.preferredLocale,
@@ -105,22 +98,27 @@ export class AuthService {
   }
 
   private async resolveFamilyId(userId: string): Promise<string | undefined> {
-    const membership = await this.membershipModel.findOne({ userId }).exec();
-    return membership ? membership.familyId.toString() : undefined;
+    const membership = await this.prisma.familyMembership.findFirst({
+      where: { userId },
+      orderBy: { joinedAt: 'asc' },
+      select: { familyId: true },
+    });
+
+    return membership?.familyId;
   }
 
-  private async createSession(user: UserDocument, familyId?: string) {
+  private async createSession(user: User, familyId?: string) {
     const sessionToken = randomBytes(32).toString('hex');
 
     await sessionStore.set(hashToken(sessionToken), {
-      userId: user._id.toString(),
+      userId: user.id,
       familyId,
       expiresAt: Date.now() + SESSION_TTL_MS,
     });
 
     return {
       user: {
-        id: user._id.toString(),
+        id: user.id,
         email: user.email,
         displayName: user.displayName,
         preferredLocale: user.preferredLocale,

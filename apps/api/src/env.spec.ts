@@ -1,6 +1,8 @@
 import { loggerLevels, validateEnv } from './env';
 
-const MINIMAL: Record<string, unknown> = { DATABASE_URL: 'mongodb://localhost:27017/shlanu_test' };
+const MINIMAL: Record<string, unknown> = {
+  DATABASE_URL: 'postgresql://postgres:postgres@127.0.0.1:5432/shlanu_test',
+};
 
 const envWith = (overrides: Record<string, unknown> = {}) => validateEnv({ ...MINIMAL, ...overrides });
 
@@ -10,7 +12,6 @@ describe('validateEnv', () => {
 
     expect(env.NODE_ENV).toBe('development');
     expect(env.PORT).toBe(3001);
-    expect(env.DATABASE_NAME).toBe('Shlanu');
     expect(env.FRONTEND_URL).toBe('http://localhost:5173');
     expect(env.API_URL).toBe('http://localhost:3001');
     expect(env.LOG_LEVEL).toBe('info');
@@ -18,6 +19,12 @@ describe('validateEnv', () => {
 
   it('refuses to start without a database URL, naming the key', () => {
     expect(() => validateEnv({})).toThrow(/DATABASE_URL/);
+  });
+
+  it('refuses a connection string that is not Postgres', () => {
+    expect(() => envWith({ DATABASE_URL: 'mongodb://localhost:27017/Shlanu' })).toThrow(
+      /postgresql:\/\//
+    );
   });
 
   it('coerces the numeric knobs .env and docker hand over as strings', () => {

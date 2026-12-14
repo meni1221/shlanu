@@ -12,11 +12,11 @@
 **Rationale**: Provides dependency injection, modular architecture, excellent TypeScript support, and built-in validation. Well-suited for a modular monolith.
 **Consequences**: More structure than Express, but better long-term maintainability.
 
-## ADR-003: Mongoose on MongoDB
-**Status**: Accepted
-**Decision**: Use MongoDB with Mongoose as the ODM.
-**Rationale**: The domain is document-shaped — a family, its members, tasks, logs and expenses are naturally nested and read as a whole — so a document store fits better than a relational schema, and Mongoose gives typed schemas, validation and index management without a migration tool in the loop.
-**Consequences**: No migration workflow to run at deploy time; schema changes are made in code and indexes are built on startup. Anything that needs a real transaction or a cross-document join has to be handled deliberately.
+## ADR-003: Prisma on PostgreSQL
+**Status**: Accepted — supersedes the earlier Mongoose/MongoDB choice
+**Decision**: Use PostgreSQL with Prisma as the ORM.
+**Rationale**: The family data is relational — membership, tasks, budgets and baby logs all hang off a family and a user — and the hosted database had to be one that is free, durable and reachable from a plain Node process. Supabase provides PostgreSQL with a generous free tier, and Prisma gives one typed client, explicit relations with cascade deletes, and a migration history that a deploy can replay.
+**Consequences**: A migration must run before the API starts (`prisma migrate deploy`, part of the container command). Money is stored as `Float`. Ids are `cuid()` strings. Cross-family reads are prevented by filtering on `familyId` in the service layer, not by database row-level security.
 
 ## ADR-004: TanStack Query for Data Fetching
 **Status**: Accepted
@@ -57,5 +57,5 @@
 ## ADR-010: No Redis in MVP
 **Status**: Accepted
 **Decision**: Do not add Redis or external caching in the MVP.
-**Rationale**: Premature optimization. MongoDB can handle the expected load. Add caching only when metrics justify it.
+**Rationale**: Premature optimization. A single PostgreSQL instance can handle the expected load. Add caching only when metrics justify it.
 **Consequences**: Simpler infrastructure, but may need to add caching later if performance requires it.

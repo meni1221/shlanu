@@ -1,6 +1,6 @@
 import { IsString, IsOptional, IsDateString, IsBoolean, IsIn, Length } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { BABY_COLORS } from '../../../database/models/baby-profile.model';
+import { BABY_COLORS } from '../baby-colors';
 
 export class UpdateBabyProfileDto {
   @ApiPropertyOptional({ example: 'יונתן' })

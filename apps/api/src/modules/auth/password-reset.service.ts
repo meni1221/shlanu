@@ -1,14 +1,8 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { InjectModel } from '@nestjs/mongoose';
 import { randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcryptjs';
-import { Model } from 'mongoose';
-import { User, UserDocument } from '../../database/models/user.model';
-import {
-  PasswordResetToken,
-  PasswordResetTokenDocument,
-} from '../../database/models/password-reset-token.model';
+import { PrismaService } from '../../database/prisma.service';
 import { MailService } from '../../mail/mail.service';
 import { passwordResetMessage } from '../../mail/messages';
 import { hashToken, sessionStore } from './session.store';
@@ -29,15 +23,15 @@ export class PasswordResetService {
   private readonly logger = new Logger(PasswordResetService.name);
 
   constructor(
-    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
-    @InjectModel(PasswordResetToken.name)
-    private readonly tokenModel: Model<PasswordResetTokenDocument>,
+    private readonly prisma: PrismaService,
     private readonly mail: MailService,
     private readonly config: ConfigService,
   ) {}
 
   async request(email: string): Promise<void> {
-    const user = await this.userModel.findOne({ email: email.trim().toLowerCase() }).exec();
+    const user = await this.prisma.user.findUnique({
+      where: { email: email.trim().toLowerCase() },
+    });
     if (!user) return;
 
     const token = randomBytes(32).toString('hex');
@@ -45,12 +39,12 @@ export class PasswordResetService {
 
     // A new request retires the previous link: two live links to one account is
     // two chances for whoever reads the older mailbox.
-    await this.tokenModel.deleteMany({ userId: user._id }).exec();
-    await this.tokenModel.create({
-      userId: user._id,
-      tokenHash: hashToken(token),
-      expiresAt,
-    });
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.deleteMany({ where: { userId: user.id } }),
+      this.prisma.passwordResetToken.create({
+        data: { userId: user.id, tokenHash: hashToken(token), expiresAt },
+      }),
+    ]);
 
     const link = `${this.frontendUrl()}/reset-password?token=${token}`;
 
@@ -73,30 +67,30 @@ export class PasswordResetService {
   }
 
   async reset(token: string, password: string): Promise<void> {
-    const record = await this.tokenModel
-      .findOne({
-        tokenHash: hashToken(token),
-        usedAt: null,
-        expiresAt: { $gt: new Date() },
-      })
-      .exec();
+    const record = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash: hashToken(token) },
+    });
 
-    if (!record) {
+    if (!record || record.usedAt || record.expiresAt.getTime() <= Date.now()) {
       throw new BadRequestException(INVALID_LINK_MESSAGE);
     }
 
-    const user = await this.userModel.findById(record.userId).exec();
+    const user = await this.prisma.user.findUnique({ where: { id: record.userId } });
     if (!user) {
       throw new BadRequestException(INVALID_LINK_MESSAGE);
     }
 
-    user.passwordHash = await bcrypt.hash(password, 12);
-    await user.save();
+    const passwordHash = await bcrypt.hash(password, 12);
 
-    record.usedAt = new Date();
-    await record.save();
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: user.id }, data: { passwordHash } }),
+      this.prisma.passwordResetToken.update({
+        where: { id: record.id },
+        data: { usedAt: new Date() },
+      }),
+    ]);
 
-    await sessionStore.deleteForUser(String(user._id));
+    await sessionStore.deleteForUser(user.id);
   }
 
   private frontendUrl(): string {

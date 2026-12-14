@@ -21,18 +21,26 @@ jobs:
     runs-on: ubuntu-latest
     services:
       # The e2e suite drives the compiled server against its own database; the
-      # container is what makes that possible on a clean runner.
-      mongodb:
-        image: mongo:7
+      # container is what makes that possible on a clean runner. The suite
+      # resets this database's schema before it starts.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shlanu_ci
         ports:
-          - 27017:27017
+          - 5432:5432
         options: >-
-          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-cmd "pg_isready -U postgres"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
     env:
-      DATABASE_URL: mongodb://localhost:27017/Shlanu_ci
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/shlanu_ci?schema=public
+      # Nothing but the e2e run touches this database, so it doubles as the
+      # throwaway one the suite resets.
+      TEST_DB_URL: postgresql://postgres:postgres@127.0.0.1:5432/shlanu_ci?schema=public
       NODE_ENV: test
     steps:
       - name: Checkout

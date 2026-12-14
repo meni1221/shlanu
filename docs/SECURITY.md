@@ -47,7 +47,7 @@
 - Sanitization of user content
 
 ### Data Protection
-- NoSQL injection prevention via Mongoose (typed schemas, no string-built queries)
+- SQL injection prevention via Prisma (parameterized queries, no string-built SQL)
 - XSS prevention through React escaping
 - CSRF tokens for state-changing requests
 - Security headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options)

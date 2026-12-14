@@ -1,7 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { isValidObjectId, Model } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
-import { Notification, NotificationDocument } from '../../database/models/notification.model';
+import { PrismaService } from '../../database/prisma.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { PageQueryDto, resolvePage, toPage } from '../../pagination/pagination';
 
@@ -16,25 +14,28 @@ export interface CreateNotificationInput {
 @Injectable()
 export class NotificationsService {
   constructor(
-    @InjectModel(Notification.name) private notificationModel: Model<NotificationDocument>,
+    private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
   ) {}
 
   async getNotifications(familyId: string, userId: string, query: PageQueryDto = {}) {
     const { limit, offset } = resolvePage(query);
-    const notifications = await this.notificationModel
-      .find({ familyId, recipientUserId: userId })
-      .sort({ createdAt: -1 })
-      .skip(offset)
-      .limit(limit + 1)
-      .exec();
+
+    const notifications = await this.prisma.notification.findMany({
+      where: { familyId, recipientUserId: userId },
+      orderBy: { createdAt: 'desc' },
+      skip: offset,
+      take: limit + 1,
+    });
+
     return toPage(notifications, limit);
   }
 
   async getUnreadCount(familyId: string, userId: string) {
-    const count = await this.notificationModel
-      .countDocuments({ familyId, recipientUserId: userId, readAt: null })
-      .exec();
+    const count = await this.prisma.notification.count({
+      where: { familyId, recipientUserId: userId, readAt: null },
+    });
+
     return { count };
   }
 
@@ -43,38 +44,37 @@ export class NotificationsService {
    * room immediately, so an open client updates without a refetch.
    */
   async create(familyId: string, recipientUserId: string, input: CreateNotificationInput) {
-    const notification = await this.notificationModel.create({
-      familyId,
-      recipientUserId,
-      type: input.type,
-      title: input.title,
-      message: input.message,
-      relatedEntityType: input.relatedEntityType,
-      relatedEntityId: input.relatedEntityId,
-      readAt: null,
+    const notification = await this.prisma.notification.create({
+      data: {
+        familyId,
+        recipientUserId,
+        type: input.type,
+        title: input.title,
+        message: input.message,
+        relatedEntityType: input.relatedEntityType ?? null,
+        relatedEntityId: input.relatedEntityId ?? null,
+        readAt: null,
+      },
     });
 
-    this.realtime.emitNotificationCreated(familyId, notification.toJSON());
+    this.realtime.emitNotificationCreated(familyId, notification);
 
     return { data: notification };
   }
 
   async markAsRead(familyId: string, userId: string, notificationId: string) {
-    if (!isValidObjectId(notificationId)) {
+    const { count } = await this.prisma.notification.updateMany({
+      where: { id: notificationId, familyId, recipientUserId: userId },
+      data: { readAt: new Date() },
+    });
+
+    if (count === 0) {
       throw new NotFoundException('התראה לא נמצאה');
     }
 
-    const notification = await this.notificationModel
-      .findOneAndUpdate(
-        { _id: notificationId, familyId, recipientUserId: userId },
-        { $set: { readAt: new Date() } },
-        { new: true },
-      )
-      .exec();
-
-    if (!notification) {
-      throw new NotFoundException('התראה לא נמצאה');
-    }
+    const notification = await this.prisma.notification.findUniqueOrThrow({
+      where: { id: notificationId },
+    });
 
     this.realtime.emitNotificationRead(familyId, { id: notificationId });
 
@@ -82,15 +82,13 @@ export class NotificationsService {
   }
 
   async markAllAsRead(familyId: string, userId: string) {
-    const result = await this.notificationModel
-      .updateMany(
-        { familyId, recipientUserId: userId, readAt: null },
-        { $set: { readAt: new Date() } },
-      )
-      .exec();
+    const { count } = await this.prisma.notification.updateMany({
+      where: { familyId, recipientUserId: userId, readAt: null },
+      data: { readAt: new Date() },
+    });
 
     this.realtime.emitNotificationRead(familyId, { all: true });
 
-    return { success: true, updated: result.modifiedCount ?? 0 };
+    return { success: true, updated: count };
   }
 }

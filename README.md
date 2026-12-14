@@ -30,17 +30,16 @@ Shlanu is a family life management SaaS application that helps families coordina
 ### Backend
 - NestJS
 - TypeScript
-- Mongoose (MongoDB ODM)
+- Prisma (PostgreSQL ORM)
 
 ### Infrastructure
-- Docker Compose
-- MongoDB
+- PostgreSQL (Supabase in production)
+- Docker Compose (optional, or the embedded local cluster)
 
 ## Quick Start
 
 ### Prerequisites
 - Node.js 20+
-- Docker & Docker Compose
 
 ### Setup
 
@@ -60,13 +59,15 @@ npm install
 cp apps/api/.env.example apps/api/.env
 ```
 
-4. Start local infrastructure (MongoDB):
+4. Start a local PostgreSQL (no installation: it runs the embedded binaries
+   from `node_modules` and keeps its data in `apps/api/.pgdata`):
 ```bash
-docker-compose up -d
+npm run db:start -w apps/api
 ```
 
-5. Seed demo data (optional):
+5. Create the tables and seed demo data (optional):
 ```bash
+npm run db:push -w apps/api
 npm run db:seed
 ```
 
@@ -93,7 +94,7 @@ cookie, so sign in first and then use **Authorize** in the UI.
 ### CI/CD
 
 - `.github/workflows/ci.yml` runs on every push and PR to `master`: lint, type
-  checks, unit tests, build and the API end-to-end suite against a MongoDB
+  checks, unit tests, build and the API end-to-end suite against a PostgreSQL
   service container.
 - `.github/workflows/deploy.yml` builds the web app and deploys it to
   Cloudflare Workers (`apps/web/wrangler.jsonc`), then optionally triggers the
@@ -133,6 +134,8 @@ shlanu/
 | `npm run lint` | Run ESLint |
 | `npm run test` | Run tests |
 | `npm run test:e2e` | Run the API end-to-end suite |
+| `npm run db:start -w apps/api` | Start the local PostgreSQL cluster |
+| `npm run db:push -w apps/api` | Apply the Prisma schema to the database |
 | `npm run db:seed` | Seed demo data |
 
 ## License
