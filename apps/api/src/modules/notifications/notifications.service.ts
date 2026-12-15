@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
+import { PushService } from '../push/push.service';
 import { PageQueryDto, resolvePage, toPage } from '../../pagination/pagination';
 
 export interface CreateNotificationInput {
@@ -16,6 +17,7 @@ export class NotificationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
+    private readonly push: PushService,
   ) {}
 
   async getNotifications(familyId: string, userId: string, query: PageQueryDto = {}) {
@@ -40,8 +42,12 @@ export class NotificationsService {
   }
 
   /**
-   * Creates a notification for one family member and pushes it to the family
-   * room immediately, so an open client updates without a refetch.
+   * Creates a notification for one family member, pushes it to the family room
+   * immediately (so an open client updates without a refetch) and, when the
+   * person enabled that kind of update, to their phone as well.
+   *
+   * `sendToUser` never rejects: a push that fails must not undo the task or
+   * expense that caused it.
    */
   async create(familyId: string, recipientUserId: string, input: CreateNotificationInput) {
     const notification = await this.prisma.notification.create({
@@ -58,6 +64,17 @@ export class NotificationsService {
     });
 
     this.realtime.emitNotificationCreated(familyId, notification);
+
+    void this.push.sendToUser(
+      recipientUserId,
+      {
+        title: input.title,
+        body: input.message,
+        url: '/app/notifications',
+        tag: input.type,
+      },
+      input.type
+    );
 
     return { data: notification };
   }

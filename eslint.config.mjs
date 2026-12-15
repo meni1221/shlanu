@@ -74,6 +74,13 @@ export default tseslint.config(
   },
 
   {
+    // The service worker runs in its own global scope: no `window`, no DOM.
+    files: ['apps/web/public/*.js'],
+    languageOptions: { globals: { ...globals.serviceworker, ...globals.browser } },
+    rules: { 'no-console': 'off' },
+  },
+
+  {
     // Scripts, tests and build configs run in Node and are allowed to print.
     files: [
       'apps/api/scripts/**/*.ts',

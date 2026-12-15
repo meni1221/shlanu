@@ -10,7 +10,7 @@ Shlanu is a family life management SaaS application that helps families coordina
 - **Family Calendar** — Coordinate events and schedules
 - **Baby Tracker** — Log feeding, sleep, and diaper changes
 - **Family Budget** — Track expenses and budgets
-- **Notifications** — Stay informed with in-app notifications
+- **Notifications** — In-app notifications, plus push to the phone's lock screen
 - **Sign in with Google** — Optional one-tap sign-in; email and password always work
 - **Multi-language** — Hebrew (RTL) and English (LTR)
 - **Responsive** — Mobile-first design
@@ -99,6 +99,35 @@ Create the client at
 *Authorized JavaScript origins*, and publish the consent screen). With the
 values unset the button is hidden and `POST /api/v1/auth/google` answers `503`.
 The client secret is not used.
+
+### Optional: Push notifications
+
+Push lets a phone show a notification with the app closed. It needs one VAPID
+key pair per environment:
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+```bash
+# apps/api/.env
+VAPID_PUBLIC_KEY=BEl...
+VAPID_PRIVATE_KEY=abc...
+VAPID_SUBJECT=mailto:no-reply@shlanu.app
+```
+
+The public key is served to the browser by `GET /api/v1/push/config`, so it
+does not need a second copy in the web build. Without the pair the server
+reports push as off and the settings screen hides the switch.
+
+Who gets what: every in-app notification keeps working as before, and the same
+event is also pushed to each device the person registered. The settings screen
+has a switch per type of update, and a switch that is off stops the push for
+that type without stopping the in-app row.
+
+Two platform notes worth knowing before testing: iOS only allows push from
+16.4 and only for an app added to the home screen, and browsers require HTTPS
+(or `localhost`) plus a user gesture — the permission prompt cannot be skipped.
 
 ### Demo Accounts
 - **Email**: demo@shlanu.app / **Password**: demo1234

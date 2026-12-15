@@ -45,6 +45,7 @@ model User {
   createdExpenses    Expense[]
   createdBabyLogs    BabyLog[]
   createdInvitations FamilyInvitation[]
+  pushSubscriptions  PushSubscription[]
 
   @@map("users")
 }
@@ -287,4 +288,27 @@ model Notification {
   @@index([familyId, recipientUserId, createdAt])
   @@index([familyId, recipientUserId, readAt])
   @@map("notifications")
+}
+
+/// One browser or phone that agreed to receive push messages.
+///
+/// A person can have several: a phone and a laptop are two rows. The endpoint
+/// is issued by the browser's push service and is unique per device, so it is
+/// the natural key — re-subscribing the same device updates the row instead of
+/// piling up copies.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  /// Touched on every successful delivery, so abandoned devices can be pruned.
+  lastUsedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }

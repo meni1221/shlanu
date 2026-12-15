@@ -627,6 +627,36 @@ export class HealthDto {
   services: { database: string };
 }
 
+/** Whether the server can push, and the public key the browser subscribes with. */
+export class PushConfigDto {
+  @ApiProperty({
+    example: true,
+    description: 'False when the server has no VAPID keys; the settings switch is hidden.',
+  })
+  enabled: boolean;
+
+  @ApiProperty({
+    example: 'BE32j94DZQ79F3yB8QJff8458vX3ELPcDyQ7cheFBEhcocV-1EASMEAWYKHVVNPnaj0ZsO9EuTFGFlLgZZXrGQ0',
+    nullable: true,
+    type: String,
+    description: 'The VAPID public key, or null when push is off.',
+  })
+  publicKey: string | null;
+}
+
+/** The answer to subscribing, unsubscribing or sending a test. */
+export class PushActionResultDto {
+  @ApiProperty({ example: true })
+  success: boolean;
+
+  @ApiProperty({
+    example: 1,
+    required: false,
+    description: 'How many devices were removed (unsubscribe only).',
+  })
+  removed?: number;
+}
+
 /** Every response model, so `SwaggerModule` can resolve `$ref`s without guessing. */
 export const RESPONSE_MODELS = [
   ErrorResponseDto,
@@ -662,4 +692,6 @@ export const RESPONSE_MODELS = [
   DashboardNotificationsDto,
   DashboardDto,
   HealthDto,
+  PushConfigDto,
+  PushActionResultDto,
 ];

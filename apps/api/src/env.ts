@@ -50,6 +50,14 @@ const envSchema = z.object({
   // the server needs its own copy to verify the token's audience.
   GOOGLE_CLIENT_ID: optionalString,
 
+  // Optional: Web Push. The pair is generated once (`npx web-push
+  // generate-vapid-keys`) and every environment has its own. Without it the
+  // settings screen hides the switch and `POST /push/subscribe` still stores
+  // nothing useful, so the feature reports itself as off instead of failing.
+  VAPID_PUBLIC_KEY: optionalString,
+  VAPID_PRIVATE_KEY: optionalString,
+  VAPID_SUBJECT: optionalString,
+
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(300),
   AUTH_RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(20),
@@ -79,6 +87,16 @@ const envSchema = z.object({
       code: z.ZodIssueCode.custom,
       path: ['SMTP_USER'],
       message: 'SMTP_USER and SMTP_PASS have to be set together',
+    });
+  }
+
+  // Half a key pair cannot sign anything; better to say so at boot than to
+  // discover it when the first notification is silently not delivered.
+  if (Boolean(value.VAPID_PUBLIC_KEY) !== Boolean(value.VAPID_PRIVATE_KEY)) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['VAPID_PUBLIC_KEY'],
+      message: 'VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY have to be set together',
     });
   }
 });

@@ -11,6 +11,7 @@ import { CalendarModule } from './modules/calendar/calendar.module';
 import { BabyModule } from './modules/baby/baby.module';
 import { BudgetModule } from './modules/budget/budget.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { PushModule } from './modules/push/push.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 
@@ -30,6 +31,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     CalendarModule,
     BabyModule,
     BudgetModule,
+    PushModule,
     NotificationsModule,
     SettingsModule,
     DashboardModule,

@@ -73,7 +73,17 @@ MAIL_FROM="שלנו <no-reply@shlanu.app>"
 # SMTP_USER=shlanu
 # SMTP_PASS=CHANGE_ME
 # SMTP_FROM="שלנו <no-reply@shlanu.app>"
+
+# התראות דחיפה (Web Push). צרו זוג לכל סביבה:
+#   npx web-push generate-vapid-keys
+# בלי הזוג השרת עולה, מדווח שההתראות כבויות ומסתיר את המתג בהגדרות.
+VAPID_PUBLIC_KEY=CHANGE_ME
+VAPID_PRIVATE_KEY=CHANGE_ME
+VAPID_SUBJECT=mailto:no-reply@shlanu.app
 ```
+
+המפתח הפרטי הוא סוד: מי שמחזיק בו יכול לשלוח התראות בשם האתר לכל מי שנרשם.
+הוא נשמר רק במשתני הסביבה של השרת, ולא נכנס לריפו או ללקוח.
 
 אם אין לא `RESEND_API_KEY` ולא `SMTP_HOST`, השרת עולה ומדפיס אזהרה. בסביבת
 פיתוח קישור האיפוס נרשם ללוג כדי שאפשר יהיה להשלים את הזרימה בלי תיבת דואר;
@@ -308,6 +318,19 @@ curl https://api.shlanu.app/health
 # תגובה מצופה:
 # {"status":"healthy","timestamp":"...","uptimeSeconds":123,"services":{"database":"connected"}}
 ```
+
+## בדיקת התראות דחיפה
+
+1. היכנסו לאתר מ**טלפון** (ב-iPhone: שתפו ← "הוספה למסך הבית", ופתחו משם — אחרת
+   אין התראות עד iOS 16.4 ומעלה).
+2. הגדרות ← "התראות במכשיר" ← הפעלת התראות במכשיר הזה, ואשרו את בקשת הדפדפן.
+3. לחצו "התראת בדיקה". ההתראה אמורה להופיע במסך הנעילה גם כשהאפליקציה סגורה.
+4. אם לא מופיעה: ודאו ש-`VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` מוגדרים ב-Render,
+   ובדקו בלוג `Push delivery failed`.
+
+`GET /api/v1/push/config` מחזיר `{"enabled":true,"publicKey":"..."}` כשיש זוג
+מפתחות, ו-`{"enabled":false,"publicKey":null}` כשאין — במקרה השני המתג מוסתר
+בהגדרות, וזה המצב הרצוי ולא תקלה.
 
 ## בעיות נפוצות
 

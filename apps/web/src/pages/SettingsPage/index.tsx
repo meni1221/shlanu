@@ -4,6 +4,7 @@ import {
   FamilySection,
   InvitationBanner,
   PreferencesSection,
+  PushNotificationsSection,
 } from '../../components/settings';
 import { useLogout } from '../../hooks/useAuth';
 
@@ -28,6 +29,7 @@ const SettingsPage = () => {
       <div className="space-y-4">
         <InvitationBanner />
         <PreferencesSection />
+        <PushNotificationsSection />
         <FamilySection />
 
         <div className="card flex flex-wrap items-center gap-4">

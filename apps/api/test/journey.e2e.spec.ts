@@ -180,6 +180,10 @@ describe('Shlanu end-to-end journey', () => {
         AUTH_RATE_LIMIT_MAX_REQUESTS: '1000',
         // Any audience works: the forged-token test never reaches Google.
         GOOGLE_CLIENT_ID: 'e2e-client.apps.googleusercontent.com',
+        // Empty on purpose: the suite asserts the "push is off" answer, and a
+        // developer's `.env` may carry a real key pair.
+        VAPID_PUBLIC_KEY: '',
+        VAPID_PRIVATE_KEY: '',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -254,6 +258,55 @@ describe('Shlanu end-to-end journey', () => {
     });
 
     expect(response.status).toBe(StatusCodes.UNAUTHORIZED);
+  });
+
+  it('registers and forgets a push device', async () => {
+    const endpoint = 'https://push.example.com/send/e2e-device';
+
+    const anonymous = await request('GET', '/api/v1/push/config', { cookie: '' });
+    expect(anonymous.status).toBe(StatusCodes.UNAUTHORIZED);
+
+    // The test environment has no VAPID keys, so the server says push is off
+    // instead of pretending it works.
+    const config = await request('GET', '/api/v1/push/config');
+    expect(config.status).toBe(StatusCodes.OK);
+    expect(config.json).toMatchObject({ enabled: false, publicKey: null });
+
+    const insecure = await request('POST', '/api/v1/push/subscribe', {
+      body: {
+        endpoint: 'http://push.example.com/send/e2e-device',
+        keys: { p256dh: 'p'.repeat(20), auth: 'a'.repeat(20) },
+      },
+    });
+    expect(insecure.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const keys = { p256dh: 'p'.repeat(20), auth: 'a'.repeat(20) };
+    const subscribed = await request('POST', '/api/v1/push/subscribe', {
+      body: { endpoint, keys },
+    });
+    expect(subscribed.status).toBe(StatusCodes.OK);
+    expect(subscribed.json).toEqual({ success: true });
+
+    // Repeating it is the same device, not a second one.
+    const again = await request('POST', '/api/v1/push/subscribe', { body: { endpoint, keys } });
+    expect(again.status).toBe(StatusCodes.OK);
+
+    const removed = await request('DELETE', '/api/v1/push/subscribe', { body: { endpoint } });
+    expect(removed.status).toBe(StatusCodes.OK);
+    expect(removed.json).toEqual({ success: true, removed: 1 });
+
+    const removedTwice = await request('DELETE', '/api/v1/push/subscribe', {
+      body: { endpoint },
+    });
+    expect(removedTwice.json).toEqual({ success: true, removed: 0 });
+  });
+
+  it('answers the test-push route even with push switched off', async () => {
+    // No keys in this environment: the route must not fail with a 500 just
+    // because there is nothing to deliver to.
+    const response = await request('POST', '/api/v1/push/test');
+    expect(response.status).toBe(StatusCodes.OK);
+    expect(response.json).toEqual({ success: true });
   });
 
   it('resolves the session through /auth/me', async () => {
