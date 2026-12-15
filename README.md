@@ -219,6 +219,7 @@ shlanu/
 - [Test Plan](docs/TEST_PLAN.md)
 - [Deployment Guide](DEPLOYMENT.md)
 - [Contributing](CONTRIBUTING.md)
+- [Legal documents](docs/legal) — the approved texts behind `/privacy` and `/accessibility`
 
 ## Scripts
 
