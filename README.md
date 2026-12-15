@@ -1,8 +1,37 @@
-# Shlanu
+# Shlanu · שלנו
 
 > כל מה שהמשפחה צריכה, במקום אחד
 
-Shlanu is a family life management SaaS application that helps families coordinate daily tasks, schedules, baby routines, household spending, and reminders through a shared, secure workspace.
+[![CI](https://github.com/meni1221/shlanu/actions/workflows/ci.yml/badge.svg)](https://github.com/meni1221/shlanu/actions/workflows/ci.yml)
+[![Deploy](https://github.com/meni1221/shlanu/actions/workflows/deploy.yml/badge.svg)](https://github.com/meni1221/shlanu/actions/workflows/deploy.yml)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node](https://img.shields.io/badge/Node.js-20%2B-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![License](https://img.shields.io/badge/license-proprietary-21483C?style=flat-square)](LICENSE)
+
+Shlanu is a family life management SaaS application that helps families coordinate daily tasks, schedules, baby routines, household spending, and reminders through a shared, secure workspace. The interface is Hebrew-first and right-to-left; the code, the API and this document are in English.
+
+- **Live app** — <https://shlanu.menilevi0533011599.workers.dev>
+- **API** — <https://shlanu.onrender.com> · [interactive API docs](https://shlanu.onrender.com/api/docs) · [health](https://shlanu.onrender.com/health)
+- **Built by** — [levi-tec](https://levi-tec.menilevi0533011599.workers.dev/)
+
+Both hosts run on free tiers, so the first request after a quiet period can take
+about a minute: Render stops the API container, and the browser waits for it.
+
+## Screenshots
+
+| Dashboard | Tasks |
+|-----------|-------|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Tasks](docs/screenshots/tasks.png) |
+
+| Calendar | Budget |
+|----------|--------|
+| ![Calendar](docs/screenshots/calendar.png) | ![Budget](docs/screenshots/budget.png) |
+
+| Baby tracker | Settings — notifications |
+|--------------|--------------------------|
+| ![Baby tracker](docs/screenshots/baby.png) | ![Settings](docs/screenshots/settings.png) |
+
+<img src="docs/screenshots/mobile.png" alt="Mobile dashboard" width="320">
 
 ## Features
 
@@ -20,22 +49,27 @@ Shlanu is a family life management SaaS application that helps families coordina
 ## Technology Stack
 
 ### Frontend
-- React 18+ with TypeScript
-- Vite
-- Tailwind CSS
-- TanStack Query
-- React Router
-- React Hook Form + Zod
-- GSAP for motion
+- [React](https://react.dev/) 18 with TypeScript
+- [Vite](https://vite.dev/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [TanStack Query](https://tanstack.com/query)
+- [React Router](https://reactrouter.com/)
+- [React Hook Form](https://react-hook-form.com/) + [Zod](https://zod.dev/)
+- [GSAP](https://gsap.com/) for motion
+- [Tabler Icons](https://tabler.io/icons) and the [Heebo](https://fonts.google.com/specimen/Heebo) typeface
 
 ### Backend
-- NestJS
+- [NestJS](https://nestjs.com/)
 - TypeScript
-- Prisma (PostgreSQL ORM)
+- [Prisma](https://www.prisma.io/) (PostgreSQL ORM)
+- [Socket.IO](https://socket.io/) for realtime updates
+- [Web Push](https://github.com/web-push-libs/web-push) with VAPID keys
 
 ### Infrastructure
-- PostgreSQL (Supabase in production)
-- Docker Compose (optional, or the embedded local cluster)
+- PostgreSQL on [Supabase](https://supabase.com/) in production
+- API on [Render](https://render.com/) (Docker)
+- Web app on [Cloudflare Workers](https://developers.cloudflare.com/workers/)
+- GitHub Actions for CI and deployment
 
 ## Quick Start
 
@@ -46,7 +80,7 @@ Shlanu is a family life management SaaS application that helps families coordina
 
 1. Clone the repository:
 ```bash
-git clone <repository-url>
+git clone https://github.com/meni1221/shlanu.git
 cd shlanu
 ```
 
@@ -146,13 +180,17 @@ cookie, so sign in first and then use **Authorize** in the UI.
 
 - `.github/workflows/ci.yml` runs on every push and PR to `master`: lint, type
   checks, unit tests, build and the API end-to-end suite against a PostgreSQL
-  service container.
+  service container. It also runs `npm audit` and uploads the report.
 - `.github/workflows/deploy.yml` builds the web app and deploys it to
   Cloudflare Workers (`apps/web/wrangler.jsonc`), then optionally triggers the
   API host through `API_DEPLOY_HOOK`. See [DEPLOYMENT.md](DEPLOYMENT.md) for the
   required secrets and the `API_ORIGIN` / `FRONTEND_URL` pair. If the Google
   button is enabled, the build also needs `VITE_GOOGLE_CLIENT_ID` (a repository
   variable) and the API host needs `GOOGLE_CLIENT_ID` with the same value.
+
+`master` is the deployment branch; changes go through a short-lived branch and a
+pull request. [CONTRIBUTING.md](CONTRIBUTING.md) covers the branch names, the
+commit style and the checks to run before opening one.
 
 ## Project Structure
 
@@ -163,8 +201,8 @@ shlanu/
 │   └── api/              # NestJS backend
 ├── packages/
 │   └── shared-types/     # Shared TypeScript types
-├── eslint.config.mjs    # Lint rules for the whole workspace
-├── docs/                 # Documentation
+├── docs/                 # Documentation and screenshots
+├── eslint.config.mjs     # Lint rules for the whole workspace
 ├── docker-compose.yml    # Local infrastructure
 └── README.md
 ```
@@ -175,8 +213,12 @@ shlanu/
 - [Architecture](docs/ARCHITECTURE.md)
 - [Design System](docs/DESIGN_SYSTEM.md)
 - [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
+- [Decisions](docs/DECISIONS.md)
 - [Security](docs/SECURITY.md)
+- [Security Checklist](SECURITY_CHECKLIST.md)
 - [Test Plan](docs/TEST_PLAN.md)
+- [Deployment Guide](DEPLOYMENT.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## Scripts
 
@@ -193,4 +235,11 @@ shlanu/
 
 ## License
 
-Private — All rights reserved
+Proprietary — see [LICENSE](LICENSE). The source is public for review and
+reference; it is not licensed for reuse or redistribution.
+
+## Contact
+
+Built and maintained by [levi-tec](https://levi-tec.menilevi0533011599.workers.dev/).
+For questions, bug reports or access requests, open an
+[issue](https://github.com/meni1221/shlanu/issues).
