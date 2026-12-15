@@ -9,6 +9,7 @@ import AuthDivider from '../../components/auth/AuthDivider';
 import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
 import { useSeo } from '../../hooks/useSeo';
 import { api, ApiError } from '../../lib/api';
+import { postAuthDestination } from '../../lib/postAuth';
 import type { AuthUser } from '../../hooks/useAuth';
 import { loginSchema, type LoginFormData } from './schemas';
 
@@ -47,7 +48,7 @@ const LoginPage = () => {
       // Seed the auth cache before navigating: `ProtectedRoute` reads it
       // immediately, and a stale `null` would bounce the user back here.
       queryClient.setQueryData(['auth'], result.user);
-      navigate(invite ? `/app/settings?invite=${encodeURIComponent(invite)}` : '/app');
+      navigate(postAuthDestination(searchParams.toString()));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'שגיאה בהתחברות');
     }
@@ -58,7 +59,7 @@ const LoginPage = () => {
     try {
       const result = await api.post<{ user: AuthUser }>('/api/v1/auth/google', { credential });
       queryClient.setQueryData(['auth'], result.user);
-      navigate(invite ? `/app/settings?invite=${encodeURIComponent(invite)}` : '/app');
+      navigate(postAuthDestination(searchParams.toString()));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'שגיאה בהתחברות עם Google');
     }

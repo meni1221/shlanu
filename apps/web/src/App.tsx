@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './hooks/useAuth';
 import { applyLocale, getStoredLocale, normalizeLocale } from './lib/locale';
+import { postAuthDestination } from './lib/postAuth';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -87,6 +88,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
 const PublicRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, isLoading } = useAuth();
+  const { search } = useLocation();
 
   if (isLoading) {
     return (
@@ -97,7 +99,10 @@ const PublicRoute = ({ children }: { children: React.ReactNode }) => {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/app" replace />;
+    // Signing in from an invitation link lands on the approval screen: this
+    // redirect fires as soon as the auth cache is seeded, so a plain `/app`
+    // here would discard the token before the page could navigate itself.
+    return <Navigate to={postAuthDestination(search)} replace />;
   }
 
   return <>{children}</>;

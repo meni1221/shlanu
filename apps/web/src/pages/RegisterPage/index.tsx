@@ -9,6 +9,7 @@ import AuthDivider from '../../components/auth/AuthDivider';
 import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
 import { useSeo } from '../../hooks/useSeo';
 import { api, ApiError } from '../../lib/api';
+import { postAuthDestination } from '../../lib/postAuth';
 import type { AuthUser } from '../../hooks/useAuth';
 import { registerSchema, type RegisterFormData } from './schemas';
 
@@ -51,7 +52,7 @@ const RegisterPage = () => {
       // Seed the auth cache before navigating, otherwise `ProtectedRoute` still
       // sees the cached anonymous session and sends the user back to /login.
       queryClient.setQueryData(['auth'], result.user);
-      navigate(invite ? `/app/settings?invite=${encodeURIComponent(invite)}` : '/app');
+      navigate(postAuthDestination(searchParams.toString()));
     } catch (err) {
       // `ApiError` carries the server's Hebrew message (e.g. the 409 for an
       // address that is already registered).
@@ -64,7 +65,7 @@ const RegisterPage = () => {
     try {
       const result = await api.post<{ user: AuthUser }>('/api/v1/auth/google', { credential });
       queryClient.setQueryData(['auth'], result.user);
-      navigate(invite ? `/app/settings?invite=${encodeURIComponent(invite)}` : '/app');
+      navigate(postAuthDestination(searchParams.toString()));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'שגיאה בהרשמה עם Google');
     }
