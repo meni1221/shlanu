@@ -11,6 +11,7 @@ Shlanu is a family life management SaaS application that helps families coordina
 - **Baby Tracker** — Log feeding, sleep, and diaper changes
 - **Family Budget** — Track expenses and budgets
 - **Notifications** — Stay informed with in-app notifications
+- **Sign in with Google** — Optional one-tap sign-in; email and password always work
 - **Multi-language** — Hebrew (RTL) and English (LTR)
 - **Responsive** — Mobile-first design
 - **Accessible** — Keyboard navigation, skip links, and an on-page accessibility panel
@@ -78,6 +79,27 @@ npm run dev
 
 7. Open http://localhost:5173
 
+### Optional: Sign in with Google
+
+Both sides read the same public OAuth client ID:
+
+```bash
+# apps/api/.env
+GOOGLE_CLIENT_ID=1234567890-abc.apps.googleusercontent.com
+```
+
+```bash
+# apps/web/.env.local
+VITE_GOOGLE_CLIENT_ID=1234567890-abc.apps.googleusercontent.com
+```
+
+Create the client at
+[Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials)
+(Web application; add `http://localhost:5173` and the deployed site under
+*Authorized JavaScript origins*, and publish the consent screen). With the
+values unset the button is hidden and `POST /api/v1/auth/google` answers `503`.
+The client secret is not used.
+
 ### Demo Accounts
 - **Email**: demo@shlanu.app / **Password**: demo1234
 - **Email**: sarah@shlanu.app / **Password**: demo1234
@@ -99,7 +121,9 @@ cookie, so sign in first and then use **Authorize** in the UI.
 - `.github/workflows/deploy.yml` builds the web app and deploys it to
   Cloudflare Workers (`apps/web/wrangler.jsonc`), then optionally triggers the
   API host through `API_DEPLOY_HOOK`. See [DEPLOYMENT.md](DEPLOYMENT.md) for the
-  required secrets and the `API_ORIGIN` / `FRONTEND_URL` pair.
+  required secrets and the `API_ORIGIN` / `FRONTEND_URL` pair. If the Google
+  button is enabled, the build also needs `VITE_GOOGLE_CLIENT_ID` (a repository
+  variable) and the API host needs `GOOGLE_CLIENT_ID` with the same value.
 
 ## Project Structure
 

@@ -1,10 +1,16 @@
-import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  ConflictException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
+import { OAuth2Client } from 'google-auth-library';
 import { randomBytes } from 'crypto';
 import type { User } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { hashToken, sessionStore } from './session.store';
-import { RegisterDto, LoginDto } from './dto';
+import { RegisterDto, LoginDto, GoogleLoginDto } from './dto';
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
@@ -69,6 +75,100 @@ export class AuthService {
 
     const familyId = await this.resolveFamilyId(user.id);
     return this.createSession(user, familyId);
+  }
+
+  /**
+   * Signs in with a Google ID token.
+   *
+   * Google vouches for the address; the password never leaves the account. A
+   * known address signs into its existing family, a pending invitation for the
+   * same address is honoured instead of creating a second family, and only a
+   * genuinely new address starts one of its own.
+   */
+  async loginWithGoogle(dto: GoogleLoginDto) {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      throw new ServiceUnavailableException('התחברות עם Google אינה מוגדרת בשרת');
+    }
+
+    const payload = await this.verifyGoogleCredential(dto.credential, clientId);
+    const email = payload.email?.toLowerCase().trim();
+    if (!email || payload.email_verified !== true) {
+      throw new UnauthorizedException('חשבון ה-Google לא חשף כתובת אימייל מאומתת');
+    }
+
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      const familyId = await this.resolveFamilyId(existing.id);
+      return this.createSession(existing, familyId);
+    }
+
+    const displayName =
+      payload.name?.trim() || payload.given_name?.trim() || email.split('@')[0];
+
+    // An invitation that arrived before the first sign-in wins: the person was
+    // asked to join a family, so starting a new one would strand the invite.
+    const invitation = await this.prisma.familyInvitation.findFirst({
+      where: {
+        email,
+        acceptedAt: null,
+        revokedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    const user = await this.prisma.$transaction(async (tx) => {
+      const createdUser = await tx.user.create({
+        data: { email, displayName, preferredLocale: 'he' },
+      });
+
+      if (invitation) {
+        await tx.familyMembership.create({
+          data: { familyId: invitation.familyId, userId: createdUser.id, role: invitation.role },
+        });
+        await tx.familyInvitation.update({
+          where: { id: invitation.id },
+          data: { acceptedAt: new Date() },
+        });
+        return createdUser;
+      }
+
+      const family = await tx.family.create({
+        data: {
+          name: `המשפחה של ${displayName}`,
+          defaultLocale: 'he',
+          defaultCurrency: 'ILS',
+          timezone: 'Asia/Jerusalem',
+        },
+      });
+      await tx.familyMembership.create({
+        data: { familyId: family.id, userId: createdUser.id, role: 'OWNER' },
+      });
+
+      return createdUser;
+    });
+
+    const familyId = invitation?.familyId ?? (await this.resolveFamilyId(user.id));
+    return this.createSession(user, familyId);
+  }
+
+  private async verifyGoogleCredential(credential: string, clientId: string) {
+    try {
+      const ticket = await new OAuth2Client(clientId).verifyIdToken({
+        idToken: credential,
+        audience: clientId,
+      });
+      const payload = ticket.getPayload();
+      if (!payload) {
+        throw new Error('empty payload');
+      }
+      return payload;
+    } catch {
+      // A wrong audience, an expired token and a malformed signature all mean
+      // the same thing to the caller: this is not a Google sign-in we trust.
+      throw new UnauthorizedException('התחברות עם Google נכשלה');
+    }
   }
 
   async logout(sessionToken: string) {

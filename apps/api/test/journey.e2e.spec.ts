@@ -178,6 +178,8 @@ describe('Shlanu end-to-end journey', () => {
         // The journey is what this suite tests; the auth limiter would only make
         // it fail on the browser-like request count instead of on a bug.
         AUTH_RATE_LIMIT_MAX_REQUESTS: '1000',
+        // Any audience works: the forged-token test never reaches Google.
+        GOOGLE_CLIENT_ID: 'e2e-client.apps.googleusercontent.com',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -242,6 +244,16 @@ describe('Shlanu end-to-end journey', () => {
 
     expect(wrongPassword.status).toBe(StatusCodes.UNAUTHORIZED);
     expect(wrongPassword.json.message).toBe('אימייל או סיסמה שגויים');
+  });
+
+  it('refuses a forged Google credential', async () => {
+    // Signature verification happens on the server; a made-up token must never
+    // produce a session, whatever the client claims.
+    const response = await request('POST', '/api/v1/auth/google', {
+      body: { credential: 'not-a-real-google-token-but-long-enough' },
+    });
+
+    expect(response.status).toBe(StatusCodes.UNAUTHORIZED);
   });
 
   it('resolves the session through /auth/me', async () => {

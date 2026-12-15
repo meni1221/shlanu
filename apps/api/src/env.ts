@@ -45,6 +45,11 @@ const envSchema = z.object({
   FRONTEND_URL: z.string().url().default('http://localhost:5173'),
   API_URL: z.string().url().default('http://localhost:3001'),
 
+  // Optional: without it the API refuses `POST /auth/google` with a 503 and the
+  // web app hides the button. The value is public (it ships in the page), but
+  // the server needs its own copy to verify the token's audience.
+  GOOGLE_CLIENT_ID: optionalString,
+
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(300),
   AUTH_RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(20),

@@ -12,7 +12,13 @@ import { ApiTags, ApiOperation, ApiBody, ApiResponse } from '@nestjs/swagger';
 import { StatusCodes } from 'http-status-codes';
 import { AuthService } from './auth.service';
 import { PasswordResetService } from './password-reset.service';
-import { RegisterDto, LoginDto, ForgotPasswordDto, ResetPasswordDto } from './dto/index';
+import {
+  RegisterDto,
+  LoginDto,
+  GoogleLoginDto,
+  ForgotPasswordDto,
+  ResetPasswordDto,
+} from './dto/index';
 import { Response, Request } from 'express';
 import { ValidationPipe } from '@nestjs/common';
 import {
@@ -64,10 +70,7 @@ export class AuthController {
     @Res() res: Response
   ) {
     const { sessionToken, ...body } = await this.authService.register(dto);
-    res.cookie('session', sessionToken, {
-      ...SESSION_COOKIE_OPTIONS,
-      maxAge: SESSION_MAX_AGE_MS,
-    });
+    this.issueSession(res, sessionToken);
     // The token travels only in the HttpOnly cookie: a copy in the JSON body
     // would hand it back to any script that can read the response.
     res.json(body);
@@ -85,10 +88,34 @@ export class AuthController {
     @Res() res: Response
   ) {
     const { sessionToken, ...body } = await this.authService.login(dto);
-    res.cookie('session', sessionToken, {
-      ...SESSION_COOKIE_OPTIONS,
-      maxAge: SESSION_MAX_AGE_MS,
-    });
+    this.issueSession(res, sessionToken);
+    res.json(body);
+  }
+
+  @Post('google')
+  @ApiOperation({
+    summary: 'Sign in with Google',
+    description:
+      'Verifies the ID token issued by Google Identity Services, then creates or reuses the account and sets the session cookie.',
+  })
+  @ApiBody({ type: GoogleLoginDto })
+  @ApiPlain(AuthSessionDto, 'The signed-in user; sets the session cookie.')
+  @ApiResponse({
+    status: StatusCodes.UNAUTHORIZED,
+    description: 'The token is invalid, expired, or has no verified email.',
+  })
+  @ApiResponse({
+    status: StatusCodes.SERVICE_UNAVAILABLE,
+    description: 'GOOGLE_CLIENT_ID is not configured on this server.',
+  })
+  // Signing in creates a session, not a resource: 200, like `login`.
+  @HttpCode(StatusCodes.OK)
+  async google(
+    @Body(new ValidationPipe({ whitelist: true, transform: true })) dto: GoogleLoginDto,
+    @Res() res: Response
+  ) {
+    const { sessionToken, ...body } = await this.authService.loginWithGoogle(dto);
+    this.issueSession(res, sessionToken);
     res.json(body);
   }
 
@@ -159,5 +186,16 @@ export class AuthController {
     }
 
     return user;
+  }
+
+  /**
+   * One place decides how the session cookie is written, so password login,
+   * registration and Google sign-in cannot drift apart.
+   */
+  private issueSession(res: Response, sessionToken: string) {
+    res.cookie('session', sessionToken, {
+      ...SESSION_COOKIE_OPTIONS,
+      maxAge: SESSION_MAX_AGE_MS,
+    });
   }
 }

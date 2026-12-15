@@ -5,6 +5,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { IconLogin } from '@tabler/icons-react';
 import AuthCard from '../../components/layout/AuthCard';
+import AuthDivider from '../../components/auth/AuthDivider';
+import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
 import { useSeo } from '../../hooks/useSeo';
 import { api, ApiError } from '../../lib/api';
 import type { AuthUser } from '../../hooks/useAuth';
@@ -19,6 +21,7 @@ const LoginPage = () => {
   const [error, setError] = useState('');
   const invite = searchParams.get('invite');
   const invitedEmail = searchParams.get('email') ?? '';
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
   const {
     register,
@@ -50,8 +53,26 @@ const LoginPage = () => {
     }
   };
 
+  const loginWithGoogle = async (credential: string) => {
+    setError('');
+    try {
+      const result = await api.post<{ user: AuthUser }>('/api/v1/auth/google', { credential });
+      queryClient.setQueryData(['auth'], result.user);
+      navigate(invite ? `/app/settings?invite=${encodeURIComponent(invite)}` : '/app');
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'שגיאה בהתחברות עם Google');
+    }
+  };
+
   return (
     <AuthCard title="התחברות" subtitle="הזינו את הפרטים שלכם כדי להיכנס למשפחה" error={error}>
+      {googleClientId && (
+        <>
+          <GoogleSignInButton clientId={googleClientId} onCredential={loginWithGoogle} />
+          <AuthDivider />
+        </>
+      )}
+
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label htmlFor="email" className="label">

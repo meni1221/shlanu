@@ -183,6 +183,21 @@ DATABASE_URL="postgresql://..." npm run db:seed
 בצד ה-API הגדירו `FRONTEND_URL` לכתובת ה-Worker. בלעדיו בדיקת ה-CSRF תדחה
 בקשות שמשנות מצב.
 
+### התחברות עם Google (אופציונלי)
+
+ההתחברות עם סיסמה עובדת בלי זה. כדי להציג גם "המשך עם Google":
+
+1. ב-[Google Cloud Console](https://console.cloud.google.com/apis/credentials):
+   **Create Credentials → OAuth client ID → Web application**. הוסיפו את כתובת
+   האתר תחת **Authorized JavaScript origins** (`https://<worker>.workers.dev`
+   וגם `http://localhost:5173` לפיתוח). אין צורך ב-redirect URI או ב-client secret.
+2. ב-**Audience** לחצו **Publish app**; במצב Testing רק משתמשי בדיקה מתחברים.
+3. בצד ה-API הגדירו `GOOGLE_CLIENT_ID`. בלעדיו הכפתור מוסתר והנתיב
+   `POST /api/v1/auth/google` מחזיר `503`.
+4. בצד הווב הגדירו `VITE_GOOGLE_CLIENT_ID` (אותו ערך; הוא פומבי) בקובץ
+   `apps/web/.env.production` או כמשתנה ריפו ב-GitHub (`vars.VITE_GOOGLE_CLIENT_ID`)
+   ובנו מחדש את הווב.
+
 ## שלב 5 (חלופה): Docker Compose
 
 ```bash
