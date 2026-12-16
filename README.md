@@ -41,6 +41,9 @@ about a minute: Render stops the API container, and the browser waits for it.
 - **Family Budget** — Track expenses and budgets
 - **Notifications** — In-app notifications, plus push to the phone's lock screen
 - **Morning Digest** — One notification at 07:00 local time: today's tasks, what is overdue, today's events and the last feeding
+- **Installable** — One tap keeps the app on the home screen; Safari gets the two-step instructions instead
+- **Pocket lock** — An optional four-digit code on the device, so a phone in a bag does not open tasks by itself
+- **Guided tour** — A short introduction on the first visit, replayable from the account menu
 - **Sign in with Google** — Optional one-tap sign-in; email and password always work
 - **Multi-language** — Hebrew (RTL) and English (LTR)
 - **Responsive** — Mobile-first design

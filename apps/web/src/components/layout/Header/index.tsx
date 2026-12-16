@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconBell, IconHome, IconLogout, IconSettings, IconUser } from '@tabler/icons-react';
+import { IconBell, IconCompass, IconHome, IconLogout, IconSettings, IconUser } from '@tabler/icons-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth, useLogout } from '../../../hooks/useAuth';
 import { useUnreadCount } from '../../../hooks/useUnreadCount';
+import { startTour } from '../../../lib/tour';
 import BrandLogo from '../../ui/BrandLogo';
 
 const Header = () => {
@@ -117,6 +118,19 @@ const Header = () => {
                 <IconSettings className="h-5 w-5 text-ink-secondary" />
                 הגדרות
               </Link>
+
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  startTour();
+                }}
+                className="flex w-full items-center gap-3 border-t border-border px-4 py-3 text-start text-base text-ink transition-colors hover:bg-cream"
+              >
+                <IconCompass className="h-5 w-5 text-ink-secondary" />
+                סיור במערכת
+              </button>
 
               <button
                 type="button"

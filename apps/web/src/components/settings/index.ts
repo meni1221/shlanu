@@ -1,4 +1,5 @@
 export { default as SectionCard } from './SectionCard';
+export { default as LockSection } from './LockSection';
 export { default as ProfileSection } from './ProfileSection';
 export { default as PreferencesSection } from './PreferencesSection';
 export { default as PushNotificationsSection } from './PushNotificationsSection';

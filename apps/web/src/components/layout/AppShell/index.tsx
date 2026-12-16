@@ -1,10 +1,16 @@
+import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../Sidebar';
 import Header from '../Header';
 import Footer from '../Footer';
 import MobileNav from '../MobileNav';
+import InstallPrompt from '../../ui/InstallPrompt';
+import { AppTour } from '../../onboarding';
+import { LockScreen } from '../../security';
 import { SkipLink } from '../../accessibility';
 import { useSeo } from '../../../hooks/useSeo';
+import { useAppLock } from '../../../hooks/useAppLock';
+import { hasSeenTour, startTour } from '../../../lib/tour';
 
 /** Screen names, so the browser history and the tab title say where you are. */
 const ROUTE_TITLES: Record<string, string> = {
@@ -18,6 +24,9 @@ const ROUTE_TITLES: Record<string, string> = {
   '/app/profile': 'פרופיל',
 };
 
+/** The tour waits for the dashboard to paint; a modal over an empty page is a form. */
+const TOUR_DELAY_MS = 900;
+
 /**
  * The header spans the whole viewport and the sidebar starts underneath it,
  * so the top bar reads as one continuous strip on every screen size.
@@ -26,27 +35,44 @@ const ROUTE_TITLES: Record<string, string> = {
  */
 const AppShell = () => {
   const { pathname } = useLocation();
+  const { locked, unlock } = useAppLock();
+
   useSeo({ title: ROUTE_TITLES[pathname] ?? 'האזור האישי', noIndex: true });
 
+  useEffect(() => {
+    if (hasSeenTour()) return;
+
+    const timer = window.setTimeout(startTour, TOUR_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
-      <SkipLink />
-      <Header />
+    <>
+      {/* Above everything, including the offline banner: a locked app shows nothing. */}
+      {locked && <LockScreen onUnlocked={unlock} />}
 
-      <div className="flex flex-1">
-        <Sidebar />
+      <div className="flex min-h-screen flex-col bg-canvas">
+        <SkipLink />
+        <Header />
 
-        <div className="flex flex-1 flex-col lg:ms-60">
-          <main className="flex-1 p-4 pb-8 md:p-6 lg:p-8" id="main-content">
-            <div className="mx-auto max-w-content">
-              <Outlet />
-            </div>
-          </main>
-          <Footer className="pb-24 lg:pb-8" />
-          <MobileNav />
+        <div className="flex flex-1">
+          <Sidebar />
+
+          <div className="flex flex-1 flex-col lg:ms-60">
+            <main className="flex-1 p-4 pb-8 md:p-6 lg:p-8" id="main-content">
+              <div className="mx-auto max-w-content">
+                {pathname === '/app' && <InstallPrompt />}
+                <Outlet />
+              </div>
+            </main>
+            <Footer className="pb-24 lg:pb-8" />
+            <MobileNav />
+          </div>
         </div>
       </div>
-    </div>
+
+      <AppTour />
+    </>
   );
 };
 
