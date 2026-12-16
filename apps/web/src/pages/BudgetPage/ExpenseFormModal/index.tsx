@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import CategoryPicker from '../../../components/ui/CategoryPicker';
 import Modal from '../../../components/ui/Modal';
 import { CURRENCY_LABELS, toDateInputValue } from '../../../lib/format';
 import type { Currency } from '../../../lib/types';
@@ -76,21 +77,21 @@ const ExpenseFormModal = ({
         onSubmit={form.handleSubmit(onSubmit)}
         className="space-y-4"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="expense-category" className="label">
-              קטגוריה
-            </label>
-            <input
+        <Controller
+          control={form.control}
+          name="category"
+          render={({ field }) => (
+            <CategoryPicker
               id="expense-category"
-              className={`input ${form.formState.errors.category ? 'input-error' : ''}`}
-              {...form.register('category')}
+              kind="expense"
+              value={field.value}
+              onChange={field.onChange}
+              error={form.formState.errors.category?.message}
             />
-            {form.formState.errors.category && (
-              <p className="mt-1 text-xs text-error">{form.formState.errors.category.message}</p>
-            )}
-          </div>
+          )}
+        />
 
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="expense-amount" className="label">
               סכום
@@ -108,9 +109,7 @@ const ExpenseFormModal = ({
               <p className="mt-1 text-xs text-error">{form.formState.errors.amount.message}</p>
             )}
           </div>
-        </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="expense-currency" className="label">
               מטבע
@@ -123,18 +122,18 @@ const ExpenseFormModal = ({
               ))}
             </select>
           </div>
+        </div>
 
-          <div>
-            <label htmlFor="expense-date" className="label">
-              תאריך
-            </label>
-            <input
-              id="expense-date"
-              type="date"
-              className="input"
-              {...form.register('occurredAt')}
-            />
-          </div>
+        <div className="sm:w-1/2 sm:pe-2">
+          <label htmlFor="expense-date" className="label">
+            תאריך
+          </label>
+          <input
+            id="expense-date"
+            type="date"
+            className="input"
+            {...form.register('occurredAt')}
+          />
         </div>
 
         <div>

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import CategoryPicker from '../../../components/ui/CategoryPicker';
 import Modal from '../../../components/ui/Modal';
 import { eventSchema, type EventFormData } from '../schemas';
 
@@ -116,18 +117,21 @@ const EventFormModal = ({
             </label>
             <input id="event-location" className="input" {...form.register('location')} />
           </div>
-          <div>
-            <label htmlFor="event-category" className="label">
-              קטגוריה
-            </label>
-            <input
-              id="event-category"
-              className="input"
-              placeholder="בית, בית ספר, עבודה…"
-              {...form.register('category')}
-            />
-          </div>
         </div>
+
+        <Controller
+          control={form.control}
+          name="category"
+          render={({ field }) => (
+            <CategoryPicker
+              id="event-category"
+              kind="event"
+              value={field.value ?? ''}
+              onChange={field.onChange}
+              error={errors.category?.message}
+            />
+          )}
+        />
 
         <div>
           <label htmlFor="event-description" className="label">

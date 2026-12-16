@@ -10,6 +10,16 @@ export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 export type BabyLogType = 'FEEDING' | 'SLEEP' | 'DIAPER' | 'NOTE';
 export type FeedingType = 'BREAST' | 'BOTTLE' | 'SOLID';
 export type DiaperType = 'WET' | 'DIRTY' | 'BOTH';
+/** The three places a category can be attached to something. */
+export type CategoryKind = 'task' | 'event' | 'expense';
+
+/** Custom categories a family added on top of the built-in presets. */
+export interface FamilyCategories {
+  task: string[];
+  event: string[];
+  expense: string[];
+}
+
 export type NotificationType =
   | 'TASK_ASSIGNED'
   | 'TASK_DUE_SOON'

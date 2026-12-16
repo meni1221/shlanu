@@ -741,6 +741,69 @@ describe('Shlanu end-to-end journey', () => {
     expect(members.text).not.toContain('"_id"');
   });
 
+  it('stores the family custom categories, deduplicated and trimmed', async () => {
+    const initial = await request<{ data: { task: string[]; event: string[]; expense: string[] } }>(
+      'GET',
+      '/api/v1/families/categories'
+    );
+    expect(initial.status).toBe(StatusCodes.OK);
+    expect(initial.json.data).toEqual({ task: [], event: [], expense: [] });
+
+    const added = await request<{ data: { task: string[]; event: string[]; expense: string[] } }>(
+      'POST',
+      '/api/v1/families/categories',
+      { body: { kind: 'task', name: '  גינון   קהילתי ' } }
+    );
+    expect(added.status).toBe(StatusCodes.CREATED);
+    expect(added.json.data.task).toEqual(['גינון קהילתי']);
+    expect(added.json.data.event).toEqual([]);
+
+    // A duplicate in another case or with padding is accepted but not stored twice.
+    const duplicate = await request<{ data: { task: string[] } }>(
+      'POST',
+      '/api/v1/families/categories',
+      { body: { kind: 'task', name: 'גינון קהילתי' } }
+    );
+    expect(duplicate.status).toBe(StatusCodes.CREATED);
+    expect(duplicate.json.data.task).toEqual(['גינון קהילתי']);
+
+    const event = await request<{ data: { task: string[]; event: string[] } }>(
+      'POST',
+      '/api/v1/families/categories',
+      { body: { kind: 'event', name: 'קהילה' } }
+    );
+    expect(event.json.data.task).toEqual(['גינון קהילתי']);
+    expect(event.json.data.event).toEqual(['קהילה']);
+
+    const listed = await request<{ data: { task: string[]; event: string[]; expense: string[] } }>(
+      'GET',
+      '/api/v1/families/categories'
+    );
+    expect(listed.json.data).toEqual({
+      task: ['גינון קהילתי'],
+      event: ['קהילה'],
+      expense: [],
+    });
+
+    const empty = await request('POST', '/api/v1/families/categories', {
+      body: { kind: 'task', name: '   ' },
+    });
+    expect(empty.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const tooLong = await request('POST', '/api/v1/families/categories', {
+      body: { kind: 'task', name: 'א'.repeat(31) },
+    });
+    expect(tooLong.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const badKind = await request('POST', '/api/v1/families/categories', {
+      body: { kind: 'other', name: 'גינון' },
+    });
+    expect(badKind.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const anonymous = await request('GET', '/api/v1/families/categories', { cookie: '' });
+    expect(anonymous.status).toBe(StatusCodes.UNAUTHORIZED);
+  });
+
   it('creates, lists and revokes an invitation', async () => {
     const created = await request<{
       data: { inviteUrl: string; emailSent: boolean; expiresAt: string };
