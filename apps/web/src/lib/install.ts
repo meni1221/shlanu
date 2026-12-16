@@ -72,11 +72,14 @@ export const isStandalone = (): boolean => {
  * tells an iPad apart from a Mac; without that check the instructions would
  * never appear on the device that needs them most.
  */
-export const isIosDevice = (
-  userAgent: string = navigator.userAgent,
-  maxTouchPoints: number = navigator.maxTouchPoints ?? 0
-): boolean => {
-  if (/iPhone|iPad|iPod/i.test(userAgent)) return true;
+export const isIosDevice = (userAgent?: string, maxTouchPoints?: number): boolean => {
+  // Guarded rather than defaulted: older Node (the test runner) has no
+  // `navigator`, and a default parameter would throw before the check runs.
+  const ua = userAgent ?? (typeof navigator === 'undefined' ? '' : navigator.userAgent);
+  const touch =
+    maxTouchPoints ?? (typeof navigator === 'undefined' ? 0 : navigator.maxTouchPoints ?? 0);
 
-  return /Macintosh/.test(userAgent) && maxTouchPoints > 1;
+  if (/iPhone|iPad|iPod/i.test(ua)) return true;
+
+  return /Macintosh/.test(ua) && touch > 1;
 };
