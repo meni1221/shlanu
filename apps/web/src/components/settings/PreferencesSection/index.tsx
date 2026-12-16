@@ -56,8 +56,8 @@ const PREFERENCE_FIELDS: Array<{
   },
   {
     key: 'email',
-    label: 'שליחה באימייל',
-    description: 'התראות גם לכתובת האימייל (דורש הגדרת SMTP בשרת)',
+    label: 'סיכום יומי באימייל',
+    description: 'מייל אחד בבוקר עם מה שמחכה לכם היום (דורש הגדרת מייל בשרת)',
     icon: <IconMail className="h-4 w-4" />,
   },
 ];

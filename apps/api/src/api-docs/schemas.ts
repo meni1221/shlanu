@@ -70,7 +70,10 @@ export class NotificationPreferencesDto {
   @ApiProperty({ example: true })
   weeklySummary: boolean;
 
-  @ApiProperty({ example: false, description: 'Email is opt-in; in-app always works.' })
+  @ApiProperty({
+    example: false,
+    description: 'Opt-in daily digest by email, with the same trimmed content as the push digest.',
+  })
   email: boolean;
 }
 
@@ -691,6 +694,12 @@ export class DigestRunStatsDto {
 export class DigestRunDto extends DigestRunStatsDto {
   @ApiProperty({ example: 3 })
   sent: number;
+
+  @ApiProperty({
+    example: 1,
+    description: 'How many of the sent digests were also delivered by email.',
+  })
+  emailed: number;
 
   @ApiProperty({ example: 0 })
   failed: number;
