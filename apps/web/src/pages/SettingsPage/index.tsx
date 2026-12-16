@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   FamilySection,
   InvitationBanner,
+  LockSection,
   PreferencesSection,
   PushNotificationsSection,
 } from '../../components/settings';
@@ -30,6 +31,7 @@ const SettingsPage = () => {
         <InvitationBanner />
         <PreferencesSection />
         <PushNotificationsSection />
+        <LockSection />
         <FamilySection />
 
         <div className="card flex flex-wrap items-center gap-4">
