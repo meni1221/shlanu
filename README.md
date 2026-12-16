@@ -42,6 +42,21 @@ Fully produced in-house with Hebrew narration, the app palette and RTL captions 
 | [The Shlanu story](docs/videos/shlanu-story-30s.mp4) | 0:30 | [script](docs/videos/01-story-30s.md) |
 | [Guided tour — 90-second tutorial](docs/videos/shlanu-tutorial-90s.mp4) | 1:30 | [script](docs/videos/02-tutorial-90s.md) |
 
+### Ready for Stories (9:16)
+
+Vertical `1080×1920` versions are ready for Instagram, WhatsApp, Facebook and Telegram Stories. The safe areas stay clear of the platform UI, and the end card adds a gold call-to-action:
+
+| Video | Length | Notes |
+|-------|--------|-------|
+| [The Shlanu story — vertical](docs/videos/stories/shlanu-story-30s-1080x1920.mp4) | 0:30 | Single Story, 900 frames |
+| [Guided tour — vertical (full)](docs/videos/stories/shlanu-tutorial-90s-1080x1920.mp4) | 1:30 | Full 9-step tutorial |
+| [Guided tour — part 1](docs/videos/stories/shlanu-tutorial-story-part-1.mp4) | 0:23 | Intro, sign-in, sign-up, first tour |
+| [Guided tour — part 2](docs/videos/stories/shlanu-tutorial-story-part-2.mp4) | 0:29 | Overview, tasks, calendar |
+| [Guided tour — part 3](docs/videos/stories/shlanu-tutorial-story-part-3.mp4) | 0:20 | Baby tracker, budget |
+| [Guided tour — part 4](docs/videos/stories/shlanu-tutorial-story-part-4.mp4) | 0:18 | Settings, pocket lock, end card |
+
+Production notes and split timings: [stories-vertical.md](docs/videos/03-stories-vertical.md).
+
 ## Features
 
 - **Task Management** — Create, assign, and track family tasks
@@ -260,7 +275,7 @@ shlanu/
 - [Deployment Guide](DEPLOYMENT.md)
 - [Contributing](CONTRIBUTING.md)
 - [Legal documents](docs/legal) — the approved texts behind `/privacy` and `/accessibility`
-- [Videos](docs/videos) — the 30-second story and the 90-second Hebrew tutorial
+- [Videos](docs/videos) — the 30-second story and the 90-second Hebrew tutorial, in 16:9 and Story-ready 9:16
 
 ## Scripts
 
