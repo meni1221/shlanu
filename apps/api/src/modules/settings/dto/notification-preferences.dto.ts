@@ -20,6 +20,11 @@ export class NotificationPreferencesDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsBoolean()
+  dailyDigest?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
   expenseAdded?: boolean;
 
   @ApiPropertyOptional()

@@ -26,6 +26,7 @@ describe('isPushEnabledFor', () => {
       'taskAssigned',
       'taskDueSoon',
       'eventReminder',
+      'dailyDigest',
       'expenseAdded',
       'weeklySummary',
     ]);
@@ -36,5 +37,7 @@ describe('isPushEnabledFor', () => {
     }
 
     expect(isPushEnabledFor('WEEKLY_SUMMARY', { ...preferences, weeklySummary: false })).toBe(false);
+    expect(isPushEnabledFor('DAILY_DIGEST', { ...preferences, dailyDigest: false })).toBe(false);
+    expect(isPushEnabledFor('DAILY_DIGEST', preferences)).toBe(true);
   });
 });

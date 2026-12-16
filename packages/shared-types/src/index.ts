@@ -14,6 +14,7 @@ export type NotificationType =
   | 'TASK_ASSIGNED'
   | 'TASK_DUE_SOON'
   | 'EVENT_REMINDER'
+  | 'DAILY_DIGEST'
   | 'EXPENSE_ADDED'
   | 'WEEKLY_SUMMARY'
   | 'INVITATION'
@@ -84,6 +85,7 @@ export interface NotificationPreferences {
   taskAssigned: boolean;
   taskDueSoon: boolean;
   eventReminder: boolean;
+  dailyDigest: boolean;
   expenseAdded: boolean;
   weeklySummary: boolean;
   email: boolean;

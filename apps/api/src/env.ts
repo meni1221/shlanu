@@ -58,6 +58,13 @@ const envSchema = z.object({
   VAPID_PRIVATE_KEY: optionalString,
   VAPID_SUBJECT: optionalString,
 
+  // Optional: the morning digest. `DIGEST_HOUR` is the local hour the summary
+  // is aimed at; `DIGEST_SECRET` is the header the scheduler presents. Without
+  // the secret the route stays open, which is harmless — a run is limited to
+  // that local hour and to one message per person per day.
+  DIGEST_HOUR: optionalNumber(7, 0, 23),
+  DIGEST_SECRET: optionalString,
+
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(300),
   AUTH_RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(20),

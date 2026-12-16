@@ -43,6 +43,21 @@ let guestCookie = '';
 let guestInviteUrl = '';
 
 /**
+ * The digest is aimed at a local hour, and this suite must never be the reason
+ * a real notification exists. One hour past "now" is never now, so every member
+ * is skipped and the run's counters can be asserted instead of a message.
+ */
+const israelHourNow = Number(
+  new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jerusalem',
+    hour: '2-digit',
+    hour12: false,
+  }).format(new Date())
+);
+const DIGEST_OFF_HOUR = (israelHourNow + 1) % 24;
+const DIGEST_SECRET = 'e2e-digest-secret';
+
+/**
  * A parsed JSON body, read loosely: most assertions here reach one or two
  * properties of a response, and restating every DTO on the client side would be
  * noise in a suite that is testing the server. The payloads that get iterated
@@ -64,6 +79,7 @@ interface RequestOptions {
   body?: unknown;
   form?: FormData;
   cookie?: string;
+  headers?: Record<string, string>;
 }
 
 const request = async <TJson = Json>(
@@ -71,7 +87,7 @@ const request = async <TJson = Json>(
   path: string,
   options: RequestOptions = {}
 ): Promise<ApiResponse<TJson>> => {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...options.headers };
   const cookie = options.cookie ?? ownerCookie;
   if (cookie) headers.cookie = cookie;
   if (options.body !== undefined) headers['content-type'] = 'application/json';
@@ -184,6 +200,11 @@ describe('Shlanu end-to-end journey', () => {
         // developer's `.env` may carry a real key pair.
         VAPID_PUBLIC_KEY: '',
         VAPID_PRIVATE_KEY: '',
+        // The digest sends a real message, so the suite points it at an hour
+        // that is not now: every member is skipped and no notification lands
+        // in the counts the other tests assert.
+        DIGEST_HOUR: String(DIGEST_OFF_HOUR),
+        DIGEST_SECRET,
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -951,6 +972,45 @@ describe('Shlanu end-to-end journey', () => {
     expect(response.json).toHaveProperty('notifications');
   });
 
+  it('previews the digest for the signed-in person', async () => {
+    const anonymous = await request('GET', '/api/v1/digest/preview', { cookie: '' });
+    expect(anonymous.status).toBe(StatusCodes.UNAUTHORIZED);
+
+    const preview = await request<{ data: { title: string; message: string } | null }>(
+      'GET',
+      '/api/v1/digest/preview'
+    );
+    expect(preview.status).toBe(StatusCodes.OK);
+
+    // The family has been filled in by the earlier tests, so there is usually
+    // something to say; an empty day is a valid answer too.
+    if (preview.json.data) {
+      expect(preview.json.data.title).toContain('בוקר טוב');
+      expect(preview.json.data.message.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('runs the digest only for the scheduler, and only at its hour', async () => {
+    const unsigned = await request('POST', '/api/v1/digest/run', { body: {} });
+    expect(unsigned.status).toBe(StatusCodes.FORBIDDEN);
+
+    const wrongSecret = await request('POST', '/api/v1/digest/run', {
+      body: {},
+      headers: { 'x-digest-secret': 'not-the-secret' },
+    });
+    expect(wrongSecret.status).toBe(StatusCodes.FORBIDDEN);
+
+    const run = await request<{ sent: number; skipped: { outsideHour: number } }>(
+      'POST',
+      '/api/v1/digest/run',
+      { body: {}, headers: { 'x-digest-secret': DIGEST_SECRET } }
+    );
+    expect(run.status).toBe(StatusCodes.OK);
+    // The server was pointed at an hour that is not now, so nobody is woken up.
+    expect(run.json.sent).toBe(0);
+    expect(run.json.skipped.outsideHour).toBeGreaterThan(0);
+  });
+
   it('rejects unauthenticated writes and reads', async () => {
     const write = await request('POST', '/api/v1/tasks', { cookie: '', body: { title: 'אנונימי' } });
     expect(write.status).toBe(StatusCodes.UNAUTHORIZED);
@@ -1220,6 +1280,9 @@ describe('Shlanu end-to-end journey', () => {
     expect(spec.paths['/api/v1/budget/cycle']).toBeDefined();
     expect(spec.paths['/api/v1/budget/cycle/reset']).toBeDefined();
     expect(spec.paths['/api/v1/families/invitations/preview']).toBeDefined();
+    // The scheduler's route is documented like every other one.
+    expect(spec.paths['/api/v1/digest/run']).toBeDefined();
+    expect(spec.paths['/api/v1/digest/preview']).toBeDefined();
     expect(spec.components?.securitySchemes?.session).toBeDefined();
   });
 });

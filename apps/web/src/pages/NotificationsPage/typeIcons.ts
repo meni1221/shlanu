@@ -5,11 +5,13 @@ import {
   IconChecklist,
   IconCoin,
   IconInfoCircle,
+  IconSunrise,
 } from '@tabler/icons-react';
 const TYPE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   TASK_ASSIGNED: IconChecklist,
   TASK_DUE_SOON: IconChecklist,
   EVENT_REMINDER: IconCalendar,
+  DAILY_DIGEST: IconSunrise,
   EXPENSE_ADDED: IconCoin,
   WEEKLY_SUMMARY: IconInfoCircle,
 };

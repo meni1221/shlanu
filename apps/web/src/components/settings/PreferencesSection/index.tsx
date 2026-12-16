@@ -4,6 +4,7 @@ import {
   IconChecklist,
   IconCoin,
   IconMail,
+  IconSunrise,
   IconTicket,
 } from '@tabler/icons-react';
 import SectionCard from '../SectionCard';
@@ -34,6 +35,12 @@ const PREFERENCE_FIELDS: Array<{
     label: 'תזכורת לאירוע',
     description: 'לפני אירוע ביומן המשפחתי',
     icon: <IconCalendar className="h-4 w-4" />,
+  },
+  {
+    key: 'dailyDigest',
+    label: 'סיכום יומי',
+    description: 'התראה אחת בבוקר: מה מחכה היום, ומה קרה בלילה',
+    icon: <IconSunrise className="h-4 w-4" />,
   },
   {
     key: 'expenseAdded',
