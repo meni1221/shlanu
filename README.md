@@ -33,6 +33,15 @@ about a minute: Render stops the API container, and the browser waits for it.
 
 <img src="docs/screenshots/mobile.png" alt="Mobile dashboard" width="320">
 
+## Videos
+
+Fully produced in-house with Hebrew narration, the app palette and RTL captions (1920×1080, 30 fps):
+
+| Video | Length | Storyboard |
+|-------|--------|------------|
+| [The Shlanu story](docs/videos/shlanu-story-30s.mp4) | 0:30 | [script](docs/videos/01-story-30s.md) |
+| [Guided tour — 90-second tutorial](docs/videos/shlanu-tutorial-90s.mp4) | 1:30 | [script](docs/videos/02-tutorial-90s.md) |
+
 ## Features
 
 - **Task Management** — Create, assign, and track family tasks
@@ -244,6 +253,7 @@ shlanu/
 - [Deployment Guide](DEPLOYMENT.md)
 - [Contributing](CONTRIBUTING.md)
 - [Legal documents](docs/legal) — the approved texts behind `/privacy` and `/accessibility`
+- [Videos](docs/videos) — the 30-second story and the 90-second Hebrew tutorial
 
 ## Scripts
 
