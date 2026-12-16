@@ -1,7 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsIn, IsString, Length } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import type { CategoryKind } from '@shlanu/shared-types';
+import type { CategoryKind } from '../category.types';
 
 export class AddCategoryDto {
   @ApiProperty({ enum: ['task', 'event', 'expense'] })
