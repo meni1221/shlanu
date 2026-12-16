@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import { Prisma } from '@prisma/client';
-import type { CategoryKind, FamilyCategories } from '@shlanu/shared-types';
+import type { CategoryKind, FamilyCategories } from './category.types';
 import { PrismaService } from '../../database/prisma.service';
 import { hashToken, sessionStore } from '../auth/session.store';
 import { MailService } from '../../mail/mail.service';
