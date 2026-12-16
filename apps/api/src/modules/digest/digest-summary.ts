@@ -50,7 +50,7 @@ const MAX_MESSAGE_LENGTH = 160;
 const HOUR_MS = 60 * 60 * 1000;
 
 /** "17:30" on the family's clock, whatever the server's zone is. */
-const formatTime = (date: Date, timeZone: string): string => {
+export const formatTime = (date: Date, timeZone: string): string => {
   return new Intl.DateTimeFormat('en-GB', {
     timeZone,
     hour: '2-digit',
@@ -60,7 +60,7 @@ const formatTime = (date: Date, timeZone: string): string => {
 };
 
 /** "שעה", "3 שעות" — a rough distance, which is all a summary needs. */
-const formatHoursAgo = (now: Date, then: Date): string => {
+export const formatHoursAgo = (now: Date, then: Date): string => {
   const hours = Math.floor((now.getTime() - then.getTime()) / HOUR_MS);
 
   if (hours < 1) return 'פחות משעה';

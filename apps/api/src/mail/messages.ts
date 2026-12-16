@@ -46,8 +46,8 @@ export interface InvitationMessageInput {
   link: string;
 }
 
-/** Family names and display names are typed by people, so they are escaped. */
-const escapeHtml = (value: string): string =>
+/** Family names, display names and titles are typed by people, so they are escaped. */
+export const escapeHtml = (value: string): string =>
   value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')

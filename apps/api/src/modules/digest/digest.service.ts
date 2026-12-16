@@ -1,13 +1,20 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { withNotificationDefaults } from '../../database/notification-prefs';
+import type { MailMessage } from '../../mail/messages';
+import { MailService } from '../../mail/mail.service';
 import {
   DEFAULT_TIME_ZONE,
   zonedDayBounds,
   zonedHour,
 } from '../../time/zoned-time';
 import { NotificationsService } from '../notifications/notifications.service';
-import { buildDigest, type DigestMessage } from './digest-summary';
+import { buildDigestEmail } from './digest-email';
+import {
+  buildDigest,
+  type DigestInput,
+  type DigestMessage,
+} from './digest-summary';
 
 /** The notification type the digest is stored and pushed under. */
 export const DAILY_DIGEST_TYPE = 'DAILY_DIGEST';
@@ -41,6 +48,7 @@ const timeZoneOf = (candidate: string | undefined, fallback: string): string => 
 
 export interface DigestRunStats {
   sent: number;
+  emailed: number;
   failed: number;
   skipped: {
     outsideHour: number;
@@ -69,13 +77,15 @@ export class DigestService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly notifications: NotificationsService
+    private readonly notifications: NotificationsService,
+    private readonly mail: MailService
   ) {}
 
   async run(now: Date = new Date()): Promise<DigestRunStats> {
     const hour = digestHour();
     const stats: DigestRunStats = {
       sent: 0,
+      emailed: 0,
       failed: 0,
       skipped: { outsideHour: 0, disabled: 0, alreadySent: 0, nothingToday: 0 },
       hour,
@@ -86,7 +96,13 @@ export class DigestService {
       select: {
         familyId: true,
         user: {
-          select: { id: true, displayName: true, timezone: true, notificationPreferences: true },
+          select: {
+            id: true,
+            email: true,
+            displayName: true,
+            timezone: true,
+            notificationPreferences: true,
+          },
         },
         family: { select: { timezone: true } },
       },
@@ -108,7 +124,8 @@ export class DigestService {
           continue;
         }
 
-        if (!withNotificationDefaults(user.notificationPreferences).dailyDigest) {
+        const preferences = withNotificationDefaults(user.notificationPreferences);
+        if (!preferences.dailyDigest) {
           stats.skipped.disabled += 1;
           continue;
         }
@@ -147,6 +164,20 @@ export class DigestService {
         });
 
         stats.sent += 1;
+
+        // Email is opt-in and carries only this digest — never per-action noise
+        // from other family members. A failed email must not undo the in-app
+        // notification, so it is counted and logged rather than thrown.
+        if (preferences.email && this.mail.isConfigured && user.email) {
+          try {
+            const delivered = await this.mail.send(user.email, digest.email);
+            if (delivered) stats.emailed += 1;
+          } catch (error) {
+            this.logger.warn(
+              `Digest email for ${user.id} failed: ${error instanceof Error ? error.message : 'unknown error'}`
+            );
+          }
+        }
       } catch (error) {
         // One person's failed push must not stop the rest of the families.
         stats.failed += 1;
@@ -176,13 +207,15 @@ export class DigestService {
       timeZoneOf(family?.timezone, DEFAULT_TIME_ZONE)
     );
 
-    return this.buildFor(
+    const digest = await this.buildFor(
       userId,
       familyId,
       timeZone,
       user?.displayName ?? '',
       new Date()
     );
+
+    return digest ? { title: digest.title, message: digest.message } : null;
   }
 
   private async buildFor(
@@ -191,7 +224,7 @@ export class DigestService {
     timeZone: string,
     displayName: string,
     now: Date
-  ): Promise<DigestMessage | null> {
+  ): Promise<(DigestMessage & { email: MailMessage }) | null> {
     const day = zonedDayBounds(now, timeZone);
 
     // A task assigned to someone else is theirs to remember, but an unassigned
@@ -227,7 +260,7 @@ export class DigestService {
       this.babyState(familyId),
     ]);
 
-    return buildDigest({
+    const input: DigestInput = {
       now,
       timeZone,
       displayName,
@@ -235,7 +268,13 @@ export class DigestService {
       overdueCount,
       events,
       baby,
-    });
+    };
+    const digest = buildDigest(input);
+    if (!digest) return null;
+
+    const appUrl = (process.env.FRONTEND_URL ?? 'http://localhost:5173').replace(/\/+$/, '');
+
+    return { ...digest, email: buildDigestEmail(input, digest, appUrl) };
   }
 
   /** The last feeding, or `null` when the family does not track a baby. */

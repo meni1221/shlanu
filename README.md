@@ -196,6 +196,13 @@ anything in that hour, and never twice. See [DEPLOYMENT.md](DEPLOYMENT.md) for
 the verification commands, and `GET /api/v1/digest/preview` (signed in) for the
 message itself without sending it.
 
+The digest is personal by design: only tasks assigned to that person (or to
+nobody), today's events and the last feeding if a baby is tracked. When the
+`email` switch is on in settings and mail is configured (`RESEND_API_KEY` or
+SMTP), the same trimmed digest is also sent as one email a day - never a
+per-action email for other people's updates, and never on an empty day. The
+subject, plain-text body and RTL HTML body share the same limited content.
+
 ### Demo Accounts
 - **Email**: demo@shlanu.app / **Password**: demo1234
 - **Email**: sarah@shlanu.app / **Password**: demo1234
