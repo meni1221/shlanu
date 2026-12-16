@@ -92,6 +92,7 @@ export const configureApp = (app: NestExpressApplication): NestExpressApplicatio
     .addTag('baby', 'Babies and their logs')
     .addTag('budget', 'Budgets and expenses')
     .addTag('notifications', 'In-app notifications')
+    .addTag('digest', 'The morning summary, and the scheduler that triggers it')
     .addTag('settings', 'Profile, preferences and password')
     .addTag('dashboard', 'The one-screen summary')
     .addTag('health', 'Liveness and database check')

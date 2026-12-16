@@ -40,6 +40,7 @@ about a minute: Render stops the API container, and the browser waits for it.
 - **Baby Tracker** — Log feeding, sleep, and diaper changes
 - **Family Budget** — Track expenses and budgets
 - **Notifications** — In-app notifications, plus push to the phone's lock screen
+- **Morning Digest** — One notification at 07:00 local time: today's tasks, what is overdue, today's events and the last feeding
 - **Sign in with Google** — Optional one-tap sign-in; email and password always work
 - **Multi-language** — Hebrew (RTL) and English (LTR)
 - **Responsive** — Mobile-first design
@@ -162,6 +163,26 @@ that type without stopping the in-app row.
 Two platform notes worth knowing before testing: iOS only allows push from
 16.4 and only for an app added to the home screen, and browsers require HTTPS
 (or `localhost`) plus a user gesture — the permission prompt cannot be skipped.
+
+### Morning digest
+
+Families get one summary a day, at 07:00 in their own timezone, instead of a
+notification per item. It is triggered from outside the API, because the API's
+free hosting sleeps: the Cloudflare Worker in front of the web app owns the
+clock (`triggers.crons` in `apps/web/wrangler.jsonc`) and calls
+`POST /api/v1/digest/run` every hour. The API decides who is due — the local
+hour has to match `DIGEST_HOUR` (default 7) — and guarantees one digest per
+person per local day and nothing at all on an empty day.
+
+```bash
+# Optional but recommended: the same value in the Worker and in the API
+cd apps/web && npx wrangler secret put DIGEST_SECRET
+```
+
+Without it the route stays open, which is still contained: a run only does
+anything in that hour, and never twice. See [DEPLOYMENT.md](DEPLOYMENT.md) for
+the verification commands, and `GET /api/v1/digest/preview` (signed in) for the
+message itself without sending it.
 
 ### Demo Accounts
 - **Email**: demo@shlanu.app / **Password**: demo1234

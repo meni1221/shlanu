@@ -61,6 +61,9 @@ export class NotificationPreferencesDto {
   @ApiProperty({ example: true })
   eventReminder: boolean;
 
+  @ApiProperty({ example: true, description: 'One morning summary a day, at 07:00 local time.' })
+  dailyDigest: boolean;
+
   @ApiProperty({ example: true })
   expenseAdded: boolean;
 
@@ -495,6 +498,7 @@ export class NotificationDto {
       'TASK_ASSIGNED',
       'TASK_DUE_SOON',
       'EVENT_REMINDER',
+      'DAILY_DIGEST',
       'EXPENSE_ADDED',
       'WEEKLY_SUMMARY',
       'INVITATION',
@@ -657,6 +661,46 @@ export class PushActionResultDto {
   removed?: number;
 }
 
+export class DigestMessageDto {
+  @ApiProperty({ example: 'בוקר טוב, ישראל' })
+  title: string;
+
+  @ApiProperty({ example: '3 משימות להיום · ב-17:30: רופא שיניים · האכלה אחרונה לפני 4 שעות' })
+  message: string;
+}
+
+export class DigestRunStatsDto {
+  @ApiProperty({
+    example: { outsideHour: 4, disabled: 1, alreadySent: 0, nothingToday: 2 },
+    description: 'Why each member was left out of this run.',
+  })
+  skipped: {
+    outsideHour: number;
+    disabled: number;
+    alreadySent: number;
+    nothingToday: number;
+  };
+
+  @ApiProperty({ example: 7, description: 'The local hour the run was aimed at.' })
+  hour: number;
+
+  @ApiProperty({ example: '2026-12-16T05:00:00.000Z' })
+  checkedAt: string;
+}
+
+export class DigestRunDto extends DigestRunStatsDto {
+  @ApiProperty({ example: 3 })
+  sent: number;
+
+  @ApiProperty({ example: 0 })
+  failed: number;
+}
+
+export class DigestPreviewDto {
+  @ApiProperty({ type: DigestMessageDto, nullable: true })
+  data: DigestMessageDto | null;
+}
+
 /** Every response model, so `SwaggerModule` can resolve `$ref`s without guessing. */
 export const RESPONSE_MODELS = [
   ErrorResponseDto,
@@ -694,4 +738,7 @@ export const RESPONSE_MODELS = [
   HealthDto,
   PushConfigDto,
   PushActionResultDto,
+  DigestMessageDto,
+  DigestRunDto,
+  DigestPreviewDto,
 ];

@@ -11,6 +11,7 @@ export const PREFERENCE_BY_TYPE: Record<string, keyof NotificationPreferences> =
   TASK_ASSIGNED: 'taskAssigned',
   TASK_DUE_SOON: 'taskDueSoon',
   EVENT_REMINDER: 'eventReminder',
+  DAILY_DIGEST: 'dailyDigest',
   EXPENSE_ADDED: 'expenseAdded',
   WEEKLY_SUMMARY: 'weeklySummary',
 };

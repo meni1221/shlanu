@@ -34,6 +34,7 @@ const NOTIFICATION_TYPE: Record<string, string> = {
   TASK_ASSIGNED: 'משימה שהוקצתה',
   TASK_DUE_SOON: 'משימה מתקרבת',
   EVENT_REMINDER: 'תזכורת לאירוע',
+  DAILY_DIGEST: 'סיכום יומי',
   EXPENSE_ADDED: 'הוצאה חדשה',
   WEEKLY_SUMMARY: 'סיכום שבועי',
   INVITATION: 'הזמנה',

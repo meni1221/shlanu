@@ -193,6 +193,36 @@ DATABASE_URL="postgresql://..." npm run db:seed
 בצד ה-API הגדירו `FRONTEND_URL` לכתובת ה-Worker. בלעדיו בדיקת ה-CSRF תדחה
 בקשות שמשנות מצב.
 
+### הסיכום היומי (תזמון בוורקר)
+
+התראה אחת בבוקר לכל הורה: המשימות של היום, מה באיחור, האירועים ומועד ההאכלה
+האחרון. התזמון יושב ב-Worker ולא ב-API, כי השירות ב-Render נרדם — טיימר בתוך
+תהליך ישן אינו טיימר.
+
+ה-Worker מוגדר עם `triggers.crons` (`0 * * * *`, כל שעה עגולה) וקורא ל-
+`POST /api/v1/digest/run`. ה-API מחליט למי לשלוח: רק למשפחות שהשעה המקומית אצלן
+שווה ל-`DIGEST_HOUR` (ברירת מחדל 7), פעם אחת ביום לכל אדם, ורק אם יש מה לספר.
+
+```bash
+# בצד ה-Worker (apps/web): אותו סוד שאיתו ה-API מזהה את התזמון
+npx wrangler secret put DIGEST_SECRET
+
+# בצד ה-Render: Environment → DIGEST_SECRET, עם אותו ערך
+```
+
+`DIGEST_SECRET` אופציונלי. בלעדיו הנתיב פתוח, וזה עדיין בטוח יחסית — ריצה
+מוגבלת לשעת הסיכום ולפעם אחת ביום — אבל עדיף שיהיה, כדי שאיש לא יבחר את הרגע.
+
+בדיקה ידנית:
+
+```bash
+curl -s -X POST https://<api>/api/v1/digest/run -H "x-digest-secret: <secret>"
+# {"sent":0,"failed":0,"skipped":{"outsideHour":2,"disabled":0,"alreadySent":0,"nothingToday":0},"hour":7,...}
+```
+
+`outsideHour` גדול מאפס הוא התשובה הנכונה מחוץ לשבע בבוקר. תצוגה מקדימה של
+ההודעה עצמה, בלי לשלוח: `GET /api/v1/digest/preview` עם קוקי התחברות.
+
 ### התחברות עם Google (אופציונלי)
 
 ההתחברות עם סיסמה עובדת בלי זה. כדי להציג גם "המשך עם Google":

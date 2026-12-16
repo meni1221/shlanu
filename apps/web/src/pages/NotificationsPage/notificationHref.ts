@@ -21,6 +21,7 @@ const TYPE_ROUTES: Partial<Record<NotificationType, string>> = {
   TASK_ASSIGNED: '/app/tasks',
   TASK_DUE_SOON: '/app/tasks',
   EVENT_REMINDER: '/app/calendar',
+  DAILY_DIGEST: '/app',
   EXPENSE_ADDED: '/app/budget',
   INVITATION: '/app/settings',
   WEEKLY_SUMMARY: '/app',
