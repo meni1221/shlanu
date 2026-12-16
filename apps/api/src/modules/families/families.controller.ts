@@ -31,7 +31,7 @@ import {
   InvitationCreatedDto,
   InvitationPreviewDto,
 } from '../../api-docs';
-import { CreateFamilyDto, CreateInvitationDto, AcceptInvitationDto } from './dto';
+import { AddCategoryDto, CreateFamilyDto, CreateInvitationDto, AcceptInvitationDto } from './dto';
 
 @ApiTags('families')
 @ApiSessionAuth()
@@ -66,6 +66,24 @@ export class FamiliesController {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
     return this.familiesService.getCurrentFamily(user.familyId);
+  }
+
+  @Get('categories')
+  @ApiOperation({ summary: 'List the custom categories of the current family' })
+  async getCustomCategories(@Req() req: AuthenticatedRequest) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    return this.familiesService.getCustomCategories(user.familyId);
+  }
+
+  @Post('categories')
+  @ApiOperation({ summary: 'Add a custom category to the current family' })
+  @ApiBody({ type: AddCategoryDto })
+  @ApiResponse({ status: StatusCodes.CREATED, description: 'The family’s custom categories, including the new one.' })
+  async addCustomCategory(@Body() body: AddCategoryDto, @Req() req: AuthenticatedRequest) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    return this.familiesService.addCustomCategory(user.familyId, body.kind, body.name);
   }
 
   @Get('members')

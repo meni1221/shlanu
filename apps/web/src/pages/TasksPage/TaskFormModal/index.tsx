@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import CategoryPicker from '../../../components/ui/CategoryPicker';
 import Modal from '../../../components/ui/Modal';
 import { toDateInputValue } from '../../../lib/format';
 import type { FamilyMember } from '../../../lib/types';
@@ -108,33 +109,33 @@ const TaskFormModal = ({
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="task-category" className="label">
-              קטגוריה
-            </label>
-            <input
+        <Controller
+          control={form.control}
+          name="category"
+          render={({ field }) => (
+            <CategoryPicker
               id="task-category"
-              className="input"
-              placeholder="בית, ילדים, קניות…"
-              {...form.register('category')}
+              kind="task"
+              value={field.value ?? ''}
+              onChange={field.onChange}
+              error={errors.category?.message}
             />
-          </div>
+          )}
+        />
 
-          <div>
-            <label htmlFor="task-assignee" className="label">
-              אחראי/ת
-            </label>
-            <select id="task-assignee" className="input" {...form.register('assigneeUserId')}>
-              <option value="">ללא שיוך</option>
-              {members.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.displayName}
-                  {member.isYou ? ' (את/ה)' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="sm:w-1/2 sm:pe-2">
+          <label htmlFor="task-assignee" className="label">
+            אחראי/ת
+          </label>
+          <select id="task-assignee" className="input" {...form.register('assigneeUserId')}>
+            <option value="">ללא שיוך</option>
+            {members.map((member) => (
+              <option key={member.id} value={member.id}>
+                {member.displayName}
+                {member.isYou ? ' (את/ה)' : ''}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div>

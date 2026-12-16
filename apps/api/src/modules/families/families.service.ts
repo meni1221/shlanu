@@ -7,6 +7,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { randomBytes } from 'crypto';
+import { Prisma } from '@prisma/client';
+import type { CategoryKind, FamilyCategories } from '@shlanu/shared-types';
 import { PrismaService } from '../../database/prisma.service';
 import { hashToken, sessionStore } from '../auth/session.store';
 import { MailService } from '../../mail/mail.service';
@@ -14,6 +16,35 @@ import { invitationMessage } from '../../mail/messages';
 import { CreateInvitationDto } from './dto';
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+const CATEGORY_KINDS: CategoryKind[] = ['task', 'event', 'expense'];
+const MAX_CUSTOM_CATEGORIES_PER_KIND = 30;
+const MAX_CATEGORY_LENGTH = 30;
+
+const emptyCategories = (): FamilyCategories => ({ task: [], event: [], expense: [] });
+
+/** Turns whatever is stored in the JSON column into clean, deduplicated lists. */
+const readCategories = (value: unknown): FamilyCategories => {
+  const categories = emptyCategories();
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return categories;
+
+  const record = value as Record<string, unknown>;
+  for (const kind of CATEGORY_KINDS) {
+    const stored = record[kind];
+    if (!Array.isArray(stored)) continue;
+
+    const seen = new Set<string>();
+    for (const entry of stored) {
+      if (typeof entry !== 'string') continue;
+      const name = entry.replace(/\s+/g, ' ').trim();
+      const key = name.toLowerCase();
+      if (!name || seen.has(key)) continue;
+      seen.add(key);
+      categories[kind].push(name);
+    }
+  }
+  return categories;
+};
 
 @Injectable()
 export class FamiliesService {
@@ -80,6 +111,63 @@ export class FamiliesService {
         memberCount,
       },
     };
+  }
+
+  async getCustomCategories(familyId?: string) {
+    if (!familyId) {
+      return { data: emptyCategories() };
+    }
+
+    const family = await this.prisma.family.findUnique({
+      where: { id: familyId },
+      select: { customCategories: true },
+    });
+    if (!family) {
+      throw new NotFoundException('משפחה לא נמצאה');
+    }
+
+    return { data: readCategories(family.customCategories) };
+  }
+
+  async addCustomCategory(familyId: string | undefined, kind: CategoryKind, rawName: string) {
+    if (!familyId) {
+      throw new NotFoundException('משפחה לא נמצאה');
+    }
+
+    const name = rawName.replace(/\s+/g, ' ').trim();
+    if (!name) {
+      throw new BadRequestException('נדרש שם לקטגוריה');
+    }
+    if (name.length > MAX_CATEGORY_LENGTH) {
+      throw new BadRequestException(`שם הקטגוריה יכול להכיל עד ${MAX_CATEGORY_LENGTH} תווים`);
+    }
+
+    const family = await this.prisma.family.findUnique({
+      where: { id: familyId },
+      select: { customCategories: true },
+    });
+    if (!family) {
+      throw new NotFoundException('משפחה לא נמצאה');
+    }
+
+    const categories = readCategories(family.customCategories);
+    const existing = categories[kind].find(
+      (category) => category.toLowerCase() === name.toLowerCase()
+    );
+    if (existing) {
+      return { data: categories };
+    }
+    if (categories[kind].length >= MAX_CUSTOM_CATEGORIES_PER_KIND) {
+      throw new BadRequestException('אין מקום לקטגוריות נוספות');
+    }
+
+    const next: FamilyCategories = { ...categories, [kind]: [...categories[kind], name] };
+    await this.prisma.family.update({
+      where: { id: familyId },
+      data: { customCategories: next as unknown as Prisma.InputJsonValue },
+    });
+
+    return { data: next };
   }
 
   async getMembers(familyId: string, currentUserId: string) {

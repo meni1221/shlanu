@@ -60,6 +60,10 @@ model Family {
   budgetStartDay     Int      @default(1)
   /// A manual reset moves where the running cycle counts from; expenses stay.
   budgetCycleResetAt DateTime?
+  /// Family-defined categories added on top of the built-in presets, keyed by
+  /// `task`, `event` and `expense`. Presets live in the clients so they can be
+  /// translated without a migration.
+  customCategories  Json     @default("{}")
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
