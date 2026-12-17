@@ -143,6 +143,20 @@ const RegisterPage = () => {
         </button>
       </form>
 
+      {/* Shown for both sign-up paths (email form above, Google button at the
+          top of the card), so consent is on screen before either is used. */}
+      <p className="mt-4 text-center text-xs leading-relaxed text-ink-secondary">
+        בהרשמה אתם מאשרים את{' '}
+        <Link to="/terms" className="font-medium text-forest hover:underline">
+          תנאי השימוש
+        </Link>{' '}
+        ואת{' '}
+        <Link to="/privacy" className="font-medium text-forest hover:underline">
+          מדיניות הפרטיות
+        </Link>
+        .
+      </p>
+
       <p className="mt-4 text-center text-sm text-ink-secondary">
         כבר יש לכם חשבון?{' '}
         <Link to={loginLink()} className="font-medium text-forest hover:underline">
