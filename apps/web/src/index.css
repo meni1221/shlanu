@@ -14,6 +14,10 @@
   html {
     font-family: 'Heebo', system-ui, sans-serif;
     scroll-behavior: smooth;
+    /* Stop mobile Chrome from auto-inflating text on load (font boosting),
+       which looked like the whole app zooming on entry and refresh. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
@@ -293,5 +297,21 @@
   /* Toast entrance; the reduce-motion setting already neutralises it. */
   .toast-enter {
     animation: toast-in 180ms ease-out;
+  }
+}
+
+/*
+ * Mobile browsers auto-zoom the page when a focused field's font is smaller
+ * than 16px, which made the app look like it zoomed on entry and refresh.
+ * Keep every field at 16px or above on small screens; desktop keeps the
+ * denser 14px design, and pinch zoom stays available for accessibility.
+ * Unlayered on purpose so it also wins over text-size utility classes
+ * (for example `input text-xs`) without touching each call site.
+ */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
   }
 }
