@@ -517,6 +517,35 @@ export class ExpenseDto {
   updatedAt: string;
 }
 
+export class ShoppingItemDto {
+  @ApiProperty({ example: '65f1c2a9b4d3e2a1c8f0a777' })
+  id: string;
+
+  @ApiProperty({ example: '65f1c2a9b4d3e2a1c8f0a222' })
+  familyId: string;
+
+  @ApiProperty({ example: 'חלב' })
+  name: string;
+
+  @ApiPropertyOptional({ example: '2', nullable: true })
+  quantity?: string | null;
+
+  @ApiProperty({ example: false })
+  isBought: boolean;
+
+  @ApiPropertyOptional({ example: '2026-01-12T17:00:00.000Z', nullable: true })
+  boughtAt?: string | null;
+
+  @ApiPropertyOptional({ example: '65f1c2a9b4d3e2a1c8f0a111', nullable: true })
+  createdByUserId?: string | null;
+
+  @ApiProperty({ example: '2026-01-12T09:00:00.000Z' })
+  createdAt: string;
+
+  @ApiProperty({ example: '2026-01-12T09:00:00.000Z' })
+  updatedAt: string;
+}
+
 export class NotificationDto {
   @ApiProperty({ example: '65f1c2a9b4d3e2a1c8f0b111' })
   id: string;

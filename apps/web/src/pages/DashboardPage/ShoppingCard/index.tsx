@@ -1,0 +1,115 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { IconShoppingCart } from '@tabler/icons-react';
+import { api } from '../../../lib/api';
+import { useToast } from '../../../hooks/useToast';
+import type { ListResponse, ShoppingItem } from '../../../lib/types';
+import AddItemForm from './AddItemForm';
+import ShoppingItemRow from './ShoppingItemRow';
+
+const fetchItems = async (): Promise<ShoppingItem[]> => {
+  const response = await api.get<ListResponse<ShoppingItem>>('/api/v1/shopping');
+  return response.data;
+};
+
+/**
+ * The family shopping list, on the overview screen where it is seen daily.
+ *
+ * Unlike the other cards it owns its data instead of receiving it from the
+ * dashboard payload: it is the one card people write to, and realtime events
+ * (`shopping-item:*`) invalidate its query so a partner ticking items off at
+ * the supermarket updates this screen live.
+ */
+const ShoppingCard = () => {
+  const queryClient = useQueryClient();
+  const toast = useToast();
+
+  const { data: items = [], isLoading, error } = useQuery({
+    queryKey: ['shopping'],
+    queryFn: fetchItems,
+  });
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['shopping'] });
+  const reportError = (fallback: string) => (mutationError: unknown) => {
+    toast.error(mutationError instanceof Error ? mutationError.message : fallback);
+  };
+
+  const addItem = useMutation({
+    mutationFn: (name: string) => api.post('/api/v1/shopping', { name }),
+    onSuccess: refresh,
+    onError: reportError('הוספת הפריט נכשלה'),
+  });
+
+  const toggleItem = useMutation({
+    mutationFn: (item: ShoppingItem) =>
+      api.patch(`/api/v1/shopping/${item.id}`, { isBought: !item.isBought }),
+    onSuccess: refresh,
+    onError: reportError('עדכון הפריט נכשל'),
+  });
+
+  const deleteItem = useMutation({
+    mutationFn: (item: ShoppingItem) => api.del(`/api/v1/shopping/${item.id}`),
+    onSuccess: refresh,
+    onError: reportError('הסרת הפריט נכשלה'),
+  });
+
+  const clearBought = useMutation({
+    mutationFn: () => api.post('/api/v1/shopping/clear-bought'),
+    onSuccess: () => {
+      void refresh();
+      toast.success('הפריטים שנקנו נוקו מהרשימה');
+    },
+    onError: reportError('ניקוי הרשימה נכשל'),
+  });
+
+  const boughtCount = items.filter((item) => item.isBought).length;
+  const isBusy = toggleItem.isPending || deleteItem.isPending || clearBought.isPending;
+
+  return (
+    <div className="card">
+      <div className="card-header">
+        <h2 className="card-title flex items-center gap-2">
+          <IconShoppingCart className="h-5 w-5 text-forest" aria-hidden="true" />
+          רשימת קניות
+        </h2>
+        {boughtCount > 0 && (
+          <button
+            type="button"
+            onClick={() => clearBought.mutate()}
+            disabled={isBusy}
+            className="text-xs text-forest hover:underline disabled:opacity-50"
+          >
+            ניקוי שנקנו ({boughtCount})
+          </button>
+        )}
+      </div>
+
+      <AddItemForm isAdding={addItem.isPending} onAdd={(name) => addItem.mutate(name)} />
+
+      {isLoading ? (
+        <p className="mt-3 text-sm text-ink-secondary">טוען את הרשימה…</p>
+      ) : error ? (
+        <p className="mt-3 text-sm text-error" role="alert">
+          טעינת רשימת הקניות נכשלה
+        </p>
+      ) : items.length ? (
+        <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto">
+          {items.map((item) => (
+            <ShoppingItemRow
+              key={item.id}
+              item={item}
+              isBusy={isBusy}
+              onToggle={(target) => toggleItem.mutate(target)}
+              onDelete={(target) => deleteItem.mutate(target)}
+            />
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 text-sm text-ink-secondary">
+          הרשימה ריקה — הוסיפו את הפריט הראשון
+        </p>
+      )}
+    </div>
+  );
+};
+
+export default ShoppingCard;

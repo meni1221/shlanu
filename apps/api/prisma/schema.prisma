@@ -44,6 +44,7 @@ model User {
   createdEvents      CalendarEvent[]
   createdExpenses    Expense[]
   createdBabyLogs    BabyLog[]
+  createdShoppingItems      ShoppingItem[]
   createdInvitations FamilyInvitation[]
   pushSubscriptions  PushSubscription[]
   memberBudgets      Budget[]                   @relation("BudgetMember")
@@ -78,6 +79,7 @@ model Family {
   expenses     Expense[]
   babyProfiles BabyProfile[]
   babyLogs     BabyLog[]
+  shoppingItems  ShoppingItem[]
   notifications Notification[]
   googleCalendarConnection GoogleCalendarConnection?
 
@@ -364,4 +366,28 @@ model PushSubscription {
 
   @@index([userId])
   @@map("push_subscriptions")
+}
+
+/// One line on the family's shopping list, shown on the dashboard.
+///
+/// `quantity` is free text ("2", "חבילה", "קילו") rather than a number:
+/// people write what they mean at the shelf, and the list never does maths
+/// with it. Bought items stay until someone clears them, so a second shopper
+/// can see what was already picked up instead of buying it again.
+model ShoppingItem {
+  id              String    @id @default(cuid())
+  familyId        String
+  name            String
+  quantity        String?
+  isBought        Boolean   @default(false)
+  boughtAt        DateTime?
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  family        Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  createdByUser User?  @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([familyId, isBought, createdAt])
+  @@map("shopping_items")
 }

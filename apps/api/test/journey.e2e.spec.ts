@@ -486,6 +486,57 @@ describe('Shlanu end-to-end journey', () => {
     }
   });
 
+  it('runs the family shopping list: add, tick off, clear bought', async () => {
+    const createdEvent = waitForEvent('shopping-item:created');
+
+    const milk = await request('POST', '/api/v1/shopping', {
+      body: { name: 'חלב', quantity: '2' },
+    });
+    expect(milk.status).toBe(StatusCodes.CREATED);
+    expect(milk.json.data).toMatchObject({ name: 'חלב', quantity: '2', isBought: false });
+    expect((await createdEvent)?.name).toBe('חלב');
+
+    const bread = await request('POST', '/api/v1/shopping', { body: { name: 'לחם' } });
+    expect(bread.status).toBe(StatusCodes.CREATED);
+
+    // An empty name is refused before anything is written.
+    const empty = await request('POST', '/api/v1/shopping', { body: { name: '' } });
+    expect(empty.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const updatedEvent = waitForEvent('shopping-item:updated');
+    const bought = await request('PATCH', `/api/v1/shopping/${milk.json.data.id}`, {
+      body: { isBought: true },
+    });
+    expect(bought.status).toBe(StatusCodes.OK);
+    expect(bought.json.data.isBought).toBe(true);
+    expect(bought.json.data.boughtAt).toBeTruthy();
+    expect(await updatedEvent).toBeTruthy();
+
+    // Still to buy first: the bread leads, the bought milk sinks.
+    const list = await request<{ data: Array<{ name: string }> }>('GET', '/api/v1/shopping');
+    expect(list.json.data.map((item) => item.name)).toEqual(['לחם', 'חלב']);
+
+    const clearedEvent = waitForEvent('shopping-list:cleared');
+    const cleared = await request('POST', '/api/v1/shopping/clear-bought');
+    expect(cleared.status).toBe(StatusCodes.OK);
+    expect(cleared.json).toMatchObject({ success: true, cleared: 1 });
+    expect(await clearedEvent).toBeTruthy();
+
+    const afterClear = await request<{ data: Array<{ name: string }> }>(
+      'GET',
+      '/api/v1/shopping',
+    );
+    expect(afterClear.json.data.map((item) => item.name)).toEqual(['לחם']);
+
+    const removed = await request('DELETE', `/api/v1/shopping/${bread.json.data.id}`);
+    expect(removed.json.success).toBe(true);
+
+    const missing = await request('PATCH', `/api/v1/shopping/${bread.json.data.id}`, {
+      body: { isBought: true },
+    });
+    expect(missing.status).toBe(StatusCodes.NOT_FOUND);
+  });
+
   it('creates a calendar event and rejects an inverted range', async () => {
     const event = waitForEvent('event:created');
 
