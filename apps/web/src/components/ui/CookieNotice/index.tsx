@@ -65,35 +65,36 @@ const CookieNotice = () => {
       ref={cardRef}
       role="region"
       aria-label="שימוש בעוגיות"
-      className={`fixed start-4 end-20 z-[950] mx-auto max-w-md rounded-12 border border-border bg-surface p-4 shadow-modal lg:end-4 lg:bottom-6 print:hidden ${
+      // A compact strip, not a card: the previous tall card covered the hero
+      // and hid the submit button on the sign-in and sign-up screens until it
+      // was dismissed.
+      className={`fixed start-4 end-20 z-[950] mx-auto max-w-md rounded-12 border border-border bg-surface p-3 shadow-modal lg:end-4 lg:bottom-6 print:hidden ${
         isApp ? 'bottom-20' : 'bottom-4'
       }`}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <span
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-light"
+          className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage-light sm:flex"
           aria-hidden="true"
         >
-          <IconCookie className="h-5 w-5 text-forest" />
+          <IconCookie className="h-4 w-4 text-forest" />
         </span>
 
-        <div className="flex-1">
-          <p className="text-sm font-semibold text-ink">עוגייה אחת, והיא הכרחית</p>
-          <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-            שלנו שומרת עוגיית התחברות חיונית בלבד, כדי להשאיר אתכם מחוברים. אין עוגיות פרסום או
-            מעקב. פרטים ב
-            <Link
-              to="/privacy"
-              className="text-forest underline underline-offset-2 hover:text-forest-deep"
-            >
-              מדיניות הפרטיות
-            </Link>
-            .
-          </p>
-          <button type="button" onClick={dismiss} className="btn-primary btn-sm mt-3">
-            הבנתי
-          </button>
-        </div>
+        <p className="flex-1 text-xs leading-relaxed text-ink-secondary">
+          <span className="font-semibold text-ink">עוגייה אחת, והיא הכרחית. </span>
+          שלנו שומרת עוגיית התחברות חיונית בלבד, בלי פרסום או מעקב. פרטים ב
+          <Link
+            to="/privacy"
+            className="text-forest underline underline-offset-2 hover:text-forest-deep"
+          >
+            מדיניות הפרטיות
+          </Link>
+          .
+        </p>
+
+        <button type="button" onClick={dismiss} className="btn-primary btn-sm shrink-0">
+          הבנתי
+        </button>
       </div>
     </div>
   );
