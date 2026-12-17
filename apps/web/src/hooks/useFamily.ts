@@ -94,6 +94,37 @@ export const useUpdateMemberRole = () => {
   });
 };
 
+/** Removes a member from the family (owner only; the API guards the last owner). */
+export const useRemoveMember = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (userId: string) =>
+      api.del<{ success: boolean }>(`/api/v1/families/members/${userId}`),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: membersKey });
+      void client.invalidateQueries({ queryKey: currentKey });
+      void client.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+};
+
+/**
+ * Leaves the current family. Everything cached is family-scoped, so the
+ * whole cache is dropped and the next screen resolves the new family
+ * (another membership, or none) from scratch.
+ */
+export const useLeaveFamily = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => api.post<{ success: boolean }>('/api/v1/families/leave'),
+    onSuccess: () => {
+      client.clear();
+    },
+  });
+};
+
 export const useFamilyInvitations = () => {
   return useQuery({
     queryKey: invitationsKey,
