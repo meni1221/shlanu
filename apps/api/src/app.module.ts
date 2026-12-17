@@ -15,6 +15,7 @@ import { PushModule } from './modules/push/push.module';
 import { DigestModule } from './modules/digest/digest.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { ShoppingModule } from './modules/shopping/shopping.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     DigestModule,
     SettingsModule,
     DashboardModule,
+    ShoppingModule,
   ],
 })
 export class AppModule {}

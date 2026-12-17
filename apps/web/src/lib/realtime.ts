@@ -19,6 +19,10 @@ export type RealtimeEvent =
   | 'baby-log:created'
   | 'baby-log:updated'
   | 'baby-log:deleted'
+  | 'shopping-item:created'
+  | 'shopping-item:updated'
+  | 'shopping-item:deleted'
+  | 'shopping-list:cleared'
   | 'notification:created'
   | 'notification:read';
 
@@ -41,6 +45,10 @@ export const REALTIME_EVENTS: RealtimeEvent[] = [
   'baby-log:created',
   'baby-log:updated',
   'baby-log:deleted',
+  'shopping-item:created',
+  'shopping-item:updated',
+  'shopping-item:deleted',
+  'shopping-list:cleared',
   'notification:created',
   'notification:read',
 ];
@@ -64,6 +72,10 @@ export const REALTIME_INVALIDATIONS: Record<RealtimeEvent, string[][]> = {
   'baby-log:created': [['baby', 'logs'], ['dashboard']],
   'baby-log:updated': [['baby', 'logs'], ['dashboard']],
   'baby-log:deleted': [['baby', 'logs'], ['dashboard']],
+  'shopping-item:created': [['shopping']],
+  'shopping-item:updated': [['shopping']],
+  'shopping-item:deleted': [['shopping']],
+  'shopping-list:cleared': [['shopping']],
   'notification:created': [
     ['notifications'],
     ['notifications', 'unread'],

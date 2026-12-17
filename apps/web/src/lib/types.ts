@@ -28,6 +28,7 @@ export type {
   InvitationStatus,
   Locale,
   PersonalBudgetSummary,
+  ShoppingItem,
   Notification,
   NotificationPreferences,
   NotificationType,

@@ -10,6 +10,7 @@ import EventsCard from './EventsCard';
 import NotificationsCard from './NotificationsCard';
 import BudgetCard from './BudgetCard';
 import BabyCard from './BabyCard';
+import ShoppingCard from './ShoppingCard';
 import QuickActions from './QuickActions';
 
 const fetchDashboard = async (): Promise<DashboardPayload> => {
@@ -69,6 +70,7 @@ const DashboardPage = () => {
         <NotificationsCard unreadCount={data?.notifications.unreadCount ?? 0} />
         <BudgetCard budget={data?.budget} />
         <BabyCard babyLogs={data?.babyLogs ?? { recent: [], profiles: [] }} />
+        <ShoppingCard />
       </div>
 
       <QuickActions />

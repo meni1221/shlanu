@@ -218,6 +218,22 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     this.emitToFamily(familyId, 'baby-log:deleted', { id: logId });
   }
 
+  emitShoppingItemCreated(familyId: string, item: unknown) {
+    this.emitToFamily(familyId, 'shopping-item:created', item);
+  }
+
+  emitShoppingItemUpdated(familyId: string, item: unknown) {
+    this.emitToFamily(familyId, 'shopping-item:updated', item);
+  }
+
+  emitShoppingItemDeleted(familyId: string, itemId: string) {
+    this.emitToFamily(familyId, 'shopping-item:deleted', { id: itemId });
+  }
+
+  emitShoppingListCleared(familyId: string) {
+    this.emitToFamily(familyId, 'shopping-list:cleared', {});
+  }
+
   emitNotificationCreated(familyId: string, notification: unknown) {
     this.emitToFamily(familyId, 'notification:created', notification);
   }
