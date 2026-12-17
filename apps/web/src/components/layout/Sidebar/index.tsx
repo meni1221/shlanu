@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import {
-  IconLayoutDashboard,
+  IconHome,
   IconCheck,
   IconCalendar,
   IconBabyBottle,
@@ -9,7 +9,7 @@ import {
 } from '@tabler/icons-react';
 
 const navItems = [
-  { to: '/app', icon: IconLayoutDashboard, label: 'סקירה כללית', end: true },
+  { to: '/app', icon: IconHome, label: 'בית', end: true },
   { to: '/app/tasks', icon: IconCheck, label: 'משימות' },
   { to: '/app/calendar', icon: IconCalendar, label: 'יומן משפחתי' },
   { to: '/app/baby', icon: IconBabyBottle, label: 'שגרת התינוק' },
