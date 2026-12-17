@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { IconCheck, IconPlus } from '@tabler/icons-react';
+import { IconCheck, IconPencil, IconPlus } from '@tabler/icons-react';
 import Badge from '../../../components/ui/Badge';
 import DeleteButton from '../../../components/ui/DeleteButton';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -21,6 +21,11 @@ interface TaskListProps {
   onCreate: () => void;
   onToggle: (task: Task) => void;
   onDelete: (id: string) => void;
+  onEdit: (task: Task) => void;
+  /** Picking tasks for a bulk delete: rows get a selection checkbox. */
+  selectionMode: boolean;
+  selectedIds: ReadonlySet<string>;
+  onToggleSelect: (id: string) => void;
 }
 
 /** The filtered task list, each row with its checkbox, badges and delete. */
@@ -34,6 +39,10 @@ const TaskList = ({
   onCreate,
   onToggle,
   onDelete,
+  onEdit,
+  selectionMode,
+  selectedIds,
+  onToggleSelect,
 }: TaskListProps) => {
   const memberName = (userId?: string) =>
     members.find((member) => member.id === userId)?.displayName;
@@ -78,6 +87,16 @@ const TaskList = ({
                   isFocused ? 'border-forest ring-2 ring-forest/30' : ''
                 }`}
               >
+                {selectionMode && (
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(task.id)}
+                    onChange={() => onToggleSelect(task.id)}
+                    aria-label={`בחירת המשימה "${task.title}"`}
+                    className="h-5 w-5 shrink-0 accent-forest"
+                  />
+                )}
+
                 <button
                   type="button"
                   onClick={() => onToggle(task)}
@@ -119,6 +138,14 @@ const TaskList = ({
                   <Badge variant={isCompleted ? 'success' : 'neutral'}>
                     {statusLabels[task.status]}
                   </Badge>
+                  <button
+                    type="button"
+                    onClick={() => onEdit(task)}
+                    aria-label={`עריכת המשימה "${task.title}"`}
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
+                  >
+                    <IconPencil className="h-4 w-4" />
+                  </button>
                   <DeleteButton
                     itemLabel={`המשימה "${task.title}"`}
                     disabled={isDeleting}

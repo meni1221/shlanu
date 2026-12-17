@@ -4,11 +4,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import CategoryPicker from '../../../components/ui/CategoryPicker';
 import Modal from '../../../components/ui/Modal';
 import { toDateInputValue } from '../../../lib/format';
-import type { FamilyMember } from '../../../lib/types';
+import type { FamilyMember, Task, TaskPriority } from '../../../lib/types';
 import { taskSchema, type TaskFormData } from '../schemas';
 
 interface TaskFormModalProps {
   open: boolean;
+  /** The task being edited; omitted when creating a new one. */
+  task?: Task;
   /** For the assignee picker. */
   members: FamilyMember[];
   isPending: boolean;
@@ -18,9 +20,10 @@ interface TaskFormModalProps {
   onSubmit: (values: TaskFormData) => void;
 }
 
-/** Dialog for adding one task. */
+/** Dialog for adding a task, or editing the given one. */
 const TaskFormModal = ({
   open,
+  task,
   members,
   isPending,
   error,
@@ -32,26 +35,37 @@ const TaskFormModal = ({
     defaultValues: { priority: 'MEDIUM', title: '', description: '', category: '' },
   });
 
-  // Every opening starts blank on a medium priority.
+  // Creating starts blank; editing starts from the task's current values.
   useEffect(() => {
     if (open) {
-      form.reset({
-        priority: 'MEDIUM',
-        title: '',
-        description: '',
-        category: '',
-        dueAt: '',
-        assigneeUserId: '',
-      });
+      form.reset(
+        task
+          ? {
+              priority: task.priority as TaskPriority,
+              title: task.title,
+              description: task.description ?? '',
+              category: task.category ?? '',
+              dueAt: task.dueAt ? toDateInputValue(new Date(task.dueAt)) : '',
+              assigneeUserId: task.assigneeUserId ?? '',
+            }
+          : {
+              priority: 'MEDIUM',
+              title: '',
+              description: '',
+              category: '',
+              dueAt: '',
+              assigneeUserId: '',
+            }
+      );
     }
-  }, [open, form]);
+  }, [open, task, form]);
 
   const { errors } = form.formState;
 
   return (
     <Modal
       open={open}
-      title="משימה חדשה"
+      title={task ? 'עריכת משימה' : 'משימה חדשה'}
       onClose={onClose}
       footer={
         <>
@@ -61,7 +75,7 @@ const TaskFormModal = ({
             className="btn-primary btn-sm"
             disabled={form.formState.isSubmitting || isPending}
           >
-            {isPending ? 'יוצר…' : 'יצירת משימה'}
+            {isPending ? 'שומר…' : task ? 'שמירת שינויים' : 'יצירת משימה'}
           </button>
           <button type="button" className="btn-secondary btn-sm" onClick={onClose}>
             ביטול
@@ -152,7 +166,7 @@ const TaskFormModal = ({
 
         {Boolean(error) && (
           <p className="text-xs text-error" role="alert">
-            {error instanceof Error ? error.message : 'יצירת המשימה נכשלה'}
+            {error instanceof Error ? error.message : 'שמירת המשימה נכשלה'}
           </p>
         )}
       </form>

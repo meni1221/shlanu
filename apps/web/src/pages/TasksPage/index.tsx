@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { IconCheck, IconPlus } from '@tabler/icons-react';
+import { IconCheck, IconCheckbox, IconPlus } from '@tabler/icons-react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { errorMessage } from '../../lib/errorMessage';
 import { useFamilyMembers } from '../../hooks/useFamily';
 import { useToast } from '../../hooks/useToast';
+import { useConfirm } from '../../hooks/useConfirm';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadMore from '../../components/ui/LoadMore';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
@@ -13,6 +14,7 @@ import type { Page, Task } from '../../lib/types';
 import TaskFilterBar from './TaskFilterBar';
 import TaskList from './TaskList';
 import TaskFormModal from './TaskFormModal';
+import TaskSelectionBar from './TaskSelectionBar';
 import type { TaskFilter } from './types';
 import type { TaskFormData } from './schemas';
 import PageHeader from '../../components/ui/PageHeader';
@@ -40,8 +42,12 @@ const fetchTask = async (id: string): Promise<Task> =>
 const TasksPage = () => {
   const client = useQueryClient();
   const toast = useToast();
+  const confirm = useConfirm();
   const [filter, setFilter] = useState<TaskFilter>('all');
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | undefined>(undefined);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
 
   // A notification link arrives as `/app/tasks?focus=<id>`: the task is then
   // brought into view, which also means showing the whole list rather than
@@ -117,9 +123,72 @@ const TasksPage = () => {
     onError: (error) => toast.error('מחיקת המשימה נכשלה', errorMessage(error)),
   });
 
+  const editTask = useMutation({
+    mutationFn: ({ id, values }: { id: string; values: TaskFormData }) =>
+      api.patch(`/api/v1/tasks/${id}`, {
+        title: values.title.trim(),
+        description: values.description?.trim() || null,
+        priority: values.priority,
+        category: values.category?.trim() || null,
+        dueAt: values.dueAt ? new Date(values.dueAt).toISOString() : null,
+        assigneeUserId: values.assigneeUserId || null,
+      }),
+    onSuccess: () => {
+      invalidate();
+      toast.success('המשימה עודכנה');
+    },
+    onError: (error) => toast.error('עדכון המשימה נכשל', errorMessage(error)),
+  });
+
+  const bulkDelete = useMutation({
+    mutationFn: (ids: string[]) =>
+      api.post<{ success: boolean; deleted: number }>('/api/v1/tasks/bulk-delete', { ids }),
+    onSuccess: (result) => {
+      invalidate();
+      setSelectedIds(new Set());
+      setSelectionMode(false);
+      toast.success(result.deleted === 1 ? 'משימה אחת נמחקה' : `${result.deleted} משימות נמחקו`);
+    },
+    onError: (error) => toast.error('מחיקת המשימות נכשלה', errorMessage(error)),
+  });
+
   const onSubmit = async (values: TaskFormData) => {
-    await createTask.mutateAsync(values);
+    if (editingTask) {
+      await editTask.mutateAsync({ id: editingTask.id, values });
+    } else {
+      await createTask.mutateAsync(values);
+    }
     setIsFormOpen(false);
+    setEditingTask(undefined);
+  };
+
+  const openCreate = () => {
+    setEditingTask(undefined);
+    setIsFormOpen(true);
+  };
+
+  const openEdit = (task: Task) => {
+    setEditingTask(task);
+    setIsFormOpen(true);
+  };
+
+  const toggleSelect = (id: string) =>
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const confirmBulkDelete = async () => {
+    const count = selectedIds.size;
+    const ok = await confirm({
+      title: count === 1 ? 'למחוק משימה אחת?' : `למחוק ${count} משימות?`,
+      description: 'המשימות שנבחרו יימחקו לצמיתות.',
+      confirmLabel: 'מחיקה',
+      tone: 'danger',
+    });
+    if (ok) bulkDelete.mutate([...selectedIds]);
   };
 
   if (isLoading) {
@@ -139,13 +208,38 @@ const TasksPage = () => {
   return (
     <div>
       <PageHeader title="משימות">
-        <button type="button" className="btn-primary btn-sm" onClick={() => setIsFormOpen(true)}>
+        {!selectionMode && tasks.length > 0 && (
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => setSelectionMode(true)}
+          >
+            <IconCheckbox className="h-4 w-4" />
+            בחירה
+          </button>
+        )}
+        <button type="button" className="btn-primary btn-sm" onClick={openCreate}>
           <IconPlus className="h-4 w-4" />
           משימה חדשה
         </button>
       </PageHeader>
 
       <TaskFilterBar filter={filter} onChange={setFilter} />
+
+      {selectionMode && (
+        <TaskSelectionBar
+          selectedCount={selectedIds.size}
+          totalCount={tasks.length}
+          isDeleting={bulkDelete.isPending}
+          onSelectAll={() => setSelectedIds(new Set(tasks.map((task) => task.id)))}
+          onClear={() => setSelectedIds(new Set())}
+          onDelete={() => void confirmBulkDelete()}
+          onExit={() => {
+            setSelectionMode(false);
+            setSelectedIds(new Set());
+          }}
+        />
+      )}
 
       <TaskList
         tasks={tasks}
@@ -154,7 +248,11 @@ const TasksPage = () => {
         isUpdating={updateTask.isPending}
         isDeleting={deleteTask.isPending}
         deleteError={deleteTask.error}
-        onCreate={() => setIsFormOpen(true)}
+        onCreate={openCreate}
+        onEdit={openEdit}
+        selectionMode={selectionMode}
+        selectedIds={selectedIds}
+        onToggleSelect={toggleSelect}
         onToggle={(task) =>
           updateTask.mutate({
             id: task.id,
@@ -173,10 +271,14 @@ const TasksPage = () => {
 
       <TaskFormModal
         open={isFormOpen}
+        task={editingTask}
         members={members ?? []}
-        isPending={createTask.isPending}
-        error={createTask.error}
-        onClose={() => setIsFormOpen(false)}
+        isPending={createTask.isPending || editTask.isPending}
+        error={editingTask ? editTask.error : createTask.error}
+        onClose={() => {
+          setIsFormOpen(false);
+          setEditingTask(undefined);
+        }}
         onSubmit={onSubmit}
       />
     </div>

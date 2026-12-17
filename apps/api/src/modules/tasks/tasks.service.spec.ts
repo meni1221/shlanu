@@ -34,6 +34,8 @@ const buildService = () => {
         updates.push(data);
         return { count: 1 };
       }),
+      findMany: vi.fn(async () => [{ id: 'task1' }, { id: 'task2' }]),
+      deleteMany: vi.fn(async () => ({ count: 2 })),
       findUniqueOrThrow: vi.fn(async () => ({
         id: 'task1',
         title: 'מטלה',
@@ -47,7 +49,7 @@ const buildService = () => {
     realtime as unknown as RealtimeGateway,
     notifications as unknown as NotificationsService
   );
-  return { service, created, updates, notifications };
+  return { service, created, updates, notifications, realtime, prisma };
 };
 
 describe('TasksService assignee membership', () => {
@@ -112,5 +114,45 @@ describe('TasksService assignee membership', () => {
     expect(result.data.assigneeUserId).toBeNull();
     expect(updates).toEqual([{ assigneeUserId: null }]);
     expect(notifications.create).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('TasksService bulk delete', () => {
+  it('deletes only within the family and emits per deleted task', async () => {
+    const { service, realtime, prisma } = buildService();
+
+    const result = await service.bulkDeleteTasks('fam1', { ids: ['task1', 'task2', 'task1'] });
+
+    expect(result).toEqual({ success: true, deleted: 2 });
+    expect(prisma.task.deleteMany).toHaveBeenCalledWith({
+      where: { id: { in: ['task1', 'task2'] }, familyId: 'fam1' },
+    });
+    expect(realtime.emitTaskDeleted).toHaveBeenCalledTimes(2);
+    expect(realtime.emitTaskDeleted).toHaveBeenCalledWith('fam1', 'task1');
+  });
+});
+
+describe('TasksService edit', () => {
+  it('clears optional fields when they are sent as null', async () => {
+    const { service, updates } = buildService();
+
+    await service.updateTask('fam1', 'task1', {
+      title: 'שם חדש',
+      description: null,
+      category: null,
+      dueAt: null,
+      assigneeUserId: null,
+    });
+
+    expect(updates).toEqual([
+      {
+        title: 'שם חדש',
+        description: null,
+        category: null,
+        dueAt: null,
+        assigneeUserId: null,
+      },
+    ]);
   });
 });

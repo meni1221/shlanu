@@ -9,6 +9,7 @@ import {
   Query,
   Req,
   UnauthorizedException,
+  HttpCode,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
 import { TasksService } from './tasks.service';
@@ -24,7 +25,7 @@ import {
   ApiSuccess,
   TaskDto,
 } from '../../api-docs';
-import { CreateTaskDto, ListTasksQueryDto, UpdateTaskDto } from './dto/index';
+import { BulkDeleteTasksDto, CreateTaskDto, ListTasksQueryDto, UpdateTaskDto } from './dto/index';
 
 @ApiTags('tasks')
 @ApiSessionAuth()
@@ -66,6 +67,20 @@ export class TasksController {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
     return this.tasksService.createTask(user.familyId, user.id, body);
+  }
+
+  @Post('bulk-delete')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Delete several tasks at once',
+    description: 'Only tasks of the current family are removed; other ids match nothing.',
+  })
+  @ApiBody({ type: BulkDeleteTasksDto })
+  @ApiSuccess('The selected tasks were deleted.')
+  async bulkDeleteTasks(@Body() body: BulkDeleteTasksDto, @Req() req: AuthenticatedRequest) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    return this.tasksService.bulkDeleteTasks(user.familyId, body);
   }
 
   @Patch(':id')
