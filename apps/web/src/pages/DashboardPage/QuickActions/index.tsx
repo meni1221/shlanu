@@ -2,7 +2,6 @@ import type { ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import {
   IconBabyBottle,
-  IconBell,
   IconCalendar,
   IconCheck,
   IconWallet,
@@ -19,15 +18,14 @@ const QUICK_ACTIONS: QuickAction[] = [
   { to: '/app/calendar', icon: IconCalendar, label: 'הוסף אירוע' },
   { to: '/app/baby', icon: IconBabyBottle, label: 'רשום פעילות' },
   { to: '/app/budget', icon: IconWallet, label: 'הוסף הוצאה' },
-  { to: '/app/notifications', icon: IconBell, label: 'התראות' },
 ];
 
-/** The six shortcuts under the dashboard cards. */
+/** The shortcuts under the dashboard cards. Notifications live in the header bell. */
 const QuickActions = () => {
   return (
     <div className="mt-6">
       <h2 className="section-title mb-3">פעולות מהירות</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {QUICK_ACTIONS.map((action) => (
           <Link
             key={action.label}

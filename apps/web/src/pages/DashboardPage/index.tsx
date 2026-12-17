@@ -7,7 +7,6 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import type { DashboardPayload } from '../../lib/types';
 import TasksCard from './TasksCard';
 import EventsCard from './EventsCard';
-import NotificationsCard from './NotificationsCard';
 import BudgetCard from './BudgetCard';
 import BabyCard from './BabyCard';
 import ShoppingCard from './ShoppingCard';
@@ -67,7 +66,6 @@ const DashboardPage = () => {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <TasksCard tasks={data?.tasks.today ?? []} overdueCount={data?.tasks.overdue.length ?? 0} />
         <EventsCard events={data?.events.today ?? []} />
-        <NotificationsCard unreadCount={data?.notifications.unreadCount ?? 0} />
         <BudgetCard budget={data?.budget} />
         <BabyCard babyLogs={data?.babyLogs ?? { recent: [], profiles: [] }} />
         <ShoppingCard />
