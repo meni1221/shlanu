@@ -5,17 +5,12 @@ import {
   IconCalendar,
   IconBabyBottle,
   IconWallet,
-  IconSettings,
-  IconUser,
 } from '@tabler/icons-react';
 
 /**
- * The main screens in the app, in one row. Notifications are left out:
- * the header bell already leads there, with the unread badge.
- *
- * Below `lg` there is no sidebar to hide a destination in: settings and the
- * profile used to live only in the account menu, which made the bottom bar a
- * partial map of the product. Seven short labels fit from 320px up.
+ * The five main screens in the app, in one row. Everything else lives in
+ * the header: notifications behind the bell (with the unread badge),
+ * settings behind its own icon, and the profile in the account menu.
  */
 const navItems = [
   { to: '/app', icon: IconLayoutDashboard, label: 'סקירה', end: true },
@@ -23,8 +18,6 @@ const navItems = [
   { to: '/app/calendar', icon: IconCalendar, label: 'יומן' },
   { to: '/app/baby', icon: IconBabyBottle, label: 'תינוק' },
   { to: '/app/budget', icon: IconWallet, label: 'תקציב' },
-  { to: '/app/settings', icon: IconSettings, label: 'הגדרות' },
-  { to: '/app/profile', icon: IconUser, label: 'פרופיל' },
 ];
 
 const MobileNav = () => {
