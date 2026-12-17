@@ -13,7 +13,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { hashToken, sessionStore } from '../auth/session.store';
 import { MailService } from '../../mail/mail.service';
 import { invitationMessage } from '../../mail/messages';
-import { CreateInvitationDto, UpdateFamilyDto } from './dto';
+import { CreateInvitationDto, UpdateFamilyDto, UpdateMemberRoleDto } from './dto';
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
@@ -234,6 +234,60 @@ export class FamiliesService {
       });
 
     return { data: members };
+  }
+
+  /**
+   * Changes a member's permission role. Owner only, and the family must
+   * always keep at least one owner: demoting the last owner is refused,
+   * which also covers an owner demoting themselves with nobody to take over.
+   */
+  async updateMemberRole(
+    familyId: string,
+    currentUserId: string,
+    targetUserId: string,
+    dto: UpdateMemberRoleDto
+  ) {
+    if (!familyId) {
+      throw new NotFoundException('משפחה לא נמצאה');
+    }
+    await this.assertOwner(familyId, currentUserId, 'רק בעל/ת המשפחה יכול/ה לשנות תפקידים');
+
+    const membership = await this.prisma.familyMembership.findFirst({
+      where: { familyId, userId: targetUserId },
+      include: { user: { select: { displayName: true, email: true } } },
+    });
+    if (!membership) {
+      throw new NotFoundException('החבר/ה לא נמצא/ה במשפחה');
+    }
+
+    if (membership.role !== dto.role) {
+      if (membership.role === 'OWNER' && dto.role === 'MEMBER') {
+        const ownerCount = await this.prisma.familyMembership.count({
+          where: { familyId, role: 'OWNER' },
+        });
+        if (ownerCount <= 1) {
+          throw new ConflictException(
+            'אי אפשר להוריד את בעל/ת המשפחה האחרון/ה — המשפחה חייבת בעלים אחד לפחות'
+          );
+        }
+      }
+
+      await this.prisma.familyMembership.update({
+        where: { familyId_userId: { familyId, userId: targetUserId } },
+        data: { role: dto.role },
+      });
+    }
+
+    return {
+      data: {
+        id: membership.userId,
+        displayName: membership.user.displayName,
+        email: membership.user.email,
+        role: dto.role,
+        joinedAt: membership.joinedAt,
+        isYou: membership.userId === currentUserId,
+      },
+    };
   }
 
   async getInvitations(familyId: string) {

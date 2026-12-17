@@ -39,6 +39,7 @@ import {
   CreateInvitationDto,
   AcceptInvitationDto,
   UpdateFamilyDto,
+  UpdateMemberRoleDto,
 } from './dto';
 
 @ApiTags('families')
@@ -119,6 +120,31 @@ export class FamiliesController {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
     return this.familiesService.getMembers(user.familyId, user.id);
+  }
+
+  @Patch('members/:userId/role')
+  @ApiOperation({ summary: 'Change a family member’s role (owner only)' })
+  @ApiParam({ name: 'userId', type: String })
+  @ApiBody({ type: UpdateMemberRoleDto })
+  @ApiData(FamilyMemberDto)
+  @ApiResponse({
+    status: StatusCodes.FORBIDDEN,
+    description: 'Only the family owner can change member roles.',
+  })
+  @ApiResponse({
+    status: StatusCodes.CONFLICT,
+    description: 'The last owner of the family cannot be demoted to member.',
+  })
+  @ApiNotFound('family member')
+  async updateMemberRole(
+    @Param('userId') userId: string,
+    @Body() body: UpdateMemberRoleDto,
+    @Req() req: AuthenticatedRequest
+  ) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    if (!user.familyId) throw new NotFoundException('משפחה לא נמצאה');
+    return this.familiesService.updateMemberRole(user.familyId, user.id, userId, body);
   }
 
   @Get('invitations/preview')
