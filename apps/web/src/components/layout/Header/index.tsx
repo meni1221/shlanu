@@ -45,7 +45,7 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-20 items-center justify-between gap-4 border-b border-border bg-surface px-4 md:px-6">
+    <header className="sticky top-0 z-30 flex h-[var(--header-height)] shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 md:px-6">
       <BrandLogo to="/app" size="lg" />
 
       <div className="flex items-center gap-2 md:gap-3">

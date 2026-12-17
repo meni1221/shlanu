@@ -12,7 +12,15 @@
 
 @layer base {
   html {
+    /* The app header is a fixed-height strip: px, not rem, so the
+       accessibility font-size setting cannot grow or shrink it (or move
+       the sidebar that starts underneath it) between screens. */
+    --header-height: 80px;
     font-family: 'Heebo', system-ui, sans-serif;
+    /* Reserve the scrollbar track on every screen, so moving between a
+       short screen and a long one (or opening a modal, which locks body
+       scroll) never shifts the header sideways. */
+    scrollbar-gutter: stable;
     scroll-behavior: smooth;
     /* Stop mobile Chrome from auto-inflating text on load (font boosting),
        which looked like the whole app zooming on entry and refresh. */

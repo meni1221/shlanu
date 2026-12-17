@@ -15,7 +15,6 @@ import TermsPage from './pages/TermsPage';
 import InvitePage from './pages/InvitePage';
 import LoadingSpinner from './components/ui/LoadingSpinner';
 import ErrorBoundary from './components/ui/ErrorBoundary';
-import PageTransition from './components/layout/PageTransition';
 import ToastProvider from './components/ui/ToastProvider';
 import ConfirmProvider from './components/ui/ConfirmProvider';
 import CookieNotice from './components/ui/CookieNotice';
@@ -113,8 +112,7 @@ const App = () => {
     <ErrorBoundary>
       <ToastProvider>
         <ConfirmProvider>
-          <PageTransition>
-            <Routes>
+          <Routes>
               <Route
                 path="/"
                 element={
@@ -166,8 +164,7 @@ const App = () => {
                 <Route path="profile" element={withSuspense(<ProfilePage />)} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </PageTransition>
+          </Routes>
         </ConfirmProvider>
 
         {/* Global, mounted once: available on every page, public or protected. */}
