@@ -4,13 +4,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import CategoryPicker from '../../../components/ui/CategoryPicker';
 import Modal from '../../../components/ui/Modal';
 import { CURRENCY_LABELS, toDateInputValue } from '../../../lib/format';
-import type { Currency } from '../../../lib/types';
+import type { Currency, FamilyMember } from '../../../lib/types';
 import { CURRENCIES, expenseSchema, type ExpenseFormData } from '../schemas';
 
 interface ExpenseFormModalProps {
   open: boolean;
   /** The family currency a new expense starts on. */
   defaultCurrency: Currency;
+  /** Family members an expense can be attributed to. */
+  members: FamilyMember[];
   isPending: boolean;
   /** Mutation error, shown inline when it happened. */
   error: unknown;
@@ -22,6 +24,7 @@ interface ExpenseFormModalProps {
 const ExpenseFormModal = ({
   open,
   defaultCurrency,
+  members,
   isPending,
   error,
   onClose,
@@ -35,6 +38,7 @@ const ExpenseFormModal = ({
       currency: defaultCurrency,
       occurredAt: toDateInputValue(),
       description: '',
+      spentByUserId: '',
     },
   });
 
@@ -47,9 +51,13 @@ const ExpenseFormModal = ({
         currency: defaultCurrency,
         occurredAt: toDateInputValue(),
         description: '',
+        spentByUserId: '',
       });
     }
   }, [open, defaultCurrency, form]);
+
+  const memberLabel = (member: FamilyMember) =>
+    member.isYou ? `${member.displayName} (אני)` : member.displayName;
 
   return (
     <Modal
@@ -124,16 +132,32 @@ const ExpenseFormModal = ({
           </div>
         </div>
 
-        <div className="sm:w-1/2 sm:pe-2">
-          <label htmlFor="expense-date" className="label">
-            תאריך
-          </label>
-          <input
-            id="expense-date"
-            type="date"
-            className="input"
-            {...form.register('occurredAt')}
-          />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="expense-date" className="label">
+              תאריך
+            </label>
+            <input
+              id="expense-date"
+              type="date"
+              className="input"
+              {...form.register('occurredAt')}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="expense-member" className="label">
+              מי הוציא?
+            </label>
+            <select id="expense-member" className="input" {...form.register('spentByUserId')}>
+              <option value="">לא משויך לאף אחד</option>
+              {members.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {memberLabel(member)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div>

@@ -3,13 +3,15 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Modal from '../../../components/ui/Modal';
 import { CURRENCY_LABELS } from '../../../lib/format';
-import type { Currency } from '../../../lib/types';
+import type { Currency, FamilyMember } from '../../../lib/types';
 import { CURRENCIES, budgetSchema, type BudgetFormData } from '../schemas';
 
 interface BudgetFormModalProps {
   open: boolean;
   /** The family currency a new budget starts on. */
   defaultCurrency: Currency;
+  /** Family members a budget can be assigned to. */
+  members: FamilyMember[];
   isPending: boolean;
   /** Mutation error, shown inline when it happened. */
   error: unknown;
@@ -17,10 +19,11 @@ interface BudgetFormModalProps {
   onSubmit: (values: BudgetFormData) => void;
 }
 
-/** Dialog for adding one budget. */
+/** Dialog for adding one budget, either shared or for one family member. */
 const BudgetFormModal = ({
   open,
   defaultCurrency,
+  members,
   isPending,
   error,
   onClose,
@@ -28,15 +31,30 @@ const BudgetFormModal = ({
 }: BudgetFormModalProps) => {
   const form = useForm<BudgetFormData>({
     resolver: zodResolver(budgetSchema),
-    defaultValues: { name: '', amount: 0, period: 'MONTHLY', currency: defaultCurrency },
+    defaultValues: {
+      name: '',
+      amount: 0,
+      period: 'MONTHLY',
+      currency: defaultCurrency,
+      memberUserId: '',
+    },
   });
 
   // Every opening starts from a blank budget on the family currency.
   useEffect(() => {
     if (open) {
-      form.reset({ name: '', amount: 0, period: 'MONTHLY', currency: defaultCurrency });
+      form.reset({
+        name: '',
+        amount: 0,
+        period: 'MONTHLY',
+        currency: defaultCurrency,
+        memberUserId: '',
+      });
     }
   }, [open, defaultCurrency, form]);
+
+  const memberLabel = (member: FamilyMember) =>
+    member.isYou ? `${member.displayName} (אני)` : member.displayName;
 
   return (
     <Modal
@@ -107,14 +125,30 @@ const BudgetFormModal = ({
           </div>
         </div>
 
-        <div>
-          <label htmlFor="budget-period" className="label">
-            תקופה
-          </label>
-          <select id="budget-period" className="input" {...form.register('period')}>
-            <option value="MONTHLY">חודשי</option>
-            <option value="YEARLY">שנתי</option>
-          </select>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="budget-period" className="label">
+              תקופה
+            </label>
+            <select id="budget-period" className="input" {...form.register('period')}>
+              <option value="MONTHLY">חודשי</option>
+              <option value="YEARLY">שנתי</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="budget-member" className="label">
+              שייך ל
+            </label>
+            <select id="budget-member" className="input" {...form.register('memberUserId')}>
+              <option value="">תקציב משותף למשפחה</option>
+              {members.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {memberLabel(member)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {Boolean(error) && (

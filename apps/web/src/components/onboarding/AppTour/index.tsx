@@ -18,7 +18,7 @@ const STEPS: Array<{
   {
     icon: IconSparkles,
     title: 'ברוכים הבאים לשלנו',
-    body: 'כל מה שקורה בבית במקום אחד: משימות, יומן, התינוק והתקציב. סיור קצר, ואתם מכירים את הכול.',
+    body: 'סרטון קצר מציג איך הכול עובד — ואם רוצים, אפשר להמשיך לסיור המהיר שלבי אחר שלב.',
   },
   {
     icon: IconLayoutDashboard,
@@ -48,7 +48,8 @@ const STEPS: Array<{
 ];
 
 /**
- * The five-screen introduction.
+ * The first-run introduction: the tutorial video, then a short walkthrough of
+ * each screen.
  *
  * It reads as a story about the family's day rather than a feature list, and it
  * is a modal on purpose: a tour that points at elements breaks whenever a card
@@ -76,6 +77,7 @@ const AppTour = () => {
       open={open}
       title={current.title}
       onClose={finish}
+      className={step === 0 ? 'sm:max-w-2xl' : ''}
       footer={
         <>
           <button
@@ -99,9 +101,26 @@ const AppTour = () => {
       }
     >
       <div className="space-y-4">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-light text-forest">
-          <current.icon className="h-6 w-6" />
-        </span>
+        {step === 0 && (
+          <div className="overflow-hidden rounded-12 border border-border bg-ink">
+            <video
+              className="aspect-video w-full"
+              controls
+              playsInline
+              preload="metadata"
+              poster="/videos/tutorial-poster.jpg"
+            >
+              <source src="/videos/shlanu-tutorial-90s.mp4" type="video/mp4" />
+              הדפדפן הזה לא תומך בניגון וידאו.
+            </video>
+          </div>
+        )}
+
+        {step > 0 && (
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-light text-forest">
+            <current.icon className="h-6 w-6" />
+          </span>
+        )}
 
         <p className="text-sm leading-relaxed text-ink">{current.body}</p>
 

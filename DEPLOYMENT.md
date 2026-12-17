@@ -238,6 +238,30 @@ curl -s -X POST https://<api>/api/v1/digest/run -H "x-digest-secret: <secret>"
    `apps/web/.env.production` או כמשתנה ריפו ב-GitHub (`vars.VITE_GOOGLE_CLIENT_ID`)
    ובנו מחדש את הווב.
 
+### סנכרון יומן Google (אופציונלי)
+
+אותו OAuth client של "התחברות עם Google" משמש גם לסנכרון יומן דו-כיווני. רק
+בעל/ת המשפחה מחבר/ת את היומן ממסך היומן, וכל המשפחה רואה את האירועים שנמשכו.
+
+1. ב-[Google Cloud Console](https://console.cloud.google.com/) הפעילו את
+   **Google Calendar API** בפרויקט.
+2. ב-OAuth client (Web application) הוסיפו תחת **Authorized redirect URIs**:
+   - `https://<api>/api/v1/calendar/google/callback`
+   - `http://localhost:3001/api/v1/calendar/google/callback` (לפיתוח)
+3. בצד ה-API (Render) הגדירו:
+   - `GOOGLE_CLIENT_ID` — אותו client ID של התחברות Google.
+   - `GOOGLE_CLIENT_SECRET` — ה-client secret של אותו OAuth client. הוא גם
+     מפתח ההצפנה של הטוקנים השמורים; שינוי שלו מחייב חיבור מחדש.
+   - `GOOGLE_CALENDAR_REDIRECT_URI` (אופציונלי) — ברירת המחדל היא
+     `<API_URL>/api/v1/calendar/google/callback`.
+4. בלעדי `GOOGLE_CLIENT_ID` ו-`GOOGLE_CLIENT_SECRET` הכרטיס ביומן מציג שהחיבור
+   אינו מוגדר, והנתיבים `GET /api/v1/calendar/google/connect` ו-
+   `POST /api/v1/calendar/google/sync` מחזירים `503`.
+
+בדיקה: `GET /api/v1/calendar/google/status` עם קוקי התחברות, ולאחר החיבור
+`POST /api/v1/calendar/google/sync` מחזיר את מספר האירועים שנשלחו, נמשכו, עודכנו
+ונמחקו ואת מועד הסנכרון האחרון.
+
 ## שלב 5 (חלופה): Docker Compose
 
 ```bash

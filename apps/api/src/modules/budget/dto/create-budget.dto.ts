@@ -12,13 +12,22 @@ export class CreateBudgetDto {
   @Min(0, { message: 'סכום לא יכול להיות שלילי' })
   amount: number;
 
-  @ApiPropertyOptional({ example: 'ILS', enum: ['ILS', 'USD', 'EUR'] })
+  @ApiPropertyOptional({ example: 'ILS', enum: ['ILS', 'USD', 'EUR', 'GBP'] })
   @IsOptional()
-  @IsIn(['ILS', 'USD', 'EUR'], { message: 'מטבע לא תקין' })
-  currency?: 'ILS' | 'USD' | 'EUR';
+  @IsIn(['ILS', 'USD', 'EUR', 'GBP'], { message: 'מטבע לא תקין' })
+  currency?: 'ILS' | 'USD' | 'EUR' | 'GBP';
 
   @ApiPropertyOptional({ example: 'MONTHLY', enum: ['MONTHLY', 'YEARLY'] })
   @IsOptional()
   @IsIn(['MONTHLY', 'YEARLY'], { message: 'תדירות לא תקינה' })
   period?: 'MONTHLY' | 'YEARLY';
+
+  @ApiPropertyOptional({
+    example: '65f1c2a9b4d3e2a1c8f0a111',
+    nullable: true,
+    description: 'Optional family member this budget belongs to. Omit for a shared family budget.',
+  })
+  @IsOptional()
+  @IsString()
+  memberUserId?: string | null;
 }

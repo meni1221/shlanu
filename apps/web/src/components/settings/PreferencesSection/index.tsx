@@ -3,7 +3,6 @@ import {
   IconCalendar,
   IconChecklist,
   IconCoin,
-  IconMail,
   IconSunrise,
   IconTicket,
 } from '@tabler/icons-react';
@@ -53,12 +52,6 @@ const PREFERENCE_FIELDS: Array<{
     label: 'סיכום שבועי',
     description: 'דוח קצר על השבוע שחלף',
     icon: <IconBell className="h-4 w-4" />,
-  },
-  {
-    key: 'email',
-    label: 'סיכום יומי באימייל',
-    description: 'מייל אחד בבוקר עם מה שמחכה לכם היום (דורש הגדרת מייל בשרת)',
-    icon: <IconMail className="h-4 w-4" />,
   },
 ];
 

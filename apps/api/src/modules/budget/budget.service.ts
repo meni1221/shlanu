@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Family, Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { resolveBudgetCycle, type BudgetCycle } from './budget-cycle';
@@ -29,6 +29,7 @@ export class BudgetService {
   }
 
   async createBudget(familyId: string, dto: CreateBudgetDto) {
+    const memberUserId = await this.resolveMemberId(familyId, dto.memberUserId);
     const budget = await this.prisma.budget.create({
       data: {
         familyId,
@@ -36,6 +37,7 @@ export class BudgetService {
         amount: dto.amount,
         currency: dto.currency ?? 'ILS',
         period: dto.period ?? 'MONTHLY',
+        memberUserId,
       },
     });
 
@@ -50,6 +52,9 @@ export class BudgetService {
     if (dto.amount !== undefined) update.amount = dto.amount;
     if (dto.currency !== undefined) update.currency = dto.currency;
     if (dto.period !== undefined) update.period = dto.period;
+    if (dto.memberUserId !== undefined) {
+      update.memberUserId = await this.resolveMemberId(familyId, dto.memberUserId);
+    }
 
     const { count } = await this.prisma.budget.updateMany({
       where: { id: budgetId, familyId },
@@ -156,25 +161,90 @@ export class BudgetService {
   private async summaryFor(familyId: string) {
     const cycle = await this.cycleFor(familyId);
 
-    const [budgets, totals] = await Promise.all([
-      this.prisma.budget.findMany({ where: { familyId }, select: { amount: true, period: true } }),
+    const [budgets, totals, spentByMember, memberships] = await Promise.all([
+      this.prisma.budget.findMany({
+        where: { familyId },
+        select: { amount: true, period: true, memberUserId: true },
+      }),
       this.prisma.expense.aggregate({
         where: { familyId, occurredAt: { gte: cycle.start, lt: cycle.end } },
         _sum: { amount: true },
+      }),
+      this.prisma.expense.groupBy({
+        by: ['spentByUserId'],
+        where: { familyId, occurredAt: { gte: cycle.start, lt: cycle.end } },
+        _sum: { amount: true },
+      }),
+      this.prisma.familyMembership.findMany({
+        where: { familyId },
+        select: { userId: true, role: true, joinedAt: true, user: { select: { displayName: true } } },
       }),
     ]);
 
     const monthlyExpenses = totals._sum.amount ?? 0;
     const budgetTotal = budgets
-      .filter((budget) => budget.period === 'MONTHLY')
+      .filter((budget) => budget.period === 'MONTHLY' && !budget.memberUserId)
       .reduce((total, budget) => total + budget.amount, 0);
+
+    const spentMap = new Map<string, number>();
+    for (const entry of spentByMember) {
+      if (entry.spentByUserId) {
+        spentMap.set(entry.spentByUserId, entry._sum.amount ?? 0);
+      }
+    }
+
+    const personalBudgets = [...memberships]
+      .sort((a, b) => {
+        const ownerDiff = (a.role === 'OWNER' ? 0 : 1) - (b.role === 'OWNER' ? 0 : 1);
+        if (ownerDiff !== 0) return ownerDiff;
+        return a.joinedAt.getTime() - b.joinedAt.getTime();
+      })
+      .map((membership) => {
+        const personalBudgetTotal = budgets
+          .filter(
+            (budget) =>
+              budget.period === 'MONTHLY' && budget.memberUserId === membership.userId
+          )
+          .reduce((total, budget) => total + budget.amount, 0);
+        const spent = spentMap.get(membership.userId) ?? 0;
+
+        return {
+          userId: membership.userId,
+          displayName: membership.user.displayName,
+          budgetTotal: personalBudgetTotal,
+          spent,
+          remaining: personalBudgetTotal - spent,
+        };
+      });
 
     return {
       monthlyExpenses,
       budgetTotal,
       remaining: budgetTotal - monthlyExpenses,
+      personalBudgets,
       cycle: this.serializeCycle(cycle),
     };
+  }
+
+  /** A budget or expense may belong to one member of this family, or to nobody. */
+  private async resolveMemberId(
+    familyId: string,
+    memberUserId?: string | null
+  ): Promise<string | null> {
+    if (memberUserId === undefined || memberUserId === null || memberUserId === '') {
+      return null;
+    }
+
+    const membership = await this.prisma.familyMembership.findFirst({
+      where: { familyId, userId: memberUserId },
+      select: { id: true },
+    });
+
+    if (!membership) {
+      throw new BadRequestException('בן/בת המשפחה שנבחרו אינם חברים במשפחה');
+    }
+
+    return memberUserId;
   }
 
   private async cycleFor(familyId: string): Promise<BudgetCycle> {
@@ -235,6 +305,7 @@ export class BudgetService {
   }
 
   async createExpense(familyId: string, userId: string, dto: CreateExpenseDto) {
+    const spentByUserId = await this.resolveMemberId(familyId, dto.spentByUserId);
     const expense = await this.prisma.expense.create({
       data: {
         familyId,
@@ -244,6 +315,7 @@ export class BudgetService {
         description: dto.description ?? null,
         occurredAt: new Date(dto.occurredAt),
         createdByUserId: userId,
+        spentByUserId,
       },
     });
 
@@ -259,6 +331,9 @@ export class BudgetService {
     if (dto.category !== undefined) update.category = dto.category;
     if (dto.description !== undefined) update.description = dto.description;
     if (dto.occurredAt !== undefined) update.occurredAt = new Date(dto.occurredAt);
+    if (dto.spentByUserId !== undefined) {
+      update.spentByUserId = await this.resolveMemberId(familyId, dto.spentByUserId);
+    }
 
     const { count } = await this.prisma.expense.updateMany({
       where: { id: expenseId, familyId },

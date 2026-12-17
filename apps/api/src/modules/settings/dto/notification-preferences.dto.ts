@@ -31,9 +31,4 @@ export class NotificationPreferencesDto {
   @IsOptional()
   @IsBoolean()
   weeklySummary?: boolean;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsBoolean()
-  email?: boolean;
 }

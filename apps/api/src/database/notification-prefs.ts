@@ -1,4 +1,4 @@
-/** The seven switches, in the order the settings page shows them. */
+/** The six switches, in the order the settings page shows them. */
 export interface NotificationPreferences {
   taskAssigned: boolean;
   taskDueSoon: boolean;
@@ -6,7 +6,6 @@ export interface NotificationPreferences {
   dailyDigest: boolean;
   expenseAdded: boolean;
   weeklySummary: boolean;
-  email: boolean;
 }
 
 /**
@@ -25,7 +24,6 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   dailyDigest: true,
   expenseAdded: true,
   weeklySummary: true,
-  email: false,
 };
 
 export const withNotificationDefaults = (value: unknown): NotificationPreferences => {

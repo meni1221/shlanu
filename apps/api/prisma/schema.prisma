@@ -46,6 +46,9 @@ model User {
   createdBabyLogs    BabyLog[]
   createdInvitations FamilyInvitation[]
   pushSubscriptions  PushSubscription[]
+  memberBudgets      Budget[]                   @relation("BudgetMember")
+  spentExpenses      Expense[]                  @relation("ExpenseSpender")
+  googleCalendarConnections GoogleCalendarConnection[] @relation("GoogleCalendarConnector")
 
   @@map("users")
 }
@@ -76,6 +79,7 @@ model Family {
   babyProfiles BabyProfile[]
   babyLogs     BabyLog[]
   notifications Notification[]
+  googleCalendarConnection GoogleCalendarConnection?
 
   @@map("families")
 }
@@ -188,12 +192,14 @@ model CalendarEvent {
   timezone        String   @default("Asia/Jerusalem")
   location        String?
   category        String?
+  source          String   @default("SHLANU")
   createdByUserId String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  family        Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
-  createdByUser User?  @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  family         Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  createdByUser  User?  @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  googleEventLinks GoogleCalendarEventLink[]
 
   @@index([familyId, startsAt])
   @@map("calendar_events")
@@ -239,18 +245,21 @@ model BabyLog {
 }
 
 model Budget {
-  id        String   @id @default(cuid())
-  familyId  String
-  name      String
-  amount    Float
-  currency  String   @default("ILS")
-  period    String   @default("MONTHLY")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id @default(cuid())
+  familyId     String
+  name         String
+  amount       Float
+  currency     String   @default("ILS")
+  period       String   @default("MONTHLY")
+  memberUserId String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  family     Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  memberUser User?  @relation("BudgetMember", fields: [memberUserId], references: [id], onDelete: SetNull)
 
   @@index([familyId])
+  @@index([memberUserId])
   @@map("budgets")
 }
 
@@ -263,14 +272,54 @@ model Expense {
   description     String?
   occurredAt      DateTime @default(now())
   createdByUserId String?
+  spentByUserId   String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   family        Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
   createdByUser User?  @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  spentByUser   User?  @relation("ExpenseSpender", fields: [spentByUserId], references: [id], onDelete: SetNull)
 
   @@index([familyId, occurredAt])
+  @@index([spentByUserId])
   @@map("expenses")
+}
+
+model GoogleCalendarConnection {
+  id                    String    @id @default(cuid())
+  familyId              String    @unique
+  connectedByUserId     String?
+  accountEmail          String?
+  calendarId            String    @default("primary")
+  accessTokenEncrypted  String
+  refreshTokenEncrypted String?
+  tokenExpiresAt        DateTime
+  syncToken             String?
+  lastSyncedAt          DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  family          Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  connectedByUser User?  @relation("GoogleCalendarConnector", fields: [connectedByUserId], references: [id], onDelete: SetNull)
+  eventLinks      GoogleCalendarEventLink[]
+
+  @@map("google_calendar_connections")
+}
+
+model GoogleCalendarEventLink {
+  id            String   @id @default(cuid())
+  connectionId  String
+  eventId       String
+  googleEventId String
+  createdAt     DateTime @default(now())
+
+  connection GoogleCalendarConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  event      CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([connectionId, googleEventId])
+  @@unique([connectionId, eventId])
+  @@index([eventId])
+  @@map("google_calendar_event_links")
 }
 
 model Notification {

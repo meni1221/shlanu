@@ -1,28 +1,13 @@
-import { useState } from 'react';
-import { IconBackspace, IconLock } from '@tabler/icons-react';
+import { useEffect, useRef, useState } from 'react';
+import { IconLock } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useLogout } from '../../../hooks/useAuth';
 import { PIN_LENGTH, verifyPin } from '../../../lib/appLock';
+import PinKeypad from '../../ui/PinKeypad';
 
 interface LockScreenProps {
   onUnlocked: () => void;
 }
-
-/** The keypad, left to right and top to bottom, in the order a phone shows it. */
-const KEYS: Array<{ value: string; label?: string }> = [
-  { value: '1' },
-  { value: '2' },
-  { value: '3' },
-  { value: '4' },
-  { value: '5' },
-  { value: '6' },
-  { value: '7' },
-  { value: '8' },
-  { value: '9' },
-  { value: 'clear', label: 'ניקוי' },
-  { value: '0' },
-  { value: 'back', label: 'מחיקה' },
-];
 
 /**
  * The pocket lock.
@@ -37,44 +22,38 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const verifying = useRef(false);
 
-  const submit = async (candidate: string) => {
+  const changePin = (next: string) => {
+    if (busy) return;
+    setPin(next.slice(0, PIN_LENGTH));
+    if (error) setError('');
+  };
+
+  useEffect(() => {
+    if (pin.length !== PIN_LENGTH || verifying.current) return;
+
+    let cancelled = false;
+    verifying.current = true;
     setBusy(true);
 
-    const ok = await verifyPin(candidate);
-    setBusy(false);
-
-    if (ok) {
-      onUnlocked();
-      return;
-    }
-
-    setPin('');
-    setError('קוד שגוי, נסו שוב');
-  };
-
-  const press = (key: string) => {
-    if (busy) return;
-
-    if (key === 'clear') {
+    void verifyPin(pin).then((ok) => {
+      if (cancelled) return;
+      verifying.current = false;
+      setBusy(false);
+      if (ok) {
+        onUnlocked();
+        return;
+      }
       setPin('');
-      setError('');
-      return;
-    }
+      setError('קוד שגוי, נסו שוב');
+    });
 
-    if (key === 'back') {
-      setPin((current) => current.slice(0, -1));
-      setError('');
-      return;
-    }
-
-    if (pin.length >= PIN_LENGTH) return;
-
-    const next = pin + key;
-    setPin(next);
-
-    if (next.length === PIN_LENGTH) void submit(next);
-  };
+    return () => {
+      cancelled = true;
+      verifying.current = false;
+    };
+  }, [pin, onUnlocked]);
 
   const signOut = async () => {
     await logout();
@@ -97,45 +76,17 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
           שלנו נעול
         </h1>
         <p className="mt-1 text-sm text-ink-secondary">
-          הקוד מונע לחיצות בטעות. הזינו {PIN_LENGTH} ספרות כדי להמשיך.
+          הקוד מונע לחיצות בטעות. הזינו {PIN_LENGTH} ספרות או הקלידו במקלדת.
         </p>
       </div>
 
-      <div className="flex gap-3" aria-label={`${pin.length} מתוך ${PIN_LENGTH} ספרות`}>
-        {Array.from({ length: PIN_LENGTH }, (_, index) => (
-          <span
-            key={index}
-            className={`h-3 w-3 rounded-full transition-colors ${
-              index < pin.length ? 'bg-forest' : 'bg-border'
-            }`}
-          />
-        ))}
-      </div>
-
-      <p className="min-h-5 text-sm text-error" role="alert">
-        {error}
-      </p>
-
-      <div className="grid w-full max-w-[260px] grid-cols-3 gap-3">
-        {KEYS.map((key) => (
-          <button
-            key={key.value}
-            type="button"
-            disabled={busy}
-            onClick={() => press(key.value)}
-            aria-label={key.label ?? key.value}
-            className="flex h-14 items-center justify-center rounded-12 border border-border bg-surface text-xl font-medium text-ink transition-colors hover:bg-cream disabled:opacity-50"
-          >
-            {key.value === 'back' ? (
-              <IconBackspace className="h-5 w-5" />
-            ) : key.value === 'clear' ? (
-              <span className="text-xs text-ink-secondary">{key.label}</span>
-            ) : (
-              key.value
-            )}
-          </button>
-        ))}
-      </div>
+      <PinKeypad
+        length={PIN_LENGTH}
+        value={pin}
+        onChange={changePin}
+        error={error}
+        disabled={busy}
+      />
 
       <button type="button" onClick={signOut} className="btn-ghost btn-sm">
         שכחתי את הקוד — התנתקות

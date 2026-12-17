@@ -98,7 +98,6 @@ export interface NotificationPreferences {
   dailyDigest: boolean;
   expenseAdded: boolean;
   weeklySummary: boolean;
-  email: boolean;
 }
 
 /** `GET/PATCH /api/v1/settings/profile` — never includes password material. */
@@ -139,6 +138,7 @@ export interface CalendarEvent {
   timezone: string;
   location?: string;
   category?: string;
+  source?: 'SHLANU' | 'GOOGLE';
   createdByUserId: string;
   createdAt: string;
   updatedAt: string;
@@ -179,6 +179,7 @@ export interface Budget {
   amount: number;
   currency: Currency;
   period: string;
+  memberUserId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -192,6 +193,7 @@ export interface Expense {
   description?: string;
   occurredAt: string;
   createdByUserId: string;
+  spentByUserId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -208,12 +210,41 @@ export interface BudgetCycle {
   isManuallyReset: boolean;
 }
 
+/** Totals for one family member's personal budgets. */
+export interface PersonalBudgetSummary {
+  userId: string;
+  displayName: string;
+  budgetTotal: number;
+  spent: number;
+  remaining: number;
+}
+
 /** `GET /api/v1/budget/summary`. */
 export interface BudgetSummary {
   monthlyExpenses: number;
   budgetTotal: number;
   remaining: number;
+  personalBudgets: PersonalBudgetSummary[];
   cycle: BudgetCycle;
+}
+
+/** `GET /api/v1/calendar/google/status`. */
+export interface GoogleCalendarStatus {
+  configured: boolean;
+  connected: boolean;
+  canManage: boolean;
+  accountEmail: string | null;
+  calendarId: string | null;
+  lastSyncedAt: string | null;
+}
+
+/** `POST /api/v1/calendar/google/sync`. */
+export interface GoogleCalendarSyncResult {
+  pushed: number;
+  pulled: number;
+  updated: number;
+  deleted: number;
+  lastSyncedAt: string;
 }
 
 /** `GET /api/v1/families/invitations/preview` — what an invite link opens. */

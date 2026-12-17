@@ -77,9 +77,12 @@ const CalendarGrid = ({
           <span
             key={event.id}
             className="truncate rounded-4 bg-forest/10 px-1 text-[11px] text-forest"
-            title={`${formatTime(event.startsAt)} ${event.title}`}
+            title={`${formatTime(event.startsAt)} ${event.title}${
+              event.source === 'GOOGLE' ? ' · Google' : ''
+            }`}
           >
             {formatTime(event.startsAt)} {event.title}
+            {event.source === 'GOOGLE' ? ' · Google' : ''}
           </span>
         ))}
         {dayEvents.length > 2 && (

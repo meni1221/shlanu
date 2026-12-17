@@ -13,7 +13,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { hashToken, sessionStore } from '../auth/session.store';
 import { MailService } from '../../mail/mail.service';
 import { invitationMessage } from '../../mail/messages';
-import { CreateInvitationDto } from './dto';
+import { CreateInvitationDto, UpdateFamilyDto } from './dto';
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
@@ -111,6 +111,44 @@ export class FamiliesService {
         memberCount,
       },
     };
+  }
+
+  async updateCurrentFamily(familyId: string, userId: string, dto: UpdateFamilyDto) {
+    await this.assertOwner(familyId, userId, 'רק בעל/ת המשפחה יכול/ה לערוך את המשפחה');
+
+    const data: Prisma.FamilyUpdateInput = {};
+
+    if (dto.name !== undefined) {
+      const name = dto.name.replace(/\s+/g, ' ').trim();
+      if (name.length < 2 || name.length > 60) {
+        throw new BadRequestException('שם המשפחה חייב להכיל בין 2 ל-60 תווים');
+      }
+      data.name = name;
+    }
+
+    if (dto.timezone !== undefined) {
+      const timezone = dto.timezone.trim();
+      try {
+        new Intl.DateTimeFormat('en-US', { timeZone: timezone });
+      } catch {
+        throw new BadRequestException('אזור זמן לא תקין');
+      }
+      data.timezone = timezone;
+    }
+
+    if (dto.defaultLocale !== undefined) {
+      data.defaultLocale = dto.defaultLocale;
+    }
+
+    if (dto.defaultCurrency !== undefined) {
+      data.defaultCurrency = dto.defaultCurrency;
+    }
+
+    if (Object.keys(data).length > 0) {
+      await this.prisma.family.update({ where: { id: familyId }, data });
+    }
+
+    return this.getCurrentFamily(familyId);
   }
 
   async getCustomCategories(familyId?: string) {

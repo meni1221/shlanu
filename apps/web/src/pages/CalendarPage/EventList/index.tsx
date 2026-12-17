@@ -61,6 +61,7 @@ const EventList = ({
                   {formatTime(event.startsAt)}–{formatTime(event.endsAt)}
                   {event.location && <> · {event.location}</>}
                   {event.category && <> · {event.category}</>}
+                  {event.source === 'GOOGLE' && <> · Google</>}
                 </p>
               </div>
 

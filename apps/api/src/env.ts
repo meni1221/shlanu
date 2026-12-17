@@ -50,6 +50,12 @@ const envSchema = z.object({
   // the server needs its own copy to verify the token's audience.
   GOOGLE_CLIENT_ID: optionalString,
 
+  // Optional: Google Calendar sync. Without the client secret the calendar
+  // screen reports the connection as unavailable and the OAuth routes answer
+  // 503 instead of sending people to a broken Google consent screen.
+  GOOGLE_CLIENT_SECRET: optionalString,
+  GOOGLE_CALENDAR_REDIRECT_URI: optionalString,
+
   // Optional: Web Push. The pair is generated once (`npx web-push
   // generate-vapid-keys`) and every environment has its own. Without it the
   // settings screen hides the switch and `POST /push/subscribe` still stores
