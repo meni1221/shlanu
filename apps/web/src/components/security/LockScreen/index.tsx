@@ -3,7 +3,7 @@ import { IconLock } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useLogout } from '../../../hooks/useAuth';
 import { PIN_LENGTH, verifyPin } from '../../../lib/appLock';
-import PinKeypad from '../../ui/PinKeypad';
+import PinInput from '../../ui/PinInput';
 
 interface LockScreenProps {
   onUnlocked: () => void;
@@ -76,11 +76,11 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
           שלנו נעול
         </h1>
         <p className="mt-1 text-sm text-ink-secondary">
-          הקוד מונע לחיצות בטעות. הזינו {PIN_LENGTH} ספרות או הקלידו במקלדת.
+          הקוד מונע לחיצות בטעות. הזינו {PIN_LENGTH} ספרות.
         </p>
       </div>
 
-      <PinKeypad
+      <PinInput
         length={PIN_LENGTH}
         value={pin}
         onChange={changePin}

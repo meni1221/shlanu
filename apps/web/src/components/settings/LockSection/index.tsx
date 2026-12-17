@@ -3,7 +3,7 @@ import { IconLock } from '@tabler/icons-react';
 import SectionCard from '../SectionCard';
 import SwitchRow from '../../ui/Switch';
 import Modal from '../../ui/Modal';
-import PinKeypad from '../../ui/PinKeypad';
+import PinInput from '../../ui/PinInput';
 import { useConfirm } from '../../../hooks/useConfirm';
 import { useToast } from '../../../hooks/useToast';
 import { PIN_LENGTH, clearLock, isLockEnabled, setPin } from '../../../lib/appLock';
@@ -152,11 +152,11 @@ const LockSection = () => {
         <div className="space-y-4">
           <p className="text-center text-sm text-ink-secondary">
             {step === 'create'
-              ? `הקלידו קוד חדש של ${PIN_LENGTH} ספרות — במקלדת או במקלדת המסך`
+              ? `הקלידו קוד חדש של ${PIN_LENGTH} ספרות`
               : 'הקלידו שוב את אותו הקוד לאימות'}
           </p>
 
-          <PinKeypad
+          <PinInput
             key={step}
             length={PIN_LENGTH}
             value={pin}
