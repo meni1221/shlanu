@@ -8,6 +8,7 @@
   Param,
   Query,
   Req,
+  HttpCode,
   UnauthorizedException,
   NotFoundException,
 } from '@nestjs/common';
@@ -168,6 +169,7 @@ export class FamiliesController {
   }
 
   @Post('leave')
+  @HttpCode(StatusCodes.OK)
   @ApiOperation({ summary: 'Leave the current family' })
   @ApiSuccess('The membership was deleted and access to the family revoked.')
   @ApiResponse({
