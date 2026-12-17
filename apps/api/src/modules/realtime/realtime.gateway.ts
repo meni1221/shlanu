@@ -9,6 +9,7 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { PrismaService } from '../../database/prisma.service';
 import { hashToken, sessionStore, SessionData } from '../auth/session.store';
 
 /** Parses a `Cookie` request header without pulling in a dependency. */
@@ -33,7 +34,9 @@ const parseCookieHeader = (header: string | undefined): Record<string, string> =
  * explicit `auth.token`, handy for tests and non-browser clients) is hashed and
  * looked up in the same session store the HTTP middleware uses. Only then is
  * the socket joined to `family:<familyId>`, which is the only room events are
- * broadcast to — a client can never subscribe to another family.
+ * broadcast to. Membership in that family is verified against the database
+ * before joining — a client can never subscribe to another family, not even
+ * by asking for one while its session has no family yet.
  */
 @WebSocketGateway({
   cors: {
@@ -47,6 +50,8 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
 
   private readonly logger = new Logger(RealtimeGateway.name);
 
+  constructor(private readonly prisma: PrismaService) {}
+
   async handleConnection(client: Socket) {
     const session = await this.resolveSession(client);
 
@@ -58,7 +63,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
 
     client.data.userId = session.userId;
-    if (session.familyId) {
+    if (session.familyId && (await this.isMember(session.userId, session.familyId))) {
       client.data.familyId = session.familyId;
       client.join(this.roomName(session.familyId));
     }
@@ -92,6 +97,15 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     const familyId = session.familyId ?? requested;
     if (!familyId) return { ok: false };
 
+    // The requested family comes from the client, so it is only honoured when
+    // the database says this user actually belongs to it.
+    if (!(await this.isMember(session.userId, familyId))) {
+      this.logger.warn(
+        `Rejected subscribe from user ${session.userId} to family ${familyId}: not a member`,
+      );
+      return { ok: false };
+    }
+
     const room = this.roomName(familyId);
     for (const joined of client.rooms) {
       if (joined.startsWith('family:') && joined !== room) client.leave(joined);
@@ -116,6 +130,14 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     if (!session || session.expiresAt < Date.now()) return null;
 
     return session;
+  }
+
+  private async isMember(userId: string, familyId: string): Promise<boolean> {
+    const membership = await this.prisma.familyMembership.findUnique({
+      where: { familyId_userId: { familyId, userId } },
+      select: { id: true },
+    });
+    return membership !== null;
   }
 
   private roomName(familyId: string) {
