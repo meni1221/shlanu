@@ -11,6 +11,9 @@ import {
  * The five main screens in the app, in one row. Everything else lives in
  * the header: notifications behind the bell (with the unread badge),
  * settings behind its own icon, and the profile in the account menu.
+ *
+ * The active tab gets a filled pill behind its icon and a bold label, so
+ * where you are is obvious at a glance and not just a color change.
  */
 const navItems = [
   { to: '/app', icon: IconLayoutDashboard, label: 'סקירה', end: true },
@@ -29,13 +32,23 @@ const MobileNav = () => {
           to={item.to}
           end={item.end}
           className={({ isActive }) =>
-            `flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 py-1.5 text-[10px] font-medium transition-colors ${
-              isActive ? 'text-forest' : 'text-ink-secondary'
+            `flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2 text-[11px] transition-colors ${
+              isActive ? 'font-bold text-forest' : 'font-medium text-ink-secondary'
             }`
           }
         >
-          <item.icon className="h-5 w-5 shrink-0" />
-          <span className="w-full truncate text-center leading-tight">{item.label}</span>
+          {({ isActive }) => (
+            <>
+              <span
+                className={`flex items-center justify-center rounded-full px-5 py-1 transition-all duration-200 ${
+                  isActive ? 'bg-forest text-white' : 'bg-transparent'
+                }`}
+              >
+                <item.icon className="h-6 w-6 shrink-0" />
+              </span>
+              <span className="w-full truncate text-center leading-tight">{item.label}</span>
+            </>
+          )}
         </NavLink>
       ))}
     </nav>
