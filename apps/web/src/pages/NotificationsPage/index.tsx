@@ -9,6 +9,7 @@ import LoadMore from '../../components/ui/LoadMore';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import type { Notification, Page } from '../../lib/types';
 import NotificationList from './NotificationList';
+import PageHeader from '../../components/ui/PageHeader';
 
 const NOTIFICATIONS_PAGE_SIZE = 30;
 
@@ -86,11 +87,10 @@ const NotificationsPage = () => {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">התראות</h1>
-          {unread > 0 && <p className="text-sm text-ink-secondary">{unread} התראות שלא נקראו</p>}
-        </div>
+      <PageHeader
+        title="התראות"
+        subtitle={unread > 0 ? `${unread} התראות שלא נקראו` : undefined}
+      >
         <button
           type="button"
           className="btn-secondary btn-sm"
@@ -100,7 +100,7 @@ const NotificationsPage = () => {
           <IconCheck className="h-4 w-4" />
           סמן הכל כנקרא
         </button>
-      </div>
+      </PageHeader>
 
       {markAll.isError && (
         <p className="mb-3 text-sm text-error" role="alert">

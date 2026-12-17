@@ -1,4 +1,5 @@
 import { AccountSection, PasswordSection, ProfileSection } from '../../components/settings';
+import PageHeader from '../../components/ui/PageHeader';
 
 /**
  * The account view reached from the avatar menu: who you are plus the
@@ -7,12 +8,7 @@ import { AccountSection, PasswordSection, ProfileSection } from '../../component
 const ProfilePage = () => {
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">הפרופיל שלי</h1>
-          <p className="text-sm text-ink-secondary">הפרטים האישיים והסיסמה של החשבון</p>
-        </div>
-      </div>
+      <PageHeader title="הפרופיל שלי" subtitle="הפרטים האישיים והסיסמה של החשבון" />
 
       <div className="space-y-4">
         <ProfileSection />

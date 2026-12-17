@@ -15,6 +15,7 @@ import TaskList from './TaskList';
 import TaskFormModal from './TaskFormModal';
 import type { TaskFilter } from './types';
 import type { TaskFormData } from './schemas';
+import PageHeader from '../../components/ui/PageHeader';
 
 const TASKS_PAGE_SIZE = 50;
 
@@ -137,13 +138,12 @@ const TasksPage = () => {
 
   return (
     <div>
-      <div className="page-header">
-        <h1 className="page-title">משימות</h1>
+      <PageHeader title="משימות">
         <button type="button" className="btn-primary btn-sm" onClick={() => setIsFormOpen(true)}>
           <IconPlus className="h-4 w-4" />
           משימה חדשה
         </button>
-      </div>
+      </PageHeader>
 
       <TaskFilterBar filter={filter} onChange={setFilter} />
 
