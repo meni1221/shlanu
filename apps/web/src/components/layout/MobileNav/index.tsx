@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import {
-  IconLayoutDashboard,
+  IconHome,
   IconCheck,
   IconCalendar,
   IconBabyBottle,
@@ -14,11 +14,15 @@ import {
  *
  * The active tab gets a filled pill behind its icon and a bold label, so
  * where you are is obvious at a glance and not just a color change.
+ *
+ * Home (the overview) sits in the middle of the bar, flanked by tasks and the
+ * calendar on one side and the baby tracker and budget on the other, so
+ * the home screen is always one thumb-reach away in the center.
  */
 const navItems = [
-  { to: '/app', icon: IconLayoutDashboard, label: 'סקירה', end: true },
   { to: '/app/tasks', icon: IconCheck, label: 'משימות' },
   { to: '/app/calendar', icon: IconCalendar, label: 'יומן' },
+  { to: '/app', icon: IconHome, label: 'בית', end: true },
   { to: '/app/baby', icon: IconBabyBottle, label: 'תינוק' },
   { to: '/app/budget', icon: IconWallet, label: 'תקציב' },
 ];
