@@ -147,6 +147,41 @@ export class FamiliesController {
     return this.familiesService.updateMemberRole(user.familyId, user.id, userId, body);
   }
 
+  @Delete('members/:userId')
+  @ApiOperation({ summary: 'Remove a member from the current family (owner only)' })
+  @ApiParam({ name: 'userId', type: String })
+  @ApiSuccess('The member was removed and their access to the family revoked.')
+  @ApiResponse({
+    status: StatusCodes.FORBIDDEN,
+    description: 'Only the family owner can remove members.',
+  })
+  @ApiResponse({
+    status: StatusCodes.CONFLICT,
+    description: 'The last owner of the family cannot be removed.',
+  })
+  @ApiNotFound('family member')
+  async removeMember(@Param('userId') userId: string, @Req() req: AuthenticatedRequest) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    if (!user.familyId) throw new NotFoundException('משפחה לא נמצאה');
+    return this.familiesService.removeMember(user.familyId, user.id, userId);
+  }
+
+  @Post('leave')
+  @ApiOperation({ summary: 'Leave the current family' })
+  @ApiSuccess('The membership was deleted and access to the family revoked.')
+  @ApiResponse({
+    status: StatusCodes.CONFLICT,
+    description: 'The last owner cannot leave; promote another owner first.',
+  })
+  @ApiNotFound('family member')
+  async leaveFamily(@Req() req: AuthenticatedRequest) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    if (!user.familyId) throw new NotFoundException('משפחה לא נמצאה');
+    return this.familiesService.leaveFamily(user.familyId, user.id);
+  }
+
   @Get('invitations/preview')
   @ApiOperation({
     summary: 'Look up an invitation link before signing in',

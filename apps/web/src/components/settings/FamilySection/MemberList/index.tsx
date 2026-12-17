@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { IconUserMinus } from '@tabler/icons-react';
 import Badge from '../../../ui/Badge';
-import { useUpdateMemberRole } from '../../../../hooks/useFamily';
+import { useRemoveMember, useUpdateMemberRole } from '../../../../hooks/useFamily';
 import { useToast } from '../../../../hooks/useToast';
 import { useConfirm } from '../../../../hooks/useConfirm';
 import { errorMessage } from '../../../../lib/errorMessage';
@@ -16,6 +17,7 @@ interface MemberListProps {
 /** Who belongs to the family, with their role — editable by the family owner. */
 const MemberList = ({ members, canEditRoles }: MemberListProps) => {
   const updateRole = useUpdateMemberRole();
+  const removeMember = useRemoveMember();
   const toast = useToast();
   const confirm = useConfirm();
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -50,6 +52,24 @@ const MemberList = ({ members, canEditRoles }: MemberListProps) => {
     );
   };
 
+  const remove = async (member: FamilyMember) => {
+    const confirmed = await confirm({
+      title: 'הסרת חבר/ה מהמשפחה',
+      description: `להסיר את ${member.displayName} מהמשפחה? הגישה שלו/ה למשימות, ליומן, לתקציב ולתינוק תיחסם מיד. הנתונים שהוא/היא יצר/ה יישארו במשפחה.`,
+      confirmLabel: 'הסרה מהמשפחה',
+      cancelLabel: 'ביטול',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
+
+    setPendingId(member.id);
+    removeMember.mutate(member.id, {
+      onSuccess: () => toast.success('החבר/ה הוסר/ה מהמשפחה', member.displayName),
+      onError: (error) => toast.error('ההסרה נכשלה', errorMessage(error)),
+      onSettled: () => setPendingId(null),
+    });
+  };
+
   return (
     <ul className="space-y-2">
       {members.map((member) => (
@@ -82,6 +102,18 @@ const MemberList = ({ members, canEditRoles }: MemberListProps) => {
             <Badge variant={member.role === 'OWNER' ? 'success' : 'neutral'}>
               {roleLabels[member.role] ?? member.role}
             </Badge>
+          )}
+          {canEditRoles && !member.isYou && (
+            <button
+              type="button"
+              className="btn-ghost btn-sm shrink-0 text-error"
+              disabled={pendingId === member.id}
+              onClick={() => void remove(member)}
+              aria-label={`הסרת ${member.displayName} מהמשפחה`}
+              title="הסרה מהמשפחה"
+            >
+              <IconUserMinus className="h-4 w-4" />
+            </button>
           )}
         </li>
       ))}

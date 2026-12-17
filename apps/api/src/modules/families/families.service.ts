@@ -290,6 +290,70 @@ export class FamiliesService {
     };
   }
 
+  /**
+   * Removes a member from the family. Owner only. The member's data stays:
+   * tasks, expenses and the rest reference the user, not the membership, so
+   * deleting the membership only revokes access. Their sessions pointing at
+   * this family are detached so the old session cannot keep reading it.
+   */
+  async removeMember(familyId: string, currentUserId: string, targetUserId: string) {
+    if (!familyId) {
+      throw new NotFoundException('משפחה לא נמצאה');
+    }
+    await this.assertOwner(familyId, currentUserId, 'רק בעל/ת המשפחה יכול/ה להסיר חברים');
+
+    await this.deleteMembership(familyId, targetUserId);
+    return { success: true };
+  }
+
+  /**
+   * Leaves the current family. Any member may leave, except the last owner:
+   * the family must keep an owner, so they have to promote someone first
+   * (or delete the family account-side).
+   */
+  async leaveFamily(familyId: string, currentUserId: string) {
+    if (!familyId) {
+      throw new NotFoundException('משפחה לא נמצאה');
+    }
+
+    await this.deleteMembership(familyId, currentUserId);
+    return { success: true };
+  }
+
+  private async deleteMembership(familyId: string, targetUserId: string) {
+    const membership = await this.prisma.familyMembership.findFirst({
+      where: { familyId, userId: targetUserId },
+      select: { role: true },
+    });
+    if (!membership) {
+      throw new NotFoundException('החבר/ה לא נמצא/ה במשפחה');
+    }
+
+    if (membership.role === 'OWNER') {
+      const ownerCount = await this.prisma.familyMembership.count({
+        where: { familyId, role: 'OWNER' },
+      });
+      if (ownerCount <= 1) {
+        throw new ConflictException(
+          'אי אפשר להסיר את בעל/ת המשפחה האחרון/ה — קודם צריך למנות בעלים נוסף/ת'
+        );
+      }
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.familyMembership.delete({
+        where: { familyId_userId: { familyId, userId: targetUserId } },
+      }),
+      // Detach the member's sessions from this family: the auth middleware
+      // trusts the session's familyId, so without this a removed member
+      // would keep access until the session expires.
+      this.prisma.session.updateMany({
+        where: { userId: targetUserId, familyId },
+        data: { familyId: null },
+      }),
+    ]);
+  }
+
   async getInvitations(familyId: string) {
     if (!familyId) {
       return { data: [] };

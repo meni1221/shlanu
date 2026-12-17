@@ -1,13 +1,17 @@
 import { useState } from 'react';
-import { IconPencil, IconUsers } from '@tabler/icons-react';
+import { useNavigate } from 'react-router-dom';
+import { IconLogout, IconPencil, IconUsers } from '@tabler/icons-react';
 import SectionCard from '../SectionCard';
 import {
   useCurrentFamily,
   useFamilyInvitations,
   useFamilyMembers,
+  useLeaveFamily,
   useUpdateFamily,
 } from '../../../hooks/useFamily';
 import { useToast } from '../../../hooks/useToast';
+import { useConfirm } from '../../../hooks/useConfirm';
+import { errorMessage } from '../../../lib/errorMessage';
 import FamilySummary from './FamilySummary';
 import MemberList from './MemberList';
 import InviteForm from './InviteForm';
@@ -18,14 +22,39 @@ import type { FamilyFormData } from './schemas';
 /** The family card: who is in it, who was invited, and the editable family details. */
 const FamilySection = () => {
   const toast = useToast();
+  const confirm = useConfirm();
+  const navigate = useNavigate();
   const { data: family, isLoading: familyLoading } = useCurrentFamily();
   const { data: members } = useFamilyMembers();
   const { data: invitations } = useFamilyInvitations();
   const updateFamily = useUpdateFamily();
+  const leaveFamily = useLeaveFamily();
   const [editOpen, setEditOpen] = useState(false);
 
   const isOwner = members?.find((member) => member.isYou)?.role === 'OWNER';
   const canInvite = isOwner;
+  const ownerCount = members?.filter((member) => member.role === 'OWNER').length ?? 0;
+  const isLastOwner = Boolean(isOwner) && ownerCount <= 1;
+
+  const leave = async () => {
+    const confirmed = await confirm({
+      title: 'עזיבת המשפחה',
+      description:
+        'לעזוב את המשפחה? הגישה שלך למשימות, ליומן, לתקציב ולתינוק תיחסם מיד. הנתונים שיצרת יישארו במשפחה, ואפשר לחזור רק בהזמנה חדשה.',
+      confirmLabel: 'עזיבת המשפחה',
+      cancelLabel: 'ביטול',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
+
+    leaveFamily.mutate(undefined, {
+      onSuccess: () => {
+        toast.success('עזבת את המשפחה');
+        navigate('/app', { replace: true });
+      },
+      onError: (error) => toast.error('העזיבה נכשלה', errorMessage(error)),
+    });
+  };
 
   const submitEdit = (values: FamilyFormData) => {
     updateFamily.mutate(values, {
@@ -63,6 +92,23 @@ const FamilySection = () => {
         <div>
           <h3 className="mb-2 text-sm font-semibold text-ink">חברי המשפחה</h3>
           <MemberList members={members ?? []} canEditRoles={Boolean(isOwner)} />
+        </div>
+
+        <div className="border-t border-border pt-4">
+          <button
+            type="button"
+            className="btn-ghost btn-sm text-error"
+            disabled={leaveFamily.isPending || isLastOwner}
+            onClick={() => void leave()}
+          >
+            <IconLogout className="h-4 w-4" />
+            {leaveFamily.isPending ? 'עוזב…' : 'עזיבת המשפחה'}
+          </button>
+          {isLastOwner && (
+            <p className="mt-1 text-xs text-ink-secondary">
+              את/ה בעל/ת המשפחה היחיד/ה — כדי לעזוב, קודם צריך למנות בעלים נוסף/ת.
+            </p>
+          )}
         </div>
 
         <div>

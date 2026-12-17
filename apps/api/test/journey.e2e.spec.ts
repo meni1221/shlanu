@@ -1514,6 +1514,69 @@ describe('Shlanu end-to-end journey', () => {
     expect(allText).not.toContain('password_hash');
   });
 
+  it('lets a member leave, refuses the last owner, and lets the owner remove a member', async () => {
+    const members = await request<{
+      data: Array<{ id: string; role: string; isYou: boolean }>;
+    }>('GET', '/api/v1/families/members');
+    const ownerMember = members.json.data.find((entry) => entry.isYou);
+    const guestMember = members.json.data.find((entry) => !entry.isYou);
+    expect(guestMember).toBeTruthy();
+
+    // A regular member cannot remove anyone.
+    const refused = await request('DELETE', `/api/v1/families/members/${ownerMember?.id}`, {
+      cookie: guestCookie,
+    });
+    expect(refused.status).toBe(StatusCodes.FORBIDDEN);
+
+    const unknown = await request('DELETE', '/api/v1/families/members/no-such-user');
+    expect(unknown.status).toBe(StatusCodes.NOT_FOUND);
+
+    // The sole owner cannot leave the family ownerless.
+    const lastOwner = await request('POST', '/api/v1/families/leave');
+    expect(lastOwner.status).toBe(StatusCodes.CONFLICT);
+
+    // The guest leaves; their session is detached from this family.
+    const ownerFamily = await request('GET', '/api/v1/families/current');
+    const left = await request('POST', '/api/v1/families/leave', { cookie: guestCookie });
+    expect(left.status).toBe(StatusCodes.OK);
+    expect(left.json.success).toBe(true);
+
+    const afterLeave = await request('GET', '/api/v1/families/members');
+    expect(afterLeave.json.data).toHaveLength(1);
+
+    const guestFamily = await request('GET', '/api/v1/families/current', {
+      cookie: guestCookie,
+    });
+    expect(guestFamily.json.data?.id).not.toBe(ownerFamily.json.data.id);
+
+    // Invite the guest back, then remove them as the owner.
+    const reinvited = await request<{ data: { inviteUrl: string } }>(
+      'POST',
+      '/api/v1/families/invitations',
+      { body: { email: guest.email, role: 'MEMBER' } }
+    );
+    expect(reinvited.status).toBe(StatusCodes.CREATED);
+    const token = reinvited.json.data.inviteUrl.split('/invite/')[1];
+    const rejoined = await request('POST', '/api/v1/families/invitations/accept', {
+      cookie: guestCookie,
+      body: { token },
+    });
+    expect(rejoined.status).toBeLessThan(300);
+
+    const removed = await request('DELETE', `/api/v1/families/members/${guestMember?.id}`);
+    expect(removed.status).toBe(StatusCodes.OK);
+    expect(removed.json.success).toBe(true);
+
+    const afterRemove = await request('GET', '/api/v1/families/members');
+    expect(afterRemove.json.data).toHaveLength(1);
+
+    // The removed member's session no longer points at this family.
+    const detached = await request('GET', '/api/v1/families/current', {
+      cookie: guestCookie,
+    });
+    expect(detached.json.data?.id).not.toBe(ownerFamily.json.data.id);
+  });
+
   it('deletes an account only with its password, and then it is gone', async () => {
     const email = `leaver${stamp}@e2e.test`;
     const password = 'leaver-pass-1234';
