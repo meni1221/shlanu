@@ -230,8 +230,12 @@ OAuth console steps. Stored tokens are encrypted with a key derived from
 `GOOGLE_CLIENT_SECRET`.
 
 ### Demo Accounts
-- **Email**: demo@shlanu.app / **Password**: demo1234
-- **Email**: sarah@shlanu.app / **Password**: demo1234
+
+The seed script creates two demo accounts (`demo@shlanu.app` and
+`sarah@shlanu.app`) for local review. Their password is deliberately not
+published here: this repository is public, and a printed password is an open
+door into any deployment that seeded the demo data. Change the seed password
+before seeding a shared environment, and rotate it if it was ever shared.
 
 ### API Documentation
 
