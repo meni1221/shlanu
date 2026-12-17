@@ -14,7 +14,9 @@ interface AuthCardProps {
 /** The centred card the login and register screens share. */
 const AuthCard = ({ title, subtitle, error, children }: AuthCardProps) => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
+    // Bottom padding leaves room to scroll the submit button clear of the
+    // fixed cookie notice and accessibility button on short phone screens.
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 pt-10 pb-40 sm:pb-10">
       <div className="w-full max-w-md">
         <div className="mb-8">
           <div className="mb-3">

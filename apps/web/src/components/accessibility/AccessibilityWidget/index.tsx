@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { IconAccessible, IconX } from '@tabler/icons-react';
 import AccessibilityMenu from '../AccessibilityMenu';
 import {
@@ -15,6 +16,11 @@ import {
  * away from the sidebar) and bottom-right in English (LTR).
  */
 const AccessibilityWidget = () => {
+  const { pathname } = useLocation();
+  // Inside the app the button clears the mobile bottom navigation; on public
+  // pages there is no bottom bar, so it sits in the corner instead of
+  // floating over page content.
+  const isApp = pathname.startsWith('/app');
   const [isOpen, setIsOpen] = useState(false);
   const [settings, setSettings] = useState<AccessibilitySettings>(() =>
     loadAccessibilitySettings()
@@ -80,7 +86,7 @@ const AccessibilityWidget = () => {
   return (
     <div
       ref={containerRef}
-      className="fixed end-6 bottom-20 z-[1000] lg:bottom-6 print:hidden"
+      className={`fixed end-6 z-[1000] print:hidden ${isApp ? 'bottom-20 lg:bottom-6' : 'bottom-6'}`}
     >
       {isOpen && (
         <AccessibilityMenu
