@@ -486,6 +486,36 @@ describe('Shlanu end-to-end journey', () => {
     }
   });
 
+  it('edits a task and bulk-deletes selected tasks', async () => {
+    const ids: string[] = [];
+    for (const title of ['לעריכה', 'למחיקה א', 'למחיקה ב']) {
+      const created = await request<{ data: { id: string } }>('POST', '/api/v1/tasks', {
+        body: { title, description: 'תיאור', category: 'בית' },
+      });
+      ids.push(created.json.data.id);
+    }
+
+    const edited = await request('PATCH', `/api/v1/tasks/${ids[0]}`, {
+      body: { title: 'נערכה', description: null, category: null, dueAt: null, assigneeUserId: null },
+    });
+    expect(edited.status).toBe(StatusCodes.OK);
+    expect(edited.json.data.title).toBe('נערכה');
+    expect(edited.json.data.description).toBeFalsy();
+    expect(edited.json.data.category).toBeFalsy();
+
+    const empty = await request('POST', '/api/v1/tasks/bulk-delete', { body: { ids: [] } });
+    expect(empty.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const removed = await request('POST', '/api/v1/tasks/bulk-delete', {
+      body: { ids: [ids[1], ids[2], ids[1]] },
+    });
+    expect(removed.status).toBe(StatusCodes.OK);
+    expect(removed.json.deleted).toBe(2);
+    expect((await request('GET', `/api/v1/tasks/${ids[1]}`)).status).toBe(StatusCodes.NOT_FOUND);
+
+    await request('DELETE', `/api/v1/tasks/${ids[0]}`);
+  });
+
   it('runs the family shopping list: add, tick off, clear bought', async () => {
     const createdEvent = waitForEvent('shopping-item:created');
 

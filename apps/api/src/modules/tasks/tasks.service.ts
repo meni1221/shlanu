@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma, Task } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
-import { CreateTaskDto, ListTasksQueryDto, UpdateTaskDto } from './dto/index';
+import { BulkDeleteTasksDto, CreateTaskDto, ListTasksQueryDto, UpdateTaskDto } from './dto/index';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { NotificationsService } from '../notifications/notifications.service';
 import { resolvePage, toPage } from '../../pagination/pagination';
@@ -100,6 +100,29 @@ export class TasksService {
     this.realtime.emitTaskUpdated(familyId, task);
 
     return { data: task };
+  }
+
+  /**
+   * Deletes several of the family's tasks at once. Ids from another family
+   * simply match nothing, exactly like a single delete of a missing task
+   * would be scoped — the family filter is the boundary.
+   */
+  async bulkDeleteTasks(familyId: string, data: BulkDeleteTasksDto) {
+    const ids = [...new Set(data.ids)];
+    const existing = await this.prisma.task.findMany({
+      where: { id: { in: ids }, familyId },
+      select: { id: true },
+    });
+
+    const { count } = await this.prisma.task.deleteMany({
+      where: { id: { in: ids }, familyId },
+    });
+
+    for (const task of existing) {
+      this.realtime.emitTaskDeleted(familyId, task.id);
+    }
+
+    return { success: true, deleted: count };
   }
 
   async deleteTask(familyId: string, taskId: string) {
