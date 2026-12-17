@@ -8,6 +8,7 @@ import {
   IconWallet,
 } from '@tabler/icons-react';
 import Modal from '../../ui/Modal';
+import TourVideo from './TourVideo';
 import { onTourStart, rememberTour } from '../../../lib/tour';
 
 const STEPS: Array<{
@@ -101,20 +102,7 @@ const AppTour = () => {
       }
     >
       <div className="space-y-4">
-        {step === 0 && (
-          <div className="overflow-hidden rounded-12 border border-border bg-ink">
-            <video
-              className="aspect-video w-full"
-              controls
-              playsInline
-              preload="metadata"
-              poster="/videos/tutorial-poster.jpg"
-            >
-              <source src="/videos/shlanu-tutorial-90s.mp4" type="video/mp4" />
-              הדפדפן הזה לא תומך בניגון וידאו.
-            </video>
-          </div>
-        )}
+        {step === 0 && <TourVideo />}
 
         {step > 0 && (
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-light text-forest">
