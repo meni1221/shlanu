@@ -9,7 +9,7 @@ const FeatureGrid = () => {
       <div className="mx-auto max-w-content px-4">
         <Reveal>
           <SectionHeading
-            eyebrow="חמישה כלים, מקום אחד"
+            eyebrow="שישה כלים, מקום אחד"
             title="כל מה שהמשפחה שלכם צריכה"
             subtitle="כלים פשוטים לניהול החיים המשפחתיים"
           />

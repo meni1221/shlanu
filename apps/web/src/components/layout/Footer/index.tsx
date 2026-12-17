@@ -55,7 +55,7 @@ const Footer = ({ className = '' }: FooterProps) => {
           </a>
         </p>
 
-        <p className="text-caption">© {year} שלנו</p>
+        <p className="text-caption">© <span dir="ltr">{year}</span> שלנו</p>
       </div>
     </footer>
   );
