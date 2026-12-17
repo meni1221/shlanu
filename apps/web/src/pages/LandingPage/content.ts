@@ -28,7 +28,7 @@ export const FEATURES: LandingItem[] = [
   {
     icon: IconCalendar,
     title: 'יומן משפחתי',
-    description: 'סינכרון אירועים, פגישות ומסגרות זמן لكل בני המשפחה',
+    description: 'סינכרון אירועים, פגישות ומסגרות זמן לכל בני המשפחה',
   },
   {
     icon: IconBabyBottle,
@@ -43,7 +43,7 @@ export const FEATURES: LandingItem[] = [
   {
     icon: IconAccessible,
     title: 'עברית ונגישות',
-    description: 'ממשק עברי מלא, קיצורי מקלדת ווידג׳ט נגישות בכל עמוד',
+    description: 'ממשק עברי מלא, קיצורי מקלדת ותפריט נגישות צף',
   },
   {
     icon: IconBell,
@@ -71,8 +71,8 @@ export const BENEFITS: LandingItem[] = [
   },
   {
     icon: IconSparkles,
-    title: 'חוויה פרימיום',
-    description: 'עיצוב שמרגיש כמו מוצר אמיתי, לא כמו כלי ניהול',
+    title: 'פשוט ונעים לשימוש',
+    description: 'ממשק נקי וברור שקל להבין מהרגע הראשון, גם מהטלפון',
   },
 ];
 
@@ -87,5 +87,5 @@ export const NAV_LINKS = [
 export const STEPS = [
   { step: '1', title: 'צרו משפחה', description: 'הרשמו וצרו סביבת עבודה משפחתית' },
   { step: '2', title: 'זמנו בני משפחה', description: 'שלחו הזמנות לבני משפחה אחרים' },
-  { step: '3', title: 'תחילו לתאם', description: 'צרו משימות, אירועים ותקציב משותף' },
+  { step: '3', title: 'התחילו לתאם', description: 'צרו משימות, אירועים ותקציב משותף' },
 ];

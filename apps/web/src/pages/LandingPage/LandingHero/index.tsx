@@ -5,7 +5,7 @@ import { IconCheck } from '@tabler/icons-react';
 import { gsap, isMotionReduced } from '../../../lib/motion';
 import HeroPreview from '../HeroPreview';
 
-const TRUST = ['בלי כרטיס אשראי', 'עברית מלאה', 'נגישות בכל עמוד'];
+const TRUST = ['בלי כרטיס אשראי', 'עברית מלאה', 'התאמות נגישות'];
 
 /** The first screen: the promise, the two calls to action and the product. */
 const LandingHero = () => {
@@ -72,7 +72,7 @@ const LandingHero = () => {
               התחילו בחינם
             </Link>
             <a href="#features" className="btn-secondary">
-              גלושו בתכונות
+              גלו את התכונות
             </a>
           </div>
 
