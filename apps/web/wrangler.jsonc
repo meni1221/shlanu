@@ -12,6 +12,7 @@
   "observability": {
     "enabled": true
   },
+  "previews": {},
   "triggers": {
     "crons": ["0 * * * *"]
   }
