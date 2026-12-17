@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma, Task } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { CreateTaskDto, ListTasksQueryDto, UpdateTaskDto } from './dto/index';
@@ -42,6 +42,7 @@ export class TasksService {
   }
 
   async createTask(familyId: string, userId: string, data: CreateTaskDto) {
+    const assigneeUserId = await this.resolveAssigneeId(familyId, data.assigneeUserId);
     const task = await this.prisma.task.create({
       data: {
         familyId,
@@ -50,7 +51,7 @@ export class TasksService {
         priority: data.priority ?? 'MEDIUM',
         category: data.category ?? null,
         dueAt: data.dueAt ? new Date(data.dueAt) : null,
-        assigneeUserId: data.assigneeUserId ?? null,
+        assigneeUserId,
         createdByUserId: userId,
         status: 'OPEN',
       },
@@ -69,7 +70,9 @@ export class TasksService {
     if (data.description !== undefined) update.description = data.description;
     if (data.priority !== undefined) update.priority = data.priority;
     if (data.category !== undefined) update.category = data.category;
-    if (data.assigneeUserId !== undefined) update.assigneeUserId = data.assigneeUserId;
+    if (data.assigneeUserId !== undefined) {
+      update.assigneeUserId = await this.resolveAssigneeId(familyId, data.assigneeUserId);
+    }
     if (data.dueAt !== undefined) update.dueAt = data.dueAt ? new Date(data.dueAt) : null;
 
     if (data.status === 'COMPLETED') {
@@ -108,6 +111,32 @@ export class TasksService {
     this.realtime.emitTaskDeleted(familyId, taskId);
 
     return { success: true };
+  }
+
+  /**
+   * A task may be assigned to one member of this family, or to nobody.
+   *
+   * Without this check anyone who knows another user's id could assign them
+   * tasks and spam them with notifications carrying the task title.
+   */
+  private async resolveAssigneeId(
+    familyId: string,
+    assigneeUserId?: string | null
+  ): Promise<string | null> {
+    if (assigneeUserId === undefined || assigneeUserId === null || assigneeUserId === '') {
+      return null;
+    }
+
+    const membership = await this.prisma.familyMembership.findFirst({
+      where: { familyId, userId: assigneeUserId },
+      select: { id: true },
+    });
+
+    if (!membership) {
+      throw new BadRequestException('בן/בת המשפחה שנבחרו אינם חברים במשפחה');
+    }
+
+    return assigneeUserId;
   }
 
   /** Notifies the assignee, unless they are the one who acted. */
