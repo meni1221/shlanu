@@ -55,7 +55,7 @@ Vertical `1080×1920` versions are ready for Instagram, WhatsApp, Facebook and T
 | [Guided tour — part 3](docs/videos/stories/shlanu-tutorial-story-part-3.mp4) | 0:21 | Baby tracker, budget |
 | [Guided tour — part 4](docs/videos/stories/shlanu-tutorial-story-part-4.mp4) | 0:16 | Settings, pocket lock, end card |
 
-Production notes and split timings: [stories-vertical.md](docs/videos/03-stories-vertical.md).
+Production notes and split timings: [stories-vertical.md](docs/videos/03-stories-vertical.md). A newer phone-call promo (parents' stressed call, then the app) is described in [04-promo-call.md](docs/videos/04-promo-call.md); its render is kept out of the repository.
 
 ## Features
 
@@ -64,14 +64,15 @@ Production notes and split timings: [stories-vertical.md](docs/videos/03-stories
 - **Baby Tracker** — Log feeding, sleep, and diaper changes
 - **Family Budget** — Track shared budgets and per-person budgets, naming who each expense belongs to
 - **Google Calendar sync** — Optional two-way sync with a family Google Calendar, managed by the owner
-- **Notifications** — In-app notifications, plus push to the phone's lock screen
+- **Family roles** — The owner can promote or demote members (owner/member), remove a member, and members can leave; removal revokes access immediately and the last owner cannot leave or be demoted
+- **Notifications** — In-app notifications from the header bell, plus push to the phone's lock screen
 - **Morning Digest** — One notification at 07:00 local time: today's tasks, what is overdue, today's events and the last feeding
 - **Installable** — One tap keeps the app on the home screen; Safari gets the two-step instructions instead
 - **Pocket lock** — An optional four-digit code on the device, with an on-screen keypad and keyboard support
 - **Guided tour** — The tutorial video plus a short walkthrough on the first visit, replayable from the account menu
 - **Sign in with Google** — Optional one-tap sign-in; email and password always work
 - **Multi-language** — Hebrew (RTL) and English (LTR)
-- **Responsive** — Mobile-first design
+- **Responsive** — Mobile-first design; the bottom nav keeps the five daily screens (overview, tasks, calendar, baby, budget), with settings and notifications in the header
 - **Accessible** — Keyboard navigation, skip links, and an on-page accessibility panel
 - **Motion with restraint** — GSAP entrances that respect the reduced-motion setting
 
@@ -251,12 +252,14 @@ cookie, so sign in first and then use **Authorize** in the UI.
 - `.github/workflows/ci.yml` runs on every push and PR to `master`: lint, type
   checks, unit tests, build and the API end-to-end suite against a PostgreSQL
   service container. It also runs `npm audit` and uploads the report.
-- `.github/workflows/deploy.yml` builds the web app and deploys it to
-  Cloudflare Workers (`apps/web/wrangler.jsonc`), then optionally triggers the
-  API host through `API_DEPLOY_HOOK`. See [DEPLOYMENT.md](DEPLOYMENT.md) for the
-  required secrets and the `API_ORIGIN` / `FRONTEND_URL` pair. If the Google
-  button is enabled, the build also needs `VITE_GOOGLE_CLIENT_ID` (a repository
-  variable) and the API host needs `GOOGLE_CLIENT_ID` with the same value.
+- The web app deploys through **Cloudflare Workers Builds**: every push to
+  `master` builds `packages/shared-types` and `apps/web`, then runs
+  `wrangler deploy --config apps/web/wrangler.jsonc`. The build needs the
+  `VITE_GOOGLE_CLIENT_ID` build variable (public OAuth client ID) or the Google
+  button disappears, and the Worker keeps the `API_ORIGIN` secret pointing at
+  the API. The API itself runs on Render and redeploys from `master`.
+  `.github/workflows/deploy.yml` remains as a fallback path only; see
+  [DEPLOYMENT.md](DEPLOYMENT.md) for the exact build/deploy commands.
 
 `master` is the deployment branch; changes go through a short-lived branch and a
 pull request. [CONTRIBUTING.md](CONTRIBUTING.md) covers the branch names, the

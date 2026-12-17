@@ -176,22 +176,27 @@ DATABASE_URL="postgresql://..." npm run db:seed
 
 ## שלב 4: פריסת הווב ל-Cloudflare
 
-1. צרו API Token בחשבון Cloudflare בהרשאות `Workers Scripts: Edit` ו-`Account Settings: Read`.
-2. הוסיפו ב-GitHub את הסודות:
-   - `CLOUDFLARE_API_TOKEN`
-   - `CLOUDFLARE_ACCOUNT_ID`
-   - `API_DEPLOY_HOOK` (אופציונלי) — כתובת ה-deploy hook של שירות ה-API.
-3. קבעו את כתובת ה-API ב-Worker (משתנה מוצפן, לא בקוד):
-   ```bash
-   cd apps/web
-   npx wrangler secret put API_ORIGIN
-   # לדוגמה: https://api.shlanu.app
-   ```
-4. דחפו ל-`master`. ה-workflow `.github/workflows/deploy.yml` בונה את הווב ומפרסם
-   אותו עם `wrangler deploy`, ואז קורא ל-`API_DEPLOY_HOOK` אם הוגדר.
+הפריסה בפועל רצה דרך **Cloudflare Workers Builds** המחובר לריפו: כל דחיפה
+ל-`master` בונה ומפרסמת אוטומטית. תצורת ה-trigger (Production):
 
-בצד ה-API הגדירו `FRONTEND_URL` לכתובת ה-Worker. בלעדיו בדיקת ה-CSRF תדחה
-בקשות שמשנות מצב.
+- Root directory: `/`
+- Build command: `npm run build -w packages/shared-types && npm run build -w apps/web`
+- Deploy command: `npx wrangler deploy --config apps/web/wrangler.jsonc`
+- Build variable: `VITE_GOOGLE_CLIENT_ID` — ה-client ID הציבורי של Google;
+  בלעדיו כפתור ההתחברות עם Google נעלם מהבנייה.
+
+ה-Worker שומר את הסוד `API_ORIGIN` (כתובת ה-API ב-Render); פריסות Wrangler
+אינן מוחקות סודות קיימים. בצד ה-API הגדירו `FRONTEND_URL` לכתובת ה-Worker,
+אחרת בדיקת ה-CSRF תדחה בקשות שמשנות מצב.
+
+ה-workflow `.github/workflows/deploy.yml` נשאר כנתיב חלופי בלבד ודורש את
+הסודות `CLOUDFLARE_API_TOKEN` ו-`CLOUDFLARE_ACCOUNT_ID` ב-GitHub; הוא אינו
+הנתיב הפעיל.
+
+הערה על שמות: שירות ה-API החי ב-Render נקרא `shlanu`
+(`https://shlanu.onrender.com`), בעוד `render.yaml` מגדיר שירות בשם
+`shlanu-api` לפריסה חדשה מה-Blueprint. אין לשנות את שם השירות החי רק כדי
+ליישר עם הקובץ.
 
 ### הסיכום היומי (תזמון בוורקר)
 
