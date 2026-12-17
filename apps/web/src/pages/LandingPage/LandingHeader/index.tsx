@@ -11,7 +11,10 @@ import { NAV_LINKS } from '../content';
  */
 const LandingHeader = () => {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface/80 backdrop-blur-sm">
+    // Opaque on purpose: a translucent bar with backdrop blur let scrolled
+    // headings and cards bleed through the mobile nav row and read as broken
+    // overlapping text.
+    <header className="sticky top-0 z-40 border-b border-border bg-surface">
       <div className="mx-auto flex h-16 max-w-content items-center justify-between px-4">
         <div className="flex items-center gap-2">
           <BrandLogo to="/" />
