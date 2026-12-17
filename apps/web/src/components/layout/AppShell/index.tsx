@@ -4,6 +4,7 @@ import Sidebar from '../Sidebar';
 import Header from '../Header';
 import Footer from '../Footer';
 import MobileNav from '../MobileNav';
+import PageTransition from '../PageTransition';
 import InstallPrompt from '../../ui/InstallPrompt';
 import { AppTour } from '../../onboarding';
 import { LockScreen } from '../../security';
@@ -51,7 +52,7 @@ const AppShell = () => {
       {/* Above everything, including the offline banner: a locked app shows nothing. */}
       {locked && <LockScreen onUnlocked={unlock} />}
 
-      <div className="flex min-h-screen flex-col bg-canvas">
+      <div className="flex min-h-dvh flex-col bg-canvas">
         <SkipLink />
         <Header />
 
@@ -62,7 +63,12 @@ const AppShell = () => {
             <main className="flex-1 p-4 pb-8 md:p-6 lg:p-8" id="main-content">
               <div className="mx-auto max-w-content">
                 {pathname === '/app' && <InstallPrompt />}
-                <Outlet />
+                {/* Only the page content transitions. Animating a wrapper
+                    around the whole shell moved the sticky header on every
+                    route change. */}
+                <PageTransition>
+                  <Outlet />
+                </PageTransition>
               </div>
             </main>
             <Footer className="pb-24 lg:pb-8" />
