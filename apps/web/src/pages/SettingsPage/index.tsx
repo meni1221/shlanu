@@ -8,6 +8,7 @@ import {
   PushNotificationsSection,
 } from '../../components/settings';
 import { useLogout } from '../../hooks/useAuth';
+import PageHeader from '../../components/ui/PageHeader';
 
 const SettingsPage = () => {
   const logout = useLogout();
@@ -20,12 +21,7 @@ const SettingsPage = () => {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">הגדרות</h1>
-          <p className="text-sm text-ink-secondary">ההעדפות, המשפחה והאבטחה</p>
-        </div>
-      </div>
+      <PageHeader title="הגדרות" subtitle="ההעדפות, המשפחה והאבטחה" />
 
       <div className="space-y-4">
         <InvitationBanner />

@@ -13,6 +13,7 @@ import EventFormModal from './EventFormModal';
 import GoogleCalendarCard from './GoogleCalendarCard';
 import { monthRange } from './calendarUtils';
 import type { EventFormData } from './schemas';
+import PageHeader from '../../components/ui/PageHeader';
 
 const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
   not_configured: 'חיבור ליומן Google אינו מוגדר בשרת',
@@ -119,13 +120,12 @@ const CalendarPage = () => {
 
   return (
     <div>
-      <div className="page-header">
-        <h1 className="page-title">יומן משפחתי</h1>
+      <PageHeader title="יומן משפחתי">
         <button type="button" className="btn-primary btn-sm" onClick={() => openForm(new Date())}>
           <IconPlus className="h-4 w-4" />
           אירוע חדש
         </button>
-      </div>
+      </PageHeader>
 
       <GoogleCalendarCard />
 
