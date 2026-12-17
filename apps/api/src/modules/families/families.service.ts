@@ -308,8 +308,7 @@ export class FamiliesService {
 
   /**
    * Leaves the current family. Any member may leave, except the last owner:
-   * the family must keep an owner, so they have to promote someone first
-   * (or delete the family account-side).
+   * the family must keep an owner, so they have to promote someone first.
    */
   async leaveFamily(familyId: string, currentUserId: string) {
     if (!familyId) {
