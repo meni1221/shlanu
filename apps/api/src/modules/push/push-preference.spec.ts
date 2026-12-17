@@ -13,9 +13,11 @@ describe('isPushEnabledFor', () => {
   });
 
   it('delivers a type that has no switch', () => {
-    // The email switch belongs to another channel; it must not silence in-app
-    // or push messages.
-    expect(isPushEnabledFor('FAMILY_ANNOUNCEMENT', { ...preferences, email: false })).toBe(true);
+    // A notification type with no dedicated switch must not be silenced by an
+    // unrelated preference.
+    expect(isPushEnabledFor('FAMILY_ANNOUNCEMENT', { ...preferences, taskAssigned: false })).toBe(
+      true
+    );
     expect(isPushEnabledFor(undefined, { ...preferences, taskAssigned: false })).toBe(true);
   });
 
