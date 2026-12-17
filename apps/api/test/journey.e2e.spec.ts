@@ -387,6 +387,27 @@ describe('Shlanu end-to-end journey', () => {
     expect(response.status).toBe(StatusCodes.BAD_REQUEST);
   });
 
+  it('rejects assigning a task to someone outside the family', async () => {
+    // A well-formed record id that belongs to no member of this family.
+    const outsiderId = 'cm4x9r0tq0000v8m7h2f6b1zq';
+
+    const created = await request('POST', '/api/v1/tasks', {
+      body: { title: 'משימה', assigneeUserId: outsiderId },
+    });
+    expect(created.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const task = await request('POST', '/api/v1/tasks', { body: { title: 'משימה לבדיקה' } });
+    const taskId = task.json.data.id;
+    try {
+      const updated = await request('PATCH', `/api/v1/tasks/${taskId}`, {
+        body: { assigneeUserId: outsiderId },
+      });
+      expect(updated.status).toBe(StatusCodes.BAD_REQUEST);
+    } finally {
+      await request('DELETE', `/api/v1/tasks/${taskId}`);
+    }
+  });
+
   it('completes a task, stamps completedAt and emits task:updated', async () => {
     const created = await request('POST', '/api/v1/tasks', { body: { title: 'מטלה' } });
     const taskId = created.json.data.id;
