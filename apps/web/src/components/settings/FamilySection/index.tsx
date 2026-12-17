@@ -62,7 +62,7 @@ const FamilySection = () => {
 
         <div>
           <h3 className="mb-2 text-sm font-semibold text-ink">חברי המשפחה</h3>
-          <MemberList members={members ?? []} />
+          <MemberList members={members ?? []} canEditRoles={Boolean(isOwner)} />
         </div>
 
         <div>

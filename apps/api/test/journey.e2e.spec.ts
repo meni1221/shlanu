@@ -959,6 +959,62 @@ describe('Shlanu end-to-end journey', () => {
     }
   });
 
+  it('lets the owner change member roles and guards the last owner', async () => {
+    const members = await request<{
+      data: Array<{ id: string; role: string; isYou: boolean }>;
+    }>('GET', '/api/v1/families/members');
+    const ownerMember = members.json.data.find((entry) => entry.isYou);
+    const guestMember = members.json.data.find((entry) => !entry.isYou);
+    expect(ownerMember?.role).toBe('OWNER');
+    expect(guestMember?.role).toBe('MEMBER');
+
+    // A regular member cannot promote themselves.
+    const refused = await request(
+      'PATCH',
+      `/api/v1/families/members/${guestMember?.id}/role`,
+      { cookie: guestCookie, body: { role: 'OWNER' } }
+    );
+    expect(refused.status).toBe(StatusCodes.FORBIDDEN);
+
+    // The sole owner cannot step down and leave the family ownerless.
+    const lastOwner = await request(
+      'PATCH',
+      `/api/v1/families/members/${ownerMember?.id}/role`,
+      { body: { role: 'MEMBER' } }
+    );
+    expect(lastOwner.status).toBe(StatusCodes.CONFLICT);
+
+    const unknown = await request('PATCH', '/api/v1/families/members/no-such-user/role', {
+      body: { role: 'MEMBER' },
+    });
+    expect(unknown.status).toBe(StatusCodes.NOT_FOUND);
+
+    const invalid = await request(
+      'PATCH',
+      `/api/v1/families/members/${guestMember?.id}/role`,
+      { body: { role: 'ADMIN' } }
+    );
+    expect(invalid.status).toBe(StatusCodes.BAD_REQUEST);
+
+    try {
+      const promoted = await request<{ data: { id: string; role: string } }>(
+        'PATCH',
+        `/api/v1/families/members/${guestMember?.id}/role`,
+        { body: { role: 'OWNER' } }
+      );
+      expect(promoted.status).toBe(StatusCodes.OK);
+      expect(promoted.json.data).toMatchObject({ id: guestMember?.id, role: 'OWNER' });
+    } finally {
+      // Restore the member role the rest of the journey assumes.
+      const demoted = await request(
+        'PATCH',
+        `/api/v1/families/members/${guestMember?.id}/role`,
+        { body: { role: 'MEMBER' } }
+      );
+      expect(demoted.status).toBe(StatusCodes.OK);
+    }
+  });
+
   it('tracks per-person budgets and attributed expenses', async () => {
     const members = await request<{ data: Array<{ id: string; isYou: boolean }> }>(
       'GET',

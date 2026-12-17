@@ -77,6 +77,23 @@ export const useAddCategory = () => {
   });
 };
 
+/** Changes a member's permission role (owner only; the API guards the last owner). */
+export const useUpdateMemberRole = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: { userId: string; role: UserRole }) =>
+      api.patch<{ data: FamilyMember }>(
+        `/api/v1/families/members/${payload.userId}/role`,
+        { role: payload.role }
+      ),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: membersKey });
+      void client.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+};
+
 export const useFamilyInvitations = () => {
   return useQuery({
     queryKey: invitationsKey,

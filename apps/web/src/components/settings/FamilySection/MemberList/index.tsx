@@ -1,13 +1,55 @@
+import { useState } from 'react';
 import Badge from '../../../ui/Badge';
-import type { FamilyMember } from '../../../../lib/types';
+import { useUpdateMemberRole } from '../../../../hooks/useFamily';
+import { useToast } from '../../../../hooks/useToast';
+import { useConfirm } from '../../../../hooks/useConfirm';
+import { errorMessage } from '../../../../lib/errorMessage';
+import type { FamilyMember, UserRole } from '../../../../lib/types';
 import { roleLabels } from '../labels';
 
 interface MemberListProps {
   members: FamilyMember[];
+  /** Only the family owner may change member roles; everyone else sees a badge. */
+  canEditRoles: boolean;
 }
 
-/** Who belongs to the family, with their role. */
-const MemberList = ({ members }: MemberListProps) => {
+/** Who belongs to the family, with their role — editable by the family owner. */
+const MemberList = ({ members, canEditRoles }: MemberListProps) => {
+  const updateRole = useUpdateMemberRole();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const [pendingId, setPendingId] = useState<string | null>(null);
+
+  const changeRole = async (member: FamilyMember, role: UserRole) => {
+    if (role === member.role) return;
+
+    // Demoting an owner removes their family-wide permissions, so it asks
+    // first; promoting a member is additive and goes straight through.
+    if (member.role === 'OWNER' && role === 'MEMBER') {
+      const confirmed = await confirm({
+        title: 'הורדת תפקיד',
+        description: member.isYou
+          ? 'להוריד את עצמך מבעל/ת המשפחה לחבר/ה? לא תוכל/י יותר לערוך את המשפחה, להזמין חברים או לשנות תפקידים.'
+          : `להוריד את ${member.displayName} מבעל/ת המשפחה לחבר/ה? לא תהיה לו/לה יותר אפשרות לערוך את המשפחה, להזמין חברים או לשנות תפקידים.`,
+        confirmLabel: 'הורדת התפקיד',
+        cancelLabel: 'ביטול',
+        tone: 'danger',
+      });
+      if (!confirmed) return;
+    }
+
+    setPendingId(member.id);
+    updateRole.mutate(
+      { userId: member.id, role },
+      {
+        onSuccess: () =>
+          toast.success('התפקיד עודכן', `${member.displayName}: ${roleLabels[role]}`),
+        onError: (error) => toast.error('עדכון התפקיד נכשל', errorMessage(error)),
+        onSettled: () => setPendingId(null),
+      }
+    );
+  };
+
   return (
     <ul className="space-y-2">
       {members.map((member) => (
@@ -25,9 +67,22 @@ const MemberList = ({ members }: MemberListProps) => {
             </span>
             <span className="block truncate text-xs text-ink-secondary">{member.email}</span>
           </span>
-          <Badge variant={member.role === 'OWNER' ? 'success' : 'neutral'}>
-            {roleLabels[member.role] ?? member.role}
-          </Badge>
+          {canEditRoles ? (
+            <select
+              className="input min-h-9 w-auto shrink-0 py-1.5 text-sm"
+              value={member.role}
+              disabled={pendingId === member.id}
+              onChange={(event) => void changeRole(member, event.target.value as UserRole)}
+              aria-label={`תפקיד של ${member.displayName}`}
+            >
+              <option value="OWNER">{roleLabels.OWNER}</option>
+              <option value="MEMBER">{roleLabels.MEMBER}</option>
+            </select>
+          ) : (
+            <Badge variant={member.role === 'OWNER' ? 'success' : 'neutral'}>
+              {roleLabels[member.role] ?? member.role}
+            </Badge>
+          )}
         </li>
       ))}
       {members.length === 0 && <li className="text-sm text-ink-secondary">אין חברים להצגה</li>}
