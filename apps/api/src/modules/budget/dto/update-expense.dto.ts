@@ -27,4 +27,13 @@ export class UpdateExpenseDto {
   @IsOptional()
   @IsDateString({}, { message: 'מועד לא תקין' })
   occurredAt?: string;
+
+  @ApiPropertyOptional({
+    example: '65f1c2a9b4d3e2a1c8f0a111',
+    nullable: true,
+    description: 'Optional family member this expense is attributed to; null clears the attribution.',
+  })
+  @IsOptional()
+  @IsString()
+  spentByUserId?: string | null;
 }

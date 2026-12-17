@@ -199,6 +199,7 @@ const BudgetPage = () => {
         monthlyExpenses={summary?.monthlyExpenses ?? 0}
         budgetTotal={summary?.budgetTotal ?? 0}
         remaining={summary?.remaining ?? 0}
+        personalBudgets={summary?.personalBudgets ?? []}
         currency={defaultCurrency}
       />
 
@@ -222,6 +223,7 @@ const BudgetPage = () => {
 
       <BudgetList
         budgets={budgets ?? []}
+        members={members ?? []}
         isDeleting={deleteBudget.isPending}
         onCreate={() => setBudgetFormOpen(true)}
         onDelete={(id) => deleteBudget.mutate(id)}
@@ -229,6 +231,7 @@ const BudgetPage = () => {
 
       <ExpenseList
         expenses={expenses}
+        members={members ?? []}
         isDeleting={deleteExpense.isPending}
         isExporting={exportExpenses.isPending}
         onCreate={() => setExpenseFormOpen(true)}
@@ -246,19 +249,25 @@ const BudgetPage = () => {
       <BudgetFormModal
         open={budgetFormOpen}
         defaultCurrency={defaultCurrency}
+        members={members ?? []}
         isPending={createBudget.isPending}
         error={createBudget.error}
         onClose={() => setBudgetFormOpen(false)}
-        onSubmit={(values) => createBudget.mutate(values)}
+        onSubmit={(values) =>
+          createBudget.mutate({ ...values, memberUserId: values.memberUserId || undefined })
+        }
       />
 
       <ExpenseFormModal
         open={expenseFormOpen}
         defaultCurrency={defaultCurrency}
+        members={members ?? []}
         isPending={createExpense.isPending}
         error={createExpense.error}
         onClose={() => setExpenseFormOpen(false)}
-        onSubmit={(values) => createExpense.mutate(values)}
+        onSubmit={(values) =>
+          createExpense.mutate({ ...values, spentByUserId: values.spentByUserId || undefined })
+        }
       />
     </div>
   );

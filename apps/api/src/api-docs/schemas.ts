@@ -69,12 +69,6 @@ export class NotificationPreferencesDto {
 
   @ApiProperty({ example: true })
   weeklySummary: boolean;
-
-  @ApiProperty({
-    example: false,
-    description: 'Opt-in daily digest by email, with the same trimmed content as the push digest.',
-  })
-  email: boolean;
 }
 
 export class UserProfileDto {
@@ -323,6 +317,9 @@ export class CalendarEventDto {
   @ApiPropertyOptional({ example: 'משפחה' })
   category?: string;
 
+  @ApiProperty({ enum: ['SHLANU', 'GOOGLE'], example: 'SHLANU' })
+  source: 'SHLANU' | 'GOOGLE';
+
   @ApiProperty({ example: '65f1c2a9b4d3e2a1c8f0a111' })
   createdByUserId: string;
 
@@ -413,6 +410,13 @@ export class BudgetDto {
   @ApiProperty({ enum: ['MONTHLY', 'YEARLY'], example: 'MONTHLY' })
   period: string;
 
+  @ApiPropertyOptional({
+    example: null,
+    nullable: true,
+    description: 'The family member this budget belongs to, or null for a shared budget.',
+  })
+  memberUserId?: string | null;
+
   @ApiProperty({ example: '2026-01-12T09:00:00.000Z' })
   createdAt: string;
 
@@ -440,15 +444,35 @@ export class BudgetCycleDto {
   isManuallyReset: boolean;
 }
 
+export class PersonalBudgetSummaryDto {
+  @ApiProperty({ example: '65f1c2a9b4d3e2a1c8f0a111' })
+  userId: string;
+
+  @ApiProperty({ example: 'דנה כהן' })
+  displayName: string;
+
+  @ApiProperty({ example: 1500, description: 'Sum of this member’s monthly budgets.' })
+  budgetTotal: number;
+
+  @ApiProperty({ example: 620, description: 'Cycle expenses attributed to this member.' })
+  spent: number;
+
+  @ApiProperty({ example: 880 })
+  remaining: number;
+}
+
 export class BudgetSummaryDto {
   @ApiProperty({ example: 2030, description: 'Expenses in the current cycle.' })
   monthlyExpenses: number;
 
-  @ApiProperty({ example: 15000, description: 'Sum of the monthly budgets.' })
+  @ApiProperty({ example: 15000, description: 'Sum of the shared monthly budgets.' })
   budgetTotal: number;
 
   @ApiProperty({ example: 12970 })
   remaining: number;
+
+  @ApiProperty({ type: [PersonalBudgetSummaryDto] })
+  personalBudgets: PersonalBudgetSummaryDto[];
 
   @ApiProperty({ type: BudgetCycleDto })
   cycle: BudgetCycleDto;
@@ -478,6 +502,13 @@ export class ExpenseDto {
 
   @ApiProperty({ example: '65f1c2a9b4d3e2a1c8f0a111' })
   createdByUserId: string;
+
+  @ApiPropertyOptional({
+    example: null,
+    nullable: true,
+    description: 'The family member this expense is attributed to, or null when shared.',
+  })
+  spentByUserId?: string | null;
 
   @ApiProperty({ example: '2026-01-11T09:00:00.000Z' })
   createdAt: string;
@@ -695,12 +726,6 @@ export class DigestRunDto extends DigestRunStatsDto {
   @ApiProperty({ example: 3 })
   sent: number;
 
-  @ApiProperty({
-    example: 1,
-    description: 'How many of the sent digests were also delivered by email.',
-  })
-  emailed: number;
-
   @ApiProperty({ example: 0 })
   failed: number;
 }
@@ -708,6 +733,51 @@ export class DigestRunDto extends DigestRunStatsDto {
 export class DigestPreviewDto {
   @ApiProperty({ type: DigestMessageDto, nullable: true })
   data: DigestMessageDto | null;
+}
+
+export class GoogleCalendarStatusDto {
+  @ApiProperty({
+    example: true,
+    description: 'False when the server has no Google OAuth client secret; connect is then unavailable.',
+  })
+  configured: boolean;
+
+  @ApiProperty({ example: true })
+  connected: boolean;
+
+  @ApiProperty({ example: true, description: 'Only the family owner can connect, sync or disconnect.' })
+  canManage: boolean;
+
+  @ApiProperty({
+    example: 'family@gmail.com',
+    nullable: true,
+    type: String,
+    description: 'The Google account whose primary calendar is linked.',
+  })
+  accountEmail: string | null;
+
+  @ApiProperty({ example: 'primary', nullable: true, type: String })
+  calendarId: string | null;
+
+  @ApiProperty({ example: '2026-12-17T09:00:00.000Z', nullable: true, type: String })
+  lastSyncedAt: string | null;
+}
+
+export class GoogleCalendarSyncResultDto {
+  @ApiProperty({ example: 2, description: 'Local events pushed to Google.' })
+  pushed: number;
+
+  @ApiProperty({ example: 3, description: 'New Google events pulled into Shlanu.' })
+  pulled: number;
+
+  @ApiProperty({ example: 1, description: 'Linked events updated from Google.' })
+  updated: number;
+
+  @ApiProperty({ example: 1, description: 'Linked events removed from Google and here.' })
+  deleted: number;
+
+  @ApiProperty({ example: '2026-12-17T09:00:00.000Z' })
+  lastSyncedAt: string;
 }
 
 /** Every response model, so `SwaggerModule` can resolve `$ref`s without guessing. */
@@ -731,6 +801,7 @@ export const RESPONSE_MODELS = [
   BabyProfileDto,
   BabyLogDto,
   BudgetDto,
+  PersonalBudgetSummaryDto,
   BudgetSummaryDto,
   BudgetCycleDto,
   ExpenseDto,
@@ -750,4 +821,6 @@ export const RESPONSE_MODELS = [
   DigestMessageDto,
   DigestRunDto,
   DigestPreviewDto,
+  GoogleCalendarStatusDto,
+  GoogleCalendarSyncResultDto,
 ];

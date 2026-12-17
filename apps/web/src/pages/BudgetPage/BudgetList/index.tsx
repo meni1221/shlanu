@@ -2,10 +2,12 @@ import { IconWallet } from '@tabler/icons-react';
 import DeleteButton from '../../../components/ui/DeleteButton';
 import EmptyState from '../../../components/ui/EmptyState';
 import { formatCurrency } from '../../../lib/format';
-import type { Budget } from '../../../lib/types';
+import type { Budget, FamilyMember } from '../../../lib/types';
 
 interface BudgetListProps {
   budgets: Budget[];
+  /** Family members, to show whose budget each row is. */
+  members: FamilyMember[];
   /** A deletion is in flight, so every delete button waits. */
   isDeleting: boolean;
   onCreate: () => void;
@@ -13,7 +15,10 @@ interface BudgetListProps {
 }
 
 /** The budgets the family set up, each in its own currency. */
-const BudgetList = ({ budgets, isDeleting, onCreate, onDelete }: BudgetListProps) => {
+const BudgetList = ({ budgets, members, isDeleting, onCreate, onDelete }: BudgetListProps) => {
+  const memberName = (id: string | null | undefined) =>
+    members.find((member) => member.id === id)?.displayName;
+
   return (
     <div className="mb-6">
       <h2 className="section-title mb-3">תקציבים</h2>
@@ -34,24 +39,28 @@ const BudgetList = ({ budgets, isDeleting, onCreate, onDelete }: BudgetListProps
         </div>
       ) : (
         <ul className="space-y-2">
-          {budgets.map((budget) => (
-            <li key={budget.id} className="card flex flex-wrap items-center gap-3 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-ink">{budget.name}</p>
-                <p className="text-xs text-ink-secondary">
-                  {budget.period === 'MONTHLY' ? 'חודשי' : 'שנתי'}
-                </p>
-              </div>
-              <span className="text-numeric text-sm font-semibold text-ink">
-                {formatCurrency(budget.amount, budget.currency)}
-              </span>
-              <DeleteButton
-                itemLabel={`התקציב "${budget.name}"`}
-                disabled={isDeleting}
-                onConfirm={() => onDelete(budget.id)}
-              />
-            </li>
-          ))}
+          {budgets.map((budget) => {
+            const owner = budget.memberUserId ? memberName(budget.memberUserId) : null;
+            return (
+              <li key={budget.id} className="card flex flex-wrap items-center gap-3 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-ink">{budget.name}</p>
+                  <p className="text-xs text-ink-secondary">
+                    {budget.period === 'MONTHLY' ? 'חודשי' : 'שנתי'}
+                    {budget.memberUserId && <> · {owner ?? 'בן/בת משפחה'}</>}
+                  </p>
+                </div>
+                <span className="text-numeric text-sm font-semibold text-ink">
+                  {formatCurrency(budget.amount, budget.currency)}
+                </span>
+                <DeleteButton
+                  itemLabel={`התקציב "${budget.name}"`}
+                  disabled={isDeleting}
+                  onConfirm={() => onDelete(budget.id)}
+                />
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

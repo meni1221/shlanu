@@ -3,12 +3,14 @@ import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { CreateEventDto, UpdateEventDto } from './dto/index';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
+import { GoogleCalendarService } from './google-calendar.service';
 
 @Injectable()
 export class CalendarService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
+    private readonly googleCalendar: GoogleCalendarService,
   ) {}
 
   private assertValidRange(startsAt: Date, endsAt: Date): void {
@@ -48,6 +50,7 @@ export class CalendarService {
     });
 
     this.realtime.emitEventCreated(familyId, event);
+    await this.googleCalendar.pushLocalEvent(familyId, event.id);
     return { data: event };
   }
 
@@ -84,10 +87,21 @@ export class CalendarService {
 
     const event = await this.prisma.calendarEvent.findUniqueOrThrow({ where: { id: eventId } });
     this.realtime.emitEventUpdated(familyId, event);
+    await this.googleCalendar.pushLocalEvent(familyId, event.id);
     return { data: event };
   }
 
   async deleteEvent(familyId: string, eventId: string) {
+    const existing = await this.prisma.calendarEvent.findFirst({
+      where: { id: eventId, familyId },
+      select: { id: true },
+    });
+    if (!existing) {
+      throw new NotFoundException('אירוע לא נמצא');
+    }
+
+    await this.googleCalendar.removeLocalEvent(familyId, eventId);
+
     const { count } = await this.prisma.calendarEvent.deleteMany({
       where: { id: eventId, familyId },
     });

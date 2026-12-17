@@ -2,12 +2,14 @@
   Controller,
   Get,
   Post,
+  Patch,
   Delete,
   Body,
   Param,
   Query,
   Req,
   UnauthorizedException,
+  NotFoundException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBody, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { StatusCodes } from 'http-status-codes';
@@ -31,7 +33,13 @@ import {
   InvitationCreatedDto,
   InvitationPreviewDto,
 } from '../../api-docs';
-import { AddCategoryDto, CreateFamilyDto, CreateInvitationDto, AcceptInvitationDto } from './dto';
+import {
+  AddCategoryDto,
+  CreateFamilyDto,
+  CreateInvitationDto,
+  AcceptInvitationDto,
+  UpdateFamilyDto,
+} from './dto';
 
 @ApiTags('families')
 @ApiSessionAuth()
@@ -66,6 +74,24 @@ export class FamiliesController {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
     return this.familiesService.getCurrentFamily(user.familyId);
+  }
+
+  @Patch('current')
+  @ApiOperation({ summary: 'Edit the current family (owner only)' })
+  @ApiBody({ type: UpdateFamilyDto })
+  @ApiData(CurrentFamilyDto)
+  @ApiResponse({
+    status: StatusCodes.FORBIDDEN,
+    description: 'Only the family owner can edit the family.',
+  })
+  async updateCurrentFamily(
+    @Body() body: UpdateFamilyDto,
+    @Req() req: AuthenticatedRequest
+  ) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    if (!user.familyId) throw new NotFoundException('משפחה לא נמצאה');
+    return this.familiesService.updateCurrentFamily(user.familyId, user.id, body);
   }
 
   @Get('categories')

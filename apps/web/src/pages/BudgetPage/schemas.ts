@@ -9,6 +9,7 @@ export const budgetSchema = z.object({
   amount: z.coerce.number().min(0, 'הסכום לא יכול להיות שלילי'),
   currency: z.enum(['ILS', 'USD', 'EUR', 'GBP']),
   period: z.enum(['MONTHLY', 'YEARLY']),
+  memberUserId: z.string().optional(),
 });
 
 export type BudgetFormData = z.infer<typeof budgetSchema>;
@@ -19,6 +20,7 @@ export const expenseSchema = z.object({
   currency: z.enum(['ILS', 'USD', 'EUR', 'GBP']),
   description: z.string().optional(),
   occurredAt: z.string().min(1, 'נדרש תאריך'),
+  spentByUserId: z.string().optional(),
 });
 
 export type ExpenseFormData = z.infer<typeof expenseSchema>;

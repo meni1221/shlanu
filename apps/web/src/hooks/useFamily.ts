@@ -24,6 +24,26 @@ export const useCurrentFamily = () => {
   });
 };
 
+/** Updates the family name, currency, language and timezone (owner only). */
+export const useUpdateFamily = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: {
+      name?: string;
+      defaultCurrency?: 'ILS' | 'USD' | 'EUR' | 'GBP';
+      defaultLocale?: 'he' | 'en';
+      timezone?: string;
+    }) => api.patch<{ data: CurrentFamily }>('/api/v1/families/current', payload),
+    onSuccess: (response) => {
+      if (response?.data) client.setQueryData(currentKey, response.data);
+      void client.invalidateQueries({ queryKey: currentKey });
+      void client.invalidateQueries({ queryKey: membersKey });
+      void client.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+};
+
 export const useFamilyMembers = () => {
   return useQuery({
     queryKey: membersKey,

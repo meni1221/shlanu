@@ -50,10 +50,10 @@ Vertical `1080×1920` versions are ready for Instagram, WhatsApp, Facebook and T
 |-------|--------|-------|
 | [The Shlanu story — vertical](docs/videos/stories/shlanu-story-30s-1080x1920.mp4) | 0:30 | Single Story, 900 frames |
 | [Guided tour — vertical (full)](docs/videos/stories/shlanu-tutorial-90s-1080x1920.mp4) | 1:30 | Full 9-step tutorial |
-| [Guided tour — part 1](docs/videos/stories/shlanu-tutorial-story-part-1.mp4) | 0:23 | Intro, sign-in, sign-up, first tour |
-| [Guided tour — part 2](docs/videos/stories/shlanu-tutorial-story-part-2.mp4) | 0:29 | Overview, tasks, calendar |
-| [Guided tour — part 3](docs/videos/stories/shlanu-tutorial-story-part-3.mp4) | 0:20 | Baby tracker, budget |
-| [Guided tour — part 4](docs/videos/stories/shlanu-tutorial-story-part-4.mp4) | 0:18 | Settings, pocket lock, end card |
+| [Guided tour — part 1](docs/videos/stories/shlanu-tutorial-story-part-1.mp4) | 0:24 | Intro, sign-in, sign-up, first tour |
+| [Guided tour — part 2](docs/videos/stories/shlanu-tutorial-story-part-2.mp4) | 0:30 | Overview, tasks, calendar |
+| [Guided tour — part 3](docs/videos/stories/shlanu-tutorial-story-part-3.mp4) | 0:21 | Baby tracker, budget |
+| [Guided tour — part 4](docs/videos/stories/shlanu-tutorial-story-part-4.mp4) | 0:16 | Settings, pocket lock, end card |
 
 Production notes and split timings: [stories-vertical.md](docs/videos/03-stories-vertical.md).
 
@@ -62,12 +62,13 @@ Production notes and split timings: [stories-vertical.md](docs/videos/03-stories
 - **Task Management** — Create, assign, and track family tasks
 - **Family Calendar** — Coordinate events and schedules
 - **Baby Tracker** — Log feeding, sleep, and diaper changes
-- **Family Budget** — Track expenses and budgets
+- **Family Budget** — Track shared budgets and per-person budgets, naming who each expense belongs to
+- **Google Calendar sync** — Optional two-way sync with a family Google Calendar, managed by the owner
 - **Notifications** — In-app notifications, plus push to the phone's lock screen
 - **Morning Digest** — One notification at 07:00 local time: today's tasks, what is overdue, today's events and the last feeding
 - **Installable** — One tap keeps the app on the home screen; Safari gets the two-step instructions instead
-- **Pocket lock** — An optional four-digit code on the device, so a phone in a bag does not open tasks by itself
-- **Guided tour** — A short introduction on the first visit, replayable from the account menu
+- **Pocket lock** — An optional four-digit code on the device, with an on-screen keypad and keyboard support
+- **Guided tour** — The tutorial video plus a short walkthrough on the first visit, replayable from the account menu
 - **Sign in with Google** — Optional one-tap sign-in; email and password always work
 - **Multi-language** — Hebrew (RTL) and English (LTR)
 - **Responsive** — Mobile-first design
@@ -212,11 +213,21 @@ the verification commands, and `GET /api/v1/digest/preview` (signed in) for the
 message itself without sending it.
 
 The digest is personal by design: only tasks assigned to that person (or to
-nobody), today's events and the last feeding if a baby is tracked. When the
-`email` switch is on in settings and mail is configured (`RESEND_API_KEY` or
-SMTP), the same trimmed digest is also sent as one email a day - never a
-per-action email for other people's updates, and never on an empty day. The
-subject, plain-text body and RTL HTML body share the same limited content.
+nobody), today's events and the last feeding if a baby is tracked. It is
+delivered in-app and to subscribed browsers only — there is no digest email.
+
+### Google Calendar sync
+
+A family owner can connect one Google Calendar to the family from the calendar
+screen. Shlanu events are pushed to Google; Google events are pulled back into
+Shlanu, and later changes sync both ways with incremental sync tokens. Setup
+requires a Google OAuth client with the Calendar API enabled and these API
+variables: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and optionally
+`GOOGLE_CALENDAR_REDIRECT_URI` (default: `<API_URL>/api/v1/calendar/google/callback`).
+Without the credentials the calendar card shows that sync is not configured and
+the connect/sync routes answer `503`. See [DEPLOYMENT.md](DEPLOYMENT.md) for the
+OAuth console steps. Stored tokens are encrypted with a key derived from
+`GOOGLE_CLIENT_SECRET`.
 
 ### Demo Accounts
 - **Email**: demo@shlanu.app / **Password**: demo1234

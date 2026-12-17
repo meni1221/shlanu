@@ -110,7 +110,7 @@ export class DashboardController {
       }),
       this.prisma.budget.findMany({
         where: { familyId },
-        select: { amount: true, currency: true, period: true, name: true },
+        select: { amount: true, currency: true, period: true, name: true, memberUserId: true },
       }),
       this.prisma.expense.findMany({
         where: { familyId, occurredAt: { gte: cycle.start, lt: cycle.end } },
@@ -132,7 +132,7 @@ export class DashboardController {
     ]);
 
     const budgetAmount = monthlyBudget
-      .filter((budget) => budget.period === 'MONTHLY')
+      .filter((budget) => budget.period === 'MONTHLY' && !budget.memberUserId)
       .reduce((sum, budget) => sum + budget.amount, 0);
     const monthlyExpenses = categoryTotals.reduce(
       (sum, entry) => sum + (entry._sum.amount ?? 0),

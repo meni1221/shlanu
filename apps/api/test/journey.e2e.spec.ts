@@ -196,6 +196,9 @@ describe('Shlanu end-to-end journey', () => {
         AUTH_RATE_LIMIT_MAX_REQUESTS: '1000',
         // Any audience works: the forged-token test never reaches Google.
         GOOGLE_CLIENT_ID: 'e2e-client.apps.googleusercontent.com',
+        GOOGLE_CLIENT_SECRET: 'e2e-google-secret',
+        GOOGLE_CALENDAR_REDIRECT_URI:
+          'http://127.0.0.1:3997/api/v1/calendar/google/callback',
         // Empty on purpose: the suite asserts the "push is off" answer, and a
         // developer's `.env` may carry a real key pair.
         VAPID_PUBLIC_KEY: '',
@@ -690,14 +693,16 @@ describe('Shlanu end-to-end journey', () => {
 
   it('persists notification preferences one key at a time', async () => {
     const response = await request('PATCH', '/api/v1/settings/preferences', {
-      body: { notificationPreferences: { taskAssigned: false, email: true } },
+      body: { notificationPreferences: { taskAssigned: false } },
     });
 
     expect(response.json.data.notificationPreferences).toMatchObject({
       taskAssigned: false,
-      email: true,
       taskDueSoon: true,
     });
+    // The daily digest email was removed; an old client sending the flag must
+    // not resurrect it in the stored preferences.
+    expect(response.json.data.notificationPreferences).not.toHaveProperty('email');
 
     // The nested DTO is whitelisted: an unknown key is dropped, never persisted.
     const unknown = await request('PATCH', '/api/v1/settings/preferences', {
@@ -893,6 +898,255 @@ describe('Shlanu end-to-end journey', () => {
       body: { token },
     });
     expect(reused.status).toBe(StatusCodes.NOT_FOUND);
+  });
+
+  it('lets the family owner edit family details and refuses members', async () => {
+    const refused = await request('PATCH', '/api/v1/families/current', {
+      cookie: guestCookie,
+      body: { name: 'לא שלי' },
+    });
+    expect(refused.status).toBe(StatusCodes.FORBIDDEN);
+
+    const invalidTimezone = await request('PATCH', '/api/v1/families/current', {
+      body: { timezone: 'Mars/Olympus' },
+    });
+    expect(invalidTimezone.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const tooShort = await request('PATCH', '/api/v1/families/current', {
+      body: { name: ' ' },
+    });
+    expect(tooShort.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const invalidCurrency = await request('PATCH', '/api/v1/families/current', {
+      body: { defaultCurrency: 'JPY' },
+    });
+    expect(invalidCurrency.status).toBe(StatusCodes.BAD_REQUEST);
+
+    try {
+      const updated = await request<{
+        data: {
+          name: string;
+          defaultCurrency: string;
+          defaultLocale: string;
+          timezone: string;
+          memberCount: number;
+        };
+      }>('PATCH', '/api/v1/families/current', {
+        body: {
+          name: '  משפחת   הבדיקה  ',
+          defaultCurrency: 'USD',
+          defaultLocale: 'en',
+          timezone: 'UTC',
+        },
+      });
+      expect(updated.status).toBe(StatusCodes.OK);
+      expect(updated.json.data).toMatchObject({
+        name: 'משפחת הבדיקה',
+        defaultCurrency: 'USD',
+        defaultLocale: 'en',
+        timezone: 'UTC',
+        memberCount: 2,
+      });
+    } finally {
+      await request('PATCH', '/api/v1/families/current', {
+        body: {
+          name: 'משפחת הבדיקה',
+          defaultCurrency: 'ILS',
+          defaultLocale: 'he',
+          timezone: 'Asia/Jerusalem',
+        },
+      });
+    }
+  });
+
+  it('tracks per-person budgets and attributed expenses', async () => {
+    const members = await request<{ data: Array<{ id: string; isYou: boolean }> }>(
+      'GET',
+      '/api/v1/families/members'
+    );
+    const guestMember = members.json.data.find((member) => !member.isYou);
+    if (!guestMember) throw new Error('the invited member is missing from the family');
+    const guestId = guestMember.id;
+
+    const before = await request<{
+      data: {
+        monthlyExpenses: number;
+        budgetTotal: number;
+        personalBudgets: Array<{ userId: string; spent: number; budgetTotal: number }>;
+      };
+    }>('GET', '/api/v1/budget/summary');
+    const beforeGuest = before.json.data.personalBudgets.find(
+      (entry) => entry.userId === guestId
+    );
+    if (!beforeGuest) throw new Error('the invited member is missing from personal budgets');
+
+    const unknownBudgetMember = await request('POST', '/api/v1/budget', {
+      body: { name: 'לא במשפחה', amount: 10, memberUserId: 'not-a-member' },
+    });
+    expect(unknownBudgetMember.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const unknownExpenseMember = await request('POST', '/api/v1/budget/expenses', {
+      body: {
+        amount: 10,
+        category: 'שונות',
+        occurredAt: new Date().toISOString(),
+        spentByUserId: 'not-a-member',
+      },
+    });
+    expect(unknownExpenseMember.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const sharedBudget = await request<{ data: { id: string; memberUserId: string | null } }>(
+      'POST',
+      '/api/v1/budget',
+      { body: { name: 'משותף', amount: 1000 } }
+    );
+    expect(sharedBudget.json.data.memberUserId).toBeNull();
+
+    const personalBudget = await request<{
+      data: { id: string; memberUserId: string | null };
+    }>('POST', '/api/v1/budget', {
+      body: { name: 'אישי', amount: 400, memberUserId: guestId },
+    });
+    expect(personalBudget.json.data.memberUserId).toBe(guestId);
+
+    const attributedExpense = await request<{ data: { id: string } }>(
+      'POST',
+      '/api/v1/budget/expenses',
+      {
+        body: {
+          amount: 150,
+          category: 'אישי',
+          occurredAt: new Date().toISOString(),
+          spentByUserId: guestId,
+        },
+      }
+    );
+    const generalExpense = await request<{ data: { id: string } }>(
+      'POST',
+      '/api/v1/budget/expenses',
+      {
+        body: { amount: 50, category: 'משותף', occurredAt: new Date().toISOString() },
+      }
+    );
+
+    try {
+      const summary = await request<{
+        data: {
+          monthlyExpenses: number;
+          budgetTotal: number;
+          personalBudgets: Array<{
+            userId: string;
+            budgetTotal: number;
+            spent: number;
+            remaining: number;
+          }>;
+        };
+      }>('GET', '/api/v1/budget/summary');
+
+      // Personal budgets stay out of the shared total; attributed expenses
+      // count toward that member's personal numbers only.
+      expect(summary.json.data.budgetTotal).toBe(before.json.data.budgetTotal + 1000);
+      expect(summary.json.data.monthlyExpenses).toBe(before.json.data.monthlyExpenses + 200);
+      expect(summary.json.data.personalBudgets).toHaveLength(2);
+      const afterGuest = summary.json.data.personalBudgets.find(
+        (entry) => entry.userId === guestId
+      );
+      expect(afterGuest).toMatchObject({
+        budgetTotal: beforeGuest.budgetTotal + 400,
+        spent: beforeGuest.spent + 150,
+        remaining: beforeGuest.budgetTotal + 400 - (beforeGuest.spent + 150),
+      });
+    } finally {
+      await request('DELETE', `/api/v1/budget/expenses/${attributedExpense.json.data.id}`);
+      await request('DELETE', `/api/v1/budget/expenses/${generalExpense.json.data.id}`);
+      await request('DELETE', `/api/v1/budget/${personalBudget.json.data.id}`);
+      await request('DELETE', `/api/v1/budget/${sharedBudget.json.data.id}`);
+    }
+  });
+
+  it('reports Google Calendar status and guards owner-only actions', async () => {
+    const status = await request<{
+      data: {
+        configured: boolean;
+        connected: boolean;
+        canManage: boolean;
+        accountEmail: string | null;
+        calendarId: string | null;
+        lastSyncedAt: string | null;
+      };
+    }>('GET', '/api/v1/calendar/google/status');
+    expect(status.status).toBe(StatusCodes.OK);
+    expect(status.json.data).toMatchObject({
+      configured: true,
+      connected: false,
+      canManage: true,
+      accountEmail: null,
+      calendarId: null,
+      lastSyncedAt: null,
+    });
+
+    const guestStatus = await request<{ data: { canManage: boolean; configured: boolean } }>(
+      'GET',
+      '/api/v1/calendar/google/status',
+      { cookie: guestCookie }
+    );
+    expect(guestStatus.json.data).toMatchObject({ configured: true, canManage: false });
+
+    const guestConnect = await request('GET', '/api/v1/calendar/google/connect', {
+      cookie: guestCookie,
+    });
+    expect(guestConnect.status).toBe(StatusCodes.FORBIDDEN);
+
+    const guestSync = await request('POST', '/api/v1/calendar/google/sync', {
+      cookie: guestCookie,
+    });
+    expect(guestSync.status).toBe(StatusCodes.FORBIDDEN);
+
+    const guestDisconnect = await request('DELETE', '/api/v1/calendar/google', {
+      cookie: guestCookie,
+    });
+    expect(guestDisconnect.status).toBe(StatusCodes.FORBIDDEN);
+
+    const connect = await request<{ data: { url: string } }>(
+      'GET',
+      '/api/v1/calendar/google/connect'
+    );
+    expect(connect.status).toBe(StatusCodes.OK);
+    const authUrl = new URL(connect.json.data.url);
+    expect(`${authUrl.origin}${authUrl.pathname}`).toBe(
+      'https://accounts.google.com/o/oauth2/v2/auth'
+    );
+    expect(authUrl.searchParams.get('client_id')).toBe('e2e-client.apps.googleusercontent.com');
+    expect(authUrl.searchParams.get('redirect_uri')).toBe(
+      'http://127.0.0.1:3997/api/v1/calendar/google/callback'
+    );
+    expect(authUrl.searchParams.get('response_type')).toBe('code');
+    expect(authUrl.searchParams.get('access_type')).toBe('offline');
+    expect(authUrl.searchParams.get('prompt')).toBe('consent');
+    expect(authUrl.searchParams.get('scope')).toContain(
+      'https://www.googleapis.com/auth/calendar.events'
+    );
+    expect(authUrl.searchParams.get('state')).toBeTruthy();
+
+    const sync = await request('POST', '/api/v1/calendar/google/sync');
+    expect(sync.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const disconnect = await request('DELETE', '/api/v1/calendar/google');
+    expect(disconnect.status).toBe(StatusCodes.OK);
+    expect(disconnect.json.success).toBe(true);
+
+    const badCallback = await fetch(
+      `${baseUrl}/api/v1/calendar/google/callback?code=fake&state=bogus`,
+      { redirect: 'manual' }
+    );
+    expect(badCallback.status).toBe(StatusCodes.MOVED_TEMPORARILY);
+    const location = badCallback.headers.get('location') ?? '';
+    expect(location).toContain('/app/calendar?');
+    expect(location).toContain('google=error');
+    expect(location).toContain('reason=invalid_state');
+
+    const anonymous = await request('GET', '/api/v1/calendar/google/status', { cookie: '' });
+    expect(anonymous.status).toBe(StatusCodes.UNAUTHORIZED);
   });
 
   it('moves the budget cycle, resets it without deleting an expense, and exports it', async () => {

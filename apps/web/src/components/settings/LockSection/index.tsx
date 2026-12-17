@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconLock } from '@tabler/icons-react';
 import SectionCard from '../SectionCard';
 import SwitchRow from '../../ui/Switch';
 import Modal from '../../ui/Modal';
+import PinKeypad from '../../ui/PinKeypad';
 import { useConfirm } from '../../../hooks/useConfirm';
 import { useToast } from '../../../hooks/useToast';
-import { PIN_LENGTH, clearLock, isLockEnabled, isValidPin, setPin } from '../../../lib/appLock';
+import { PIN_LENGTH, clearLock, isLockEnabled, setPin } from '../../../lib/appLock';
+
+type Step = 'create' | 'confirm';
 
 /**
  * Turning the pocket lock on or off.
@@ -20,41 +23,73 @@ const LockSection = () => {
 
   const [enabled, setEnabled] = useState(() => isLockEnabled());
   const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<Step>('create');
+  const [firstPin, setFirstPin] = useState('');
   const [pin, setPinValue] = useState('');
-  const [repeat, setRepeat] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const saving = useRef(false);
 
   const openForm = () => {
+    setStep('create');
+    setFirstPin('');
     setPinValue('');
-    setRepeat('');
     setError('');
     setOpen(true);
   };
 
-  const save = async () => {
-    if (!isValidPin(pin)) {
-      setError(`הקוד חייב להיות ${PIN_LENGTH} ספרות`);
+  const changePin = (next: string) => {
+    if (busy) return;
+    setPinValue(next.slice(0, PIN_LENGTH));
+    if (error) setError('');
+  };
+
+  useEffect(() => {
+    if (!open || pin.length !== PIN_LENGTH || saving.current) return;
+
+    if (step === 'create') {
+      setFirstPin(pin);
+      setPinValue('');
+      setStep('confirm');
+      setError('');
       return;
     }
 
-    if (pin !== repeat) {
-      setError('הקוד לא זהה בשתי השורות');
+    if (pin !== firstPin) {
+      setPinValue('');
+      setError('הקוד לא תואם. נסו שוב.');
       return;
     }
 
+    let cancelled = false;
+    saving.current = true;
     setBusy(true);
-    const saved = await setPin(pin);
-    setBusy(false);
+    void setPin(pin).then((saved) => {
+      if (cancelled) return;
+      saving.current = false;
+      setBusy(false);
+      if (!saved) {
+        setPinValue('');
+        setError('לא הצלחנו לשמור את הקוד במכשיר הזה');
+        return;
+      }
+      setEnabled(true);
+      setOpen(false);
+      toast.success('הנעילה הופעלה במכשיר הזה');
+    });
 
-    if (!saved) {
-      setError('לא הצלחנו לשמור את הקוד במכשיר הזה');
-      return;
-    }
+    return () => {
+      cancelled = true;
+      saving.current = false;
+      setBusy(false);
+    };
+  }, [open, pin, step, firstPin, toast]);
 
-    setEnabled(true);
-    setOpen(false);
-    toast.success('הנעילה הופעלה במכשיר הזה');
+  const restart = () => {
+    setStep('create');
+    setFirstPin('');
+    setPinValue('');
+    setError('');
   };
 
   const disable = async () => {
@@ -103,51 +138,33 @@ const LockSection = () => {
         onClose={() => setOpen(false)}
         footer={
           <>
-            <button type="button" className="btn-primary btn-sm" onClick={save} disabled={busy}>
-              שמירה
-            </button>
+            {step === 'confirm' && (
+              <button type="button" className="btn-ghost btn-sm" onClick={restart} disabled={busy}>
+                בחירת קוד אחר
+              </button>
+            )}
             <button type="button" className="btn-ghost btn-sm" onClick={() => setOpen(false)}>
               ביטול
             </button>
           </>
         }
       >
-        <div className="space-y-3">
-          <label className="block text-sm text-ink" htmlFor="lock-pin">
-            קוד בן {PIN_LENGTH} ספרות
-          </label>
-          <input
-            id="lock-pin"
-            type="password"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={PIN_LENGTH}
+        <div className="space-y-4">
+          <p className="text-center text-sm text-ink-secondary">
+            {step === 'create'
+              ? `הקלידו קוד חדש של ${PIN_LENGTH} ספרות — במקלדת או במקלדת המסך`
+              : 'הקלידו שוב את אותו הקוד לאימות'}
+          </p>
+
+          <PinKeypad
+            key={step}
+            length={PIN_LENGTH}
             value={pin}
-            onChange={(event) => setPinValue(event.target.value.replace(/\D/g, ''))}
-            className="input text-center tracking-[0.5em]"
-            dir="ltr"
+            onChange={changePin}
+            error={error}
+            disabled={busy}
+            label={step === 'create' ? 'קוד חדש' : 'אימות הקוד'}
           />
-
-          <label className="block text-sm text-ink" htmlFor="lock-pin-repeat">
-            שוב, לאימות
-          </label>
-          <input
-            id="lock-pin-repeat"
-            type="password"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={PIN_LENGTH}
-            value={repeat}
-            onChange={(event) => setRepeat(event.target.value.replace(/\D/g, ''))}
-            className="input text-center tracking-[0.5em]"
-            dir="ltr"
-          />
-
-          {error && (
-            <p className="text-sm text-error" role="alert">
-              {error}
-            </p>
-          )}
         </div>
       </Modal>
     </SectionCard>

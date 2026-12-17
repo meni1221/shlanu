@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../../database/prisma.service';
-import type { MailService } from '../../mail/mail.service';
 import type { NotificationsService } from '../notifications/notifications.service';
 import { DAILY_DIGEST_TYPE, DigestService } from './digest.service';
 
@@ -30,8 +29,6 @@ interface Stubs {
   baby?: boolean;
   lastFeedingAt?: Date | null;
   create?: () => Promise<unknown>;
-  mailConfigured?: boolean;
-  sendMail?: () => Promise<boolean>;
 }
 
 /** The three arguments `NotificationsService.create` is expected to receive. */
@@ -74,23 +71,11 @@ const buildService = (stubs: Stubs = {}) => {
     },
   } as unknown as PrismaService;
 
-  const send = vi.fn<(...args: [string, unknown]) => Promise<boolean>>(
-    stubs.sendMail ?? (async () => true)
-  );
-  const mail = {
-    isConfigured: stubs.mailConfigured ?? true,
-    send,
-  } as unknown as MailService;
+  const service = new DigestService(prisma, {
+    create,
+  } as unknown as NotificationsService);
 
-  const service = new DigestService(
-    prisma,
-    {
-      create,
-    } as unknown as NotificationsService,
-    mail
-  );
-
-  return { service, create, prisma, send };
+  return { service, create, prisma };
 };
 
 afterEach(() => {
@@ -204,92 +189,4 @@ describe('DigestService.run', () => {
     expect(input.message).toBe('האכלה אחרונה לפני 3 שעות');
   });
 
-  it('does not email anyone unless they turned the email switch on', async () => {
-    const { service, send } = buildService({
-      tasks: [task('לקנות חלב')],
-    });
-
-    const stats = await service.run(NOW);
-
-    expect(stats.sent).toBe(1);
-    expect(stats.emailed).toBe(0);
-    expect(send).not.toHaveBeenCalled();
-  });
-
-  it('emails only the trimmed digest when the switch is on', async () => {
-    const { service, send } = buildService({
-      memberships: [
-        membership({
-          user: { notificationPreferences: { dailyDigest: true, email: true } },
-        }),
-      ],
-      tasks: [task('לקנות חלב')],
-      overdue: 1,
-      events: [
-        { title: 'רופא שיניים', startsAt: new Date('2026-12-16T15:30:00Z'), isAllDay: false },
-      ],
-    });
-
-    const stats = await service.run(NOW);
-
-    expect(stats.sent).toBe(1);
-    expect(stats.emailed).toBe(1);
-    expect(send).toHaveBeenCalledTimes(1);
-
-    const [to, message] = send.mock.calls[0];
-    expect(to).toBe('sarah@example.com');
-    const mail = message as { subject: string; text: string; html: string };
-    expect(mail.subject).toContain('בוקר טוב, שרה');
-    expect(mail.text).toContain('לקנות חלב');
-    expect(mail.text).toContain('רופא שיניים');
-    expect(mail.html).toContain('לקנות חלב');
-  });
-
-  it('does not try to email when the server has no mail configured', async () => {
-    const { service, send } = buildService({
-      memberships: [
-        membership({
-          user: { notificationPreferences: { dailyDigest: true, email: true } },
-        }),
-      ],
-      tasks: [task('לקנות חלב')],
-      mailConfigured: false,
-    });
-
-    const stats = await service.run(NOW);
-
-    expect(stats.sent).toBe(1);
-    expect(stats.emailed).toBe(0);
-    expect(send).not.toHaveBeenCalled();
-  });
-
-  it('keeps the digest when the email fails, and sends no email on an empty day', async () => {
-    const { service, send } = buildService({
-      memberships: [
-        membership({
-          user: { notificationPreferences: { dailyDigest: true, email: true } },
-        }),
-      ],
-      tasks: [task('לקנות חלב')],
-      sendMail: async () => false,
-    });
-
-    const failed = await service.run(NOW);
-    expect(failed.sent).toBe(1);
-    expect(failed.emailed).toBe(0);
-
-    const empty = buildService({
-      memberships: [
-        membership({
-          user: { notificationPreferences: { dailyDigest: true, email: true } },
-        }),
-      ],
-    });
-
-    const stats = await empty.service.run(NOW);
-    expect(stats.skipped.nothingToday).toBe(1);
-    expect(stats.emailed).toBe(0);
-    expect(empty.send).not.toHaveBeenCalled();
-    expect(send).toHaveBeenCalledTimes(1);
-  });
 });

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { IconPlus } from '@tabler/icons-react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { errorMessage } from '../../lib/errorMessage';
 import { toDateInputValue } from '../../lib/format';
@@ -9,8 +10,42 @@ import type { CalendarEvent } from '../../lib/types';
 import CalendarGrid from './CalendarGrid';
 import EventList from './EventList';
 import EventFormModal from './EventFormModal';
+import GoogleCalendarCard from './GoogleCalendarCard';
 import { monthRange } from './calendarUtils';
 import type { EventFormData } from './schemas';
+
+const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
+  not_configured: 'חיבור ליומן Google אינו מוגדר בשרת',
+  forbidden: 'רק בעל/ת המשפחה יכול/ה לחבר את יומן Google',
+  invalid_state: 'תוקף בקשת החיבור פג. נסו שוב',
+  no_refresh_token: 'Google לא אישר גישה מתמשכת. נסו שוב ואשרו את ההרשאות',
+  exchange_failed: 'ההתחברות ליומן Google נכשלה. נסו שוב',
+  access_denied: 'ההתחברות ליומן Google בוטלה',
+};
+
+/** Reads and clears the `?google=` result the API redirects back with. */
+const useGoogleCallbackToast = () => {
+  const navigate = useNavigate();
+  const toast = useToast();
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const result = params.get('google');
+    if (!result) return;
+
+    if (result === 'connected') {
+      toast.success('יומן Google חובר בהצלחה');
+    } else {
+      const reason = params.get('reason') ?? '';
+      toast.error(
+        'חיבור יומן Google נכשל',
+        GOOGLE_ERROR_MESSAGES[reason] ?? 'נסו שוב מאוחר יותר'
+      );
+    }
+
+    navigate('/app/calendar', { replace: true });
+  }, [navigate, toast]);
+};
 
 /**
  * The family calendar: one month at a time, with the list of that month's events
@@ -19,6 +54,7 @@ import type { EventFormData } from './schemas';
 const CalendarPage = () => {
   const client = useQueryClient();
   const toast = useToast();
+  useGoogleCallbackToast();
   const [currentDate, setCurrentDate] = useState(new Date());
   /** The day a new event starts on, or null while the dialog is closed. */
   const [formDate, setFormDate] = useState<string | null>(null);
@@ -90,6 +126,8 @@ const CalendarPage = () => {
           אירוע חדש
         </button>
       </div>
+
+      <GoogleCalendarCard />
 
       <CalendarGrid
         currentDate={currentDate}
