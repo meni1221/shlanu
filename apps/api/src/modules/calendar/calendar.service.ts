@@ -45,6 +45,7 @@ export class CalendarService {
         timezone: data.timezone ?? 'Asia/Jerusalem',
         location: data.location ?? null,
         category: data.category ?? null,
+        reminderMinutes: data.reminderMinutes === undefined ? 60 : data.reminderMinutes,
         createdByUserId: userId,
       },
     });
@@ -74,6 +75,12 @@ export class CalendarService {
       const effectiveStart = (update.startsAt as Date | undefined) ?? existing.startsAt;
       const effectiveEnd = (update.endsAt as Date | undefined) ?? existing.endsAt;
       this.assertValidRange(effectiveStart, effectiveEnd);
+    }
+
+    // Moving the event or changing its reminder re-arms the reminder, so the
+    // new time gets its own heads-up instead of inheriting the old stamp.
+    if (data.startsAt !== undefined || data.reminderMinutes !== undefined) {
+      update.reminderSentAt = null;
     }
 
     const { count } = await this.prisma.calendarEvent.updateMany({

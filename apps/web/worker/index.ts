@@ -10,10 +10,10 @@
  * `vars` in `wrangler.jsonc`). When it is missing, the API paths answer 503
  * with a readable message instead of failing as a network error.
  *
- * The Worker also owns the clock (see `scheduled` below): a cron trigger calls
- * the API's morning digest every hour, and a second one pings the API's health
- * route every ten minutes so the free hosting never gets the fifteen idle
- * minutes it needs to fall asleep.
+ * The Worker also owns the clock (see `scheduled` below): cron triggers call
+ * the API's morning digest every hour, its event reminders every five
+ * minutes, and ping the API's health route every ten minutes so the free
+ * hosting never gets the fifteen idle minutes it needs to fall asleep.
  */
 
 interface Env {
@@ -70,11 +70,11 @@ const proxy = (request: Request, apiOrigin: string, requestUrl: URL): Promise<Re
  * clock is at the digest hour, and never twice on the same day. That is also
  * why the route is safe to leave reachable when `DIGEST_SECRET` is unset.
  */
-const triggerDigest = async (env: Env): Promise<string> => {
+const triggerScheduled = async (env: Env, path: string): Promise<string> => {
   if (!env.API_ORIGIN) return 'skipped: API_ORIGIN is not set';
 
   try {
-    const response = await fetch(new URL('/api/v1/digest/run', env.API_ORIGIN), {
+    const response = await fetch(new URL(path, env.API_ORIGIN), {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -147,20 +147,28 @@ export default {
   },
 
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-    // Two crons share this handler; the expression that fired says which job
-    // runs. Anything unrecognized falls back to the digest, the older job.
-    const isKeepAlive = event.cron === KEEP_ALIVE_CRON;
-    const job = isKeepAlive ? pingHealth(env) : triggerDigest(env);
-    const label = isKeepAlive ? 'keep-alive ping' : 'digest run';
+    // Three crons share this handler; the expression that fired says which
+    // job runs. Anything unrecognized falls back to the digest, the oldest.
+    const jobs: Record<string, { label: string; run: () => Promise<string> }> = {
+      '*/5 * * * *': {
+        label: 'event reminders',
+        run: () => triggerScheduled(env, '/api/v1/calendar/reminders/run'),
+      },
+      [KEEP_ALIVE_CRON]: { label: 'keep-alive ping', run: () => pingHealth(env) },
+    };
+    const job = jobs[event.cron] ?? {
+      label: 'digest run',
+      run: () => triggerScheduled(env, '/api/v1/digest/run'),
+    };
 
     // `waitUntil` keeps the Worker alive until the fetch settles, so a slow
     // cold start on the API does not cut the request off.
     ctx.waitUntil(
-      job.then((outcome) => {
+      job.run().then((outcome) => {
         // The cron log is the only place a scheduled run is visible, and there
         // is no console object other than the Worker's own.
         // eslint-disable-next-line no-console
-        console.log(`${label}: ${outcome}`);
+        console.log(`${job.label}: ${outcome}`);
       })
     );
   },

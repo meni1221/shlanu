@@ -9,6 +9,8 @@ export const eventSchema = z.object({
   location: z.string().optional(),
   category: z.string().optional(),
   description: z.string().optional(),
+  /** Minutes before the event to remind the family, as the select's value. */
+  reminder: z.enum(['none', '15', '60', '1440']),
 });
 
 export type EventFormData = z.infer<typeof eventSchema>;
