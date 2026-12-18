@@ -14,6 +14,7 @@ import GoogleCalendarCard from './GoogleCalendarCard';
 import { monthRange } from './calendarUtils';
 import type { EventFormData } from './schemas';
 import PageHeader from '../../components/ui/PageHeader';
+import QueryError from '../../components/ui/QueryError';
 import { t } from '../../lib/i18n';
 
 const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
@@ -71,6 +72,8 @@ const CalendarPage = () => {
     data: events,
     isLoading,
     error,
+    refetch,
+    isFetching,
   } = useQuery({
     queryKey: ['calendar', year, month],
     queryFn: async () => {
@@ -161,23 +164,36 @@ const CalendarPage = () => {
 
       <GoogleCalendarCard />
 
-      <CalendarGrid
-        currentDate={currentDate}
-        events={events ?? []}
-        isLoading={isLoading}
-        hasError={Boolean(error)}
-        onMonthChange={setCurrentDate}
-        onSelectDay={openForm}
-      />
+      {error && !events ? (
+        <div className="card">
+          <QueryError
+            title={t('שגיאה בטעינת היומן')}
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+            compact
+          />
+        </div>
+      ) : (
+        <>
+          <CalendarGrid
+            currentDate={currentDate}
+            events={events ?? []}
+            isLoading={isLoading}
+            hasError={Boolean(error)}
+            onMonthChange={setCurrentDate}
+            onSelectDay={openForm}
+          />
 
-      <EventList
-        events={events ?? []}
-        isDeleting={deleteEvent.isPending}
-        deleteError={deleteEvent.error}
-        onCreate={() => openForm(new Date())}
-        onEdit={openEditForm}
-        onDelete={(id) => deleteEvent.mutate(id)}
-      />
+          <EventList
+            events={events ?? []}
+            isDeleting={deleteEvent.isPending}
+            deleteError={deleteEvent.error}
+            onCreate={() => openForm(new Date())}
+            onEdit={openEditForm}
+            onDelete={(id) => deleteEvent.mutate(id)}
+          />
+        </>
+      )}
 
       <EventFormModal
         open={formDate !== null}

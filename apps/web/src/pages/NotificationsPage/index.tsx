@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { IconBell, IconCheck } from '@tabler/icons-react';
+import { IconCheck } from '@tabler/icons-react';
 import { api } from '../../lib/api';
 import { errorMessage } from '../../lib/errorMessage';
 import { useToast } from '../../hooks/useToast';
 import { useUnreadCount } from '../../hooks/useUnreadCount';
-import EmptyState from '../../components/ui/EmptyState';
+import QueryError from '../../components/ui/QueryError';
 import LoadMore from '../../components/ui/LoadMore';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import type { Notification, Page } from '../../lib/types';
@@ -35,6 +35,8 @@ const NotificationsPage = () => {
     data: pages,
     isLoading,
     error,
+    refetch,
+    isFetching,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -76,12 +78,12 @@ const NotificationsPage = () => {
     );
   }
 
-  if (error) {
+  if (error && !pages) {
     return (
-      <EmptyState
-        icon={IconBell}
+      <QueryError
         title={t('שגיאה בטעינת התראות')}
-        description={t('נסו לרענן את הדף')}
+        onRetry={() => void refetch()}
+        retrying={isFetching}
       />
     );
   }

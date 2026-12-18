@@ -1,6 +1,7 @@
 import { IconPlus, IconUsers } from '@tabler/icons-react';
 import LoadMore from '../../components/ui/LoadMore';
 import PageHeader from '../../components/ui/PageHeader';
+import QueryError from '../../components/ui/QueryError';
 import BabyLogForm from './BabyLogForm';
 import BabyManagerModal from './BabyManagerModal';
 import BabySwitcher from './BabySwitcher';
@@ -16,6 +17,9 @@ import { t } from '../../lib/i18n';
  */
 const BabyPage = () => {
   const {
+    loadError,
+    retryLoad,
+    retryingLoad,
     activeTab,
     setActiveTab,
     isManagerOpen,
@@ -61,41 +65,55 @@ const BabyPage = () => {
         </div>
       </PageHeader>
 
-      {activeTab === 'timeline' && profiles.length > 1 && (
-        <BabySwitcher profiles={profiles} selected={activeId ?? 'all'} onSelect={setSelected} />
-      )}
-
-      {activeTab === 'add' ? (
-        <BabyLogForm
-          // A form keyed by the baby it starts on: switching babies gets a
-          // fresh one rather than a stale default hiding in the select.
-          key={activeId ?? 'all'}
-          profiles={profiles}
-          defaultBabyProfileId={activeId ?? profiles[0]?.id ?? ''}
-          isPending={createLog.isPending}
-          error={createLog.error}
-          onSubmit={(values) => createLog.mutateAsync(values)}
-        />
+      {loadError ? (
+        <div className="card">
+          <QueryError
+            title={t('שגיאה בטעינת שגרת התינוק')}
+            onRetry={retryLoad}
+            retrying={retryingLoad}
+            compact
+          />
+        </div>
       ) : (
-        <BabyTimeline
-          logs={logs}
-          profiles={profiles}
-          showBaby={profiles.length > 1 && !selectedProfile}
-          babyName={selectedProfile?.displayName ?? onlyProfile?.displayName ?? null}
-          isLoading={logsLoading}
-          isDeleting={deleteLog.isPending}
-          onAdd={() => setActiveTab('add')}
-          onDelete={(id) => deleteLog.mutate(id)}
-        />
-      )}
+        <>
+        {activeTab === 'timeline' && profiles.length > 1 && (
+          <BabySwitcher profiles={profiles} selected={activeId ?? 'all'} onSelect={setSelected} />
+        )}
 
-      {activeTab === 'timeline' && (
-        <LoadMore
-          hasMore={Boolean(hasNextPage)}
-          isLoading={isFetchingNextPage}
-          onClick={() => void fetchNextPage()}
-          label={t('עוד רשומות')}
-        />
+        {activeTab === 'add' ? (
+          <BabyLogForm
+            // A form keyed by the baby it starts on: switching babies gets a
+            // fresh one rather than a stale default hiding in the select.
+            key={activeId ?? 'all'}
+            profiles={profiles}
+            defaultBabyProfileId={activeId ?? profiles[0]?.id ?? ''}
+            isPending={createLog.isPending}
+            error={createLog.error}
+            onSubmit={(values) => createLog.mutateAsync(values)}
+          />
+        ) : (
+          <BabyTimeline
+            logs={logs}
+            profiles={profiles}
+            showBaby={profiles.length > 1 && !selectedProfile}
+            babyName={selectedProfile?.displayName ?? onlyProfile?.displayName ?? null}
+            isLoading={logsLoading}
+            isDeleting={deleteLog.isPending}
+            onAdd={() => setActiveTab('add')}
+            onDelete={(id) => deleteLog.mutate(id)}
+          />
+        )}
+
+        {activeTab === 'timeline' && (
+          <LoadMore
+            hasMore={Boolean(hasNextPage)}
+            isLoading={isFetchingNextPage}
+            onClick={() => void fetchNextPage()}
+            label={t('עוד רשומות')}
+          />
+        )}
+
+        </>
       )}
 
       <BabyManagerModal

@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { IconPlus, IconSparkles } from '@tabler/icons-react';
+import { IconPlus } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
-import EmptyState from '../../components/ui/EmptyState';
+import QueryError from '../../components/ui/QueryError';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import type { DashboardPayload } from '../../lib/types';
 import TasksCard from './TasksCard';
@@ -22,7 +22,7 @@ const fetchDashboard = async (): Promise<DashboardPayload> => {
  * Each card lives next to this file.
  */
 const DashboardPage = () => {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ['dashboard'],
     queryFn: fetchDashboard,
   });
@@ -35,12 +35,12 @@ const DashboardPage = () => {
     );
   }
 
-  if (error) {
+  if (error && !data) {
     return (
-      <EmptyState
-        icon={IconSparkles}
+      <QueryError
         title={t('שגיאה בטעינת הנתונים')}
-        description={t('נסו לרענן את הדף')}
+        onRetry={() => void refetch()}
+        retrying={isFetching}
       />
     );
   }

@@ -1,5 +1,6 @@
 import { IconCalendar, IconChecklist, IconSunrise, IconTicket } from '@tabler/icons-react';
 import SectionCard from '../SectionCard';
+import QueryError from '../../ui/QueryError';
 import SwitchRow from '../../ui/Switch';
 import { useProfile, useUpdatePreferences } from '../../../hooks/useSettings';
 import type { NotificationPreferences } from '../../../lib/types';
@@ -38,7 +39,7 @@ const PREFERENCE_FIELDS: Array<{
 ];
 
 const PreferencesSection = () => {
-  const { data: profile, isLoading } = useProfile();
+  const { data: profile, isLoading, error, refetch, isFetching } = useProfile();
   const updatePreferences = useUpdatePreferences();
 
   const preferences = profile?.notificationPreferences;
@@ -53,7 +54,14 @@ const PreferencesSection = () => {
       description={t('בחרו אילו עדכונים תרצו לקבל')}
       icon={IconTicket}
     >
-      {isLoading || !preferences ? (
+      {error && !profile ? (
+        <QueryError
+          title={t('שגיאה בטעינת ההעדפות')}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+          compact
+        />
+      ) : isLoading || !preferences ? (
         <p className="text-sm text-ink-secondary">{t('טוען…')}</p>
       ) : (
         <div className="space-y-2">
