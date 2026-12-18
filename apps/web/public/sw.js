@@ -34,7 +34,7 @@ self.addEventListener('push', (event) => {
 
   const payload = readPayload();
 
-  const title = typeof payload.title === 'string' && payload.title ? payload.title : 'שלנו';
+  const title = typeof payload.title === 'string' && payload.title ? payload.title : 'עדכון חדש';
   const body = typeof payload.body === 'string' ? payload.body : 'יש עדכון חדש במשפחה';
   const url = typeof payload.url === 'string' && payload.url ? payload.url : '/app/notifications';
   const tag = typeof payload.tag === 'string' && payload.tag ? payload.tag : 'shlanu';

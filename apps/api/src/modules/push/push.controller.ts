@@ -92,8 +92,8 @@ export class PushController {
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
 
     await this.pushService.sendToUser(user.id, {
-      title: 'שלנו — התראת בדיקה',
-      body: 'אם אתם רואים את זה בטלפון, ההתראות מוגדרות נכון.',
+      title: 'התראת בדיקה',
+      body: 'אם רואים את ההתראה הזו בטלפון, הכול מוגדר נכון.',
       url: '/app/notifications',
       tag: 'shlanu-test',
     });

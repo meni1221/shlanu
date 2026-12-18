@@ -57,7 +57,7 @@ export const buildReminderMessage = (
   const lead = reminderLeadLabel(event.reminderMinutes ?? 60);
   const time = event.isAllDay
     ? ''
-    : ` בשעה ${new Intl.DateTimeFormat('he-IL', {
+    : ` · ${new Intl.DateTimeFormat('he-IL', {
         hour: '2-digit',
         minute: '2-digit',
         timeZone: event.timezone,

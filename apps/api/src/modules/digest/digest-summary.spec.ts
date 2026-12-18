@@ -37,7 +37,7 @@ describe('buildDigest', () => {
 
     expect(digest).toEqual({
       title: 'בוקר טוב, ישראל',
-      message: '2 משימות להיום · אחת באיחור · ב-17:30: רופא שיניים · האכלה אחרונה לפני 4 שעות',
+      message: '2 משימות להיום · משימה אחת באיחור · ב-17:30: רופא שיניים · האכלה אחרונה לפני 4 שעות',
     });
   });
 
@@ -66,7 +66,7 @@ describe('buildDigest', () => {
   it('still speaks when the only thing left is an overdue task', () => {
     const digest = buildDigest({ ...base, overdueCount: 1 });
 
-    expect(digest?.message).toBe('אחת באיחור');
+    expect(digest?.message).toBe('משימה אחת באיחור');
   });
 
   it('drops a feeding that is older than a day', () => {

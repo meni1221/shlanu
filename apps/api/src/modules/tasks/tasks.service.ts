@@ -57,7 +57,7 @@ export class TasksService {
       },
     });
 
-    await this.notifyAssignee(familyId, userId, task, 'TASK_ASSIGNED', 'שויכה לך משימה חדשה');
+    await this.notifyAssignee(familyId, userId, task, 'TASK_ASSIGNED', 'שויכה לכם משימה חדשה');
     this.realtime.emitTaskCreated(familyId, task);
 
     return { data: task };
@@ -103,7 +103,7 @@ export class TasksService {
     // Notify only on an actual change of assignee; notifyAssignee also
     // stays silent when the editor assigned the task to themselves.
     if (task.assigneeUserId && task.assigneeUserId !== existing.assigneeUserId) {
-      await this.notifyAssignee(familyId, userId, task, 'TASK_ASSIGNED', 'שויכה לך משימה');
+      await this.notifyAssignee(familyId, userId, task, 'TASK_ASSIGNED', 'שויכה לכם משימה');
     }
     this.realtime.emitTaskUpdated(familyId, task);
 
