@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { IconUser } from '@tabler/icons-react';
 import SectionCard from '../SectionCard';
+import QueryError from '../../ui/QueryError';
 import { useProfile, useUpdateProfile } from '../../../hooks/useSettings';
 import { useToast } from '../../../hooks/useToast';
 import { LOCALE_LABELS, switchLocale } from '../../../lib/locale';
@@ -32,7 +33,7 @@ const schema = z.object({
 type ProfileFormData = z.infer<typeof schema>;
 
 const ProfileSection = () => {
-  const { data: profile, isLoading } = useProfile();
+  const { data: profile, isLoading, error, refetch, isFetching } = useProfile();
   const updateProfile = useUpdateProfile();
   const toast = useToast();
 
@@ -67,7 +68,14 @@ const ProfileSection = () => {
 
   return (
     <SectionCard title={t('פרופיל')} description={t('השם, השפה ואזור הזמן שלכם')} icon={IconUser}>
-      {isLoading ? (
+      {error && !profile ? (
+        <QueryError
+          title={t('שגיאה בטעינת הפרופיל')}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+          compact
+        />
+      ) : isLoading ? (
         <p className="text-sm text-ink-secondary">{t('טוען…')}</p>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

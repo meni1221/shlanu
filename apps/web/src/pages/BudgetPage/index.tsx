@@ -2,6 +2,7 @@ import { IconPlus, IconWallet } from '@tabler/icons-react';
 import LoadMore from '../../components/ui/LoadMore';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import PageHeader from '../../components/ui/PageHeader';
+import QueryError from '../../components/ui/QueryError';
 import BudgetSummaryCards from './BudgetSummary';
 import BudgetInsights from './BudgetInsights';
 import BudgetCycleCard from './BudgetCycleCard';
@@ -19,6 +20,9 @@ import { t } from '../../lib/i18n';
  */
 const BudgetPage = () => {
   const {
+    loadError,
+    retryLoad,
+    retryingLoad,
     members,
     defaultCurrency,
     canManageCycle,
@@ -50,6 +54,22 @@ const BudgetPage = () => {
     return (
       <div className="flex items-center justify-center py-20">
         <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div>
+        <PageHeader title={t('תקציב משפחתי')} />
+        <div className="card">
+          <QueryError
+            title={t('שגיאה בטעינת התקציב')}
+            onRetry={retryLoad}
+            retrying={retryingLoad}
+            compact
+          />
+        </div>
       </div>
     );
   }

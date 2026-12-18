@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { IconCheck, IconCheckbox, IconPlus } from '@tabler/icons-react';
+import { IconCheckbox, IconPlus } from '@tabler/icons-react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { errorMessage } from '../../lib/errorMessage';
 import { useFamilyMembers } from '../../hooks/useFamily';
 import { useToast } from '../../hooks/useToast';
 import { useConfirm } from '../../hooks/useConfirm';
-import EmptyState from '../../components/ui/EmptyState';
+import QueryError from '../../components/ui/QueryError';
 import LoadMore from '../../components/ui/LoadMore';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import type { Page, Task } from '../../lib/types';
@@ -64,6 +64,8 @@ const TasksPage = () => {
     data: pages,
     isLoading,
     error,
+    refetch,
+    isFetching,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -208,12 +210,12 @@ const TasksPage = () => {
     );
   }
 
-  if (error) {
+  if (error && !pages) {
     return (
-      <EmptyState
-        icon={IconCheck}
+      <QueryError
         title={t('שגיאה בטעינת משימות')}
-        description={t('נסו שוב מאוחר יותר')}
+        onRetry={() => void refetch()}
+        retrying={isFetching}
       />
     );
   }

@@ -416,6 +416,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'השבת אנימציות': 'Disable animations',
   'השבתת אנימציות ומעברים.': 'Disabling animations and transitions.',
   'השינויים נשמרו': 'Changes saved',
+  'השרת לא ענה כרגע. הנתונים שלכם לא נמחקו — נסו שוב בעוד רגע.':
+    'The server did not answer just now. Your data has not been deleted — please try again in a moment.',
   השירות: 'The service',
   'השירות אינו אוסף מידע סטטיסטי ואינו עושה שימוש בכלי מדידה, פרסום או מעקב של צדדים שלישיים.':
     'The service does not collect statistical information and does not use third-party measurement, advertising, or tracking tools.',
@@ -964,9 +966,14 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'שגיאה בהתחברות': 'Sign-in error',
   'שגיאה בהתחברות עם Google': 'Error signing in with Google',
   'שגיאה בטעינת היומן': 'Error loading calendar',
+  'שגיאה בטעינת ההעדפות': 'Error loading preferences',
+  'שגיאה בטעינת התקציב': 'Error loading the budget',
   'שגיאה בטעינת הנתונים': 'Error loading data',
   'שגיאה בטעינת התראות': 'Error loading notifications',
   'שגיאה בטעינת משימות': 'Error loading tasks',
+  'שגיאה בטעינת פרטי המשפחה': 'Error loading family details',
+  'שגיאה בטעינת הפרופיל': 'Error loading your profile',
+  'שגיאה בטעינת שגרת התינוק': 'Error loading the baby routine',
   'שגרת התינוק': 'Baby routine',
   'שגרת התינוקות': "Babies' routine",
   'שויכה לך משימה': 'A task was assigned to you',

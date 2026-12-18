@@ -43,7 +43,13 @@ export const useBudgetPage = () => {
   const [budgetFormOpen, setBudgetFormOpen] = useState(false);
   const [expenseFormOpen, setExpenseFormOpen] = useState(false);
 
-  const { data: budgets, isLoading: budgetsLoading } = useQuery({
+  const {
+    data: budgets,
+    isLoading: budgetsLoading,
+    error: budgetsError,
+    refetch: refetchBudgets,
+    isFetching: budgetsFetching,
+  } = useQuery({
     queryKey: ['budget'],
     queryFn: async () => (await api.get<{ data: Budget[] }>('/api/v1/budget')).data ?? [],
   });
@@ -51,6 +57,9 @@ export const useBudgetPage = () => {
   const {
     data: expensePages,
     isLoading: expensesLoading,
+    error: expensesError,
+    refetch: refetchExpenses,
+    isFetching: expensesFetching,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -66,7 +75,12 @@ export const useBudgetPage = () => {
 
   // The totals cover every expense of the cycle, not only the pages the
   // browser has loaded, so they are asked for rather than added up here.
-  const { data: summary } = useQuery({
+  const {
+    data: summary,
+    error: summaryError,
+    refetch: refetchSummary,
+    isFetching: summaryFetching,
+  } = useQuery({
     queryKey: ['budget', 'summary'],
     queryFn: async () => (await api.get<{ data: BudgetSummary }>('/api/v1/budget/summary')).data,
   });
@@ -164,7 +178,20 @@ export const useBudgetPage = () => {
     });
   };
 
+  // A failed first load must not look like an empty budget with zeros:
+  // the page shows a retry state instead.
+  const loadError =
+    (budgetsError && !budgets) || (expensesError && !expensePages) || (summaryError && !summary);
+  const retryLoad = () => {
+    if (budgetsError) void refetchBudgets();
+    if (expensesError) void refetchExpenses();
+    if (summaryError) void refetchSummary();
+  };
+
   return {
+    loadError: Boolean(loadError),
+    retryLoad,
+    retryingLoad: budgetsFetching || expensesFetching || summaryFetching,
     members: members ?? [],
     defaultCurrency,
     canManageCycle,

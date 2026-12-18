@@ -35,11 +35,19 @@ export const useBabyPage = () => {
   const [isManagerOpen, setIsManagerOpen] = useState(false);
   const [selected, setSelected] = useState('all');
 
-  const { data: profiles = [], isLoading: profilesLoading } = useQuery({
+  const {
+    data: profilesData,
+    isLoading: profilesLoading,
+    error: profilesError,
+    refetch: refetchProfiles,
+    isFetching: profilesFetching,
+  } = useQuery({
     queryKey: ['baby', 'profiles'],
     queryFn: async () =>
       (await api.get<{ data: BabyProfile[] }>('/api/v1/baby/profiles')).data ?? [],
   });
+
+  const profiles = profilesData ?? [];
 
   // Derived rather than stored: a baby deleted here (or on another device)
   // stops being the selection by itself, and the timeline falls back to "all".
@@ -49,6 +57,9 @@ export const useBabyPage = () => {
   const {
     data: logPages,
     isLoading: logsLoading,
+    error: logsError,
+    refetch: refetchLogs,
+    isFetching: logsFetching,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -149,7 +160,18 @@ export const useBabyPage = () => {
         ? t('{0} תינוקות', [profiles.length])
         : t('הגדירו פרופיל תינוק כדי להתחיל');
 
+  // A failed first load must not look like an empty routine: the page
+  // shows a retry state instead of "no entries yet".
+  const loadError = (profilesError && !profilesData) || (logsError && !logPages);
+  const retryLoad = () => {
+    if (profilesError) void refetchProfiles();
+    if (logsError) void refetchLogs();
+  };
+
   return {
+    loadError: Boolean(loadError),
+    retryLoad,
+    retryingLoad: profilesFetching || logsFetching,
     activeTab,
     setActiveTab,
     isManagerOpen,
