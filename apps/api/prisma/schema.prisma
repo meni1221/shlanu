@@ -396,3 +396,15 @@ model ShoppingItem {
   @@index([familyId, isBought, createdAt])
   @@map("shopping_items")
 }
+
+/// Anonymous usage count for one page on one day. No user, family, IP
+/// address or cookie is stored, so a count cannot be traced to a person;
+/// the name is one of the fixed allowlist in modules/analytics.
+model AnalyticsDailyCount {
+  day   DateTime @db.Date
+  name  String
+  count Int      @default(0)
+
+  @@id([day, name])
+  @@map("analytics_daily_counts")
+}
