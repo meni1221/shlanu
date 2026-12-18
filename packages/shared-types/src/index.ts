@@ -154,6 +154,8 @@ export interface CalendarEvent {
   /** Minutes before the event to remind the family; null means no reminder. */
   reminderMinutes?: number | null;
   source?: 'SHLANU' | 'GOOGLE';
+  /** True when the event is mirrored in the connected Google calendar, so deleting it here deletes it there too. */
+  syncedToGoogle?: boolean;
   createdByUserId: string;
   createdAt: string;
   updatedAt: string;

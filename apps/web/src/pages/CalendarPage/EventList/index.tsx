@@ -79,6 +79,14 @@ const EventList = ({
 
               <DeleteButton
                 itemLabel={t(t('האירוע "{0}"'), [event.title])}
+                confirmDescription={
+                  event.syncedToGoogle
+                    ? t(
+                        'למחוק את האירוע "{0}"? האירוע מסונכרן עם Google, והמחיקה תמחק אותו גם מיומן Google. אי אפשר לבטל את הפעולה.',
+                        [event.title],
+                      )
+                    : undefined
+                }
                 disabled={isDeleting}
                 onConfirm={() => onDelete(event.id)}
               />

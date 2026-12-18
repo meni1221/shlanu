@@ -31,13 +31,33 @@ const SYNC_BENEFITS = [
   },
   {
     icon: IconCalendarCheck,
-    text: t('כל בני המשפחה רואים את אותם אירועים ביומן אחד'),
+    text: t('הסנכרון מ-Google לכאן ידני: שינויים שעשיתם ב-Google יופיעו כאן רק אחרי לחיצה על "סנכרן עכשיו"'),
   },
   {
     icon: IconShieldCheck,
     text: t('אפשר לנתק בכל עת, והאירועים שכבר נמשכו נשארים כאן'),
   },
 ];
+
+/**
+ * The warning shown before connecting, in plain words: the sync covers the
+ * account's primary calendar as a whole, so everything in it — personal
+ * events included — becomes visible to the whole family, and deleting a
+ * synced event deletes it in Google too.
+ */
+const SyncWarning = () => (
+  <div
+    className="mt-4 flex items-start gap-2 rounded-8 bg-error-light p-3 text-sm text-ink"
+    role="note"
+  >
+    <IconAlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+    <p>
+      {t(
+        'שימו לב: החיבור מסנכרן את היומן הראשי של חשבון Google. כל האירועים שבו — כולל אירועים אישיים — ייראו לכל בני המשפחה ביומן שלנו. אירועים שתיצרו כאן יופיעו גם ב-Google, ומחיקת אירוע מסונכרן תמחק אותו גם מיומן Google.',
+      )}
+    </p>
+  </div>
+);
 
 /** Card header shared by every state: Google mark, title and the status pill. */
 const CardHeader = ({ state, connected }: { state: ConnectionState; connected: boolean }) => (
@@ -206,6 +226,8 @@ const GoogleCalendarCard = () => {
 
       {status.configured && !status.connected && (
         <>
+          <SyncWarning />
+
           <ul className="mt-4 space-y-2">
             {SYNC_BENEFITS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-start gap-2 text-sm text-ink-secondary">
@@ -259,6 +281,11 @@ const GoogleCalendarCard = () => {
                 : status.lastSyncedAt
                   ? t('סנכרון אחרון: {0}', [formatDateTime(status.lastSyncedAt)])
                   : t('עדיין לא בוצע סנכרון')}
+            </p>
+            <p className="text-xs">
+              {t(
+                'הסנכרון ידני: שינויים שעשיתם ב-Google יופיעו כאן רק אחרי לחיצה על "סנכרן עכשיו". אירועים מהיומן הראשי של החשבון נראים לכל בני המשפחה.',
+              )}
             </p>
           </div>
 
