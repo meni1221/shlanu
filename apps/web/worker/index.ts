@@ -10,8 +10,10 @@
  * `vars` in `wrangler.jsonc`). When it is missing, the API paths answer 503
  * with a readable message instead of failing as a network error.
  *
- * The Worker also owns the clock: a cron trigger calls the API's morning digest
- * every hour and its event reminders every five minutes (see `scheduled`).
+ * The Worker also owns the clock (see `scheduled` below): cron triggers call
+ * the API's morning digest every hour, its event reminders every five
+ * minutes, and ping the API's health route every ten minutes so the free
+ * hosting never gets the fifteen idle minutes it needs to fall asleep.
  */
 
 interface Env {
@@ -90,6 +92,41 @@ const triggerScheduled = async (env: Env, path: string): Promise<string> => {
   }
 };
 
+/**
+ * The keep-alive cron expression from `wrangler.jsonc`. The other registered
+ * cron, `0 * * * *`, is the hourly digest and needs no name here: it is the
+ * fallback in `scheduled`.
+ */
+const KEEP_ALIVE_CRON = '*/10 * * * *';
+
+/**
+ * Keeps the API awake.
+ *
+ * The API runs on Render's free tier, which spins the service down after
+ * fifteen minutes without traffic; the next visitor then waits about a minute
+ * for it to wake. A health ping every ten minutes means that idle window
+ * never opens, so the first real request is answered by a warm process.
+ *
+ * The free tier allows 750 instance hours a month and one always-on service
+ * uses about 730, so this fits as long as it stays the only free web service
+ * on the account. If a second one is added, revisit this ping.
+ */
+const pingHealth = async (env: Env): Promise<string> => {
+  if (!env.API_ORIGIN) return 'skipped: API_ORIGIN is not set';
+
+  const startedAt = Date.now();
+  try {
+    const response = await fetch(new URL('/health', env.API_ORIGIN));
+    // Drain the body so the connection closes cleanly.
+    await response.text();
+    return `${response.status} in ${Date.now() - startedAt}ms`;
+  } catch (error) {
+    // A failed ping is logged, not thrown: the next tick ten minutes later
+    // tries again, and a real visitor's request would wake the API anyway.
+    return `failed: ${error instanceof Error ? error.message : 'unknown error'}`;
+  }
+};
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -110,18 +147,28 @@ export default {
   },
 
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-    // The hourly tick is the morning digest; the five-minute tick sends event
-    // reminders that fell due. Both are safe to repeat: the API dedupes.
-    const path =
-      event.cron === '0 * * * *' ? '/api/v1/digest/run' : '/api/v1/calendar/reminders/run';
+    // Three crons share this handler; the expression that fired says which
+    // job runs. Anything unrecognized falls back to the digest, the oldest.
+    const jobs: Record<string, { label: string; run: () => Promise<string> }> = {
+      '*/5 * * * *': {
+        label: 'event reminders',
+        run: () => triggerScheduled(env, '/api/v1/calendar/reminders/run'),
+      },
+      [KEEP_ALIVE_CRON]: { label: 'keep-alive ping', run: () => pingHealth(env) },
+    };
+    const job = jobs[event.cron] ?? {
+      label: 'digest run',
+      run: () => triggerScheduled(env, '/api/v1/digest/run'),
+    };
+
     // `waitUntil` keeps the Worker alive until the fetch settles, so a slow
     // cold start on the API does not cut the request off.
     ctx.waitUntil(
-      triggerScheduled(env, path).then((outcome) => {
+      job.run().then((outcome) => {
         // The cron log is the only place a scheduled run is visible, and there
         // is no console object other than the Worker's own.
         // eslint-disable-next-line no-console
-        console.log(`${path}: ${outcome}`);
+        console.log(`${job.label}: ${outcome}`);
       })
     );
   },
