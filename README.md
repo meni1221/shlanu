@@ -72,7 +72,7 @@ Production notes and split timings: [stories-vertical.md](docs/videos/03-stories
 - **Guided tour** — The tutorial video plus a short walkthrough on the first visit, replayable from the account menu
 - **Sign in with Google** — Optional one-tap sign-in; email and password always work
 - **Multi-language** — Hebrew (RTL) and English (LTR)
-- **Responsive** — Mobile-first design; the bottom nav keeps the five daily screens (overview, tasks, calendar, baby, budget), with settings and notifications in the header
+- **Responsive** — Mobile-first design; the bottom nav keeps the five daily screens (overview, tasks, calendar, baby, budget), with notifications in the header and settings in the account menu
 - **Accessible** — Keyboard navigation, skip links, and an on-page accessibility panel
 - **Motion with restraint** — GSAP entrances that respect the reduced-motion setting
 

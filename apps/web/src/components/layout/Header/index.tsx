@@ -64,15 +64,7 @@ const Header = () => {
           )}
         </Link>
 
-        <Link
-          to="/app/settings"
-          className="flex h-11 w-11 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
-          aria-label="הגדרות"
-          title="הגדרות"
-        >
-          <IconSettings className="h-5 w-5" />
-        </Link>
-
+        {/* Settings live in the account menu below; no separate gear here. */}
         <div className="relative" ref={menuRef}>
           {/* The initials are the trigger; the name lives inside the menu. */}
           <button

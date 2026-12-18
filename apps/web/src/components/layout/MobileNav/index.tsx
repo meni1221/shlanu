@@ -10,7 +10,7 @@ import {
 /**
  * The five main screens in the app, in one row. Everything else lives in
  * the header: notifications behind the bell (with the unread badge),
- * settings behind its own icon, and the profile in the account menu.
+ * and settings and the profile in the account menu.
  *
  * The active tab gets a filled pill behind its icon and a bold label, so
  * where you are is obvious at a glance and not just a color change.
