@@ -1,6 +1,11 @@
 import { Logger } from '@nestjs/common';
+import { initSentry } from './logging/sentry';
 import { createApp } from './app.setup';
 import { PrismaService } from './database/prisma.service';
+
+// No-op unless SENTRY_DSN is set (see logging/sentry.ts). First, so a failure
+// during startup is reported too, not just failures while serving requests.
+initSentry();
 
 const bootstrap = async () => {
   const app = await createApp();

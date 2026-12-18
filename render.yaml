@@ -44,6 +44,9 @@ services:
         value: '7'
       - key: DIGEST_SECRET
         sync: false
+      # Optional Sentry DSN (error monitoring); leave unset to keep it off.
+      - key: SENTRY_DSN
+        sync: false
       - key: RESEND_API_KEY
         sync: false
       - key: MAIL_FROM
