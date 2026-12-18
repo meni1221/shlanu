@@ -5,6 +5,7 @@ import { useLogout } from '../../../hooks/useAuth';
 import {
   PIN_LENGTH,
   isBiometricEnabled,
+  requestPinReset,
   unlockWithBiometric,
   verifyPin,
 } from '../../../lib/appLock';
@@ -81,6 +82,9 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
   }, [pin, onUnlocked]);
 
   const signOut = async () => {
+    // The old PIN is cleared only after signing back in with the full
+    // account credentials, so this tap alone never removes the lock.
+    requestPinReset();
     await logout();
     navigate('/login', { replace: true });
   };
@@ -124,9 +128,14 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
         </button>
       )}
 
-      <button type="button" onClick={signOut} className="btn-ghost btn-sm">
-        {t(t('שכחתי את הקוד — התנתקות'))}
-      </button>
+      <div className="text-center">
+        <button type="button" onClick={signOut} className="btn-ghost btn-sm">
+          {t('שכחתי את הקוד — התנתקות')}
+        </button>
+        <p className="mx-auto mt-1 max-w-xs text-xs text-ink-secondary">
+          {t('אחרי התחברות מחדש עם סיסמת החשבון, הקוד הישן יבוטל ותוכלו להגדיר קוד חדש בהגדרות.')}
+        </p>
+      </div>
     </div>
   );
 };

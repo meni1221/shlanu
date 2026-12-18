@@ -35,6 +35,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   אושרה: 'Accepted',
   'אזור זמן': 'Time zone',
   'אזור זמן לא תקין': 'Invalid time zone',
+  'אחרי התחברות מחדש עם סיסמת החשבון, הקוד הישן יבוטל ותוכלו להגדיר קוד חדש בהגדרות.':
+    'After you sign back in with your account password, the old code will be removed and you can set a new one in Settings.',
   אחר: 'Other',
   'אחראי/ת': 'Assignee',
   'אחראי/ת:': 'Assignee:',
@@ -387,6 +389,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
     'Join the families managing their lives in a smarter way — in Hebrew, without the overload and without a credit card.',
   'הצטרפות למשפחה': 'Join the family',
   'הצטרפתם למשפחה': 'You joined the family',
+  'הקוד הישן בוטל. אפשר להגדיר קוד חדש בהגדרות.':
+    'The old code was removed. You can set a new one in Settings.',
   'הקוד לא תואם. נסו שוב.': "The code doesn't match. Try again.",
   'הקוד מונע לחיצות בטעות. הזינו': 'The code prevents accidental taps. Enter',
   'הקוד נשמר במכשיר כגיבוב (hash) ואינו נשלח לשרת. הוא מגן על המכשיר הזה בלבד.':
