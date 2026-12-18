@@ -8,6 +8,7 @@ import {
   hasSeenCookieNotice,
   rememberCookieNotice,
 } from '../../../lib/cookieNotice';
+import { t } from '../../../lib/i18n';
 
 /**
  * A notice, not a consent wall.
@@ -35,9 +36,14 @@ const CookieNotice = () => {
     () => {
       if (!isVisible || !cardRef.current || isMotionReduced()) return;
 
-      gsap.from(cardRef.current, { opacity: 0, y: 14, duration: 0.35, ease: 'power2.out' });
+      gsap.from(cardRef.current, {
+        opacity: 0,
+        y: 14,
+        duration: 0.35,
+        ease: 'power2.out',
+      });
     },
-    { dependencies: [isVisible] }
+    { dependencies: [isVisible] },
   );
 
   const dismiss = () => {
@@ -64,7 +70,7 @@ const CookieNotice = () => {
     <div
       ref={cardRef}
       role="region"
-      aria-label="שימוש בעוגיות"
+      aria-label={t('שימוש בעוגיות')}
       // A compact strip, not a card: the previous tall card covered the hero
       // and hid the submit button on the sign-in and sign-up screens until it
       // was dismissed.
@@ -81,19 +87,19 @@ const CookieNotice = () => {
         </span>
 
         <p className="flex-1 text-xs leading-relaxed text-ink-secondary">
-          <span className="font-semibold text-ink">עוגייה אחת, והיא הכרחית. </span>
-          שלנו שומרת עוגיית התחברות חיונית בלבד, בלי פרסום או מעקב. פרטים ב
+          <span className="font-semibold text-ink">{t('עוגייה אחת, והיא הכרחית.')} </span>
+          {t('שלנו שומרת עוגיית התחברות חיונית בלבד, בלי פרסום או מעקב. פרטים ב')}
           <Link
             to="/privacy"
             className="text-forest underline underline-offset-2 hover:text-forest-deep"
           >
-            מדיניות הפרטיות
+            {t('מדיניות הפרטיות')}
           </Link>
           .
         </p>
 
         <button type="button" onClick={dismiss} className="btn-primary btn-sm shrink-0">
-          הבנתי
+          {t('הבנתי')}
         </button>
       </div>
     </div>

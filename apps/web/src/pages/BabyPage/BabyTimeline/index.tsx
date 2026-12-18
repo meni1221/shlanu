@@ -8,6 +8,7 @@ import { formatDate, formatTime, toDateInputValue } from '../../../lib/format';
 import type { BabyLog, BabyProfile } from '../../../lib/types';
 import { babyColorTokens } from '../../../lib/babyColors';
 import { detailSummary } from '../detailSummary';
+import { t } from '../../../lib/i18n';
 
 interface BabyTimelineProps {
   logs: BabyLog[];
@@ -63,16 +64,16 @@ const BabyTimeline = ({
       <div className="card">
         <EmptyState
           icon={IconBabyBottle}
-          title="אין רשומות עדיין"
+          title={t('אין רשומות עדיין')}
           description={
             babyName
-              ? `עדיין לא נרשמה פעילות של ${babyName}`
-              : 'התחילו לרשום את הפעילות הראשונה של התינוק'
+              ? t('עדיין לא נרשמה פעילות של {0}', [babyName])
+              : t('התחילו לרשום את הפעילות הראשונה של התינוק')
           }
           action={
             <button type="button" className="btn-primary btn-sm" onClick={onAdd}>
               <IconPlus className="h-4 w-4" />
-              רשום פעילות
+              {t('רשום פעילות')}
             </button>
           }
         />
@@ -122,7 +123,7 @@ const BabyTimeline = ({
                   </div>
 
                   <DeleteButton
-                    itemLabel={`הרשומה מ-${formatTime(log.occurredAt)}`}
+                    itemLabel={t('הרשומה מ-{0}', [formatTime(log.occurredAt)])}
                     disabled={isDeleting}
                     onConfirm={() => onDelete(log.id)}
                   />

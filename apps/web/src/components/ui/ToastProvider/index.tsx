@@ -1,13 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Toast from '../Toast';
-import {
-  ToastApi,
-  ToastContext,
-  ToastInput,
-  ToastRecord,
-  ToastVariant,
-} from '../Toast/context';
+import { ToastApi, ToastContext, ToastInput, ToastRecord, ToastVariant } from '../Toast/context';
 
 /** How long each kind of message stays before it fades out on its own. */
 const DEFAULT_DURATIONS: Record<ToastVariant, number> = {
@@ -64,10 +58,10 @@ const ToastProvider = ({ children }: { children: ReactNode }) => {
         record.id,
         window.setTimeout(() => {
           setToasts((current) => current.filter((toast) => toast.id !== record.id));
-        }, record.duration)
+        }, record.duration),
       );
     },
-    [stopTimer]
+    [stopTimer],
   );
 
   const dismiss = useCallback(
@@ -75,7 +69,7 @@ const ToastProvider = ({ children }: { children: ReactNode }) => {
       stopTimer(id);
       setToasts((current) => current.filter((toast) => toast.id !== id));
     },
-    [stopTimer]
+    [stopTimer],
   );
 
   const show = useCallback(
@@ -93,7 +87,7 @@ const ToastProvider = ({ children }: { children: ReactNode }) => {
       startTimer(record);
       return id;
     },
-    [startTimer]
+    [startTimer],
   );
 
   const pause = useCallback((id: number) => stopTimer(id), [stopTimer]);
@@ -103,7 +97,7 @@ const ToastProvider = ({ children }: { children: ReactNode }) => {
       const record = toasts.find((toast) => toast.id === id);
       if (record) startTimer(record);
     },
-    [toasts, startTimer]
+    [toasts, startTimer],
   );
 
   const api = useMemo<ToastApi>(
@@ -115,7 +109,7 @@ const ToastProvider = ({ children }: { children: ReactNode }) => {
       info: (message, description) => show({ message, description, variant: 'info' }),
       warning: (message, description) => show({ message, description, variant: 'warning' }),
     }),
-    [show, dismiss]
+    [show, dismiss],
   );
 
   return (

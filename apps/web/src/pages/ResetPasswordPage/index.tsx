@@ -7,6 +7,7 @@ import AuthCard from '../../components/layout/AuthCard';
 import { useSeo } from '../../hooks/useSeo';
 import { api, ApiError } from '../../lib/api';
 import { resetPasswordSchema, type ResetPasswordFormData } from './schemas';
+import { t } from '../../lib/i18n';
 
 /**
  * The other half of the reset mail: the token from the link, and a new
@@ -14,7 +15,7 @@ import { resetPasswordSchema, type ResetPasswordFormData } from './schemas';
  * so the page sends the person to a fresh login rather than into the app.
  */
 const ResetPasswordPage = () => {
-  useSeo({ title: 'סיסמה חדשה', noIndex: true, path: '/reset-password' });
+  useSeo({ title: t('סיסמה חדשה'), noIndex: true, path: '/reset-password' });
 
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token') ?? '';
@@ -31,21 +32,28 @@ const ResetPasswordPage = () => {
   const onSubmit = async (data: ResetPasswordFormData) => {
     setError('');
     try {
-      await api.post('/api/v1/auth/reset-password', { token, password: data.password });
+      await api.post('/api/v1/auth/reset-password', {
+        token,
+        password: data.password,
+      });
       setDone(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'איפוס הסיסמה נכשל');
+      setError(err instanceof ApiError ? err.message : t('איפוס הסיסמה נכשל'));
     }
   };
 
   if (!token) {
     return (
-      <AuthCard title="קישור לא תקין" subtitle="הקישור שבו הגעתם אינו כולל אסימון לאיפוס" error="">
+      <AuthCard
+        title={t('קישור לא תקין')}
+        subtitle={t('הקישור שבו הגעתם אינו כולל אסימון לאיפוס')}
+        error=""
+      >
         <p className="text-sm text-ink-secondary">
-          ייתכן שהקישור נחתך בדואר. אפשר לבקש קישור חדש — הוא תקף לשעה.
+          {t('ייתכן שהקישור נחתך בדואר. אפשר לבקש קישור חדש — הוא תקף לשעה.')}
         </p>
         <Link to="/forgot-password" className="btn-primary mt-5 w-full">
-          בקשת קישור חדש
+          {t('בקשת קישור חדש')}
         </Link>
       </AuthCard>
     );
@@ -53,12 +61,12 @@ const ResetPasswordPage = () => {
 
   if (done) {
     return (
-      <AuthCard title="הסיסמה עודכנה" subtitle="אפשר להתחבר עם הסיסמה החדשה" error="">
+      <AuthCard title={t('הסיסמה עודכנה')} subtitle={t('אפשר להתחבר עם הסיסמה החדשה')} error="">
         <p className="text-sm text-ink-secondary">
-          כל ההתחברויות הקודמות לחשבון נותקו, כדי שאף אחד לא יישאר מחובר עם הסיסמה הישנה.
+          {t('כל ההתחברויות הקודמות לחשבון נותקו, כדי שאף אחד לא יישאר מחובר עם הסיסמה הישנה.')}
         </p>
         <Link to="/login" className="btn-primary mt-5 w-full">
-          התחברות
+          {t('התחברות')}
         </Link>
       </AuthCard>
     );
@@ -66,14 +74,14 @@ const ResetPasswordPage = () => {
 
   return (
     <AuthCard
-      title="קביעת סיסמה חדשה"
-      subtitle="בחרו סיסמה חדשה לחשבון שלכם"
+      title={t('קביעת סיסמה חדשה')}
+      subtitle={t('בחרו סיסמה חדשה לחשבון שלכם')}
       error={error}
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label htmlFor="password" className="label">
-            סיסמה חדשה
+            {t('סיסמה חדשה')}
           </label>
           <input
             id="password"
@@ -88,7 +96,7 @@ const ResetPasswordPage = () => {
 
         <div>
           <label htmlFor="confirmPassword" className="label">
-            אימות סיסמה
+            {t('אימות סיסמה')}
           </label>
           <input
             id="confirmPassword"
@@ -105,13 +113,13 @@ const ResetPasswordPage = () => {
 
         <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
           <IconLock className="h-4 w-4" />
-          {isSubmitting ? 'מעדכן…' : 'עדכון הסיסמה'}
+          {isSubmitting ? t('מעדכן…') : t('עדכון הסיסמה')}
         </button>
       </form>
 
       <p className="mt-4 text-center text-sm text-ink-secondary">
         <Link to="/forgot-password" className="font-medium text-forest hover:underline">
-          בקשת קישור חדש
+          {t('בקשת קישור חדש')}
         </Link>
       </p>
     </AuthCard>

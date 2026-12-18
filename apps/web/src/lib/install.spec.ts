@@ -17,7 +17,12 @@ const fakeStorage = () => {
   };
 };
 
-const stubWindow = (options: { standalone?: boolean; storage?: ReturnType<typeof fakeStorage> } = {}) => {
+const stubWindow = (
+  options: {
+    standalone?: boolean;
+    storage?: ReturnType<typeof fakeStorage>;
+  } = {},
+) => {
   vi.stubGlobal('window', {
     localStorage: options.storage ?? fakeStorage(),
     matchMedia: () => ({ matches: options.standalone ?? false }),
@@ -65,7 +70,10 @@ describe('isStandalone', () => {
 
   it('is true in an iOS web app, which has no display-mode media query', () => {
     stubWindow();
-    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPhone)', standalone: true });
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (iPhone)',
+      standalone: true,
+    });
 
     expect(isStandalone()).toBe(true);
   });

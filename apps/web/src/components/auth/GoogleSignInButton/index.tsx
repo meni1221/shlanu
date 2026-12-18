@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadGoogleIdentity } from '../../../lib/google';
+import { t } from '../../../lib/i18n';
 
 interface GoogleSignInButtonProps {
   clientId: string;
@@ -78,7 +79,7 @@ const GoogleSignInButton = ({ clientId, onCredential }: GoogleSignInButtonProps)
   return (
     <div className="space-y-2">
       <div ref={containerRef} className="flex justify-center" aria-busy={busy} />
-      {busy && <p className="text-center text-xs text-ink-secondary">מתחבר עם Google...</p>}
+      {busy && <p className="text-center text-xs text-ink-secondary">{t('מתחבר עם Google...')}</p>}
     </div>
   );
 };

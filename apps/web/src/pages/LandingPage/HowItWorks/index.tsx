@@ -1,6 +1,7 @@
 import Reveal from '../../../components/ui/Reveal';
 import { STEPS } from '../content';
 import SectionHeading from '../SectionHeading';
+import { t } from '../../../lib/i18n';
 
 /** Three numbered steps, from signing up to running the family. */
 const HowItWorks = () => {
@@ -9,9 +10,9 @@ const HowItWorks = () => {
       <div className="mx-auto max-w-content px-4">
         <Reveal>
           <SectionHeading
-            eyebrow="בדקה הראשונה"
-            title="איך זה עובד"
-            subtitle="שלושה שלבים פשוטים"
+            eyebrow={t('בדקה הראשונה')}
+            title={t('איך זה עובד')}
+            subtitle={t('שלושה שלבים פשוטים')}
           />
         </Reveal>
 

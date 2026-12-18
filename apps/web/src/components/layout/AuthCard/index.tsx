@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { IconHome } from '@tabler/icons-react';
 import BrandLogo from '../../ui/BrandLogo';
+import LanguageSwitch from '../../ui/LanguageSwitch';
+import { t, translateServerMessage } from '../../../lib/i18n';
 
 interface AuthCardProps {
   title: string;
@@ -19,11 +21,12 @@ const AuthCard = ({ title, subtitle, error, children }: AuthCardProps) => {
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 pt-10 pb-40 sm:pb-10">
       <div className="w-full max-w-md">
         <div className="mb-8">
-          <div className="mb-3">
-            <Link to="/" className="btn-ghost btn-sm" aria-label="חזרה לדף הבית">
+          <div className="mb-3 flex items-center justify-between">
+            <Link to="/" className="btn-ghost btn-sm" aria-label={t('חזרה לדף הבית')}>
               <IconHome className="h-4 w-4" />
-              חזרה לדף הבית
+              {t('חזרה לדף הבית')}
             </Link>
+            <LanguageSwitch />
           </div>
           <div className="text-center">
             <BrandLogo to="/" size="md" />
@@ -32,7 +35,11 @@ const AuthCard = ({ title, subtitle, error, children }: AuthCardProps) => {
         <div className="card">
           <h1 className="mb-1 text-center text-xl font-bold text-ink">{title}</h1>
           <p className="mb-6 text-center text-sm text-ink-secondary">{subtitle}</p>
-          {error && <div className="mb-4 rounded-4 bg-red-50 p-3 text-sm text-error">{error}</div>}
+          {error && (
+            <div className="mb-4 rounded-4 bg-red-50 p-3 text-sm text-error">
+              {translateServerMessage(error)}
+            </div>
+          )}
           {children}
         </div>
       </div>

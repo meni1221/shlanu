@@ -1,5 +1,6 @@
+import { t } from '../../lib/i18n';
 /** Sunday-first, matching the Israeli week. */
-export const WEEKDAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+export const WEEKDAYS = [t('א׳'), t('ב׳'), t('ג׳'), t('ד׳'), t('ה׳'), t('ו׳'), t('ש׳')];
 
 /** First and last instant of the month the given date falls in. */
 export const monthRange = (date: Date): { start: string; end: string } => {
@@ -12,6 +13,6 @@ export const monthRange = (date: Date): { start: string; end: string } => {
 export const dayKey = (value: string | Date): string => {
   const date = typeof value === 'string' ? new Date(value) : value;
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
-    date.getDate()
+    date.getDate(),
   ).padStart(2, '0')}`;
 };

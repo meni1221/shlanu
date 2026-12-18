@@ -4,8 +4,9 @@ import { useGSAP } from '@gsap/react';
 import { IconCheck } from '@tabler/icons-react';
 import { gsap, isMotionReduced } from '../../../lib/motion';
 import HeroPreview from '../HeroPreview';
+import { t } from '../../../lib/i18n';
 
-const TRUST = ['בלי כרטיס אשראי', 'עברית מלאה', 'התאמות נגישות'];
+const TRUST = [t('בלי כרטיס אשראי'), t('עברית מלאה'), t('התאמות נגישות')];
 
 /** The first screen: the promise, the two calls to action and the product. */
 const LandingHero = () => {
@@ -21,14 +22,14 @@ const LandingHero = () => {
         .from('[data-hero="title"]', { opacity: 0, y: 16, duration: 0.55 }, '-=0.15')
         .from('[data-hero="lede"]', { opacity: 0, y: 14, duration: 0.5 }, '-=0.3')
         .from('[data-hero="cta"]', { opacity: 0, y: 12, duration: 0.45 }, '-=0.3')
-        .from('[data-hero="trust"] > *', { opacity: 0, y: 8, duration: 0.35, stagger: 0.06 }, '-=0.25')
         .from(
-          '[data-hero="preview"]',
-          { opacity: 0, y: 24, scale: 0.98, duration: 0.7 },
-          '-=0.55'
-        );
+          '[data-hero="trust"] > *',
+          { opacity: 0, y: 8, duration: 0.35, stagger: 0.06 },
+          '-=0.25',
+        )
+        .from('[data-hero="preview"]', { opacity: 0, y: 24, scale: 0.98, duration: 0.7 }, '-=0.55');
     },
-    { scope: sectionRef }
+    { scope: sectionRef },
   );
 
   return (
@@ -49,19 +50,20 @@ const LandingHero = () => {
             className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-caption font-medium text-forest"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
-            ניהול משפחה בעברית · בחינם
+            {t('ניהול משפחה בעברית · בחינם')}
           </p>
 
           <h1
             data-hero="title"
             className="mb-4 text-4xl font-bold leading-tight text-ink md:text-5xl md:leading-tight"
           >
-            כל מה שהמשפחה צריכה, במקום אחד
+            {t('כל מה שהמשפחה צריכה, במקום אחד')}
           </h1>
 
           <p data-hero="lede" className="mb-8 max-w-xl text-lg text-ink-secondary">
-            פחות עומס מנטלי. יותר זמן למה שחשוב. משימות, יומן, שגרת תינוק ותקציב הבית — לכל המשפחה,
-            בכל מכשיר.
+            {t(
+              'פחות עומס מנטלי. יותר זמן למה שחשוב. משימות, יומן, שגרת תינוק ותקציב הבית — לכל המשפחה,\n            בכל מכשיר.',
+            )}
           </p>
 
           <div
@@ -69,10 +71,10 @@ const LandingHero = () => {
             className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
           >
             <Link to="/register" className="btn-primary">
-              התחילו בחינם
+              {t('התחילו בחינם')}
             </Link>
             <a href="#features" className="btn-secondary">
-              גלו את התכונות
+              {t('גלו את התכונות')}
             </a>
           </div>
 

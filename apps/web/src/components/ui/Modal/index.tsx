@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { IconX } from '@tabler/icons-react';
+import { t } from '../../../lib/i18n';
 
 interface ModalProps {
   open: boolean;
@@ -18,14 +19,7 @@ interface ModalProps {
  * backdrop to close, focus moved into the dialog on open and restored to the
  * previously focused element on close, and a locked page scroll.
  */
-const Modal = ({
-  open,
-  title,
-  onClose,
-  children,
-  footer,
-  className = '',
-}: ModalProps) => {
+const Modal = ({ open, title, onClose, children, footer, className = '' }: ModalProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
   // Callers pass inline onClose callbacks, so its identity changes on every
@@ -71,11 +65,7 @@ const Modal = ({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4">
       {/* Backdrop: presentational, the dialog itself is the actionable element. */}
-      <div
-        className="absolute inset-0"
-        aria-hidden="true"
-        onClick={onClose}
-      />
+      <div className="absolute inset-0" aria-hidden="true" onClick={onClose} />
 
       <div
         ref={panelRef}
@@ -92,7 +82,7 @@ const Modal = ({
             type="button"
             onClick={onClose}
             className="flex h-9 w-9 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
-            aria-label="סגירה"
+            aria-label={t('סגירה')}
           >
             <IconX className="h-5 w-5" />
           </button>

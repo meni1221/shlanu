@@ -5,6 +5,7 @@ import { useAuth, useLogout } from '../../../hooks/useAuth';
 import { useUnreadCount } from '../../../hooks/useUnreadCount';
 import { startTour } from '../../../lib/tour';
 import BrandLogo from '../../ui/BrandLogo';
+import { t } from '../../../lib/i18n';
 
 const Header = () => {
   const { user } = useAuth();
@@ -52,9 +53,7 @@ const Header = () => {
         <Link
           to="/app/notifications"
           className="relative flex h-11 w-11 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
-          aria-label={
-            unreadCount > 0 ? `התראות, ${unreadCount} שלא נקראו` : 'התראות'
-          }
+          aria-label={unreadCount > 0 ? t('התראות, {0} שלא נקראו', [unreadCount]) : t('התראות')}
         >
           <IconBell className="h-5 w-5" />
           {unreadCount > 0 && (
@@ -67,8 +66,8 @@ const Header = () => {
         <Link
           to="/app/settings"
           className="flex h-11 w-11 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
-          aria-label="הגדרות"
-          title="הגדרות"
+          aria-label={t('הגדרות')}
+          title={t('הגדרות')}
         >
           <IconSettings className="h-5 w-5" />
         </Link>
@@ -80,8 +79,8 @@ const Header = () => {
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
-            aria-label={`חשבון: ${user?.displayName ?? 'משתמש'}`}
-            title={user?.displayName ?? 'החשבון שלי'}
+            aria-label={t('חשבון: {0}', [user?.displayName ?? t('משתמש')])}
+            title={user?.displayName ?? t('החשבון שלי')}
             className="flex h-11 w-11 items-center justify-center rounded-full bg-sage-light text-base font-semibold text-forest transition-colors hover:bg-sand"
           >
             {user?.displayName?.charAt(0) ?? '?'}
@@ -94,7 +93,7 @@ const Header = () => {
             >
               <div className="border-b border-border px-4 py-3">
                 <p className="truncate text-base font-semibold text-ink">
-                  {user?.displayName ?? 'משתמש'}
+                  {user?.displayName ?? t('משתמש')}
                 </p>
                 <p className="truncate text-sm text-ink-secondary">{user?.email}</p>
               </div>
@@ -106,7 +105,7 @@ const Header = () => {
                 className="flex items-center gap-3 px-4 py-3 text-base text-ink transition-colors hover:bg-cream"
               >
                 <IconUser className="h-5 w-5 text-ink-secondary" />
-                הפרופיל שלי
+                {t('הפרופיל שלי')}
               </Link>
 
               <Link
@@ -116,7 +115,7 @@ const Header = () => {
                 className="flex items-center gap-3 border-t border-border px-4 py-3 text-base text-ink transition-colors hover:bg-cream"
               >
                 <IconSettings className="h-5 w-5 text-ink-secondary" />
-                הגדרות
+                {t('הגדרות')}
               </Link>
 
               <button
@@ -129,7 +128,7 @@ const Header = () => {
                 className="flex w-full items-center gap-3 border-t border-border px-4 py-3 text-start text-base text-ink transition-colors hover:bg-cream"
               >
                 <IconCompass className="h-5 w-5 text-ink-secondary" />
-                סיור במערכת
+                {t('סיור במערכת')}
               </button>
 
               <button
@@ -139,7 +138,7 @@ const Header = () => {
                 className="flex w-full items-center gap-3 border-t border-border px-4 py-3 text-start text-base text-error transition-colors hover:bg-cream"
               >
                 <IconLogout className="h-5 w-5" />
-                התנתקות
+                {t('התנתקות')}
               </button>
             </div>
           )}

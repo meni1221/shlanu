@@ -1,5 +1,7 @@
 import { IconBulb, IconCircleCheck, IconAlertTriangle, IconInfoCircle } from '@tabler/icons-react';
+import { translateServerMessage } from '../../../lib/i18n';
 import type { BudgetInsight } from '../../../lib/types';
+import { t } from '../../../lib/i18n';
 
 const TONE_ICON = {
   positive: IconCircleCheck,
@@ -18,14 +20,14 @@ const TONE_CLASS = {
  * server from the family's own expenses. No external AI is involved.
  */
 const BudgetInsights = ({ insights }: { insights: BudgetInsight[] }) => (
-  <section className="card mb-6" aria-label="תובנות תקציב">
+  <section className="card mb-6" aria-label={t('תובנות תקציב')}>
     <h2 className="section-title mb-3 flex items-center gap-2">
       <IconBulb className="h-5 w-5 text-forest" />
-      תובנות התקציב
+      {t('תובנות התקציב')}
     </h2>
     {insights.length === 0 ? (
       <p className="text-sm text-ink-secondary">
-        עדיין אין מספיק הוצאות במחזור כדי להציג תובנות. ככל שתירשמו יותר, התמונה תתבהר.
+        {t('עדיין אין מספיק הוצאות במחזור כדי להציג תובנות. ככל שתירשמו יותר, התמונה תתבהר.')}
       </p>
     ) : (
       <ul className="space-y-2">
@@ -34,7 +36,7 @@ const BudgetInsights = ({ insights }: { insights: BudgetInsight[] }) => (
           return (
             <li key={insight.kind} className="flex items-start gap-2 text-sm text-ink">
               <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${TONE_CLASS[insight.tone]}`} />
-              <span>{insight.text}</span>
+              <span>{translateServerMessage(insight.text)}</span>
             </li>
           );
         })}

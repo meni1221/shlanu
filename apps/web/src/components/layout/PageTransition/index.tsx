@@ -29,10 +29,10 @@ const PageTransition = ({ children }: { children: ReactNode }) => {
           // Leave no inline transform behind: it would become the containing
           // block for anything fixed inside the page.
           clearProps: 'transform',
-        }
+        },
       );
     },
-    { dependencies: [pathname], scope: ref }
+    { dependencies: [pathname], scope: ref },
   );
 
   return <div ref={ref}>{children}</div>;

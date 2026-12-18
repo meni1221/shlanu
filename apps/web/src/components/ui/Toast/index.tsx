@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { IconAlertTriangle, IconCircleCheck, IconInfoCircle, IconX } from '@tabler/icons-react';
 import type { ToastRecord, ToastVariant } from './context';
+import { t } from '../../../lib/i18n';
 
 interface VariantStyle {
   icon: ComponentType<{ className?: string }>;
@@ -65,7 +66,7 @@ const Toast = ({ toast, onDismiss, onPause, onResume }: ToastProps) => {
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        aria-label="סגירת ההודעה"
+        aria-label={t('סגירת ההודעה')}
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
       >
         <IconX className="h-4 w-4" />

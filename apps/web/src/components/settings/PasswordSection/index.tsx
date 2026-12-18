@@ -5,20 +5,21 @@ import { IconShield } from '@tabler/icons-react';
 import SectionCard from '../SectionCard';
 import { useChangePassword } from '../../../hooks/useSettings';
 import { useToast } from '../../../hooks/useToast';
+import { t } from '../../../lib/i18n';
 
 const schema = z
   .object({
-    currentPassword: z.string().min(1, 'נדרשת הסיסמה הנוכחית'),
-    newPassword: z.string().min(8, 'סיסמה צריכה להכיל לפחות 8 תווים'),
-    confirmPassword: z.string().min(1, 'נדרש אימות סיסמה'),
+    currentPassword: z.string().min(1, t('נדרשת הסיסמה הנוכחית')),
+    newPassword: z.string().min(8, t('סיסמה צריכה להכיל לפחות 8 תווים')),
+    confirmPassword: z.string().min(1, t('נדרש אימות סיסמה')),
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
     path: ['confirmPassword'],
-    message: 'הסיסמאות אינן תואמות',
+    message: t('הסיסמאות אינן תואמות'),
   })
   .refine((values) => values.newPassword !== values.currentPassword, {
     path: ['newPassword'],
-    message: 'הסיסמה החדשה חייבת להיות שונה מהנוכחית',
+    message: t('הסיסמה החדשה חייבת להיות שונה מהנוכחית'),
   });
 
 type PasswordFormData = z.infer<typeof schema>;
@@ -34,7 +35,11 @@ const PasswordSection = () => {
     formState: { errors, isSubmitting },
   } = useForm<PasswordFormData>({
     resolver: zodResolver(schema),
-    defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
+    defaultValues: {
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: '',
+    },
   });
 
   const onSubmit = async (values: PasswordFormData) => {
@@ -43,19 +48,15 @@ const PasswordSection = () => {
       newPassword: values.newPassword,
     });
     reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
-    toast.success('הסיסמה עודכנה');
+    toast.success(t('הסיסמה עודכנה'));
   };
 
   return (
-    <SectionCard
-      title="אבטחה"
-      description="שינוי הסיסמה של החשבון"
-      icon={IconShield}
-    >
+    <SectionCard title={t('אבטחה')} description={t('שינוי הסיסמה של החשבון')} icon={IconShield}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label htmlFor="currentPassword" className="label">
-            סיסמה נוכחית
+            {t('סיסמה נוכחית')}
           </label>
           <input
             id="currentPassword"
@@ -72,7 +73,7 @@ const PasswordSection = () => {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="newPassword" className="label">
-              סיסמה חדשה
+              {t('סיסמה חדשה')}
             </label>
             <input
               id="newPassword"
@@ -88,7 +89,7 @@ const PasswordSection = () => {
 
           <div>
             <label htmlFor="confirmPassword" className="label">
-              אימות הסיסמה החדשה
+              {t('אימות הסיסמה החדשה')}
             </label>
             <input
               id="confirmPassword"
@@ -105,14 +106,14 @@ const PasswordSection = () => {
 
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" className="btn-primary btn-sm" disabled={isSubmitting}>
-            {isSubmitting ? 'מעדכן…' : 'עדכון סיסמה'}
+            {isSubmitting ? t('מעדכן…') : t('עדכון סיסמה')}
           </button>
 
           {changePassword.isError && (
             <span className="text-xs text-error" role="alert">
               {changePassword.error instanceof Error
                 ? changePassword.error.message
-                : 'עדכון הסיסמה נכשל'}
+                : t('עדכון הסיסמה נכשל')}
             </span>
           )}
         </div>

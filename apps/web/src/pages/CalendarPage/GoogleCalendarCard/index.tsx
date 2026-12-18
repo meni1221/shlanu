@@ -19,14 +19,24 @@ import { useToast } from '../../../hooks/useToast';
 import { useConfirm } from '../../../hooks/useConfirm';
 import type { GoogleCalendarStatus, GoogleCalendarSyncResult } from '../../../lib/types';
 import StatusPill, { type ConnectionState } from './StatusPill';
+import { t } from '../../../lib/i18n';
 
 const STATUS_KEY = ['calendar', 'google', 'status'];
 
 /** What the two-way sync actually does, shown before connecting. */
 const SYNC_BENEFITS = [
-  { icon: IconArrowsExchange, text: 'אירועים עוברים בשני הכיוונים — מ-Google לכאן ומכאן ל-Google' },
-  { icon: IconCalendarCheck, text: 'כל בני המשפחה רואים את אותם אירועים ביומן אחד' },
-  { icon: IconShieldCheck, text: 'אפשר לנתק בכל עת, והאירועים שכבר נמשכו נשארים כאן' },
+  {
+    icon: IconArrowsExchange,
+    text: t('אירועים עוברים בשני הכיוונים — מ-Google לכאן ומכאן ל-Google'),
+  },
+  {
+    icon: IconCalendarCheck,
+    text: t('כל בני המשפחה רואים את אותם אירועים ביומן אחד'),
+  },
+  {
+    icon: IconShieldCheck,
+    text: t('אפשר לנתק בכל עת, והאירועים שכבר נמשכו נשארים כאן'),
+  },
 ];
 
 /** Card header shared by every state: Google mark, title and the status pill. */
@@ -41,8 +51,8 @@ const CardHeader = ({ state, connected }: { state: ConnectionState; connected: b
       <IconBrandGoogle className="h-5 w-5" />
     </span>
     <div className="min-w-0 flex-1">
-      <p className="text-base font-semibold text-ink">יומן Google</p>
-      <p className="text-xs text-ink-secondary">סנכרון דו-כיווני של אירועי המשפחה</p>
+      <p className="text-base font-semibold text-ink">{t('יומן Google')}</p>
+      <p className="text-xs text-ink-secondary">{t('סנכרון דו-כיווני של אירועי המשפחה')}</p>
     </div>
     <StatusPill state={state} />
   </div>
@@ -52,7 +62,7 @@ const CardHeader = ({ state, connected }: { state: ConnectionState; connected: b
 const LoadingCard = () => (
   <div className="card mb-6" aria-busy="true">
     <span className="sr-only" role="status">
-      בודק את מצב החיבור ליומן Google…
+      {t('בודק את מצב החיבור ליומן Google…')}
     </span>
     <div className="flex animate-pulse items-center gap-3" aria-hidden="true">
       <span className="h-11 w-11 shrink-0 rounded-full bg-cream" />
@@ -76,8 +86,8 @@ const ErrorCard = ({ onRetry, retrying }: { onRetry: () => void; retrying: boole
         <IconAlertTriangle className="h-5 w-5" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-base font-semibold text-ink">יומן Google</p>
-        <p className="text-sm text-ink-secondary">לא הצלחנו לבדוק את מצב החיבור כרגע.</p>
+        <p className="text-base font-semibold text-ink">{t('יומן Google')}</p>
+        <p className="text-sm text-ink-secondary">{t('לא הצלחנו לבדוק את מצב החיבור כרגע.')}</p>
       </div>
     </div>
     <button
@@ -87,7 +97,7 @@ const ErrorCard = ({ onRetry, retrying }: { onRetry: () => void; retrying: boole
       onClick={onRetry}
     >
       <IconRefresh className={`h-4 w-4 ${retrying ? 'animate-spin' : ''}`} />
-      {retrying ? 'בודק…' : 'נסו שוב'}
+      {retrying ? t('בודק…') : t('נסו שוב')}
     </button>
   </div>
 );
@@ -112,9 +122,7 @@ const GoogleCalendarCard = () => {
   } = useQuery({
     queryKey: STATUS_KEY,
     queryFn: async () =>
-      (
-        await api.get<{ data: GoogleCalendarStatus }>('/api/v1/calendar/google/status')
-      ).data,
+      (await api.get<{ data: GoogleCalendarStatus }>('/api/v1/calendar/google/status')).data,
   });
 
   const invalidate = () => {
@@ -125,45 +133,47 @@ const GoogleCalendarCard = () => {
 
   const connect = useMutation({
     mutationFn: async () =>
-      (
-        await api.get<{ data: { url: string } }>('/api/v1/calendar/google/connect')
-      ).data.url,
+      (await api.get<{ data: { url: string } }>('/api/v1/calendar/google/connect')).data.url,
     onSuccess: (url) => {
       window.location.assign(url);
     },
-    onError: (error) => toast.error('התחברות ליומן Google נכשלה', errorMessage(error)),
+    onError: (error) => toast.error(t('התחברות ליומן Google נכשלה'), errorMessage(error)),
   });
 
   const sync = useMutation({
     mutationFn: async () =>
-      (
-        await api.post<{ data: GoogleCalendarSyncResult }>('/api/v1/calendar/google/sync')
-      ).data,
+      (await api.post<{ data: GoogleCalendarSyncResult }>('/api/v1/calendar/google/sync')).data,
     onSuccess: (result) => {
       invalidate();
       toast.success(
-        'היומן סונכרן',
-        `נשלחו ${result.pushed} · נמשכו ${result.pulled} · עודכנו ${result.updated} · נמחקו ${result.deleted}`
+        t('היומן סונכרן'),
+        t('נשלחו {0} · נמשכו {1} · עודכנו {2} · נמחקו {3}', [
+          result.pushed,
+          result.pulled,
+          result.updated,
+          result.deleted,
+        ]),
       );
     },
-    onError: (error) => toast.error('סנכרון יומן Google נכשל', errorMessage(error)),
+    onError: (error) => toast.error(t('סנכרון יומן Google נכשל'), errorMessage(error)),
   });
 
   const disconnect = useMutation({
     mutationFn: () => api.del('/api/v1/calendar/google'),
     onSuccess: () => {
       invalidate();
-      toast.success('יומן Google נותק');
+      toast.success(t('יומן Google נותק'));
     },
-    onError: (error) => toast.error('ניתוק יומן Google נכשל', errorMessage(error)),
+    onError: (error) => toast.error(t('ניתוק יומן Google נכשל'), errorMessage(error)),
   });
 
   const askDisconnect = async () => {
     const ok = await confirm({
-      title: 'לנתק את יומן Google?',
-      description:
+      title: t('לנתק את יומן Google?'),
+      description: t(
         'אירועים שכבר נמשכו נשארים ביומן שלנו ולא ימשיכו להתעדכן מול Google. אפשר לחבר מחדש בכל עת.',
-      confirmLabel: 'ניתוק',
+      ),
+      confirmLabel: t('ניתוק'),
       tone: 'danger',
     });
     if (ok) disconnect.mutate();
@@ -184,13 +194,13 @@ const GoogleCalendarCard = () => {
         : 'disconnected';
 
   return (
-    <section className="card mb-6" aria-label="חיבור יומן Google">
+    <section className="card mb-6" aria-label={t('חיבור יומן Google')}>
       <CardHeader state={state} connected={status.connected} />
 
       {!status.configured && (
         <p className="mt-4 flex items-start gap-2 text-sm text-ink-secondary">
           <IconCloudOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          חיבור ליומן Google אינו מוגדר בשרת כרגע. נסו שוב מאוחר יותר.
+          {t('חיבור ליומן Google אינו מוגדר בשרת כרגע. נסו שוב מאוחר יותר.')}
         </p>
       )}
 
@@ -217,12 +227,12 @@ const GoogleCalendarCard = () => {
               ) : (
                 <IconLink className="h-4 w-4" />
               )}
-              {connect.isPending ? 'מעביר ל-Google…' : 'חיבור ליומן Google'}
+              {connect.isPending ? t('מעביר ל-Google…') : t('חיבור ליומן Google')}
             </button>
           ) : (
             <p className="mt-4 flex items-start gap-2 text-sm text-ink-secondary">
               <IconInfoCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              רק בעל/ת המשפחה יכול/ה לחבר את יומן Google.
+              {t('רק בעל/ת המשפחה יכול/ה לחבר את יומן Google.')}
             </p>
           )}
         </>
@@ -232,10 +242,10 @@ const GoogleCalendarCard = () => {
         <>
           <div className="mt-4 space-y-1.5 text-sm text-ink-secondary" aria-live="polite">
             <p>
-              מחובר
+              {t('מחובר')}
               {status.accountEmail && (
                 <>
-                  {' לחשבון '}
+                  {t(' לחשבון ')}
                   <span dir="ltr" className="font-medium text-ink">
                     {status.accountEmail}
                   </span>
@@ -245,10 +255,10 @@ const GoogleCalendarCard = () => {
             <p className="flex items-center gap-1.5 text-xs">
               <IconClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {sync.isPending
-                ? 'מסנכרן עכשיו מול Google…'
+                ? t('מסנכרן עכשיו מול Google…')
                 : status.lastSyncedAt
-                  ? `סנכרון אחרון: ${formatDateTime(status.lastSyncedAt)}`
-                  : 'עדיין לא בוצע סנכרון'}
+                  ? t('סנכרון אחרון: {0}', [formatDateTime(status.lastSyncedAt)])
+                  : t('עדיין לא בוצע סנכרון')}
             </p>
           </div>
 
@@ -261,7 +271,7 @@ const GoogleCalendarCard = () => {
                 onClick={() => sync.mutate()}
               >
                 <IconRefresh className={`h-4 w-4 ${sync.isPending ? 'animate-spin' : ''}`} />
-                {sync.isPending ? 'מסנכרן…' : 'סנכרן עכשיו'}
+                {sync.isPending ? t('מסנכרן…') : t('סנכרן עכשיו')}
               </button>
               <button
                 type="button"
@@ -270,13 +280,13 @@ const GoogleCalendarCard = () => {
                 onClick={() => void askDisconnect()}
               >
                 <IconUnlink className="h-4 w-4" />
-                {disconnect.isPending ? 'מנתק…' : 'ניתוק'}
+                {disconnect.isPending ? t('מנתק…') : t('ניתוק')}
               </button>
             </div>
           ) : (
             <p className="mt-4 flex items-start gap-2 text-sm text-ink-secondary">
               <IconInfoCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              רק בעל/ת המשפחה יכול/ה לסנכרן או לנתק את יומן Google.
+              {t('רק בעל/ת המשפחה יכול/ה לסנכרן או לנתק את יומן Google.')}
             </p>
           )}
         </>

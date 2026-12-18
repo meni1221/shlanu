@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import BrandLogo from '../../ui/BrandLogo';
+import { t } from '../../../lib/i18n';
 
 /**
  * The marketing footer for the public pages — landing and legal alike.
@@ -13,28 +14,31 @@ const Footer = () => {
       <div className="mx-auto flex max-w-content flex-col items-center gap-3 px-4 text-center text-sm text-ink-secondary">
         <BrandLogo size="md" />
 
-        <p>כל מה שהמשפחה צריכה, במקום אחד</p>
+        <p>{t('כל מה שהמשפחה צריכה, במקום אחד')}</p>
 
-        <nav aria-label="קישורים בתחתית העמוד" className="flex flex-wrap items-center justify-center gap-4">
+        <nav
+          aria-label={t('קישורים בתחתית העמוד')}
+          className="flex flex-wrap items-center justify-center gap-4"
+        >
           <Link to="/privacy" className="transition-colors hover:text-ink">
-            מדיניות פרטיות
+            {t('מדיניות פרטיות')}
           </Link>
           <span aria-hidden="true" className="text-border">
             |
           </span>
           <Link to="/terms" className="transition-colors hover:text-ink">
-            תנאי שימוש
+            {t('תנאי שימוש')}
           </Link>
           <span aria-hidden="true" className="text-border">
             |
           </span>
           <Link to="/accessibility" className="transition-colors hover:text-ink">
-            הצהרת נגישות
+            {t('הצהרת נגישות')}
           </Link>
         </nav>
 
         <p>
-          נבנה על ידי{' '}
+          {t('נבנה על ידי')}{' '}
           <a
             href="https://levi-tec.menilevi0533011599.workers.dev/"
             target="_blank"
@@ -45,7 +49,9 @@ const Footer = () => {
           </a>
         </p>
 
-        <p className="text-caption">© <span dir="ltr">{year}</span> שלנו</p>
+        <p className="text-caption">
+          © <span dir="ltr">{year}</span> {t('שלנו')}
+        </p>
       </div>
     </footer>
   );

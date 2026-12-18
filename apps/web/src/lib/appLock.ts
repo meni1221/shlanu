@@ -1,3 +1,4 @@
+import { t } from './i18n';
 /**
  * The pocket lock: four digits between an unlocked phone in a pocket and the
  * family's data.
@@ -72,8 +73,7 @@ const randomSalt = (): string => {
     .join('');
 };
 
-export const isValidPin = (pin: string): boolean =>
-  new RegExp(`^\\d{${PIN_LENGTH}}$`).test(pin);
+export const isValidPin = (pin: string): boolean => new RegExp(`^\\d{${PIN_LENGTH}}$`).test(pin);
 
 export const readLock = (): LockRecord | null => {
   try {
@@ -92,9 +92,7 @@ export const readLock = (): LockRecord | null => {
       return {
         salt: record.salt,
         hash: record.hash,
-        ...(typeof record.credentialId === 'string'
-          ? { credentialId: record.credentialId }
-          : {}),
+        ...(typeof record.credentialId === 'string' ? { credentialId: record.credentialId } : {}),
       };
     }
 
@@ -174,15 +172,14 @@ const randomBytes = (length: number): Uint8Array<ArrayBuffer> => {
   return bytes;
 };
 
-export const isBiometricEnabled = (): boolean =>
-  Boolean(readLock()?.credentialId);
+export const isBiometricEnabled = (): boolean => Boolean(readLock()?.credentialId);
 
 /** True when this device has Face ID / fingerprint usable from the browser. */
 export const isBiometricSupported = async (): Promise<boolean> => {
   try {
     return Boolean(
       window.PublicKeyCredential &&
-        (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())
+      (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()),
     );
   } catch {
     return false;
@@ -207,11 +204,11 @@ export const enableBiometric = async (): Promise<boolean> => {
     const credential = (await navigator.credentials.create({
       publicKey: {
         challenge: randomBytes(32),
-        rp: { name: 'שלנו' },
+        rp: { name: t('שלנו') },
         user: {
           id: randomBytes(16),
           name: 'shlanu-device',
-          displayName: 'שלנו',
+          displayName: t('שלנו'),
         },
         pubKeyCredParams: [
           { type: 'public-key', alg: -7 },

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 // The vertical story cut already lives in the repo docs; importing it lets
 // Vite emit it as a hashed asset instead of duplicating a 5MB file.
 import verticalTutorialUrl from '../../../../../../../docs/videos/stories/shlanu-tutorial-90s-1080x1920.mp4?url';
+import { t } from '../../../../lib/i18n';
 
 /** Phones get the vertical story cut; larger screens get the wide tutorial. */
 const MOBILE_QUERY = '(max-width: 640px)';
@@ -43,17 +44,13 @@ const TourVideo = () => {
         playsInline
         preload="metadata"
         poster={isMobile ? undefined : '/videos/tutorial-poster.jpg'}
-        aria-label="סרטון הדרכה על השימוש בשלנו"
+        aria-label={t('סרטון הדרכה על השימוש בשלנו')}
       >
         <source
-          src={
-            isMobile
-              ? verticalTutorialUrl
-              : '/videos/shlanu-tutorial-90s.mp4'
-          }
+          src={isMobile ? verticalTutorialUrl : '/videos/shlanu-tutorial-90s.mp4'}
           type="video/mp4"
         />
-        הדפדפן הזה לא תומך בניגון וידאו.
+        {t('הדפדפן הזה לא תומך בניגון וידאו.')}
       </video>
     </div>
   );

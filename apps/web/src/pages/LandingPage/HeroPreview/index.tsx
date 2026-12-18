@@ -2,11 +2,12 @@ import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import { IconBell, IconCalendarEvent, IconCheck, IconWallet } from '@tabler/icons-react';
 import { gsap, isMotionReduced } from '../../../lib/motion';
+import { t } from '../../../lib/i18n';
 
 const TASKS = [
-  { label: 'לקחת את נועה לגן', done: true, meta: '08:00' },
-  { label: 'לקנות מצרכים לשבת', done: false, meta: 'היום' },
-  { label: 'תור לרופאת ילדים', done: false, meta: '17:30' },
+  { label: t('לקחת את נועה לגן'), done: true, meta: '08:00' },
+  { label: t('לקנות מצרכים לשבת'), done: false, meta: t('היום') },
+  { label: t('תור לרופאת ילדים'), done: false, meta: '17:30' },
 ];
 
 /**
@@ -39,10 +40,10 @@ const HeroPreview = () => {
       <div className="rounded-16 border border-border bg-surface p-4 shadow-modal sm:p-5">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <p className="text-caption text-ink-secondary">השבוע אצלכם</p>
-            <p className="text-sm font-semibold text-ink">משפחת לוי</p>
+            <p className="text-caption text-ink-secondary">{t('השבוע אצלכם')}</p>
+            <p className="text-sm font-semibold text-ink">{t('משפחת לוי')}</p>
           </div>
-          <span className="badge-neutral">3 משימות</span>
+          <span className="badge-neutral">{t('3 משימות')}</span>
         </div>
 
         <ul className="space-y-2">
@@ -72,9 +73,9 @@ const HeroPreview = () => {
           <div className="rounded-4 bg-sand-light p-3">
             <div className="mb-2 flex items-center gap-2 text-caption font-medium text-ink-secondary">
               <IconWallet className="h-3.5 w-3.5" />
-              תקציב החודש
+              {t('תקציב החודש')}
             </div>
-            <p className="text-numeric text-sm font-semibold text-ink">62% נוצלו</p>
+            <p className="text-numeric text-sm font-semibold text-ink">{t('62% נוצלו')}</p>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sand">
               <div className="h-full w-[62%] rounded-full bg-gold" />
             </div>
@@ -83,10 +84,10 @@ const HeroPreview = () => {
           <div className="rounded-4 bg-sage-light p-3">
             <div className="mb-2 flex items-center gap-2 text-caption font-medium text-ink-secondary">
               <IconCalendarEvent className="h-3.5 w-3.5" />
-              הבא בתור
+              {t('הבא בתור')}
             </div>
-            <p className="text-sm font-semibold text-ink">ארוחת ערב</p>
-            <p className="text-caption text-ink-secondary">היום · 19:00</p>
+            <p className="text-sm font-semibold text-ink">{t('ארוחת ערב')}</p>
+            <p className="text-caption text-ink-secondary">{t('היום · 19:00')}</p>
           </div>
         </div>
       </div>
@@ -98,7 +99,7 @@ const HeroPreview = () => {
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold-light">
           <IconBell className="h-4 w-4 text-gold" />
         </span>
-        <span className="text-caption font-medium text-ink">תזכורת לפני פגישה</span>
+        <span className="text-caption font-medium text-ink">{t('תזכורת לפני פגישה')}</span>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import Reveal from '../../../components/ui/Reveal';
 import { FEATURES } from '../content';
 import SectionHeading from '../SectionHeading';
+import { t } from '../../../lib/i18n';
 
 /** What the product does, one card per pillar. */
 const FeatureGrid = () => {
@@ -9,16 +10,13 @@ const FeatureGrid = () => {
       <div className="mx-auto max-w-content px-4">
         <Reveal>
           <SectionHeading
-            eyebrow="שישה כלים, מקום אחד"
-            title="כל מה שהמשפחה שלכם צריכה"
-            subtitle="כלים פשוטים לניהול החיים המשפחתיים"
+            eyebrow={t('שישה כלים, מקום אחד')}
+            title={t('כל מה שהמשפחה שלכם צריכה')}
+            subtitle={t('כלים פשוטים לניהול החיים המשפחתיים')}
           />
         </Reveal>
 
-        <Reveal
-          className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
-          stagger={0.06}
-        >
+        <Reveal className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" stagger={0.06}>
           {FEATURES.map((feature) => (
             <div
               key={feature.title}

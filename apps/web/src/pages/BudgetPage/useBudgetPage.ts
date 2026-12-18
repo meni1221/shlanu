@@ -13,6 +13,7 @@ import {
 } from '../../hooks/useBudgetCycle';
 import type { Budget, BudgetSummary, Currency, Expense, Page } from '../../lib/types';
 import type { BudgetFormData, ExpenseFormData } from './schemas';
+import { t } from '../../lib/i18n';
 
 const EXPENSES_PAGE_SIZE = 30;
 
@@ -67,8 +68,7 @@ export const useBudgetPage = () => {
   // browser has loaded, so they are asked for rather than added up here.
   const { data: summary } = useQuery({
     queryKey: ['budget', 'summary'],
-    queryFn: async () =>
-      (await api.get<{ data: BudgetSummary }>('/api/v1/budget/summary')).data,
+    queryFn: async () => (await api.get<{ data: BudgetSummary }>('/api/v1/budget/summary')).data,
   });
 
   const invalidate = () => {
@@ -81,18 +81,18 @@ export const useBudgetPage = () => {
     onSuccess: () => {
       invalidate();
       setBudgetFormOpen(false);
-      toast.success('התקציב נשמר');
+      toast.success(t('התקציב נשמר'));
     },
-    onError: (error) => toast.error('שמירת התקציב נכשלה', errorMessage(error)),
+    onError: (error) => toast.error(t('שמירת התקציב נכשלה'), errorMessage(error)),
   });
 
   const deleteBudget = useMutation({
     mutationFn: (id: string) => api.del(`/api/v1/budget/${id}`),
     onSuccess: () => {
       invalidate();
-      toast.success('התקציב נמחק');
+      toast.success(t('התקציב נמחק'));
     },
-    onError: (error) => toast.error('מחיקת התקציב נכשלה', errorMessage(error)),
+    onError: (error) => toast.error(t('מחיקת התקציב נכשלה'), errorMessage(error)),
   });
 
   const createExpense = useMutation({
@@ -105,27 +105,27 @@ export const useBudgetPage = () => {
     onSuccess: () => {
       invalidate();
       setExpenseFormOpen(false);
-      toast.success('ההוצאה נוספה');
+      toast.success(t('ההוצאה נוספה'));
     },
-    onError: (error) => toast.error('הוספת ההוצאה נכשלה', errorMessage(error)),
+    onError: (error) => toast.error(t('הוספת ההוצאה נכשלה'), errorMessage(error)),
   });
 
   const deleteExpense = useMutation({
     mutationFn: (id: string) => api.del(`/api/v1/budget/expenses/${id}`),
     onSuccess: () => {
       invalidate();
-      toast.success('ההוצאה נמחקה');
+      toast.success(t('ההוצאה נמחקה'));
     },
-    onError: (error) => toast.error('מחיקת ההוצאה נכשלה', errorMessage(error)),
+    onError: (error) => toast.error(t('מחיקת ההוצאה נכשלה'), errorMessage(error)),
   });
 
   const exportExpenses = useMutation({
     mutationFn: () => api.download('/api/v1/budget/expenses/export'),
     onSuccess: (file) => {
       saveFile(file);
-      toast.success('קובץ האקסל הורד');
+      toast.success(t('קובץ האקסל הורד'));
     },
-    onError: (error) => toast.error('הייצוא נכשל', errorMessage(error)),
+    onError: (error) => toast.error(t('הייצוא נכשל'), errorMessage(error)),
   });
 
   const updateCycle = useUpdateBudgetCycle();
@@ -136,30 +136,31 @@ export const useBudgetPage = () => {
     if (day === summary?.cycle.startDay) return;
 
     updateCycle.mutate(day, {
-      onSuccess: () => toast.success('יום האיפוס עודכן'),
-      onError: (error) => toast.error('עדכון יום האיפוס נכשל', errorMessage(error)),
+      onSuccess: () => toast.success(t('יום האיפוס עודכן')),
+      onError: (error) => toast.error(t('עדכון יום האיפוס נכשל'), errorMessage(error)),
     });
   };
 
   const resetCurrentCycle = async () => {
     const ok = await confirm({
-      title: 'לאפס את המחזור הנוכחי?',
-      description:
+      title: t('לאפס את המחזור הנוכחי?'),
+      description: t(
         'הסיכום וההוצאות יתחילו להיספר מאפס מעכשיו. ההוצאות עצמן נשמרות בהיסטוריה, ואפשר לבטל את האיפוס.',
-      confirmLabel: 'איפוס המחזור',
+      ),
+      confirmLabel: t('איפוס המחזור'),
     });
     if (!ok) return;
 
     resetCycle.mutate(undefined, {
-      onSuccess: () => toast.success('המחזור אופס'),
-      onError: (error) => toast.error('איפוס המחזור נכשל', errorMessage(error)),
+      onSuccess: () => toast.success(t('המחזור אופס')),
+      onError: (error) => toast.error(t('איפוס המחזור נכשל'), errorMessage(error)),
     });
   };
 
   const undoCurrentReset = () => {
     undoReset.mutate(undefined, {
-      onSuccess: () => toast.success('האיפוס בוטל'),
-      onError: (error) => toast.error('ביטול האיפוס נכשל', errorMessage(error)),
+      onSuccess: () => toast.success(t('האיפוס בוטל')),
+      onError: (error) => toast.error(t('ביטול האיפוס נכשל'), errorMessage(error)),
     });
   };
 
