@@ -29,9 +29,30 @@ interface GoogleAccountsId {
   renderButton: (parent: HTMLElement, options: GoogleButtonOptions) => void;
 }
 
+export interface GoogleCodeResponse {
+  /** One-time authorization code the API exchanges for tokens. */
+  code: string;
+  scope: string;
+}
+
+interface GoogleCodeClient {
+  requestCode: () => void;
+}
+
+interface GoogleAccountsOAuth2 {
+  initCodeClient: (options: {
+    client_id: string;
+    scope: string;
+    ux_mode: 'popup';
+    include_granted_scopes?: boolean;
+    callback: (response: GoogleCodeResponse) => void;
+    error_callback?: (error: { type: string }) => void;
+  }) => GoogleCodeClient;
+}
+
 declare global {
   interface Window {
-    google?: { accounts: { id: GoogleAccountsId } };
+    google?: { accounts: { id: GoogleAccountsId; oauth2: GoogleAccountsOAuth2 } };
   }
 }
 

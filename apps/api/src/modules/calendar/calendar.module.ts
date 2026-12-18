@@ -11,5 +11,6 @@ import { RealtimeModule } from '../realtime/realtime.module';
   // `DELETE /calendar/:id` would otherwise swallow `DELETE /calendar/google`.
   controllers: [GoogleCalendarController, CalendarController],
   providers: [CalendarService, GoogleCalendarService],
+  exports: [GoogleCalendarService],
 })
 export class CalendarModule {}

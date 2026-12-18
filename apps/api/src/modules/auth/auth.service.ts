@@ -1,22 +1,29 @@
 import {
   Injectable,
+  Logger,
   UnauthorizedException,
   ConflictException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
-import { OAuth2Client } from 'google-auth-library';
+import { OAuth2Client, type TokenPayload } from 'google-auth-library';
 import { randomBytes } from 'crypto';
 import type { User } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
+import { GoogleCalendarService } from '../calendar/google-calendar.service';
 import { hashToken, sessionStore } from './session.store';
-import { RegisterDto, LoginDto, GoogleLoginDto } from './dto';
+import { RegisterDto, LoginDto, GoogleLoginDto, GoogleCodeDto } from './dto';
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(AuthService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly googleCalendar: GoogleCalendarService
+  ) {}
 
   async register(dto: RegisterDto) {
     const email = dto.email.toLowerCase().trim();
@@ -92,6 +99,63 @@ export class AuthService {
     }
 
     const payload = await this.verifyGoogleCredential(dto.credential, clientId);
+    const { user, familyId } = await this.signInWithGooglePayload(payload);
+    return this.createSession(user, familyId);
+  }
+
+  /**
+   * Sign-up with Google through the authorization-code flow: the consent
+   * screen also asks for the calendar scope, so a new family starts synced.
+   * Declining the calendar scope still creates the account — the connection
+   * is simply skipped and can be added later from the calendar screen.
+   * Plain sign-in keeps the ID-token flow and asks for nothing extra.
+   */
+  async registerWithGoogleCode(dto: GoogleCodeDto) {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      throw new ServiceUnavailableException('התחברות עם Google אינה מוגדרת בשרת');
+    }
+
+    let tokens;
+    try {
+      tokens = await this.googleCalendar.exchangeSignupCode(dto.code);
+    } catch (error) {
+      if (error instanceof ServiceUnavailableException) throw error;
+      throw new UnauthorizedException('ההרשמה עם Google נכשלה, נסו שוב');
+    }
+    if (!tokens.idToken) {
+      throw new UnauthorizedException('ההרשמה עם Google נכשלה, נסו שוב');
+    }
+
+    const payload = await this.verifyGoogleCredential(tokens.idToken, clientId);
+    const { user, familyId } = await this.signInWithGooglePayload(payload);
+
+    let calendarConnected = false;
+    if (familyId) {
+      try {
+        calendarConnected = await this.googleCalendar.connectFromSignup(
+          familyId,
+          user.id,
+          user.email,
+          tokens
+        );
+      } catch (error) {
+        // The account exists either way; a calendar failure must not undo it.
+        this.logger.warn(
+          `Connecting Google Calendar at sign-up failed: ${
+            error instanceof Error ? error.message : 'unknown error'
+          }`
+        );
+      }
+    }
+
+    const session = await this.createSession(user, familyId);
+    return { ...session, calendarConnected };
+  }
+
+  private async signInWithGooglePayload(
+    payload: TokenPayload
+  ): Promise<{ user: User; familyId?: string }> {
     const email = payload.email?.toLowerCase().trim();
     if (!email || payload.email_verified !== true) {
       throw new UnauthorizedException('חשבון ה-Google לא חשף כתובת אימייל מאומתת');
@@ -100,7 +164,7 @@ export class AuthService {
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) {
       const familyId = await this.resolveFamilyId(existing.id);
-      return this.createSession(existing, familyId);
+      return { user: existing, familyId };
     }
 
     const displayName =
@@ -150,7 +214,7 @@ export class AuthService {
     });
 
     const familyId = invitation?.familyId ?? (await this.resolveFamilyId(user.id));
-    return this.createSession(user, familyId);
+    return { user, familyId };
   }
 
   private async verifyGoogleCredential(credential: string, clientId: string) {

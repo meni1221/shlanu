@@ -16,6 +16,7 @@ import {
   RegisterDto,
   LoginDto,
   GoogleLoginDto,
+  GoogleCodeDto,
   ForgotPasswordDto,
   ResetPasswordDto,
 } from './dto/index';
@@ -115,6 +116,28 @@ export class AuthController {
     @Res() res: Response
   ) {
     const { sessionToken, ...body } = await this.authService.loginWithGoogle(dto);
+    this.issueSession(res, sessionToken);
+    res.json(body);
+  }
+
+  @Post('google/code')
+  @ApiOperation({
+    summary: 'Sign up with Google, optionally connecting the calendar',
+    description:
+      'Exchanges the authorization code from the sign-up consent screen. When the calendar scope was granted, the family calendar is connected and synced from the start; declining it still creates the account.',
+  })
+  @ApiBody({ type: GoogleCodeDto })
+  @ApiPlain(AuthSessionDto, 'The signed-in user; sets the session cookie.')
+  @ApiResponse({
+    status: StatusCodes.UNAUTHORIZED,
+    description: 'The code is invalid or expired, or has no verified email.',
+  })
+  @HttpCode(StatusCodes.OK)
+  async googleCode(
+    @Body(new ValidationPipe({ whitelist: true, transform: true })) dto: GoogleCodeDto,
+    @Res() res: Response
+  ) {
+    const { sessionToken, ...body } = await this.authService.registerWithGoogleCode(dto);
     this.issueSession(res, sessionToken);
     res.json(body);
   }

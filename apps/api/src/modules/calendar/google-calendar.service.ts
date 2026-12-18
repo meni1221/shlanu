@@ -38,7 +38,19 @@ interface GoogleTokenResponse {
   access_token: string;
   refresh_token?: string;
   expires_in?: number;
+  id_token?: string;
+  scope?: string;
 }
+
+export interface GoogleSignupTokens {
+  accessToken: string;
+  refreshToken?: string;
+  expiresIn?: number;
+  idToken?: string;
+  grantedScope: string;
+}
+
+const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
 
 interface GoogleEventDateTime {
   date?: string;
@@ -277,6 +289,103 @@ export class GoogleCalendarService {
       );
       return target({ google: 'error', reason: 'exchange_failed' });
     }
+  }
+
+  /**
+   * Exchanges the authorization code from the sign-up consent screen. The
+   * popup flow Google Identity Services runs uses the literal `postmessage`
+   * redirect, so no extra redirect URI needs registering for sign-up.
+   */
+  async exchangeSignupCode(code: string): Promise<GoogleSignupTokens> {
+    const oauth = config();
+    if (!oauth) {
+      throw new ServiceUnavailableException('התחברות עם Google אינה מוגדרת בשרת');
+    }
+    const tokens = await this.requestTokens({
+      grant_type: 'authorization_code',
+      code,
+      client_id: oauth.clientId,
+      client_secret: oauth.clientSecret,
+      redirect_uri: 'postmessage',
+    });
+    return {
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      expiresIn: tokens.expires_in,
+      idToken: tokens.id_token,
+      grantedScope: tokens.scope ?? '',
+    };
+  }
+
+  /**
+   * Connects the calendar from tokens granted at sign-up, so the family is
+   * synced from the first minute instead of a separate connect step later.
+   * Returns false — without failing the sign-up — when the user declined the
+   * calendar scope, is not the family owner, or Google sent no refresh token
+   * and no earlier connection exists to keep.
+   */
+  async connectFromSignup(
+    familyId: string,
+    userId: string,
+    accountEmail: string,
+    tokens: GoogleSignupTokens
+  ): Promise<boolean> {
+    const oauth = config();
+    if (!oauth || !tokens.grantedScope.split(' ').includes(CALENDAR_SCOPE)) {
+      return false;
+    }
+    try {
+      await this.assertOwner(familyId, userId);
+    } catch {
+      return false;
+    }
+
+    const existing = await this.prisma.googleCalendarConnection.findUnique({
+      where: { familyId },
+      select: { refreshTokenEncrypted: true },
+    });
+    if (!tokens.refreshToken && !existing?.refreshTokenEncrypted) {
+      return false;
+    }
+
+    const tokenExpiresAt = new Date(Date.now() + (tokens.expiresIn ?? 3600) * 1000);
+    const accessTokenEncrypted = encryptToken(tokens.accessToken, oauth.clientSecret);
+    const refreshTokenEncrypted = tokens.refreshToken
+      ? encryptToken(tokens.refreshToken, oauth.clientSecret)
+      : undefined;
+
+    await this.prisma.googleCalendarConnection.upsert({
+      where: { familyId },
+      create: {
+        familyId,
+        connectedByUserId: userId,
+        accountEmail,
+        calendarId: 'primary',
+        accessTokenEncrypted,
+        refreshTokenEncrypted: refreshTokenEncrypted ?? null,
+        tokenExpiresAt,
+      },
+      update: {
+        connectedByUserId: userId,
+        accountEmail,
+        calendarId: 'primary',
+        accessTokenEncrypted,
+        ...(refreshTokenEncrypted ? { refreshTokenEncrypted } : {}),
+        tokenExpiresAt,
+        syncToken: null,
+      },
+    });
+
+    // First sync in the background: sign-up must not wait on Google, and a
+    // sync failure leaves a connected calendar the owner can retry manually.
+    void this.syncNow(familyId, userId).catch((error: unknown) => {
+      this.logger.warn(
+        `Initial Google Calendar sync after sign-up failed: ${
+          error instanceof Error ? error.message : 'unknown error'
+        }`
+      );
+    });
+    return true;
   }
 
   async disconnect(familyId: string, userId: string) {
