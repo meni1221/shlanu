@@ -15,7 +15,7 @@ interface PageHeaderProps {
 const PageHeader = ({ title, subtitle, children }: PageHeaderProps) => {
   return (
     <div className="page-header">
-      <div>
+      <div className="min-w-0">
         <h1 className="page-title">{title}</h1>
         {subtitle && <p className="text-sm text-ink-secondary">{subtitle}</p>}
       </div>
