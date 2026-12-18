@@ -271,7 +271,6 @@ const TasksPage = () => {
         isUpdating={updateTask.isPending}
         isDeleting={deleteTask.isPending}
         deleteError={deleteTask.error}
-        onCreate={openCreate}
         onEdit={openEdit}
         selectionMode={selectionMode}
         selectedIds={selectedIds}

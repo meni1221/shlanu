@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { IconCheck, IconPencil, IconPlus } from '@tabler/icons-react';
+import { IconCheck, IconPencil } from '@tabler/icons-react';
 import Badge from '../../../components/ui/Badge';
 import DeleteButton from '../../../components/ui/DeleteButton';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -19,7 +19,6 @@ interface TaskListProps {
   isDeleting: boolean;
   /** Mutation error of the deletion, shown when it happened. */
   deleteError: unknown;
-  onCreate: () => void;
   onToggle: (task: Task) => void;
   onDelete: (id: string) => void;
   onEdit: (task: Task) => void;
@@ -37,7 +36,6 @@ const TaskList = ({
   isUpdating,
   isDeleting,
   deleteError,
-  onCreate,
   onToggle,
   onDelete,
   onEdit,
@@ -67,12 +65,6 @@ const TaskList = ({
           icon={IconCheck}
           title={t('אין משימות')}
           description={t('צרו את המשימה הראשונה שלכם')}
-          action={
-            <button type="button" className="btn-primary btn-sm" onClick={onCreate}>
-              <IconPlus className="h-4 w-4" />
-              {t('משימה חדשה')}
-            </button>
-          }
         />
       ) : (
         <div className="space-y-2">

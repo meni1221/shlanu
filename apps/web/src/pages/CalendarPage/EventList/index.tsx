@@ -1,4 +1,4 @@
-import { IconCalendar, IconPencil, IconPlus } from '@tabler/icons-react';
+import { IconCalendar, IconPencil } from '@tabler/icons-react';
 import DeleteButton from '../../../components/ui/DeleteButton';
 import EmptyState from '../../../components/ui/EmptyState';
 import { formatTime } from '../../../lib/format';
@@ -11,7 +11,6 @@ interface EventListProps {
   isDeleting: boolean;
   /** Mutation error of the deletion, shown when it happened. */
   deleteError: unknown;
-  onCreate: () => void;
   onEdit: (event: CalendarEvent) => void;
   onDelete: (id: string) => void;
 }
@@ -21,7 +20,6 @@ const EventList = ({
   events,
   isDeleting,
   deleteError,
-  onCreate,
   onEdit,
   onDelete,
 }: EventListProps) => {
@@ -41,12 +39,6 @@ const EventList = ({
             icon={IconCalendar}
             title={t(t('אין אירועים בחודש הזה'))}
             description={t(t('הוסיפו אירוע כדי שכולם במשפחה יראו'))}
-            action={
-              <button type="button" className="btn-primary btn-sm" onClick={onCreate}>
-                <IconPlus className="h-4 w-4" />
-                {t(t('אירוע חדש'))}
-              </button>
-            }
           />
         </div>
       ) : (

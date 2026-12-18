@@ -11,12 +11,11 @@ interface BudgetListProps {
   members: FamilyMember[];
   /** A deletion is in flight, so every delete button waits. */
   isDeleting: boolean;
-  onCreate: () => void;
   onDelete: (id: string) => void;
 }
 
 /** The budgets the family set up, each in its own currency. */
-const BudgetList = ({ budgets, members, isDeleting, onCreate, onDelete }: BudgetListProps) => {
+const BudgetList = ({ budgets, members, isDeleting, onDelete }: BudgetListProps) => {
   const memberName = (id: string | null | undefined) =>
     members.find((member) => member.id === id)?.displayName;
 
@@ -30,12 +29,6 @@ const BudgetList = ({ budgets, members, isDeleting, onCreate, onDelete }: Budget
             icon={IconWallet}
             title={t(t('אין תקציבים'))}
             description={t(t('הגדירו תקציב חודשי כדי לעקוב אחרי ההוצאות'))}
-            action={
-              <button type="button" className="btn-primary btn-sm" onClick={onCreate}>
-                <IconWallet className="h-4 w-4" />
-                {t(t('תקציב חדש'))}
-              </button>
-            }
           />
         </div>
       ) : (
