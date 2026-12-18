@@ -60,6 +60,8 @@ const CalendarPage = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   /** The day a new event starts on, or null while the dialog is closed. */
   const [formDate, setFormDate] = useState<string | null>(null);
+  /** The event being edited, or null while creating a new one. */
+  const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -86,21 +88,32 @@ const CalendarPage = () => {
     void client.invalidateQueries({ queryKey: ['dashboard'] });
   };
 
+  const eventPayload = (values: EventFormData) => ({
+    title: values.title,
+    description: values.description?.trim() ?? '',
+    location: values.location?.trim() ?? '',
+    category: values.category?.trim() ?? '',
+    startsAt: new Date(`${values.date}T${values.startTime}:00`).toISOString(),
+    endsAt: new Date(`${values.date}T${values.endTime}:00`).toISOString(),
+  });
+
   const createEvent = useMutation({
-    mutationFn: (values: EventFormData) =>
-      api.post('/api/v1/calendar', {
-        title: values.title,
-        description: values.description?.trim() || undefined,
-        location: values.location?.trim() || undefined,
-        category: values.category?.trim() || undefined,
-        startsAt: new Date(`${values.date}T${values.startTime}:00`).toISOString(),
-        endsAt: new Date(`${values.date}T${values.endTime}:00`).toISOString(),
-      }),
+    mutationFn: (values: EventFormData) => api.post('/api/v1/calendar', eventPayload(values)),
     onSuccess: () => {
       invalidate();
       toast.success(t('האירוע נוצר'));
     },
     onError: (error) => toast.error(t('יצירת האירוע נכשלה'), errorMessage(error)),
+  });
+
+  const updateEvent = useMutation({
+    mutationFn: ({ id, values }: { id: string; values: EventFormData }) =>
+      api.patch(`/api/v1/calendar/${id}`, eventPayload(values)),
+    onSuccess: () => {
+      invalidate();
+      toast.success(t('האירוע עודכן'));
+    },
+    onError: (error) => toast.error(t('עריכת האירוע נכשלה'), errorMessage(error)),
   });
 
   const deleteEvent = useMutation({
@@ -112,11 +125,28 @@ const CalendarPage = () => {
     onError: (error) => toast.error(t('מחיקת האירוע נכשלה'), errorMessage(error)),
   });
 
-  const openForm = (date: Date) => setFormDate(toDateInputValue(date));
+  const openForm = (date: Date) => {
+    setEditingEvent(null);
+    setFormDate(toDateInputValue(date));
+  };
+
+  const openEditForm = (event: CalendarEvent) => {
+    setEditingEvent(event);
+    setFormDate(toDateInputValue(new Date(event.startsAt)));
+  };
+
+  const closeForm = () => {
+    setFormDate(null);
+    setEditingEvent(null);
+  };
 
   const onSubmit = async (values: EventFormData) => {
-    await createEvent.mutateAsync(values);
-    setFormDate(null);
+    if (editingEvent) {
+      await updateEvent.mutateAsync({ id: editingEvent.id, values });
+    } else {
+      await createEvent.mutateAsync(values);
+    }
+    closeForm();
   };
 
   return (
@@ -144,15 +174,17 @@ const CalendarPage = () => {
         isDeleting={deleteEvent.isPending}
         deleteError={deleteEvent.error}
         onCreate={() => openForm(new Date())}
+        onEdit={openEditForm}
         onDelete={(id) => deleteEvent.mutate(id)}
       />
 
       <EventFormModal
         open={formDate !== null}
         defaultDate={formDate ?? toDateInputValue()}
-        isPending={createEvent.isPending}
-        error={createEvent.error}
-        onClose={() => setFormDate(null)}
+        event={editingEvent ?? undefined}
+        isPending={createEvent.isPending || updateEvent.isPending}
+        error={editingEvent ? updateEvent.error : createEvent.error}
+        onClose={closeForm}
         onSubmit={onSubmit}
       />
     </div>
