@@ -345,6 +345,10 @@ export const EN_TRANSLATIONS: Record<string, string> = {
     'The new password must differ from the current password',
   'הסיסמה החדשה חייבת להכיל לפחות 8 תווים': 'The new password must be at least 8 characters',
   'הסיסמה הנוכחית שגויה': 'Current password is incorrect',
+  'הסנכרון מ-Google לכאן ידני: שינויים שעשיתם ב-Google יופיעו כאן רק אחרי לחיצה על "סנכרן עכשיו"':
+    'Syncing from Google to here is manual: changes you make in Google will appear here only after you tap "Sync now"',
+  'הסנכרון ידני: שינויים שעשיתם ב-Google יופיעו כאן רק אחרי לחיצה על "סנכרן עכשיו". אירועים מהיומן הראשי של החשבון נראים לכל בני המשפחה.':
+    'Syncing is manual: changes you make in Google will appear here only after you tap "Sync now". Events from the account\'s primary calendar are visible to all family members.',
   'הסיסמה חייבת להכיל לפחות 8 תווים': 'Password must be at least 8 characters',
   'הסיסמה עודכנה': 'Password updated',
   'הסיסמה שגויה': 'Incorrect password',
@@ -567,8 +571,6 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   כהה: 'Dark',
   כולם: 'All',
   'כל בני המשפחה רואים את אותה תמונה': 'All family members see the same picture',
-  'כל בני המשפחה רואים את אותם אירועים ביומן אחד':
-    'All family members see the same events in one calendar',
   'כל האירועים של כל בני המשפחה על ציר זמן אחד, עם תזכורת לפני שזה מתחיל.':
     'All events for everyone in the family on one timeline, with a reminder before it starts.',
   'כל ההתחברויות הקודמות לחשבון נותקו, כדי שאף אחד לא יישאר מחובר עם הסיסמה הישנה.':
@@ -628,6 +630,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'למחוק {0} משימות?': 'Delete {0} tasks?',
   'למחוק {0}? אי אפשר לבטל את הפעולה.': "Delete {0}? This can't be undone.",
   'למחוק את החשבון?': 'Delete your account?',
+  'למחוק את האירוע "{0}"? האירוע מסונכרן עם Google, והמחיקה תמחק אותו גם מיומן Google. אי אפשר לבטל את הפעולה.':
+    'Delete the event "{0}"? This event is synced with Google, and deleting it will also delete it from your Google calendar. This can\'t be undone.',
   'למחוק משימה אחת?': 'Delete one task?',
   'לנתק את יומן Google?': 'Disconnect Google Calendar?',
   'לעזוב את המשפחה? הגישה שלך למשימות, ליומן, לתקציב ולתינוק תיחסם מיד. הנתונים שיצרת יישארו במשפחה, ואפשר לחזור רק בהזמנה חדשה.':
@@ -977,6 +981,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'שימוש במידע': 'Use of information',
   'שימוש בעוגיות': 'Cookie use',
   'שימוש מותר ואסור': 'Permitted and prohibited use',
+  'שימו לב: החיבור מסנכרן את היומן הראשי של חשבון Google. כל האירועים שבו — כולל אירועים אישיים — ייראו לכל בני המשפחה ביומן שלנו. אירועים שתיצרו כאן יופיעו גם ב-Google, ומחיקת אירוע מסונכרן תמחק אותו גם מיומן Google.':
+    'Please note: connecting syncs your Google account\'s primary calendar. All of its events — including personal ones — will be visible to all family members in our calendar. Events you create here will also appear in Google, and deleting a synced event will also delete it from your Google calendar.',
   שינה: 'Sleep',
   'שינוי הסיסמה של החשבון': 'Change your account password',
   'שינוי הקוד': 'Change code',

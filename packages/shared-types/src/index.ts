@@ -152,6 +152,8 @@ export interface CalendarEvent {
   location?: string;
   category?: string;
   source?: 'SHLANU' | 'GOOGLE';
+  /** True when the event is mirrored in the connected Google calendar, so deleting it here deletes it there too. */
+  syncedToGoogle?: boolean;
   createdByUserId: string;
   createdAt: string;
   updatedAt: string;

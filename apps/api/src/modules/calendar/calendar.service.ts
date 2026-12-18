@@ -26,7 +26,21 @@ export class CalendarService {
       take: 500,
     });
 
-    return { data: events };
+    // A link row means the event has a mirror in the connected Google
+    // calendar, so deleting it here deletes it there too. The client needs
+    // to know before it asks for confirmation.
+    const links =
+      events.length === 0
+        ? []
+        : await this.prisma.googleCalendarEventLink.findMany({
+            where: { eventId: { in: events.map((event) => event.id) } },
+            select: { eventId: true },
+          });
+    const syncedIds = new Set(links.map((link) => link.eventId));
+
+    return {
+      data: events.map((event) => ({ ...event, syncedToGoogle: syncedIds.has(event.id) })),
+    };
   }
 
   async createEvent(familyId: string, userId: string, data: CreateEventDto) {

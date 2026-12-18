@@ -6,6 +6,11 @@ interface DeleteButtonProps {
   onConfirm: () => void;
   /** Describes what is being deleted, e.g. "את המשימה קניות". */
   itemLabel: string;
+  /**
+   * Replaces the default confirmation text when the deletion has a
+   * consequence the user must see first, e.g. it also deletes elsewhere.
+   */
+  confirmDescription?: string;
   disabled?: boolean;
   className?: string;
 }
@@ -18,6 +23,7 @@ interface DeleteButtonProps {
 const DeleteButton = ({
   onConfirm,
   itemLabel,
+  confirmDescription,
   disabled = false,
   className = '',
 }: DeleteButtonProps) => {
@@ -26,7 +32,8 @@ const DeleteButton = ({
   const handleClick = async () => {
     const confirmed = await confirm({
       title: t('אישור מחיקה'),
-      description: t('למחוק {0}? אי אפשר לבטל את הפעולה.', [itemLabel]),
+      description:
+        confirmDescription ?? t('למחוק {0}? אי אפשר לבטל את הפעולה.', [itemLabel]),
       confirmLabel: t('מחיקה'),
       tone: 'danger',
     });
