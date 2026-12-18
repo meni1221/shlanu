@@ -1,19 +1,96 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  IconAlertTriangle,
+  IconArrowsExchange,
   IconBrandGoogle,
-  IconCloudDownload,
+  IconCalendarCheck,
+  IconClock,
+  IconCloudOff,
+  IconInfoCircle,
   IconLink,
   IconRefresh,
+  IconShieldCheck,
   IconUnlink,
 } from '@tabler/icons-react';
 import { api } from '../../../lib/api';
 import { errorMessage } from '../../../lib/errorMessage';
-import { formatDate } from '../../../lib/format';
+import { formatDateTime } from '../../../lib/format';
 import { useToast } from '../../../hooks/useToast';
 import { useConfirm } from '../../../hooks/useConfirm';
 import type { GoogleCalendarStatus, GoogleCalendarSyncResult } from '../../../lib/types';
+import StatusPill, { type ConnectionState } from './StatusPill';
 
 const STATUS_KEY = ['calendar', 'google', 'status'];
+
+/** What the two-way sync actually does, shown before connecting. */
+const SYNC_BENEFITS = [
+  { icon: IconArrowsExchange, text: 'אירועים עוברים בשני הכיוונים — מ-Google לכאן ומכאן ל-Google' },
+  { icon: IconCalendarCheck, text: 'כל בני המשפחה רואים את אותם אירועים ביומן אחד' },
+  { icon: IconShieldCheck, text: 'אפשר לנתק בכל עת, והאירועים שכבר נמשכו נשארים כאן' },
+];
+
+/** Card header shared by every state: Google mark, title and the status pill. */
+const CardHeader = ({ state, connected }: { state: ConnectionState; connected: boolean }) => (
+  <div className="flex items-center gap-3">
+    <span
+      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+        connected ? 'bg-forest text-white' : 'bg-cream text-forest'
+      }`}
+      aria-hidden="true"
+    >
+      <IconBrandGoogle className="h-5 w-5" />
+    </span>
+    <div className="min-w-0 flex-1">
+      <p className="text-base font-semibold text-ink">יומן Google</p>
+      <p className="text-xs text-ink-secondary">סנכרון דו-כיווני של אירועי המשפחה</p>
+    </div>
+    <StatusPill state={state} />
+  </div>
+);
+
+/** Placeholder while the connection status loads, so the page does not jump. */
+const LoadingCard = () => (
+  <div className="card mb-6" aria-busy="true">
+    <span className="sr-only" role="status">
+      בודק את מצב החיבור ליומן Google…
+    </span>
+    <div className="flex animate-pulse items-center gap-3" aria-hidden="true">
+      <span className="h-11 w-11 shrink-0 rounded-full bg-cream" />
+      <span className="flex-1 space-y-2">
+        <span className="block h-4 w-28 rounded bg-cream" />
+        <span className="block h-3 w-44 max-w-full rounded bg-cream" />
+      </span>
+      <span className="h-6 w-16 shrink-0 rounded bg-cream" />
+    </div>
+  </div>
+);
+
+/** Shown when the status itself could not be loaded, with a way to retry. */
+const ErrorCard = ({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) => (
+  <div className="card mb-6">
+    <div className="flex items-center gap-3">
+      <span
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-error-light text-error"
+        aria-hidden="true"
+      >
+        <IconAlertTriangle className="h-5 w-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-base font-semibold text-ink">יומן Google</p>
+        <p className="text-sm text-ink-secondary">לא הצלחנו לבדוק את מצב החיבור כרגע.</p>
+      </div>
+    </div>
+    <button
+      type="button"
+      className="btn-secondary btn-sm mt-4"
+      disabled={retrying}
+      onClick={onRetry}
+    >
+      <IconRefresh className={`h-4 w-4 ${retrying ? 'animate-spin' : ''}`} />
+      {retrying ? 'בודק…' : 'נסו שוב'}
+    </button>
+  </div>
+);
 
 /**
  * The Google Calendar connection card.
@@ -26,7 +103,13 @@ const GoogleCalendarCard = () => {
   const toast = useToast();
   const confirm = useConfirm();
 
-  const { data: status, isLoading } = useQuery({
+  const {
+    data: status,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery({
     queryKey: STATUS_KEY,
     queryFn: async () =>
       (
@@ -86,74 +169,119 @@ const GoogleCalendarCard = () => {
     if (ok) disconnect.mutate();
   };
 
-  if (isLoading || !status) return null;
+  if (isLoading) return <LoadingCard />;
+  if (isError || !status) {
+    return <ErrorCard onRetry={() => void refetch()} retrying={isFetching} />;
+  }
 
   const busy = connect.isPending || sync.isPending || disconnect.isPending;
+  const state: ConnectionState = !status.configured
+    ? 'unavailable'
+    : sync.isPending
+      ? 'syncing'
+      : status.connected
+        ? 'connected'
+        : 'disconnected';
 
   return (
-    <div className="card mb-6 flex flex-wrap items-center gap-3">
-      <span
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream text-forest"
-        aria-hidden="true"
-      >
-        <IconBrandGoogle className="h-5 w-5" />
-      </span>
+    <section className="card mb-6" aria-label="חיבור יומן Google">
+      <CardHeader state={state} connected={status.connected} />
 
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-ink">יומן Google</p>
-        {status.connected ? (
-          <p className="text-xs text-ink-secondary">
-            מחובר{status.accountEmail ? ` לחשבון ${status.accountEmail}` : ''}
-            {status.lastSyncedAt && <> · סנכרון אחרון: {formatDate(status.lastSyncedAt)}</>}
-          </p>
-        ) : (
-          <p className="text-xs text-ink-secondary">
-            {status.configured
-              ? 'חברו את יומן Google כדי לסנכרן אירועים דו-כיוונית'
-              : 'חיבור ליומן Google אינו מוגדר בשרת כרגע'}
-          </p>
-        )}
-      </div>
-
-      {status.canManage && status.configured && !status.connected && (
-        <button
-          type="button"
-          className="btn-secondary btn-sm"
-          disabled={busy}
-          onClick={() => connect.mutate()}
-        >
-          <IconLink className="h-4 w-4" />
-          חיבור ליומן Google
-        </button>
+      {!status.configured && (
+        <p className="mt-4 flex items-start gap-2 text-sm text-ink-secondary">
+          <IconCloudOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          חיבור ליומן Google אינו מוגדר בשרת כרגע. נסו שוב מאוחר יותר.
+        </p>
       )}
 
-      {status.canManage && status.connected && (
+      {status.configured && !status.connected && (
         <>
-          <button
-            type="button"
-            className="btn-primary btn-sm"
-            disabled={busy}
-            onClick={() => sync.mutate()}
-          >
-            {sync.isPending ? (
-              <IconRefresh className="h-4 w-4 animate-spin" />
-            ) : (
-              <IconCloudDownload className="h-4 w-4" />
-            )}
-            {sync.isPending ? 'מסנכרן…' : 'סנכרן עכשיו'}
-          </button>
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
-            disabled={busy}
-            onClick={() => void askDisconnect()}
-          >
-            <IconUnlink className="h-4 w-4" />
-            ניתוק
-          </button>
+          <ul className="mt-4 space-y-2">
+            {SYNC_BENEFITS.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-start gap-2 text-sm text-ink-secondary">
+                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
+                {text}
+              </li>
+            ))}
+          </ul>
+
+          {status.canManage ? (
+            <button
+              type="button"
+              className="btn-primary mt-5 w-full sm:w-auto"
+              disabled={busy}
+              onClick={() => connect.mutate()}
+            >
+              {connect.isPending ? (
+                <IconRefresh className="h-4 w-4 animate-spin" />
+              ) : (
+                <IconLink className="h-4 w-4" />
+              )}
+              {connect.isPending ? 'מעביר ל-Google…' : 'חיבור ליומן Google'}
+            </button>
+          ) : (
+            <p className="mt-4 flex items-start gap-2 text-sm text-ink-secondary">
+              <IconInfoCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              רק בעל/ת המשפחה יכול/ה לחבר את יומן Google.
+            </p>
+          )}
         </>
       )}
-    </div>
+
+      {status.connected && (
+        <>
+          <div className="mt-4 space-y-1.5 text-sm text-ink-secondary" aria-live="polite">
+            <p>
+              מחובר
+              {status.accountEmail && (
+                <>
+                  {' לחשבון '}
+                  <span dir="ltr" className="font-medium text-ink">
+                    {status.accountEmail}
+                  </span>
+                </>
+              )}
+            </p>
+            <p className="flex items-center gap-1.5 text-xs">
+              <IconClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {sync.isPending
+                ? 'מסנכרן עכשיו מול Google…'
+                : status.lastSyncedAt
+                  ? `סנכרון אחרון: ${formatDateTime(status.lastSyncedAt)}`
+                  : 'עדיין לא בוצע סנכרון'}
+            </p>
+          </div>
+
+          {status.canManage ? (
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn-primary flex-1 sm:flex-none"
+                disabled={busy}
+                onClick={() => sync.mutate()}
+              >
+                <IconRefresh className={`h-4 w-4 ${sync.isPending ? 'animate-spin' : ''}`} />
+                {sync.isPending ? 'מסנכרן…' : 'סנכרן עכשיו'}
+              </button>
+              <button
+                type="button"
+                className="btn-ghost text-error hover:bg-error-light active:bg-error-light"
+                disabled={busy}
+                onClick={() => void askDisconnect()}
+              >
+                <IconUnlink className="h-4 w-4" />
+                {disconnect.isPending ? 'מנתק…' : 'ניתוק'}
+              </button>
+            </div>
+          ) : (
+            <p className="mt-4 flex items-start gap-2 text-sm text-ink-secondary">
+              <IconInfoCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              רק בעל/ת המשפחה יכול/ה לסנכרן או לנתק את יומן Google.
+            </p>
+          )}
+        </>
+      )}
+    </section>
   );
 };
 
