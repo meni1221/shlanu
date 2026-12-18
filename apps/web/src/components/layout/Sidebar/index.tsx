@@ -8,12 +8,14 @@ import {
   IconSettings,
 } from '@tabler/icons-react';
 
+// Same priority order as the mobile bottom nav: home, tasks and budget
+// first, then calendar and baby, settings last.
 const navItems = [
   { to: '/app', icon: IconHome, label: 'בית', end: true },
   { to: '/app/tasks', icon: IconCheck, label: 'משימות' },
+  { to: '/app/budget', icon: IconWallet, label: 'תקציב' },
   { to: '/app/calendar', icon: IconCalendar, label: 'יומן משפחתי' },
   { to: '/app/baby', icon: IconBabyBottle, label: 'שגרת התינוק' },
-  { to: '/app/budget', icon: IconWallet, label: 'תקציב' },
   { to: '/app/settings', icon: IconSettings, label: 'הגדרות' },
 ];
 
