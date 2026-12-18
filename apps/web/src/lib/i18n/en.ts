@@ -1111,4 +1111,11 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'מה קורה למי שרוצה לעזוב?': 'What happens if someone wants to leave?',
   'מהפרופיל אפשר להוריד עותק של הנתונים כקובץ JSON ולמחוק את החשבון. אם עוד חברים במשפחה, הנתונים נשארים אצלם.':
     'From your profile you can download a copy of the data and delete the account. If other members are in the family, the data stays with them.',
+  'הפתיחה הביומטרית בוטלה': 'Biometric unlock turned off',
+  'הפתיחה הביומטרית הופעלה במכשיר הזה': 'Biometric unlock enabled on this device',
+  'לא הצלחנו להפעיל זיהוי ביומטרי במכשיר הזה': 'Could not enable biometrics on this device',
+  'פתיחה עם זיהוי ביומטרי': 'Unlock with biometrics',
+  'Face ID או טביעת אצבע של המכשיר, במקום הקלדת הקוד':
+    "Use this device's Face ID or fingerprint instead of typing the code",
+  'הזיהוי הביומטרי לא עבר, הזינו קוד': 'Biometric check did not pass, enter your code',
 };

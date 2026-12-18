@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconLock } from '@tabler/icons-react';
+import { IconFingerprint, IconLock } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useLogout } from '../../../hooks/useAuth';
-import { PIN_LENGTH, verifyPin } from '../../../lib/appLock';
+import {
+  PIN_LENGTH,
+  isBiometricEnabled,
+  unlockWithBiometric,
+  verifyPin,
+} from '../../../lib/appLock';
 import PinInput from '../../ui/PinInput';
 import { t } from '../../../lib/i18n';
 
@@ -24,6 +29,25 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const verifying = useRef(false);
+  const [biometric] = useState(() => isBiometricEnabled());
+  const triedBiometric = useRef(false);
+
+  const tryBiometric = async (silent: boolean) => {
+    const ok = await unlockWithBiometric();
+    if (ok) {
+      onUnlocked();
+    } else if (!silent) {
+      setError(t('הזיהוי הביומטרי לא עבר, הזינו קוד'));
+    }
+  };
+
+  // Offer Face ID / fingerprint right away; the PIN stays as the fallback.
+  useEffect(() => {
+    if (!biometric || triedBiometric.current) return;
+    triedBiometric.current = true;
+    void tryBiometric(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [biometric]);
 
   const changePin = (next: string) => {
     if (busy) return;
@@ -47,7 +71,7 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
         return;
       }
       setPin('');
-      setError(t('קוד שגוי, נסו שוב'));
+      setError(t(t('קוד שגוי, נסו שוב')));
     });
 
     return () => {
@@ -74,10 +98,10 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
 
       <div className="text-center">
         <h1 id="lock-title" className="text-lg font-semibold text-ink">
-          {t('שלנו נעול')}
+          {t(t('שלנו נעול'))}
         </h1>
         <p className="mt-1 text-sm text-ink-secondary">
-          {t('הקוד מונע לחיצות בטעות. הזינו')} {PIN_LENGTH} {t('ספרות.')}
+          {t(t('הקוד מונע לחיצות בטעות. הזינו'))} {PIN_LENGTH} {t(t('ספרות.'))}
         </p>
       </div>
 
@@ -89,8 +113,19 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
         disabled={busy}
       />
 
+      {biometric && (
+        <button
+          type="button"
+          onClick={() => void tryBiometric(false)}
+          className="btn-primary btn-sm"
+        >
+          <IconFingerprint className="h-4 w-4" />
+          {t('פתיחה עם זיהוי ביומטרי')}
+        </button>
+      )}
+
       <button type="button" onClick={signOut} className="btn-ghost btn-sm">
-        {t('שכחתי את הקוד — התנתקות')}
+        {t(t('שכחתי את הקוד — התנתקות'))}
       </button>
     </div>
   );
