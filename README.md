@@ -217,6 +217,16 @@ The digest is personal by design: only tasks assigned to that person (or to
 nobody), today's events and the last feeding if a baby is tracked. It is
 delivered in-app and to subscribed browsers only — there is no digest email.
 
+### API keep-alive
+
+The same Worker clock also pings `GET /health` on the API every ten minutes
+(`*/10 * * * *` in `apps/web/wrangler.jsonc`). Render's free tier spins the
+API down after fifteen idle minutes and the next visitor waits about a minute
+for it to wake; the ping means that idle window never opens. The free tier
+allows 750 instance hours a month and one always-on service uses about 730,
+so this fits while the API is the only free web service on the account —
+revisit the ping if a second one is added or the plan is upgraded.
+
 ### Google Calendar sync
 
 A family owner can connect one Google Calendar to the family from the calendar
