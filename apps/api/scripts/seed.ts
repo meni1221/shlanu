@@ -3,7 +3,15 @@ import * as bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
-const DEMO_PASSWORD = 'demo1234';
+const seedDemoPassword = process.env.SEED_DEMO_PASSWORD;
+
+if (!seedDemoPassword || seedDemoPassword.length < 8) {
+  throw new Error(
+    'SEED_DEMO_PASSWORD must be set to a password of at least 8 characters before seeding.',
+  );
+}
+
+const DEMO_PASSWORD: string = seedDemoPassword;
 
 const daysFromNow = (days: number, hours = 0) => {
   const date = new Date();
@@ -260,8 +268,8 @@ const seed = async () => {
 
   console.log('Seed data created successfully.');
   console.log('Demo accounts:');
-  console.log(`  demo@shlanu.app / ${DEMO_PASSWORD}`);
-  console.log(`  sarah@shlanu.app / ${DEMO_PASSWORD}`);
+  console.log('  - demo account (password: the SEED_DEMO_PASSWORD you set)');
+  console.log('  - demo account (password: the SEED_DEMO_PASSWORD you set)');
 };
 
 seed()
