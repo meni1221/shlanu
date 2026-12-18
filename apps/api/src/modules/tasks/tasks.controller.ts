@@ -96,7 +96,7 @@ export class TasksController {
   ) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
-    return this.tasksService.updateTask(user.familyId, id, body);
+    return this.tasksService.updateTask(user.familyId, user.id, id, body);
   }
 
   @Delete(':id')

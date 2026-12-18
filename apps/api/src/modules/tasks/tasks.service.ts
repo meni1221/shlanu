@@ -63,7 +63,7 @@ export class TasksService {
     return { data: task };
   }
 
-  async updateTask(familyId: string, taskId: string, data: UpdateTaskDto) {
+  async updateTask(familyId: string, userId: string, taskId: string, data: UpdateTaskDto) {
     const update: Prisma.TaskUncheckedUpdateInput = {};
 
     if (data.title !== undefined) update.title = data.title;
@@ -83,19 +83,27 @@ export class TasksService {
       update.completedAt = null;
     }
 
-    const { count } = await this.prisma.task.updateMany({
+    // The previous assignee decides whether this edit is a new assignment
+    // worth notifying about, or the same one saved again.
+    const existing = await this.prisma.task.findFirst({
+      where: { id: taskId, familyId },
+      select: { assigneeUserId: true },
+    });
+    if (!existing) {
+      throw new NotFoundException('משימה לא נמצאה');
+    }
+
+    await this.prisma.task.updateMany({
       where: { id: taskId, familyId },
       data: update,
     });
 
-    if (count === 0) {
-      throw new NotFoundException('משימה לא נמצאה');
-    }
-
     const task = await this.prisma.task.findUniqueOrThrow({ where: { id: taskId } });
 
-    if (data.assigneeUserId) {
-      await this.notifyAssignee(familyId, '', task, 'TASK_ASSIGNED', 'שויכה לך משימה');
+    // Notify only on an actual change of assignee; notifyAssignee also
+    // stays silent when the editor assigned the task to themselves.
+    if (task.assigneeUserId && task.assigneeUserId !== existing.assigneeUserId) {
+      await this.notifyAssignee(familyId, userId, task, 'TASK_ASSIGNED', 'שויכה לך משימה');
     }
     this.realtime.emitTaskUpdated(familyId, task);
 

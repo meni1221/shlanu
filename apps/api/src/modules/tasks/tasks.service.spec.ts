@@ -8,7 +8,7 @@ import { TasksService } from './tasks.service';
 const MEMBERS = ['owner', 'guest'];
 
 /** A tiny in-memory stand-in for the tables task assignment touches. */
-const buildService = () => {
+const buildService = (existingAssignee: string | null = null) => {
   const created: Array<Record<string, unknown>> = [];
   const updates: Array<Record<string, unknown>> = [];
   const notifications = { create: vi.fn(async () => undefined) };
@@ -34,6 +34,7 @@ const buildService = () => {
         updates.push(data);
         return { count: 1 };
       }),
+      findFirst: vi.fn(async () => ({ assigneeUserId: existingAssignee })),
       findMany: vi.fn(async () => [{ id: 'task1' }, { id: 'task2' }]),
       deleteMany: vi.fn(async () => ({ count: 2 })),
       findUniqueOrThrow: vi.fn(async () => ({
@@ -90,7 +91,7 @@ describe('TasksService assignee membership', () => {
     const { service, updates, notifications } = buildService();
 
     await expect(
-      service.updateTask('fam1', 'task1', { assigneeUserId: 'outsider' })
+      service.updateTask('fam1', 'owner', 'task1', { assigneeUserId: 'outsider' })
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(updates).toHaveLength(0);
     expect(notifications.create).not.toHaveBeenCalled();
@@ -99,17 +100,36 @@ describe('TasksService assignee membership', () => {
   it('reassigns a task to a member and notifies them', async () => {
     const { service, updates, notifications } = buildService();
 
-    const result = await service.updateTask('fam1', 'task1', { assigneeUserId: 'guest' });
+    const result = await service.updateTask('fam1', 'owner', 'task1', { assigneeUserId: 'guest' });
 
     expect(result.data.assigneeUserId).toBe('guest');
     expect(updates).toEqual([{ assigneeUserId: 'guest' }]);
     expect(notifications.create).toHaveBeenCalledOnce();
   });
 
+  it('does not notify again when the assignee is unchanged', async () => {
+    const { service, notifications } = buildService('guest');
+
+    await service.updateTask('fam1', 'owner', 'task1', {
+      title: 'שם חדש',
+      assigneeUserId: 'guest',
+    });
+
+    expect(notifications.create).not.toHaveBeenCalled();
+  });
+
+  it('does not notify when the editor assigns the task to themselves', async () => {
+    const { service, notifications } = buildService('guest');
+
+    await service.updateTask('fam1', 'owner', 'task1', { assigneeUserId: 'owner' });
+
+    expect(notifications.create).not.toHaveBeenCalled();
+  });
+
   it('clears the assignee without a membership check', async () => {
     const { service, updates, notifications } = buildService();
 
-    const result = await service.updateTask('fam1', 'task1', { assigneeUserId: '' });
+    const result = await service.updateTask('fam1', 'owner', 'task1', { assigneeUserId: '' });
 
     expect(result.data.assigneeUserId).toBeNull();
     expect(updates).toEqual([{ assigneeUserId: null }]);
@@ -137,7 +157,7 @@ describe('TasksService edit', () => {
   it('clears optional fields when they are sent as null', async () => {
     const { service, updates } = buildService();
 
-    await service.updateTask('fam1', 'task1', {
+    await service.updateTask('fam1', 'owner', 'task1', {
       title: 'שם חדש',
       description: null,
       category: null,
