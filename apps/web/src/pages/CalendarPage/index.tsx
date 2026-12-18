@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { IconPlus } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
@@ -16,6 +16,7 @@ import type { EventFormData } from './schemas';
 import PageHeader from '../../components/ui/PageHeader';
 import QueryError from '../../components/ui/QueryError';
 import { t } from '../../lib/i18n';
+import { useConsumeNewParam } from '../../hooks/useConsumeNewParam';
 
 const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
   not_configured: t('חיבור ליומן Google אינו מוגדר בשרת'),
@@ -133,6 +134,13 @@ const CalendarPage = () => {
     setEditingEvent(null);
     setFormDate(toDateInputValue(date));
   };
+
+  // A quick action arrives as `/app/calendar?new=1`: open today's form at once.
+  const openTodayFromLink = useCallback(() => {
+    setEditingEvent(null);
+    setFormDate(toDateInputValue(new Date()));
+  }, []);
+  useConsumeNewParam('1', openTodayFromLink);
 
   const openEditForm = (event: CalendarEvent) => {
     setEditingEvent(event);

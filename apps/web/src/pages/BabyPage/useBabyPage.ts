@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { errorMessage } from '../../lib/errorMessage';
@@ -7,6 +7,7 @@ import type { BabyLog, BabyProfile, Page } from '../../lib/types';
 import { profileAge } from './profileAge';
 import type { LogFormData, ProfileFormData } from './schemas';
 import { t } from '../../lib/i18n';
+import { useConsumeNewParam } from '../../hooks/useConsumeNewParam';
 
 const BABY_LOGS_PAGE_SIZE = 50;
 
@@ -32,6 +33,10 @@ export const useBabyPage = () => {
   const client = useQueryClient();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<'timeline' | 'add'>('timeline');
+
+  // A quick action arrives as `/app/baby?new=1`: start on the log form.
+  const openAddFromLink = useCallback(() => setActiveTab('add'), []);
+  useConsumeNewParam('1', openAddFromLink);
   const [isManagerOpen, setIsManagerOpen] = useState(false);
   const [selected, setSelected] = useState('all');
 

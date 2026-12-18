@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { IconCheckbox, IconPlus } from '@tabler/icons-react';
 import { useSearchParams } from 'react-router-dom';
@@ -18,6 +18,7 @@ import TaskSelectionBar from './TaskSelectionBar';
 import type { TaskFilter } from './types';
 import type { TaskFormData } from './schemas';
 import PageHeader from '../../components/ui/PageHeader';
+import { useConsumeNewParam } from '../../hooks/useConsumeNewParam';
 import { t } from '../../lib/i18n';
 
 const TASKS_PAGE_SIZE = 50;
@@ -59,6 +60,13 @@ const TasksPage = () => {
   useEffect(() => {
     if (focusId) setFilter('all');
   }, [focusId]);
+
+  // A quick action arrives as `/app/tasks?new=1`: open the create form at once.
+  const openCreateFromLink = useCallback(() => {
+    setEditingTask(undefined);
+    setIsFormOpen(true);
+  }, []);
+  useConsumeNewParam('1', openCreateFromLink);
 
   const {
     data: pages,

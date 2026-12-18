@@ -266,6 +266,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'הוספת פריט לרשימת הקניות': 'Add item to shopping list',
   'הוספת תינוק/ת': 'Add a baby',
   הועתק: 'Copied',
+  הוצאה: 'Expense',
   'הוצאה חדשה': 'New expense',
   'הוצאה לא נמצאה': 'Expense not found',
   הוצאות: 'Expenses',
@@ -718,6 +719,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'מקור הבקשה אינו מורשה': 'Request origin is not allowed',
   מרווה: 'Sage',
   'משהו נשבר בדרך': 'Something broke along the way',
+  משימה: 'Task',
   'משימה אחת נמחקה': 'One task deleted',
   'משימה חדשה': 'New task',
   'משימה לא נמצאה': 'Task not found',
@@ -863,6 +865,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
     'Updates to your phone screen, even when Shlanu is closed',
   'עוגיות (Cookies)': 'Cookies',
   'עוגייה אחת, והיא הכרחית.': "One cookie, and it's essential.",
+  עוד: 'More',
   'עוד הוצאות': 'More expenses',
   'עוד התראות': 'More notifications',
   'עוד לא הוגדר תינוק/ת. אפשר גם פשוט לרשום פעילות ביומן — הפרופיל ייווצר לבד.':

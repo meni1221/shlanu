@@ -1,6 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { IconPlus } from '@tabler/icons-react';
-import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
 import QueryError from '../../components/ui/QueryError';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
@@ -53,16 +51,14 @@ const DashboardPage = () => {
 
   return (
     <div>
-      <div className="page-header">
+      <div className="page-header mb-3">
         <div>
           <h1 className="page-title">{t('סקירה כללית')}</h1>
           <p className="text-sm text-ink-secondary">{today}</p>
         </div>
-        <Link to="/app/tasks" className="btn-primary btn-sm">
-          <IconPlus className="h-4 w-4" />
-          {t('משימה חדשה')}
-        </Link>
       </div>
+
+      <QuickActions />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <TasksCard tasks={data?.tasks.today ?? []} overdueCount={data?.tasks.overdue.length ?? 0} />
@@ -71,8 +67,6 @@ const DashboardPage = () => {
         <BabyCard babyLogs={data?.babyLogs ?? { recent: [], profiles: [] }} />
         <ShoppingCard />
       </div>
-
-      <QuickActions />
     </div>
   );
 };
