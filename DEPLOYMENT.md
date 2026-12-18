@@ -333,25 +333,14 @@ server {
 
 ## שלב 7: גיבוי מסד נתונים
 
-בתוכנית החינמית של Supabase אין גיבויים אוטומטיים, ולכן גיבוי יזום הוא חלק
-מהפריסה. `pg_dump` מגיע עם כל התקנת PostgreSQL, ואפשר להריץ אותו מכל מכונה:
+בתוכנית החינמית של Supabase אין גיבויים אוטומטיים, ולכן יש גיבוי יומי מוצפן
+ב-GitHub Actions (workflow בשם Database backup): `pg_dump` לילה-לילה, הצפנת
+age למפתח ציבורי, ושמירת הקובץ המוצפן כ-artifact ל-30 יום. המפתח הפרטי לא
+נמצא ב-GitHub. הגדרה חד-פעמית, שחזור ובדיקת שחזור: ראו `docs/BACKUPS.md`.
 
-```bash
-#!/bin/bash
-# backup.sh
-pg_dump "$DATABASE_URL" --no-owner --format=custom \
-  --file="shlanu_$(date +%Y%m%d).dump"
-```
-
-שחזור:
-
-```bash
-pg_restore --dbname="$DATABASE_URL" --clean --no-owner shlanu_20261214.dump
-```
-
-בתוכנית בתשלום אפשר להסתמך על הגיבויים היומיים של Supabase (Project Settings →
-Database → Backups). בכל מקרה, גיבוי שלא נבדק אינו גיבוי: שחזרו פעם אחת לסביבה
-נפרדת וודאו שהנתונים שלמים.
+בתוכנית בתשלום אפשר בנוסף להסתמך על הגיבויים היומיים של Supabase
+(Project Settings → Database → Backups). בכל מקרה, גיבוי שלא נבדק אינו
+גיבוי: שחזרו פעם אחת לסביבה נפרדת וודאו שהנתונים שלמים.
 
 ## שלב 8: ניטור והתראות
 
