@@ -14,9 +14,6 @@
   },
   "previews": {},
   "triggers": {
-    // Hourly: morning digest. Every ten minutes: API keep-alive ping.
-    // Both are handled by `scheduled` in worker/index.ts, told apart by
-    // the cron expression that fired.
-    "crons": ["0 * * * *", "*/10 * * * *"]
+    "crons": ["0 * * * *", "*/5 * * * *"]
   }
 }

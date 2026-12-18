@@ -151,6 +151,8 @@ export interface CalendarEvent {
   timezone: string;
   location?: string;
   category?: string;
+  /** Minutes before the event to remind the family; null means no reminder. */
+  reminderMinutes?: number | null;
   source?: 'SHLANU' | 'GOOGLE';
   createdByUserId: string;
   createdAt: string;
