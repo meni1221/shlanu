@@ -136,7 +136,7 @@ describe('DigestService.run', () => {
     expect(input).toEqual({
       type: DAILY_DIGEST_TYPE,
       title: 'בוקר טוב, שרה',
-      message: '2 משימות להיום · אחת באיחור · ב-17:30: רופא שיניים',
+      message: '2 משימות להיום · משימה אחת באיחור · ב-17:30: רופא שיניים',
     });
   });
 

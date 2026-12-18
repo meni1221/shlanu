@@ -79,7 +79,7 @@ const describeTasks = (tasks: DigestTask[], overdueCount: number): string[] => {
   }
 
   if (overdueCount > 0) {
-    parts.push(countOf(overdueCount, 'אחת באיחור', 'באיחור'));
+    parts.push(countOf(overdueCount, 'משימה אחת באיחור', 'משימות באיחור'));
   }
 
   return parts;
