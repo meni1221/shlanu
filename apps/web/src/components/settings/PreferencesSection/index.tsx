@@ -1,17 +1,16 @@
-import {
-  IconBell,
-  IconCalendar,
-  IconChecklist,
-  IconCoin,
-  IconSunrise,
-  IconTicket,
-} from '@tabler/icons-react';
+import { IconCalendar, IconChecklist, IconSunrise, IconTicket } from '@tabler/icons-react';
 import SectionCard from '../SectionCard';
 import SwitchRow from '../../ui/Switch';
 import { useProfile, useUpdatePreferences } from '../../../hooks/useSettings';
 import type { NotificationPreferences } from '../../../lib/types';
 import { t } from '../../../lib/i18n';
 
+/**
+ * Only switches that actually send something belong here. Task-due-soon,
+ * expense-added and weekly-summary preferences exist in the API but nothing
+ * sends them yet, so offering the switches would be a promise the app does
+ * not keep; they return when the notifications do.
+ */
 const PREFERENCE_FIELDS: Array<{
   key: keyof NotificationPreferences;
   label: string;
@@ -25,12 +24,6 @@ const PREFERENCE_FIELDS: Array<{
     icon: <IconChecklist className="h-4 w-4" />,
   },
   {
-    key: 'taskDueSoon',
-    label: t('משימה שמתקרבת למועד'),
-    description: t('תזכורת לפני מועד היעד'),
-    icon: <IconChecklist className="h-4 w-4" />,
-  },
-  {
     key: 'eventReminder',
     label: t('תזכורת לאירוע'),
     description: t('לפני אירוע ביומן המשפחתי'),
@@ -41,18 +34,6 @@ const PREFERENCE_FIELDS: Array<{
     label: t('סיכום יומי'),
     description: t('התראה אחת בבוקר: מה מחכה היום, ומה קרה בלילה'),
     icon: <IconSunrise className="h-4 w-4" />,
-  },
-  {
-    key: 'expenseAdded',
-    label: t('הוצאה חדשה'),
-    description: t('כשנרשמת הוצאה בתקציב המשפחתי'),
-    icon: <IconCoin className="h-4 w-4" />,
-  },
-  {
-    key: 'weeklySummary',
-    label: t('סיכום שבועי'),
-    description: t('דוח קצר על השבוע שחלף'),
-    icon: <IconBell className="h-4 w-4" />,
   },
 ];
 
