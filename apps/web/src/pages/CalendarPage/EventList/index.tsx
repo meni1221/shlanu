@@ -1,4 +1,4 @@
-import { IconCalendar, IconPlus } from '@tabler/icons-react';
+import { IconCalendar, IconPencil, IconPlus } from '@tabler/icons-react';
 import DeleteButton from '../../../components/ui/DeleteButton';
 import EmptyState from '../../../components/ui/EmptyState';
 import { formatTime } from '../../../lib/format';
@@ -12,11 +12,19 @@ interface EventListProps {
   /** Mutation error of the deletion, shown when it happened. */
   deleteError: unknown;
   onCreate: () => void;
+  onEdit: (event: CalendarEvent) => void;
   onDelete: (id: string) => void;
 }
 
 /** Everything on the calendar this month, as a plain list. */
-const EventList = ({ events, isDeleting, deleteError, onCreate, onDelete }: EventListProps) => {
+const EventList = ({
+  events,
+  isDeleting,
+  deleteError,
+  onCreate,
+  onEdit,
+  onDelete,
+}: EventListProps) => {
   return (
     <div className="mt-6">
       <h2 className="section-title mb-3">{t(t('אירועי החודש'))}</h2>
@@ -59,6 +67,15 @@ const EventList = ({ events, isDeleting, deleteError, onCreate, onDelete }: Even
                   {event.source === 'GOOGLE' && <> · Google</>}
                 </p>
               </div>
+
+              <button
+                type="button"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
+                aria-label={t('עריכת האירוע "{0}"', [event.title])}
+                onClick={() => onEdit(event)}
+              >
+                <IconPencil className="h-4 w-4" />
+              </button>
 
               <DeleteButton
                 itemLabel={t(t('האירוע "{0}"'), [event.title])}
