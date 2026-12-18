@@ -3,6 +3,7 @@ import LoadMore from '../../components/ui/LoadMore';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import PageHeader from '../../components/ui/PageHeader';
 import BudgetSummaryCards from './BudgetSummary';
+import BudgetInsights from './BudgetInsights';
 import BudgetCycleCard from './BudgetCycleCard';
 import BudgetList from './BudgetList';
 import ExpenseList from './ExpenseList';
@@ -74,6 +75,8 @@ const BudgetPage = () => {
         personalBudgets={summary?.personalBudgets ?? []}
         currency={defaultCurrency}
       />
+
+      <BudgetInsights insights={summary?.insights ?? []} />
 
       {summary && (
         <BudgetCycleCard

@@ -11,6 +11,7 @@ export type {
   BabyProfile,
   Budget,
   BudgetCycle,
+  BudgetInsight,
   BudgetSummary,
   CalendarEvent,
   CategoryKind,
