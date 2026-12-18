@@ -28,6 +28,11 @@ const Modal = ({
 }: ModalProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
+  // Callers pass inline onClose callbacks, so its identity changes on every
+  // render. Keeping it in a ref stops the open effect below from re-running
+  // (and stealing focus back to the dialog) on every keystroke inside it.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -37,7 +42,7 @@ const Modal = ({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
-        onClose();
+        onCloseRef.current();
       }
     };
 
@@ -45,10 +50,13 @@ const Modal = ({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    // Focus the first interactive element so keyboard users land inside the form.
-    const focusable = panelRef.current?.querySelector<HTMLElement>(
-      'input, select, textarea, button, [href], [tabindex]:not([tabindex="-1"])'
-    );
+    // Focus the first field so keyboard users land inside the form; the close
+    // button is only the fallback when the dialog has no field at all.
+    const focusable =
+      panelRef.current?.querySelector<HTMLElement>('input, select, textarea') ??
+      panelRef.current?.querySelector<HTMLElement>(
+        'button, [href], [tabindex]:not([tabindex="-1"])'
+      );
     focusable?.focus();
 
     return () => {
@@ -56,7 +64,7 @@ const Modal = ({
       document.body.style.overflow = previousOverflow;
       previouslyFocused.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
