@@ -6,7 +6,16 @@ import Modal from '../../ui/Modal';
 import PinInput from '../../ui/PinInput';
 import { useConfirm } from '../../../hooks/useConfirm';
 import { useToast } from '../../../hooks/useToast';
-import { PIN_LENGTH, clearLock, isLockEnabled, setPin } from '../../../lib/appLock';
+import {
+  PIN_LENGTH,
+  clearLock,
+  disableBiometric,
+  enableBiometric,
+  isBiometricEnabled,
+  isBiometricSupported,
+  isLockEnabled,
+  setPin,
+} from '../../../lib/appLock';
 
 type Step = 'create' | 'confirm';
 
@@ -22,6 +31,18 @@ const LockSection = () => {
   const confirm = useConfirm();
 
   const [enabled, setEnabled] = useState(() => isLockEnabled());
+  const [biometric, setBiometric] = useState(() => isBiometricEnabled());
+  const [biometricSupported, setBiometricSupported] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void isBiometricSupported().then((supported) => {
+      if (!cancelled) setBiometricSupported(supported);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>('create');
   const [firstPin, setFirstPin] = useState('');
@@ -104,7 +125,24 @@ const LockSection = () => {
 
     clearLock();
     setEnabled(false);
+    setBiometric(false);
     toast.success('הנעילה בוטלה');
+  };
+
+  const toggleBiometric = async (next: boolean) => {
+    if (!next) {
+      disableBiometric();
+      setBiometric(false);
+      toast.success('הפתיחה הביומטרית בוטלה');
+      return;
+    }
+    const ok = await enableBiometric();
+    setBiometric(ok);
+    if (ok) {
+      toast.success('הפתיחה הביומטרית הופעלה במכשיר הזה');
+    } else {
+      toast.error('לא הצלחנו להפעיל זיהוי ביומטרי במכשיר הזה');
+    }
   };
 
   return (
@@ -125,6 +163,15 @@ const LockSection = () => {
           <button type="button" className="btn-ghost btn-sm" onClick={openForm}>
             שינוי הקוד
           </button>
+        )}
+
+        {enabled && biometricSupported && (
+          <SwitchRow
+            label="פתיחה עם זיהוי ביומטרי"
+            checked={biometric}
+            onChange={(next) => void toggleBiometric(next)}
+            description="Face ID או טביעת אצבע של המכשיר, במקום הקלדת הקוד"
+          />
         )}
 
         <p className="text-xs text-ink-secondary">
