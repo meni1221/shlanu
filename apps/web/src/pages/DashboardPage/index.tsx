@@ -60,12 +60,13 @@ const DashboardPage = () => {
 
       <QuickActions />
 
+      {/* Shopping first: the list people add to all day, right under the actions. */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <ShoppingCard />
         <TasksCard tasks={data?.tasks.today ?? []} overdueCount={data?.tasks.overdue.length ?? 0} />
         <EventsCard events={data?.events.today ?? []} />
         <BudgetCard budget={data?.budget} />
         <BabyCard babyLogs={data?.babyLogs ?? { recent: [], profiles: [] }} />
-        <ShoppingCard />
       </div>
     </div>
   );
