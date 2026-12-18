@@ -422,8 +422,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'השרת לא ענה כרגע. הנתונים שלכם לא נמחקו — נסו שוב בעוד רגע.':
     'The server did not answer just now. Your data has not been deleted — please try again in a moment.',
   השירות: 'The service',
-  'השירות אינו אוסף מידע סטטיסטי ואינו עושה שימוש בכלי מדידה, פרסום או מעקב של צדדים שלישיים.':
-    'The service does not collect statistical information and does not use third-party measurement, advertising, or tracking tools.',
+  'לצורך שיפור השירות אנו סופרים באופן אנונימי כמה פעמים נפתח כל עמוד, בשרת שלנו בלבד. הספירה אינה מקושרת למשתמש, למכשיר או לכתובת IP, ואין בשירות כלי מדידה, פרסום או מעקב של צדדים שלישיים.':
+    'To improve the service we anonymously count how many times each page is opened, on our own server only. The count is not linked to a user, a device, or an IP address, and the service uses no third-party measurement, advertising, or tracking tools.',
   'השירות מאפשר להזמין בני משפחה להצטרף למשפחה אחת. חבר משפחה שרואה את נתוני המשפחה הוא חלק מהשירות, ולכן יש להזמין רק אנשים שאתם סומכים עליהם.':
     'The Service lets you invite family members to join one family. A family member who can see the family data is part of the Service, so invite only people you trust.',
   'השירות מאפשר להזמין בני משפחה להצטרף למשפחה אחת. חבר משפחה שרואה את נתוני המשפחה\\n                הוא חלק מהשירות, ולכן יש להזמין רק אנשים שאתם סומכים עליהם.':

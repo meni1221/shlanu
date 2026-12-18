@@ -21,6 +21,7 @@ import CookieNotice from './components/ui/CookieNotice';
 import { AccessibilityWidget, SkipLink } from './components/accessibility';
 import { ContentGuard } from './components/security';
 import { useRealtimeConnection } from './hooks/useRealtime';
+import { countPageView } from './lib/analytics';
 import type { ReactNode } from 'react';
 
 /*
@@ -44,6 +45,17 @@ const PageFallback = () => (
 );
 
 const withSuspense = (page: ReactNode) => <Suspense fallback={<PageFallback />}>{page}</Suspense>;
+
+/** Counts each page opening anonymously on our own server (lib/analytics). */
+const AnalyticsBridge = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    countPageView(pathname);
+  }, [pathname]);
+
+  return null;
+};
 
 /** Mounts the realtime socket once, for the lifetime of the app. */
 const RealtimeBridge = () => {
@@ -167,6 +179,7 @@ const App = () => {
 
         {/* Global, mounted once: available on every page, public or protected. */}
         <RealtimeBridge />
+        <AnalyticsBridge />
         <LocaleSync />
         <ContentGuard />
         <CookieNotice />
