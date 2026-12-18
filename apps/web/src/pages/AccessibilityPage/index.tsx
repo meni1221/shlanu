@@ -1,6 +1,7 @@
 import { useSeo } from '../../hooks/useSeo';
 import { publicPageSeo } from '../../lib/seo';
 import LegalPage from '../../components/layout/LegalPage';
+import ContactLink from '../../components/ui/ContactLink';
 import { t } from '../../lib/i18n';
 
 const AccessibilityPage = () => {
@@ -93,7 +94,9 @@ const AccessibilityPage = () => {
               {t('לפניות, הבהרות ובקשות בנושא נגישות ניתן לפנות אלינו:')}
             </p>
             <div className="text-body space-y-1">
-              <p>{t('טלפון: 053-3011599')}</p>
+              <p>
+                {t('טלפון:')} <ContactLink />
+              </p>
             </div>
           </section>
         </div>

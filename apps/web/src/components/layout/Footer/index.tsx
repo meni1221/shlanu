@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import BrandLogo from '../../ui/BrandLogo';
+import ContactLink from '../../ui/ContactLink';
 import { t } from '../../../lib/i18n';
 
 /**
@@ -15,6 +16,10 @@ const Footer = () => {
         <BrandLogo size="md" />
 
         <p>{t('כל מה שהמשפחה צריכה, במקום אחד')}</p>
+
+        <p>
+          {t('צריכים עזרה או יש שאלה? אפשר לפנות אלינו בטלפון')} <ContactLink />
+        </p>
 
         <nav
           aria-label={t('קישורים בתחתית העמוד')}

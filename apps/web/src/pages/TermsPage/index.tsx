@@ -1,6 +1,7 @@
 import { useSeo } from '../../hooks/useSeo';
 import { publicPageSeo } from '../../lib/seo';
 import LegalPage from '../../components/layout/LegalPage';
+import ContactLink from '../../components/ui/ContactLink';
 import { t } from '../../lib/i18n';
 
 const TermsPage = () => {
@@ -140,7 +141,9 @@ const TermsPage = () => {
           <section>
             <h2 className="section-title mb-2">{t('יצירת קשר')}</h2>
             <div className="text-body space-y-1">
-              <p>{t('טלפון: 053-3011599')}</p>
+              <p>
+                {t('טלפון:')} <ContactLink />
+              </p>
             </div>
           </section>
 

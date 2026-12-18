@@ -1,5 +1,6 @@
 import { IconChevronDown } from '@tabler/icons-react';
 import Reveal from '../../../components/ui/Reveal';
+import ContactLink from '../../../components/ui/ContactLink';
 import { FAQ } from '../../../lib/seo';
 import SectionHeading from '../SectionHeading';
 import { t } from '../../../lib/i18n';
@@ -39,6 +40,12 @@ const Faq = () => {
               <p className="pb-4 text-sm leading-relaxed text-ink-secondary">{item.answer}</p>
             </details>
           ))}
+        </Reveal>
+
+        <Reveal className="mt-8 text-center">
+          <p className="text-sm text-ink-secondary">
+            {t('צריכים עזרה או יש שאלה? אפשר לפנות אלינו בטלפון')} <ContactLink />
+          </p>
         </Reveal>
       </div>
     </section>
