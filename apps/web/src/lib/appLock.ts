@@ -11,6 +11,18 @@ import { t } from './i18n';
 
 const STORAGE_KEY = 'shlanu:app-lock';
 
+/**
+ * Set when the person taps "I forgot the code" on the lock screen and signs
+ * out. The PIN itself is only cleared after they sign back in with the full
+ * account credentials (password or Google) — see
+ * `completePinResetAfterSignIn`. Clearing it at sign-out time would let
+ * anyone holding the unlocked phone remove the lock without proving anything.
+ */
+const RESET_PENDING_KEY = 'shlanu:app-lock-reset-pending';
+
+/** A forgotten-PIN reset stays valid for a week; after that, ask again. */
+export const PIN_RESET_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
 /** How much can happen before four digits are a nuisance instead of a help. */
 export const PIN_LENGTH = 4;
 
@@ -122,6 +134,8 @@ export const setPin = async (pin: string): Promise<boolean> => {
 
   try {
     store.setItem(STORAGE_KEY, JSON.stringify(record));
+    // A freshly chosen PIN supersedes any forgotten-PIN reset request.
+    store.removeItem(RESET_PENDING_KEY);
     return true;
   } catch {
     return false;
@@ -138,8 +152,53 @@ export const verifyPin = async (pin: string): Promise<boolean> => {
 export const clearLock = (): void => {
   try {
     storage()?.removeItem(STORAGE_KEY);
+    storage()?.removeItem(RESET_PENDING_KEY);
   } catch {
     // The lock simply stays; the user can try again.
+  }
+};
+
+/**
+ * Remembers that the PIN was forgotten, so the next full sign-in clears it.
+ * Call this right before signing out from the lock screen.
+ */
+export const requestPinReset = (): void => {
+  if (!isLockEnabled()) return;
+
+  try {
+    storage()?.setItem(RESET_PENDING_KEY, String(Date.now()));
+  } catch {
+    // Without storage there is nothing to reset later either.
+  }
+};
+
+/**
+ * Completes a forgotten-PIN reset after a full account sign-in.
+ *
+ * Must only be called once the server has accepted the account credentials
+ * (password or Google). Returns true when an old PIN was actually cleared,
+ * so the caller can tell the person they may set a new one in Settings.
+ * An expired or missing request clears nothing.
+ */
+export const completePinResetAfterSignIn = (): boolean => {
+  const store = storage();
+  if (!store) return false;
+
+  try {
+    const raw = store.getItem(RESET_PENDING_KEY);
+    if (!raw) return false;
+
+    store.removeItem(RESET_PENDING_KEY);
+
+    const requestedAt = Number(raw);
+    const fresh =
+      Number.isFinite(requestedAt) && Date.now() - requestedAt <= PIN_RESET_WINDOW_MS;
+    if (!fresh || !isLockEnabled()) return false;
+
+    clearLock();
+    return true;
+  } catch {
+    return false;
   }
 };
 

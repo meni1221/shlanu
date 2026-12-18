@@ -10,6 +10,8 @@ import GoogleRegisterButton from '../../components/auth/GoogleRegisterButton';
 import { useSeo } from '../../hooks/useSeo';
 import { api, ApiError } from '../../lib/api';
 import { postAuthDestination } from '../../lib/postAuth';
+import { completePinResetAfterSignIn } from '../../lib/appLock';
+import { useToast } from '../../hooks/useToast';
 import type { AuthUser } from '../../hooks/useAuth';
 import { registerSchema, type RegisterFormData } from './schemas';
 import { t } from '../../lib/i18n';
@@ -20,6 +22,7 @@ const RegisterPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
+  const toast = useToast();
   const [error, setError] = useState('');
   const invite = searchParams.get('invite');
   const invitedEmail = searchParams.get('email') ?? '';
@@ -33,6 +36,16 @@ const RegisterPage = () => {
     resolver: zodResolver(registerSchema),
     defaultValues: { email: invitedEmail },
   });
+
+  // Google sign-in here can land in an existing account; a forgotten lock
+  // PIN is cleared once the account credentials were accepted.
+  const finishSignIn = (user: AuthUser) => {
+    if (completePinResetAfterSignIn()) {
+      toast.success(t('הקוד הישן בוטל. אפשר להגדיר קוד חדש בהגדרות.'));
+    }
+    queryClient.setQueryData(['auth'], user);
+    navigate(postAuthDestination(searchParams.toString()));
+  };
 
   const loginLink = () => {
     const params = new URLSearchParams();
@@ -52,8 +65,7 @@ const RegisterPage = () => {
 
       // Seed the auth cache before navigating, otherwise `ProtectedRoute` still
       // sees the cached anonymous session and sends the user back to /login.
-      queryClient.setQueryData(['auth'], result.user);
-      navigate(postAuthDestination(searchParams.toString()));
+      finishSignIn(result.user);
     } catch (err) {
       // `ApiError` carries the server's Hebrew message (e.g. the 409 for an
       // address that is already registered).
@@ -65,8 +77,7 @@ const RegisterPage = () => {
     setError('');
     try {
       const result = await api.post<{ user: AuthUser }>('/api/v1/auth/google/code', { code });
-      queryClient.setQueryData(['auth'], result.user);
-      navigate(postAuthDestination(searchParams.toString()));
+      finishSignIn(result.user);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('שגיאה בהרשמה עם Google'));
     }

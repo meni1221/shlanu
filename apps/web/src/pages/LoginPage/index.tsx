@@ -10,6 +10,8 @@ import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
 import { useSeo } from '../../hooks/useSeo';
 import { api, ApiError } from '../../lib/api';
 import { postAuthDestination } from '../../lib/postAuth';
+import { completePinResetAfterSignIn } from '../../lib/appLock';
+import { useToast } from '../../hooks/useToast';
 import type { AuthUser } from '../../hooks/useAuth';
 import { loginSchema, type LoginFormData } from './schemas';
 import { t } from '../../lib/i18n';
@@ -20,6 +22,7 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
+  const toast = useToast();
   const [error, setError] = useState('');
   const invite = searchParams.get('invite');
   const invitedEmail = searchParams.get('email') ?? '';
@@ -33,6 +36,16 @@ const LoginPage = () => {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: invitedEmail },
   });
+
+  // A forgotten lock PIN is cleared now that the account credentials were
+  // accepted, so the person is not locked out by the same forgotten code.
+  const finishSignIn = (user: AuthUser) => {
+    if (completePinResetAfterSignIn()) {
+      toast.success(t('הקוד הישן בוטל. אפשר להגדיר קוד חדש בהגדרות.'));
+    }
+    queryClient.setQueryData(['auth'], user);
+    navigate(postAuthDestination(searchParams.toString()));
+  };
 
   const registerLink = () => {
     const params = new URLSearchParams();
@@ -48,8 +61,7 @@ const LoginPage = () => {
 
       // Seed the auth cache before navigating: `ProtectedRoute` reads it
       // immediately, and a stale `null` would bounce the user back here.
-      queryClient.setQueryData(['auth'], result.user);
-      navigate(postAuthDestination(searchParams.toString()));
+      finishSignIn(result.user);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('שגיאה בהתחברות'));
     }
@@ -61,8 +73,7 @@ const LoginPage = () => {
       const result = await api.post<{ user: AuthUser }>('/api/v1/auth/google', {
         credential,
       });
-      queryClient.setQueryData(['auth'], result.user);
-      navigate(postAuthDestination(searchParams.toString()));
+      finishSignIn(result.user);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('שגיאה בהתחברות עם Google'));
     }

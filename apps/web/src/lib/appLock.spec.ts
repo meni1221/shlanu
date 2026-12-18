@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  PIN_RESET_WINDOW_MS,
   clearLock,
+  completePinResetAfterSignIn,
   disableBiometric,
   fromBase64Url,
   hashPin,
@@ -8,6 +10,7 @@ import {
   isLockEnabled,
   isValidPin,
   readLock,
+  requestPinReset,
   setPin,
   toBase64Url,
   verifyPin,
@@ -149,6 +152,53 @@ describe('biometric unlock record', () => {
 
     disableBiometric();
     expect(isBiometricEnabled()).toBe(false);
+    expect(await verifyPin('5678')).toBe(true);
+  });
+});
+
+describe('forgotten PIN reset', () => {
+  it('keeps the PIN until sign-in completes the reset', async () => {
+    vi.stubGlobal('window', { localStorage: fakeStorage() });
+    await setPin('1234');
+
+    requestPinReset();
+    // Asking alone never removes the lock.
+    expect(isLockEnabled()).toBe(true);
+
+    expect(completePinResetAfterSignIn()).toBe(true);
+    expect(isLockEnabled()).toBe(false);
+    // The request is spent; a later sign-in clears nothing.
+    expect(completePinResetAfterSignIn()).toBe(false);
+  });
+
+  it('does nothing on sign-in when no reset was requested', async () => {
+    vi.stubGlobal('window', { localStorage: fakeStorage() });
+    await setPin('1234');
+
+    expect(completePinResetAfterSignIn()).toBe(false);
+    expect(isLockEnabled()).toBe(true);
+  });
+
+  it('ignores an expired reset request', async () => {
+    const storage = fakeStorage();
+    vi.stubGlobal('window', { localStorage: storage });
+    await setPin('1234');
+    storage.setItem(
+      'shlanu:app-lock-reset-pending',
+      String(Date.now() - PIN_RESET_WINDOW_MS - 1)
+    );
+
+    expect(completePinResetAfterSignIn()).toBe(false);
+    expect(isLockEnabled()).toBe(true);
+  });
+
+  it('a newly chosen PIN cancels a pending reset', async () => {
+    vi.stubGlobal('window', { localStorage: fakeStorage() });
+    await setPin('1234');
+    requestPinReset();
+    await setPin('5678');
+
+    expect(completePinResetAfterSignIn()).toBe(false);
     expect(await verifyPin('5678')).toBe(true);
   });
 });
