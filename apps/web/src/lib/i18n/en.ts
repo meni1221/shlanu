@@ -393,8 +393,6 @@ export const EN_TRANSLATIONS: Record<string, string> = {
     'The old code was removed. You can set a new one in Settings.',
   'הקוד לא תואם. נסו שוב.': "The code doesn't match. Try again.",
   'הקוד מונע לחיצות בטעות. הזינו': 'The code prevents accidental taps. Enter',
-  'הקוד נשמר במכשיר כגיבוב (hash) ואינו נשלח לשרת. הוא מגן על המכשיר הזה בלבד.':
-    'The code is stored on this device as a hash and is never sent to the server. It protects this device only.',
   'הקטן גודל גופן': 'Decrease font size',
   'הקישור הועתק': 'Link copied',
   'הקישור שבו הגעתם אינו כולל אסימון לאיפוס':
