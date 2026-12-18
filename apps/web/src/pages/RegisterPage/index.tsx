@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { IconUserPlus } from '@tabler/icons-react';
 import AuthCard from '../../components/layout/AuthCard';
 import AuthDivider from '../../components/auth/AuthDivider';
-import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
+import GoogleRegisterButton from '../../components/auth/GoogleRegisterButton';
 import { useSeo } from '../../hooks/useSeo';
 import { api, ApiError } from '../../lib/api';
 import { postAuthDestination } from '../../lib/postAuth';
@@ -60,10 +60,10 @@ const RegisterPage = () => {
     }
   };
 
-  const registerWithGoogle = async (credential: string) => {
+  const registerWithGoogle = async (code: string) => {
     setError('');
     try {
-      const result = await api.post<{ user: AuthUser }>('/api/v1/auth/google', { credential });
+      const result = await api.post<{ user: AuthUser }>('/api/v1/auth/google/code', { code });
       queryClient.setQueryData(['auth'], result.user);
       navigate(postAuthDestination(searchParams.toString()));
     } catch (err) {
@@ -75,7 +75,11 @@ const RegisterPage = () => {
     <AuthCard title="הרשמה" subtitle="צרו חשבון והתחילו לנהל את המשפחה" error={error}>
       {googleClientId && (
         <>
-          <GoogleSignInButton clientId={googleClientId} onCredential={registerWithGoogle} />
+          <GoogleRegisterButton
+            clientId={googleClientId}
+            onCode={registerWithGoogle}
+            onError={setError}
+          />
           <AuthDivider />
         </>
       )}
