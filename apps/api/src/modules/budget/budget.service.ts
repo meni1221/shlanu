@@ -2,6 +2,7 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import type { Family, Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { resolveBudgetCycle, type BudgetCycle } from './budget-cycle';
+import { buildBudgetInsights } from './budget-insights';
 import {
   CreateBudgetDto,
   UpdateBudgetDto,
@@ -160,8 +161,16 @@ export class BudgetService {
 
   private async summaryFor(familyId: string) {
     const cycle = await this.cycleFor(familyId);
+    const now = new Date();
+    // The previous cycle over the same elapsed stretch, so comparisons are
+    // like for like even halfway through a cycle.
+    const cycleMs = cycle.end.getTime() - cycle.configuredStart.getTime();
+    const previousStart = new Date(cycle.configuredStart.getTime() - cycleMs);
+    const previousEnd = new Date(previousStart.getTime() + (now.getTime() - cycle.start.getTime()));
+    const expenseSelect = { amount: true, category: true, description: true, occurredAt: true } as const;
 
-    const [budgets, totals, spentByMember, memberships] = await Promise.all([
+    const [budgets, totals, spentByMember, memberships, family, currentExpenses, previousExpenses] =
+      await Promise.all([
       this.prisma.budget.findMany({
         where: { familyId },
         select: { amount: true, period: true, memberUserId: true },
@@ -179,7 +188,19 @@ export class BudgetService {
         where: { familyId },
         select: { userId: true, role: true, joinedAt: true, user: { select: { displayName: true } } },
       }),
-    ]);
+      this.prisma.family.findUnique({
+        where: { id: familyId },
+        select: { defaultCurrency: true, timezone: true },
+      }),
+      this.prisma.expense.findMany({
+        where: { familyId, occurredAt: { gte: cycle.start, lt: cycle.end } },
+        select: expenseSelect,
+      }),
+      this.prisma.expense.findMany({
+        where: { familyId, occurredAt: { gte: previousStart, lt: previousEnd } },
+        select: expenseSelect,
+      }),
+      ]);
 
     const monthlyExpenses = totals._sum.amount ?? 0;
     const budgetTotal = budgets
@@ -223,6 +244,16 @@ export class BudgetService {
       remaining: budgetTotal - monthlyExpenses,
       personalBudgets,
       cycle: this.serializeCycle(cycle),
+      insights: buildBudgetInsights({
+        current: currentExpenses,
+        previous: previousExpenses,
+        budgetTotal,
+        cycleStart: cycle.start,
+        cycleEnd: cycle.end,
+        now,
+        currency: family?.defaultCurrency ?? 'ILS',
+        timeZone: family?.timezone ?? 'Asia/Jerusalem',
+      }),
     };
   }
 

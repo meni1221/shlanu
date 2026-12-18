@@ -232,6 +232,20 @@ export interface PersonalBudgetSummary {
   remaining: number;
 }
 
+/** One rule-based, descriptive budget insight. Computed on the server. */
+export interface BudgetInsight {
+  kind:
+    | 'overspend-forecast'
+    | 'pace'
+    | 'category-growth'
+    | 'savings'
+    | 'top-category'
+    | 'large-expense'
+    | 'busy-day';
+  tone: 'positive' | 'warning' | 'neutral';
+  text: string;
+}
+
 /** `GET /api/v1/budget/summary`. */
 export interface BudgetSummary {
   monthlyExpenses: number;
@@ -239,6 +253,7 @@ export interface BudgetSummary {
   remaining: number;
   personalBudgets: PersonalBudgetSummary[];
   cycle: BudgetCycle;
+  insights: BudgetInsight[];
 }
 
 /** `GET /api/v1/calendar/google/status`. */
