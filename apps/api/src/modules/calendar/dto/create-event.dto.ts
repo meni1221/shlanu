@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsDateString, IsBoolean, IsNotEmpty } from 'class-validator';
+import { IsString, IsOptional, IsDateString, IsBoolean, IsNotEmpty, IsIn } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateEventDto {
@@ -39,4 +39,14 @@ export class CreateEventDto {
   @IsOptional()
   @IsString()
   category?: string;
+
+  @ApiPropertyOptional({
+    example: 60,
+    enum: [15, 60, 1440],
+    nullable: true,
+    description: 'Minutes before the event to remind the family; null disables the reminder.',
+  })
+  @IsOptional()
+  @IsIn([15, 60, 1440], { message: 'תזכורת יכולה להיות 15 דקות, שעה או יום לפני האירוע' })
+  reminderMinutes?: number | null;
 }

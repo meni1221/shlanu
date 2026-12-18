@@ -93,6 +93,7 @@ const CalendarPage = () => {
     description: values.description?.trim() ?? '',
     location: values.location?.trim() ?? '',
     category: values.category?.trim() ?? '',
+    reminderMinutes: values.reminder === 'none' ? null : Number(values.reminder),
     startsAt: new Date(`${values.date}T${values.startTime}:00`).toISOString(),
     endsAt: new Date(`${values.date}T${values.endTime}:00`).toISOString(),
   });

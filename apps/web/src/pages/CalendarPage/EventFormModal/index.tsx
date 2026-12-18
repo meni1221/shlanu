@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import CategoryPicker from '../../../components/ui/CategoryPicker';
 import Modal from '../../../components/ui/Modal';
 import { eventSchema, type EventFormData } from '../schemas';
+import ReminderSelect from './ReminderSelect';
 import { toDateInputValue, toDateTimeInputValue } from '../../../lib/format';
 import type { CalendarEvent } from '../../../lib/types';
 import { t } from '../../../lib/i18n';
@@ -41,6 +42,7 @@ const EventFormModal = ({
       location: '',
       category: '',
       description: '',
+      reminder: '60',
     },
   });
 
@@ -57,6 +59,14 @@ const EventFormModal = ({
               location: event.location ?? '',
               category: event.category ?? '',
               description: event.description ?? '',
+              reminder:
+                event.reminderMinutes === 15 ||
+                event.reminderMinutes === 60 ||
+                event.reminderMinutes === 1440
+                  ? (String(event.reminderMinutes) as EventFormData['reminder'])
+                  : event.reminderMinutes == null
+                    ? 'none'
+                    : '60',
             }
           : {
               title: '',
@@ -66,6 +76,7 @@ const EventFormModal = ({
               location: '',
               category: '',
               description: '',
+              reminder: '60',
             },
       );
     }
@@ -135,6 +146,13 @@ const EventFormModal = ({
             </label>
             <input id="event-location" className="input" {...form.register('location')} />
           </div>
+          <Controller
+            control={form.control}
+            name="reminder"
+            render={({ field }) => (
+              <ReminderSelect value={field.value} onChange={field.onChange} />
+            )}
+          />
         </div>
 
         <Controller
