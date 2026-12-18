@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsDateString, IsBoolean, IsNotEmpty } from 'class-validator';
+import { IsString, IsOptional, IsDateString, IsBoolean, IsNotEmpty, IsIn } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateEventDto {
