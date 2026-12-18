@@ -174,10 +174,6 @@ const LockSection = () => {
             description={t('Face ID או טביעת אצבע של המכשיר, במקום הקלדת הקוד')}
           />
         )}
-
-        <p className="text-xs text-ink-secondary">
-          הקוד נשמר במכשיר כגיבוב (hash) ואינו נשלח לשרת. הוא מגן על המכשיר הזה בלבד.
-        </p>
       </div>
 
       <Modal
