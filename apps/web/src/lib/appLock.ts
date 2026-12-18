@@ -19,6 +19,8 @@ export const LOCK_AFTER_MS = 60 * 1000;
 export interface LockRecord {
   salt: string;
   hash: string;
+  /** WebAuthn credential id (base64url) when biometric unlock is on. */
+  credentialId?: string;
 }
 
 const storage = (): Storage | null => {
@@ -86,7 +88,14 @@ export const readLock = (): LockRecord | null => {
       typeof (parsed as LockRecord).salt === 'string' &&
       typeof (parsed as LockRecord).hash === 'string'
     ) {
-      return { salt: (parsed as LockRecord).salt, hash: (parsed as LockRecord).hash };
+      const record = parsed as LockRecord;
+      return {
+        salt: record.salt,
+        hash: record.hash,
+        ...(typeof record.credentialId === 'string'
+          ? { credentialId: record.credentialId }
+          : {}),
+      };
     }
 
     return null;
@@ -105,7 +114,13 @@ export const setPin = async (pin: string): Promise<boolean> => {
   if (!store) return false;
 
   const salt = randomSalt();
-  const record: LockRecord = { salt, hash: await hashPin(pin, salt) };
+  // Changing the PIN keeps biometric unlock enrolled on this device.
+  const credentialId = readLock()?.credentialId;
+  const record: LockRecord = {
+    salt,
+    hash: await hashPin(pin, salt),
+    ...(credentialId ? { credentialId } : {}),
+  };
 
   try {
     store.setItem(STORAGE_KEY, JSON.stringify(record));
@@ -127,5 +142,131 @@ export const clearLock = (): void => {
     storage()?.removeItem(STORAGE_KEY);
   } catch {
     // The lock simply stays; the user can try again.
+  }
+};
+
+/**
+ * Biometric unlock through WebAuthn, as a local alternative to typing the PIN.
+ *
+ * The pocket lock is a convenience lock (see the note at the top), so the
+ * credential never leaves the device and nothing is verified on the server:
+ * the platform authenticator (Face ID / fingerprint) only proves the person
+ * holding the phone passed the device check. The PIN stays as the fallback.
+ */
+
+export const toBase64Url = (bytes: Uint8Array): string => {
+  let binary = '';
+  bytes.forEach((byte) => {
+    binary += String.fromCharCode(byte);
+  });
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+
+export const fromBase64Url = (value: string): Uint8Array<ArrayBuffer> => {
+  const padded = value.replace(/-/g, '+').replace(/_/g, '/');
+  const binary = atob(padded + '='.repeat((4 - (padded.length % 4)) % 4));
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0)) as Uint8Array<ArrayBuffer>;
+};
+
+const randomBytes = (length: number): Uint8Array<ArrayBuffer> => {
+  const bytes = new Uint8Array(length);
+  globalThis.crypto.getRandomValues(bytes);
+  return bytes;
+};
+
+export const isBiometricEnabled = (): boolean =>
+  Boolean(readLock()?.credentialId);
+
+/** True when this device has Face ID / fingerprint usable from the browser. */
+export const isBiometricSupported = async (): Promise<boolean> => {
+  try {
+    return Boolean(
+      window.PublicKeyCredential &&
+        (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())
+    );
+  } catch {
+    return false;
+  }
+};
+
+const saveRecord = (record: LockRecord): boolean => {
+  try {
+    storage()?.setItem(STORAGE_KEY, JSON.stringify(record));
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** Enrolls this device's biometric authenticator. Needs a PIN set first. */
+export const enableBiometric = async (): Promise<boolean> => {
+  const record = readLock();
+  if (!record || !(await isBiometricSupported())) return false;
+
+  try {
+    const credential = (await navigator.credentials.create({
+      publicKey: {
+        challenge: randomBytes(32),
+        rp: { name: 'שלנו' },
+        user: {
+          id: randomBytes(16),
+          name: 'shlanu-device',
+          displayName: 'שלנו',
+        },
+        pubKeyCredParams: [
+          { type: 'public-key', alg: -7 },
+          { type: 'public-key', alg: -257 },
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: 'platform',
+          userVerification: 'required',
+          residentKey: 'preferred',
+        },
+        attestation: 'none',
+        timeout: 60_000,
+      },
+    })) as PublicKeyCredential | null;
+
+    if (!credential) return false;
+
+    return saveRecord({
+      ...record,
+      credentialId: toBase64Url(new Uint8Array(credential.rawId)),
+    });
+  } catch {
+    return false;
+  }
+};
+
+export const disableBiometric = (): void => {
+  const record = readLock();
+  if (!record) return;
+  const { credentialId: _removed, ...rest } = record;
+  saveRecord(rest);
+};
+
+/** Asks the device for Face ID / fingerprint; true when it passes. */
+export const unlockWithBiometric = async (): Promise<boolean> => {
+  const credentialId = readLock()?.credentialId;
+  if (!credentialId || !(await isBiometricSupported())) return false;
+
+  try {
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge: randomBytes(32),
+        allowCredentials: [
+          {
+            type: 'public-key',
+            id: fromBase64Url(credentialId),
+            transports: ['internal'],
+          },
+        ],
+        userVerification: 'required',
+        timeout: 60_000,
+      },
+    });
+    return assertion !== null;
+  } catch {
+    return false;
   }
 };

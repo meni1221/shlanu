@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   clearLock,
+  disableBiometric,
+  fromBase64Url,
   hashPin,
+  isBiometricEnabled,
   isLockEnabled,
   isValidPin,
   readLock,
   setPin,
+  toBase64Url,
   verifyPin,
 } from './appLock';
 
@@ -118,5 +122,33 @@ describe('the stored lock', () => {
 
     expect(raw).not.toContain('9876');
     expect(JSON.parse(raw)).toHaveProperty('salt');
+  });
+});
+
+describe('biometric unlock record', () => {
+  it('round-trips credential ids through base64url', () => {
+    const bytes = new Uint8Array([0, 1, 250, 251, 252, 253, 254, 255]);
+    expect(fromBase64Url(toBase64Url(bytes))).toEqual(bytes);
+    expect(toBase64Url(bytes)).not.toMatch(/[+/=]/);
+  });
+
+  it('keeps the credential when the PIN changes and drops it on disable', async () => {
+    const storage = fakeStorage();
+    vi.stubGlobal('window', { localStorage: storage });
+    await setPin('1234');
+    const record = JSON.parse(storage.getItem('shlanu:app-lock') ?? '{}');
+    storage.setItem(
+      'shlanu:app-lock',
+      JSON.stringify({ ...record, credentialId: 'abc-_123' })
+    );
+    expect(isBiometricEnabled()).toBe(true);
+
+    await setPin('5678');
+    expect(isBiometricEnabled()).toBe(true);
+    expect(await verifyPin('5678')).toBe(true);
+
+    disableBiometric();
+    expect(isBiometricEnabled()).toBe(false);
+    expect(await verifyPin('5678')).toBe(true);
   });
 });

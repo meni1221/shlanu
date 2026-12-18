@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconLock } from '@tabler/icons-react';
+import { IconFingerprint, IconLock } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useLogout } from '../../../hooks/useAuth';
-import { PIN_LENGTH, verifyPin } from '../../../lib/appLock';
+import {
+  PIN_LENGTH,
+  isBiometricEnabled,
+  unlockWithBiometric,
+  verifyPin,
+} from '../../../lib/appLock';
 import PinInput from '../../ui/PinInput';
 
 interface LockScreenProps {
@@ -23,6 +28,25 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const verifying = useRef(false);
+  const [biometric] = useState(() => isBiometricEnabled());
+  const triedBiometric = useRef(false);
+
+  const tryBiometric = async (silent: boolean) => {
+    const ok = await unlockWithBiometric();
+    if (ok) {
+      onUnlocked();
+    } else if (!silent) {
+      setError('הזיהוי הביומטרי לא עבר, הזינו קוד');
+    }
+  };
+
+  // Offer Face ID / fingerprint right away; the PIN stays as the fallback.
+  useEffect(() => {
+    if (!biometric || triedBiometric.current) return;
+    triedBiometric.current = true;
+    void tryBiometric(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [biometric]);
 
   const changePin = (next: string) => {
     if (busy) return;
@@ -87,6 +111,17 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
         error={error}
         disabled={busy}
       />
+
+      {biometric && (
+        <button
+          type="button"
+          onClick={() => void tryBiometric(false)}
+          className="btn-primary btn-sm"
+        >
+          <IconFingerprint className="h-4 w-4" />
+          פתיחה עם זיהוי ביומטרי
+        </button>
+      )}
 
       <button type="button" onClick={signOut} className="btn-ghost btn-sm">
         שכחתי את הקוד — התנתקות
