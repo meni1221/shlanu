@@ -9,6 +9,7 @@ import {
 } from './components/accessibility/settings';
 import { queryClient } from './lib/queryClient';
 import { registerServiceWorker } from './lib/push';
+import { initSentry } from './lib/sentry';
 import './index.css';
 
 // Opt in early to the two v7 behaviours we already rely on, so the router stops
@@ -23,6 +24,9 @@ const ROUTER_FUTURE_FLAGS = {
 // Apply the saved accessibility preferences before the first render, so a
 // non-default root font size does not visibly rescale the app after load.
 applyAccessibilitySettings(loadAccessibilitySettings());
+
+// No-op unless VITE_SENTRY_DSN was set for this build (see lib/sentry.ts).
+initSentry();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
