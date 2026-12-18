@@ -637,7 +637,7 @@ describe('Shlanu end-to-end journey', () => {
     );
     const reminder = notifications.json.data.find((item) => item.type === 'EVENT_REMINDER');
     expect(reminder).toBeTruthy();
-    expect(reminder.title).toContain('תור לרופא');
+    expect(reminder?.title).toContain('תור לרופא');
 
     // A second run sends nothing again for the same event.
     const rerun = await request('POST', '/api/v1/calendar/reminders/run', {
