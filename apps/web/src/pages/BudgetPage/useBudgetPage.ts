@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { errorMessage } from '../../lib/errorMessage';
@@ -14,6 +14,7 @@ import {
 import type { Budget, BudgetSummary, Currency, Expense, Page } from '../../lib/types';
 import type { BudgetFormData, ExpenseFormData } from './schemas';
 import { t } from '../../lib/i18n';
+import { useConsumeNewParam } from '../../hooks/useConsumeNewParam';
 
 const EXPENSES_PAGE_SIZE = 30;
 
@@ -42,6 +43,10 @@ export const useBudgetPage = () => {
 
   const [budgetFormOpen, setBudgetFormOpen] = useState(false);
   const [expenseFormOpen, setExpenseFormOpen] = useState(false);
+
+  // A quick action arrives as `/app/budget?new=expense`: open that form at once.
+  const openExpenseFromLink = useCallback(() => setExpenseFormOpen(true), []);
+  useConsumeNewParam('expense', openExpenseFromLink);
 
   const {
     data: budgets,
