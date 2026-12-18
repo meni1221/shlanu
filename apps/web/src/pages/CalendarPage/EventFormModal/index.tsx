@@ -4,12 +4,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import CategoryPicker from '../../../components/ui/CategoryPicker';
 import Modal from '../../../components/ui/Modal';
 import { eventSchema, type EventFormData } from '../schemas';
+import { toDateInputValue, toDateTimeInputValue } from '../../../lib/format';
+import type { CalendarEvent } from '../../../lib/types';
 import { t } from '../../../lib/i18n';
 
 interface EventFormModalProps {
   open: boolean;
   /** The day the event starts on, pre-filled from the clicked cell. */
   defaultDate: string;
+  /** The event being edited; omitted when creating a new one. */
+  event?: CalendarEvent;
   isPending: boolean;
   /** Mutation error, shown inline when it happened. */
   error: unknown;
@@ -17,10 +21,11 @@ interface EventFormModalProps {
   onSubmit: (values: EventFormData) => void;
 }
 
-/** Dialog for adding one calendar event. */
+/** Dialog for adding one calendar event, or editing the given one. */
 const EventFormModal = ({
   open,
   defaultDate,
+  event,
   isPending,
   error,
   onClose,
@@ -39,27 +44,39 @@ const EventFormModal = ({
     },
   });
 
-  // Every opening starts blank on the day that was clicked.
+  // Creating starts blank on the clicked day; editing starts from the event.
   useEffect(() => {
     if (open) {
-      form.reset({
-        title: '',
-        date: defaultDate,
-        startTime: '09:00',
-        endTime: '10:00',
-        location: '',
-        category: '',
-        description: '',
-      });
+      form.reset(
+        event
+          ? {
+              title: event.title,
+              date: toDateInputValue(new Date(event.startsAt)),
+              startTime: toDateTimeInputValue(new Date(event.startsAt)).slice(11),
+              endTime: toDateTimeInputValue(new Date(event.endsAt)).slice(11),
+              location: event.location ?? '',
+              category: event.category ?? '',
+              description: event.description ?? '',
+            }
+          : {
+              title: '',
+              date: defaultDate,
+              startTime: '09:00',
+              endTime: '10:00',
+              location: '',
+              category: '',
+              description: '',
+            },
+      );
     }
-  }, [open, defaultDate, form]);
+  }, [open, defaultDate, event, form]);
 
   const { errors } = form.formState;
 
   return (
     <Modal
       open={open}
-      title={t('אירוע חדש')}
+      title={event ? t('עריכת אירוע') : t('אירוע חדש')}
       onClose={onClose}
       footer={
         <>
@@ -69,7 +86,7 @@ const EventFormModal = ({
             className="btn-primary btn-sm"
             disabled={form.formState.isSubmitting || isPending}
           >
-            {isPending ? t('יוצר…') : t('יצירת אירוע')}
+            {isPending ? t('שומר…') : event ? t('שמירת שינויים') : t('יצירת אירוע')}
           </button>
           <button type="button" className="btn-secondary btn-sm" onClick={onClose}>
             {t('ביטול')}
@@ -154,7 +171,7 @@ const EventFormModal = ({
 
         {Boolean(error) && (
           <p className="text-xs text-error" role="alert">
-            {error instanceof Error ? error.message : t('יצירת האירוע נכשלה')}
+            {error instanceof Error ? error.message : t('שמירת האירוע נכשלה')}
           </p>
         )}
       </form>
