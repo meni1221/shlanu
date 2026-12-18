@@ -631,10 +631,11 @@ describe('Shlanu end-to-end journey', () => {
     expect(run.status).toBe(StatusCodes.OK);
     expect(run.json.sent).toBeGreaterThanOrEqual(1);
 
-    const notifications = await request('GET', '/api/v1/notifications');
-    const reminder = notifications.json.data.find(
-      (item: { type: string }) => item.type === 'EVENT_REMINDER',
+    const notifications = await request<{ data: { type: string; title: string }[] }>(
+      'GET',
+      '/api/v1/notifications',
     );
+    const reminder = notifications.json.data.find((item) => item.type === 'EVENT_REMINDER');
     expect(reminder).toBeTruthy();
     expect(reminder.title).toContain('תור לרופא');
 
