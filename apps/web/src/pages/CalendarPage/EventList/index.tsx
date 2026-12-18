@@ -1,8 +1,9 @@
-import { IconCalendar, IconPlus } from '@tabler/icons-react';
+import { IconCalendar, IconPencil, IconPlus } from '@tabler/icons-react';
 import DeleteButton from '../../../components/ui/DeleteButton';
 import EmptyState from '../../../components/ui/EmptyState';
 import { formatTime } from '../../../lib/format';
 import type { CalendarEvent } from '../../../lib/types';
+import { t } from '../../../lib/i18n';
 
 interface EventListProps {
   events: CalendarEvent[];
@@ -11,6 +12,7 @@ interface EventListProps {
   /** Mutation error of the deletion, shown when it happened. */
   deleteError: unknown;
   onCreate: () => void;
+  onEdit: (event: CalendarEvent) => void;
   onDelete: (id: string) => void;
 }
 
@@ -20,15 +22,16 @@ const EventList = ({
   isDeleting,
   deleteError,
   onCreate,
+  onEdit,
   onDelete,
 }: EventListProps) => {
   return (
     <div className="mt-6">
-      <h2 className="section-title mb-3">אירועי החודש</h2>
+      <h2 className="section-title mb-3">{t(t('אירועי החודש'))}</h2>
 
       {Boolean(deleteError) && (
         <p className="mb-3 text-sm text-error" role="alert">
-          {deleteError instanceof Error ? deleteError.message : 'המחיקה נכשלה'}
+          {deleteError instanceof Error ? deleteError.message : t(t('המחיקה נכשלה'))}
         </p>
       )}
 
@@ -36,12 +39,12 @@ const EventList = ({
         <div className="card">
           <EmptyState
             icon={IconCalendar}
-            title="אין אירועים בחודש הזה"
-            description="הוסיפו אירוע כדי שכולם במשפחה יראו"
+            title={t(t('אין אירועים בחודש הזה'))}
+            description={t(t('הוסיפו אירוע כדי שכולם במשפחה יראו'))}
             action={
               <button type="button" className="btn-primary btn-sm" onClick={onCreate}>
                 <IconPlus className="h-4 w-4" />
-                אירוע חדש
+                {t(t('אירוע חדש'))}
               </button>
             }
           />
@@ -65,8 +68,17 @@ const EventList = ({
                 </p>
               </div>
 
+              <button
+                type="button"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
+                aria-label={t('עריכת האירוע "{0}"', [event.title])}
+                onClick={() => onEdit(event)}
+              >
+                <IconPencil className="h-4 w-4" />
+              </button>
+
               <DeleteButton
-                itemLabel={`האירוע "${event.title}"`}
+                itemLabel={t(t('האירוע "{0}"'), [event.title])}
                 disabled={isDeleting}
                 onConfirm={() => onDelete(event.id)}
               />

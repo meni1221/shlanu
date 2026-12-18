@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { t } from '../../lib/i18n';
 
 export const taskSchema = z.object({
-  title: z.string().min(1, 'נדרש שם למשימה'),
+  title: z.string().min(1, t('נדרש שם למשימה')),
   description: z.string().optional(),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),
   category: z.string().optional(),

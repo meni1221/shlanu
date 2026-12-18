@@ -5,6 +5,7 @@ import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import { formatMonth, formatTime } from '../../../lib/format';
 import type { CalendarEvent } from '../../../lib/types';
 import { WEEKDAYS, dayKey } from '../calendarUtils';
+import { t } from '../../../lib/i18n';
 
 interface CalendarGridProps {
   /** Any day inside the month being shown. */
@@ -68,7 +69,7 @@ const CalendarGrid = ({
           className={`self-start rounded-4 px-1.5 py-0.5 font-medium transition-colors hover:bg-cream ${
             isToday ? 'text-forest' : 'text-ink'
           }`}
-          aria-label={`הוספת אירוע ב-${date.toLocaleDateString('he-IL')}`}
+          aria-label={t('הוספת אירוע ב-{0}', [date.toLocaleDateString('he-IL')])}
         >
           {day}
         </button>
@@ -86,9 +87,11 @@ const CalendarGrid = ({
           </span>
         ))}
         {dayEvents.length > 2 && (
-          <span className="px-1 text-[11px] text-ink-secondary">+{dayEvents.length - 2} נוספים</span>
+          <span className="px-1 text-[11px] text-ink-secondary">
+            +{dayEvents.length - 2} {t('נוספים')}
+          </span>
         )}
-      </div>
+      </div>,
     );
   }
 
@@ -99,7 +102,7 @@ const CalendarGrid = ({
           type="button"
           onClick={() => onMonthChange(new Date(year, month - 1, 1))}
           className="btn-ghost btn-sm"
-          aria-label="חודש קודם"
+          aria-label={t('חודש קודם')}
         >
           <IconChevronRight className="h-4 w-4" />
         </button>
@@ -108,7 +111,7 @@ const CalendarGrid = ({
           type="button"
           onClick={() => onMonthChange(new Date(year, month + 1, 1))}
           className="btn-ghost btn-sm"
-          aria-label="חודש הבא"
+          aria-label={t('חודש הבא')}
         >
           <IconChevronLeft className="h-4 w-4" />
         </button>
@@ -127,7 +130,7 @@ const CalendarGrid = ({
           <LoadingSpinner />
         </div>
       ) : hasError ? (
-        <p className="py-6 text-center text-sm text-error">שגיאה בטעינת היומן</p>
+        <p className="py-6 text-center text-sm text-error">{t('שגיאה בטעינת היומן')}</p>
       ) : (
         <div className="grid grid-cols-7 gap-1">{cells}</div>
       )}

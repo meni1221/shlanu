@@ -2,6 +2,7 @@ import { IconArrowBackUp, IconCalendarRepeat, IconRefresh } from '@tabler/icons-
 import Badge from '../../../components/ui/Badge';
 import { formatDate } from '../../../lib/format';
 import type { BudgetCycle } from '../../../lib/types';
+import { t } from '../../../lib/i18n';
 
 interface BudgetCycleCardProps {
   cycle: BudgetCycle;
@@ -50,14 +51,14 @@ const BudgetCycleCard = ({
 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-medium text-ink">מחזור התקציב</p>
-            {cycle.isManuallyReset && <Badge variant="warning">אופס ידנית</Badge>}
+            <p className="text-sm font-medium text-ink">{t('מחזור התקציב')}</p>
+            {cycle.isManuallyReset && <Badge variant="warning">{t('אופס ידנית')}</Badge>}
           </div>
           <p className="text-xs text-ink-secondary">
             {formatDate(cycle.start)} – {formatDate(lastDay(cycle.end))}
           </p>
           <p className="text-xs text-ink-secondary">
-            הסיכום סופר הוצאות מתחילת המחזור ועד סופו.
+            {t('הסיכום סופר הוצאות מתחילת המחזור ועד סופו.')}
           </p>
         </div>
       </div>
@@ -66,7 +67,7 @@ const BudgetCycleCard = ({
         <div className="flex flex-wrap items-end gap-2">
           <div>
             <label htmlFor="budget-start-day" className="label mb-1">
-              יום איפוס בחודש
+              {t('יום איפוס בחודש')}
             </label>
             <select
               id="budget-start-day"
@@ -91,7 +92,7 @@ const BudgetCycleCard = ({
               disabled={isResetting}
             >
               <IconArrowBackUp className="h-4 w-4" />
-              ביטול האיפוס
+              {t('ביטול האיפוס')}
             </button>
           ) : (
             <button
@@ -101,13 +102,13 @@ const BudgetCycleCard = ({
               disabled={isResetting}
             >
               <IconRefresh className="h-4 w-4" />
-              {isResetting ? 'מאפס…' : 'איפוס המחזור'}
+              {isResetting ? t('מאפס…') : t('איפוס המחזור')}
             </button>
           )}
         </div>
       ) : (
         <p className="max-w-xs text-xs text-ink-secondary">
-          רק בעל/ת המשפחה יכולים לשנות את יום האיפוס או לאפס את המחזור.
+          {t('רק בעל/ת המשפחה יכולים לשנות את יום האיפוס או לאפס את המחזור.')}
         </p>
       )}
     </div>

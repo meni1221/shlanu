@@ -10,6 +10,7 @@ import {
 } from '../../components/settings';
 import { useLogout } from '../../hooks/useAuth';
 import PageHeader from '../../components/ui/PageHeader';
+import { t } from '../../lib/i18n';
 
 const SettingsPage = () => {
   const logout = useLogout();
@@ -22,7 +23,7 @@ const SettingsPage = () => {
 
   return (
     <div>
-      <PageHeader title="הגדרות" subtitle="ההעדפות, המשפחה והאבטחה" />
+      <PageHeader title={t('הגדרות')} subtitle={t('ההעדפות, המשפחה והאבטחה')} />
 
       <div className="space-y-4">
         <InvitationBanner />
@@ -36,14 +37,14 @@ const SettingsPage = () => {
             <IconLogout className="h-5 w-5 text-error" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-ink">התנתקות</p>
+            <p className="text-sm font-medium text-ink">{t('התנתקות')}</p>
             <p className="text-xs text-ink-secondary">
-              יציאה מהחשבון במכשיר הזה. תמיד אפשר להתחבר מחדש.
+              {t('יציאה מהחשבון במכשיר הזה. תמיד אפשר להתחבר מחדש.')}
             </p>
           </div>
           <button type="button" className="btn-danger btn-sm" onClick={handleLogout}>
             <IconLogout className="h-4 w-4" />
-            התנתקות
+            {t('התנתקות')}
           </button>
         </div>
 

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { t } from '../../../lib/i18n';
 
 interface DashboardCardProps {
   title: string;
@@ -17,7 +18,7 @@ const DashboardCard = ({ title, to, className = '', children }: DashboardCardPro
       <div className="card-header">
         <h2 className="card-title">{title}</h2>
         <Link to={to} className="text-xs text-forest hover:underline">
-          הצג הכל
+          {t('הצג הכל')}
         </Link>
       </div>
       {children}

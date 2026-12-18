@@ -5,6 +5,7 @@ import { formatDateTime } from '../../../lib/format';
 import type { Notification } from '../../../lib/types';
 import { notificationHref } from '../notificationHref';
 import { notificationIcon } from '../typeIcons';
+import { t, translateServerMessage } from '../../../lib/i18n';
 
 interface NotificationListProps {
   notifications: Notification[];
@@ -18,18 +19,14 @@ interface NotificationListProps {
  * notification knows which item it is about, the row is a link into that item
  * and reading it also marks it as read.
  */
-const NotificationList = ({
-  notifications,
-  isMarking,
-  onMarkRead,
-}: NotificationListProps) => {
+const NotificationList = ({ notifications, isMarking, onMarkRead }: NotificationListProps) => {
   if (notifications.length === 0) {
     return (
       <div className="card">
         <EmptyState
           icon={IconBell}
-          title="אין התראות"
-          description="כשיהיו התראות חדשות, הן יופיעו כאן"
+          title={t('אין התראות')}
+          description={t('כשיהיו התראות חדשות, הן יופיעו כאן')}
         />
       </div>
     );
@@ -55,10 +52,12 @@ const NotificationList = ({
 
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-ink group-hover:text-forest">
-                {notification.title}
+                {translateServerMessage(notification.title)}
               </p>
               {notification.message && (
-                <p className="break-words text-sm text-ink-secondary">{notification.message}</p>
+                <p className="break-words text-sm text-ink-secondary">
+                  {translateServerMessage(notification.message)}
+                </p>
               )}
               <p className="mt-1 text-xs text-ink-secondary">
                 {formatDateTime(notification.createdAt)}
@@ -97,7 +96,7 @@ const NotificationList = ({
                 onClick={() => onMarkRead(notification.id)}
                 disabled={isMarking}
               >
-                סמן כנקרא
+                {t('סמן כנקרא')}
               </button>
             )}
           </li>

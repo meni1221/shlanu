@@ -11,6 +11,7 @@ import BudgetCard from './BudgetCard';
 import BabyCard from './BabyCard';
 import ShoppingCard from './ShoppingCard';
 import QuickActions from './QuickActions';
+import { t } from '../../lib/i18n';
 
 const fetchDashboard = async (): Promise<DashboardPayload> => {
   return api.get<DashboardPayload>('/api/v1/dashboard');
@@ -38,8 +39,8 @@ const DashboardPage = () => {
     return (
       <EmptyState
         icon={IconSparkles}
-        title="שגיאה בטעינת הנתונים"
-        description="נסו לרענן את הדף"
+        title={t('שגיאה בטעינת הנתונים')}
+        description={t('נסו לרענן את הדף')}
       />
     );
   }
@@ -54,12 +55,12 @@ const DashboardPage = () => {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">סקירה כללית</h1>
+          <h1 className="page-title">{t('סקירה כללית')}</h1>
           <p className="text-sm text-ink-secondary">{today}</p>
         </div>
         <Link to="/app/tasks" className="btn-primary btn-sm">
           <IconPlus className="h-4 w-4" />
-          משימה חדשה
+          {t('משימה חדשה')}
         </Link>
       </div>
 

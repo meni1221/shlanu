@@ -1,4 +1,5 @@
 import type { BabyColor, BabyProfile } from './types';
+import { t } from './i18n';
 
 /**
  * Every colour a baby can be marked with, in the picker's order.
@@ -19,10 +20,14 @@ interface BabyColorTokens {
 }
 
 export const BABY_COLOR_TOKENS: Record<BabyColor, BabyColorTokens> = {
-  forest: { label: 'ירוק יער', dot: 'bg-forest', avatar: 'bg-sage-light text-forest' },
-  gold: { label: 'זהב', dot: 'bg-gold', avatar: 'bg-gold-light text-ink' },
-  sage: { label: 'מרווה', dot: 'bg-sage', avatar: 'bg-sage-light text-ink' },
-  ink: { label: 'דיו', dot: 'bg-ink', avatar: 'bg-cream text-ink' },
+  forest: {
+    label: t('ירוק יער'),
+    dot: 'bg-forest',
+    avatar: 'bg-sage-light text-forest',
+  },
+  gold: { label: t('זהב'), dot: 'bg-gold', avatar: 'bg-gold-light text-ink' },
+  sage: { label: t('מרווה'), dot: 'bg-sage', avatar: 'bg-sage-light text-ink' },
+  ink: { label: t('דיו'), dot: 'bg-ink', avatar: 'bg-cream text-ink' },
 };
 
 /**

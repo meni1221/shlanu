@@ -1,6 +1,7 @@
 import Reveal from '../../../components/ui/Reveal';
 import { BENEFITS } from '../content';
 import SectionHeading from '../SectionHeading';
+import { t } from '../../../lib/i18n';
 
 /** The privacy and calm argument, as a two-column list. */
 const SecuritySection = () => {
@@ -9,9 +10,9 @@ const SecuritySection = () => {
       <div className="mx-auto max-w-content px-4">
         <Reveal>
           <SectionHeading
-            eyebrow="שקט נפשי"
-            title="אבטחה ופרטיות"
-            subtitle="הנתונים שלכם שייכים לכם"
+            eyebrow={t('שקט נפשי')}
+            title={t('אבטחה ופרטיות')}
+            subtitle={t('הנתונים שלכם שייכים לכם')}
           />
         </Reveal>
 

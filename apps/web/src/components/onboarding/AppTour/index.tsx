@@ -10,6 +10,7 @@ import {
 import Modal from '../../ui/Modal';
 import TourVideo from './TourVideo';
 import { onTourStart, rememberTour } from '../../../lib/tour';
+import { t } from '../../../lib/i18n';
 
 const STEPS: Array<{
   icon: React.ComponentType<{ className?: string }>;
@@ -18,33 +19,41 @@ const STEPS: Array<{
 }> = [
   {
     icon: IconSparkles,
-    title: 'ברוכים הבאים לשלנו',
-    body: 'סרטון קצר מציג איך הכול עובד — ואם רוצים, אפשר להמשיך לסיור המהיר שלבי אחר שלב.',
+    title: t('ברוכים הבאים לשלנו'),
+    body: t('סרטון קצר מציג איך הכול עובד — ואם רוצים, אפשר להמשיך לסיור המהיר שלבי אחר שלב.'),
   },
   {
     icon: IconLayoutDashboard,
-    title: 'סקירה כללית',
-    body: 'המסך הראשון עונה על השאלה "מה קורה היום": מה דחוף, מה באיחור, מה קורה בתינוק, ואיך נראה התקציב.',
+    title: t('סקירה כללית'),
+    body: t(
+      'המסך הראשון עונה על השאלה "מה קורה היום": מה דחוף, מה באיחור, מה קורה בתינוק, ואיך נראה התקציב.',
+    ),
   },
   {
     icon: IconChecklist,
-    title: 'משימות',
-    body: 'מוסיפים משימה, מקצים אותה למי שצריך וקובעים תאריך. מי שקיבל משימה מקבל התראה — ולא צריך לזכור לספר לו.',
+    title: t('משימות'),
+    body: t(
+      'מוסיפים משימה, מקצים אותה למי שצריך וקובעים תאריך. מי שקיבל משימה מקבל התראה — ולא צריך לזכור לספר לו.',
+    ),
   },
   {
     icon: IconCalendar,
-    title: 'יומן משפחתי',
-    body: 'כל האירועים של כל בני המשפחה על ציר זמן אחד, עם תזכורת לפני שזה מתחיל.',
+    title: t('יומן משפחתי'),
+    body: t('כל האירועים של כל בני המשפחה על ציר זמן אחד, עם תזכורת לפני שזה מתחיל.'),
   },
   {
     icon: IconBabyBottle,
-    title: 'שגרת התינוק',
-    body: 'האכלות, שינה וחיתולים בלחיצה אחת. המסך תמיד מראה מתי היה הדבר האחרון — גם בשלוש לפנות בוקר.',
+    title: t('שגרת התינוק'),
+    body: t(
+      'האכלות, שינה וחיתולים בלחיצה אחת. המסך תמיד מראה מתי היה הדבר האחרון — גם בשלוש לפנות בוקר.',
+    ),
   },
   {
     icon: IconWallet,
-    title: 'תקציב, התראות והגדרות',
-    body: 'הוצאות לפי קטגוריות וסיכום חודשי, והתראות שמגיעות ישר לטלפון — כולל סיכום יומי בבוקר. בהגדרות אפשר להפעיל נעילת מסך.',
+    title: t('תקציב, התראות והגדרות'),
+    body: t(
+      'הוצאות לפי קטגוריות וסיכום חודשי, והתראות שמגיעות ישר לטלפון — כולל סיכום יומי בבוקר. בהגדרות אפשר להפעיל נעילת מסך.',
+    ),
   },
 ];
 
@@ -60,10 +69,14 @@ const AppTour = () => {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
 
-  useEffect(() => onTourStart(() => {
-    setStep(0);
-    setOpen(true);
-  }), []);
+  useEffect(
+    () =>
+      onTourStart(() => {
+        setStep(0);
+        setOpen(true);
+      }),
+    [],
+  );
 
   const finish = () => {
     rememberTour();
@@ -86,16 +99,16 @@ const AppTour = () => {
             className="btn-primary btn-sm"
             onClick={() => (isLast ? finish() : setStep(step + 1))}
           >
-            {isLast ? 'מתחילים' : 'הבא'}
+            {isLast ? t('מתחילים') : t('הבא')}
           </button>
           {step > 0 && (
             <button type="button" className="btn-ghost btn-sm" onClick={() => setStep(step - 1)}>
-              חזרה
+              {t('חזרה')}
             </button>
           )}
           {!isLast && (
             <button type="button" className="btn-ghost btn-sm" onClick={finish}>
-              דילוג על הסיור
+              {t('דילוג על הסיור')}
             </button>
           )}
         </>
@@ -112,7 +125,10 @@ const AppTour = () => {
 
         <p className="text-sm leading-relaxed text-ink">{current.body}</p>
 
-        <div className="flex items-center gap-2" aria-label={`שלב ${step + 1} מתוך ${STEPS.length}`}>
+        <div
+          className="flex items-center gap-2"
+          aria-label={t('שלב {0} מתוך {1}', [step + 1, STEPS.length])}
+        >
           {STEPS.map((item, index) => (
             <span
               key={item.title}
@@ -122,7 +138,7 @@ const AppTour = () => {
             />
           ))}
           <span className="ms-auto text-xs text-ink-secondary">
-            {step + 1} מתוך {STEPS.length}
+            {t('שלב {0} מתוך {1}', [step + 1, STEPS.length])}
           </span>
         </div>
       </div>

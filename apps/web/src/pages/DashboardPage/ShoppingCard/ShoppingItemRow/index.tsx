@@ -1,5 +1,6 @@
 import { IconCheck, IconTrash } from '@tabler/icons-react';
 import type { ShoppingItem } from '../../../../lib/types';
+import { t } from '../../../../lib/i18n';
 
 interface ShoppingItemRowProps {
   item: ShoppingItem;
@@ -19,7 +20,9 @@ const ShoppingItemRow = ({ item, isBusy, onToggle, onDelete }: ShoppingItemRowPr
         disabled={isBusy}
         aria-pressed={item.isBought}
         aria-label={
-          item.isBought ? `ביטול סימון ${item.name} כנקנה` : `סימון ${item.name} כנקנה`
+          item.isBought
+            ? t('ביטול סימון {0} כנקנה', [item.name])
+            : t('סימון {0} כנקנה', [item.name])
         }
         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-4 border transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 disabled:opacity-50 ${
           item.isBought
@@ -43,7 +46,7 @@ const ShoppingItemRow = ({ item, isBusy, onToggle, onDelete }: ShoppingItemRowPr
         type="button"
         onClick={() => onDelete(item)}
         disabled={isBusy}
-        aria-label={`הסרת ${item.name} מרשימת הקניות`}
+        aria-label={t('הסרת {0} מרשימת הקניות', [item.name])}
         className="btn-ghost btn-sm shrink-0 text-error"
       >
         <IconTrash className="h-4 w-4" />

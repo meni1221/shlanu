@@ -1,4 +1,5 @@
-﻿/**
+import { t } from './i18n';
+/**
  * Locale-aware formatting helpers.
  *
  * The active locale is set by `lib/locale.ts` (`applyLocale`) and defaults to
@@ -20,15 +21,15 @@ export const SUPPORTED_CURRENCIES = ['ILS', 'USD', 'EUR', 'GBP'] as const;
 export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number];
 
 export const CURRENCY_LABELS: Record<SupportedCurrency, string> = {
-  ILS: 'שקל (₪)',
-  USD: 'דולר ($)',
-  EUR: 'אירו (€)',
-  GBP: 'לירה שטרלינג (£)',
+  ILS: t('שקל (₪)'),
+  USD: t('דולר ($)'),
+  EUR: t('אירו (€)'),
+  GBP: t('לירה שטרלינג (£)'),
 };
 
 export const formatCurrency = (
   amount: number | undefined | null,
-  currency: string = 'ILS'
+  currency: string = 'ILS',
 ): string => {
   if (amount === undefined || amount === null || Number.isNaN(amount)) {
     return '—';
@@ -78,12 +79,18 @@ export const formatDateTime = (value: string | Date | undefined | null): string 
 export const formatTime = (value: string | Date | undefined | null): string => {
   const date = toDate(value);
   if (!date) return '—';
-  return date.toLocaleTimeString(activeLocale, { hour: '2-digit', minute: '2-digit' });
+  return date.toLocaleTimeString(activeLocale, {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 };
 
 export const formatMonth = (value: string | Date): string => {
   const date = toDate(value) ?? new Date();
-  return date.toLocaleDateString(activeLocale, { month: 'long', year: 'numeric' });
+  return date.toLocaleDateString(activeLocale, {
+    month: 'long',
+    year: 'numeric',
+  });
 };
 
 /** Human-readable file size, e.g. `1.4 MB`. */

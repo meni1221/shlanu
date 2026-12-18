@@ -12,9 +12,10 @@ import { api, ApiError } from '../../lib/api';
 import { postAuthDestination } from '../../lib/postAuth';
 import type { AuthUser } from '../../hooks/useAuth';
 import { registerSchema, type RegisterFormData } from './schemas';
+import { t } from '../../lib/i18n';
 
 const RegisterPage = () => {
-  useSeo({ title: 'הרשמה', noIndex: true, path: '/register' });
+  useSeo({ title: t('הרשמה'), noIndex: true, path: '/register' });
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -56,7 +57,7 @@ const RegisterPage = () => {
     } catch (err) {
       // `ApiError` carries the server's Hebrew message (e.g. the 409 for an
       // address that is already registered).
-      setError(err instanceof ApiError ? err.message : 'שגיאה בהרשמה');
+      setError(err instanceof ApiError ? err.message : t('שגיאה בהרשמה'));
     }
   };
 
@@ -67,12 +68,12 @@ const RegisterPage = () => {
       queryClient.setQueryData(['auth'], result.user);
       navigate(postAuthDestination(searchParams.toString()));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'שגיאה בהרשמה עם Google');
+      setError(err instanceof ApiError ? err.message : t('שגיאה בהרשמה עם Google'));
     }
   };
 
   return (
-    <AuthCard title="הרשמה" subtitle="צרו חשבון והתחילו לנהל את המשפחה" error={error}>
+    <AuthCard title={t('הרשמה')} subtitle={t('צרו חשבון והתחילו לנהל את המשפחה')} error={error}>
       {googleClientId && (
         <>
           <GoogleRegisterButton
@@ -87,13 +88,13 @@ const RegisterPage = () => {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label htmlFor="displayName" className="label">
-            שם מלא
+            {t('שם מלא')}
           </label>
           <input
             id="displayName"
             type="text"
             className={`input ${errors.displayName ? 'input-error' : ''}`}
-            placeholder="ישראל ישראלי"
+            placeholder={t('ישראל ישראלי')}
             {...register('displayName')}
           />
           {errors.displayName && (
@@ -102,7 +103,7 @@ const RegisterPage = () => {
         </div>
         <div>
           <label htmlFor="email" className="label">
-            אימייל
+            {t('אימייל')}
           </label>
           <input
             id="email"
@@ -115,26 +116,26 @@ const RegisterPage = () => {
         </div>
         <div>
           <label htmlFor="password" className="label">
-            סיסמה
+            {t('סיסמה')}
           </label>
           <input
             id="password"
             type="password"
             className={`input ${errors.password ? 'input-error' : ''}`}
-            placeholder="לפחות 8 תווים"
+            placeholder={t('לפחות 8 תווים')}
             {...register('password')}
           />
           {errors.password && <p className="mt-1 text-xs text-error">{errors.password.message}</p>}
         </div>
         <div>
           <label htmlFor="confirmPassword" className="label">
-            אימות סיסמה
+            {t('אימות סיסמה')}
           </label>
           <input
             id="confirmPassword"
             type="password"
             className={`input ${errors.confirmPassword ? 'input-error' : ''}`}
-            placeholder="וודאו את הסיסמה"
+            placeholder={t('וודאו את הסיסמה')}
             {...register('confirmPassword')}
           />
           {errors.confirmPassword && (
@@ -143,28 +144,28 @@ const RegisterPage = () => {
         </div>
         <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
           <IconUserPlus className="h-4 w-4" />
-          {isSubmitting ? 'נרשם...' : 'הרשמה'}
+          {isSubmitting ? t('נרשם...') : t('הרשמה')}
         </button>
       </form>
 
       {/* Shown for both sign-up paths (email form above, Google button at the
           top of the card), so consent is on screen before either is used. */}
       <p className="mt-4 text-center text-xs leading-relaxed text-ink-secondary">
-        בהרשמה אתם מאשרים את{' '}
+        {t('בהרשמה אתם מאשרים את')}{' '}
         <Link to="/terms" className="font-medium text-forest hover:underline">
-          תנאי השימוש
+          {t('תנאי השימוש')}
         </Link>{' '}
-        ואת{' '}
+        {t('ואת')}{' '}
         <Link to="/privacy" className="font-medium text-forest hover:underline">
-          מדיניות הפרטיות
+          {t('מדיניות הפרטיות')}
         </Link>
         .
       </p>
 
       <p className="mt-4 text-center text-sm text-ink-secondary">
-        כבר יש לכם חשבון?{' '}
+        {t('כבר יש לכם חשבון?')}{' '}
         <Link to={loginLink()} className="font-medium text-forest hover:underline">
-          התחברו
+          {t('התחברו')}
         </Link>
       </p>
     </AuthCard>

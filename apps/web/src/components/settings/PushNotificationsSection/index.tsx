@@ -14,6 +14,7 @@ import {
   type PushConfig,
   type PushState,
 } from '../../../lib/push';
+import { t } from '../../../lib/i18n';
 
 /**
  * The switch that turns system notifications on for this device.
@@ -74,11 +75,11 @@ const PushNotificationsSection = () => {
       if (next) {
         await subscribeToPush(config.publicKey);
         setState('on');
-        toast.success('ההתראות הופעלו במכשיר הזה');
+        toast.success(t('ההתראות הופעלו במכשיר הזה'));
       } else {
         await unsubscribeFromPush();
         setState('off');
-        toast.success('ההתראות כובו במכשיר הזה');
+        toast.success(t('ההתראות כובו במכשיר הזה'));
       }
     } catch (error) {
       const denied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
@@ -93,7 +94,7 @@ const PushNotificationsSection = () => {
     setBusy(true);
     try {
       await sendTestPush();
-      toast.success('התראת הבדיקה נשלחה למכשירים הרשומים');
+      toast.success(t('התראת הבדיקה נשלחה למכשירים הרשומים'));
     } catch (error) {
       toast.error(errorMessage(error));
     } finally {
@@ -103,53 +104,52 @@ const PushNotificationsSection = () => {
 
   const note = () => {
     if (environment === 'unsupported') {
-      return 'הדפדפן הזה לא תומך בהתראות מערכת. נסו Chrome, Edge או Safari עדכני.';
+      return t('הדפדפן הזה לא תומך בהתראות מערכת. נסו Chrome, Edge או Safari עדכני.');
     }
     if (environment === 'ios-requires-install') {
-      return 'באייפון ההתראות עובדות רק כששלנו מותקנת במסך הבית: שתפו ← "הוספה למסך הבית", פתחו משם ואז הפעילו.';
+      return t(
+        'באייפון ההתראות עובדות רק כששלנו מותקנת במסך הבית: שתפו ← "הוספה למסך הבית", פתחו משם ואז הפעילו.',
+      );
     }
     if (environment === 'ready' && state === 'denied') {
-      return 'חסמתם התראות לאתר הזה בדפדפן. אפשר לפתוח אותן שוב דרך סמל המנעול ליד הכתובת ← התראות.';
+      return t(
+        'חסמתם התראות לאתר הזה בדפדפן. אפשר לפתוח אותן שוב דרך סמל המנעול ליד הכתובת ← התראות.',
+      );
     }
     if (config && !config.enabled) {
-      return 'שרת ההתראות עדיין לא הוגדר, ולכן אי אפשר להפעיל התראות במכשיר כרגע.';
+      return t('שרת ההתראות עדיין לא הוגדר, ולכן אי אפשר להפעיל התראות במכשיר כרגע.');
     }
-    return 'ההתראות מגיעות גם כשהאפליקציה סגורה, ישר למסך הנעילה. ההגדרה היא לכל מכשיר בנפרד.';
+    return t('ההתראות מגיעות גם כשהאפליקציה סגורה, ישר למסך הנעילה. ההגדרה היא לכל מכשיר בנפרד.');
   };
 
   const canToggle = environment === 'ready' && Boolean(config?.publicKey) && state !== 'denied';
 
   return (
     <SectionCard
-      title="התראות במכשיר"
-      description="עדכונים למסך הטלפון, גם כששלנו סגורה"
+      title={t('התראות במכשיר')}
+      description={t('עדכונים למסך הטלפון, גם כששלנו סגורה')}
       icon={IconBellRinging}
       action={
         state === 'on' ? (
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            onClick={test}
-            disabled={busy}
-          >
+          <button type="button" className="btn-secondary btn-sm" onClick={test} disabled={busy}>
             <IconSend className="h-4 w-4" />
-            התראת בדיקה
+            {t('התראת בדיקה')}
           </button>
         ) : undefined
       }
     >
       {config === null ? (
-        <p className="text-sm text-ink-secondary">טוען…</p>
+        <p className="text-sm text-ink-secondary">{t('טוען…')}</p>
       ) : (
         <div className="space-y-3">
           {canToggle ? (
             <SwitchRow
               icon={<IconDeviceMobile className="h-4 w-4" />}
-              label="הפעלת התראות במכשיר הזה"
+              label={t('הפעלת התראות במכשיר הזה')}
               description={
                 state === 'on'
-                  ? 'המכשיר הזה רשום ויקבל התראות.'
-                  : 'הדפדפן יבקש אישור — בלי אישור אין התראות.'
+                  ? t('המכשיר הזה רשום ויקבל התראות.')
+                  : t('הדפדפן יבקש אישור — בלי אישור אין התראות.')
               }
               checked={state === 'on'}
               disabled={busy}

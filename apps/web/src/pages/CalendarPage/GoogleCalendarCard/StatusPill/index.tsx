@@ -1,25 +1,29 @@
+import { t } from '../../../../lib/i18n';
 export type ConnectionState = 'connected' | 'syncing' | 'disconnected' | 'unavailable';
 
-const PILL_STYLES: Record<ConnectionState, { className: string; dotClassName: string; label: string }> = {
+const PILL_STYLES: Record<
+  ConnectionState,
+  { className: string; dotClassName: string; label: string }
+> = {
   connected: {
     className: 'badge-success',
     dotClassName: 'bg-success',
-    label: 'מחובר',
+    label: t('מחובר'),
   },
   syncing: {
     className: 'badge-warning',
     dotClassName: 'bg-warning animate-pulse',
-    label: 'מסנכרן…',
+    label: t('מסנכרן…'),
   },
   disconnected: {
     className: 'badge-neutral',
     dotClassName: 'bg-ink-secondary',
-    label: 'לא מחובר',
+    label: t('לא מחובר'),
   },
   unavailable: {
     className: 'badge-neutral',
     dotClassName: 'bg-ink-secondary',
-    label: 'לא זמין',
+    label: t('לא זמין'),
   },
 };
 

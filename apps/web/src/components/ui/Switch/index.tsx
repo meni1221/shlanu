@@ -29,9 +29,7 @@ const SwitchRow = ({
         )}
         <span className="min-w-0">
           <span className="block text-sm text-ink">{label}</span>
-          {description && (
-            <span className="block text-xs text-ink-secondary">{description}</span>
-          )}
+          {description && <span className="block text-xs text-ink-secondary">{description}</span>}
         </span>
       </span>
 

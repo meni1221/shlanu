@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
 import { queryClient } from '../lib/queryClient';
-import {
-  attachRealtimeInvalidations,
-  createRealtimeSocket,
-} from '../lib/realtime';
+import { attachRealtimeInvalidations, createRealtimeSocket } from '../lib/realtime';
 import { useAuth } from './useAuth';
 
 /**

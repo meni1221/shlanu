@@ -1,12 +1,13 @@
 import { IconBell } from '@tabler/icons-react';
+import { t } from '../../../../lib/i18n';
 
 export type ReminderChoice = 'none' | '15' | '60' | '1440';
 
 const OPTIONS: { value: ReminderChoice; label: string }[] = [
-  { value: 'none', label: 'בלי תזכורת' },
-  { value: '15', label: '15 דקות לפני' },
-  { value: '60', label: 'שעה לפני' },
-  { value: '1440', label: 'יום לפני' },
+  { value: 'none', label: t('בלי תזכורת') },
+  { value: '15', label: t('15 דקות לפני') },
+  { value: '60', label: t('שעה לפני') },
+  { value: '1440', label: t('יום לפני') },
 ];
 
 interface ReminderSelectProps {
@@ -20,7 +21,7 @@ const ReminderSelect = ({ value, onChange }: ReminderSelectProps) => (
     <label htmlFor="event-reminder" className="label">
       <span className="inline-flex items-center gap-1.5">
         <IconBell className="h-4 w-4" aria-hidden="true" />
-        תזכורת
+        {t('תזכורת')}
       </span>
     </label>
     <select
@@ -36,7 +37,7 @@ const ReminderSelect = ({ value, onChange }: ReminderSelectProps) => (
       ))}
     </select>
     <p className="mt-1 text-xs text-ink-secondary">
-      כל בני המשפחה יקבלו התראה לפני האירוע
+      {t('כל בני המשפחה יקבלו התראה לפני האירוע')}
     </p>
   </div>
 );

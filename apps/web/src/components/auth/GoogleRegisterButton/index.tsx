@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { IconBrandGoogle } from '@tabler/icons-react';
 import { loadGoogleIdentity } from '../../../lib/google';
+import { t } from '../../../lib/i18n';
 
 interface GoogleRegisterButtonProps {
   clientId: string;
@@ -36,13 +37,13 @@ const GoogleRegisterButton = ({ clientId, onCode, onError }: GoogleRegisterButto
         },
         error_callback: () => {
           setBusy(false);
-          onError('ההרשמה עם Google בוטלה. אפשר להירשם עם אימייל וסיסמה, או לנסות שוב.');
+          onError(t('ההרשמה עם Google בוטלה. אפשר להירשם עם אימייל וסיסמה, או לנסות שוב.'));
         },
       });
       client.requestCode();
     } catch {
       setBusy(false);
-      onError('לא הצלחנו לטעון את ההרשמה עם Google. אפשר להירשם עם אימייל וסיסמה.');
+      onError(t('לא הצלחנו לטעון את ההרשמה עם Google. אפשר להירשם עם אימייל וסיסמה.'));
     }
   };
 
@@ -56,11 +57,12 @@ const GoogleRegisterButton = ({ clientId, onCode, onError }: GoogleRegisterButto
         aria-busy={busy}
       >
         <IconBrandGoogle className="h-5 w-5" />
-        {busy ? 'מתחבר עם Google...' : 'הרשמה עם Google'}
+        {busy ? t('מתחבר עם Google...') : t('הרשמה עם Google')}
       </button>
       <p className="text-center text-xs leading-relaxed text-ink-secondary">
-        בהרשמה עם Google נבקש גם הרשאה לסנכרן את היומן שלכם, כדי שהאירועים יופיעו כאן
-        מההתחלה. אפשר לסרב להרשאת היומן ועדיין להירשם.
+        {t(
+          'בהרשמה עם Google נבקש גם הרשאה לסנכרן את היומן שלכם, כדי שהאירועים יופיעו כאן\n        מההתחלה. אפשר לסרב להרשאת היומן ועדיין להירשם.',
+        )}
       </p>
     </div>
   );

@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { IconAlertTriangle, IconHome, IconRefresh } from '@tabler/icons-react';
+import { t } from '../../../lib/i18n';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -50,20 +51,21 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <IconAlertTriangle className="h-7 w-7 text-error" aria-hidden="true" />
           </div>
 
-          <h1 className="mb-2 text-xl font-semibold text-ink">משהו נשבר בדרך</h1>
+          <h1 className="mb-2 text-xl font-semibold text-ink">{t('משהו נשבר בדרך')}</h1>
           <p className="mb-6 text-sm text-ink-secondary">
-            העמוד הזה נתקל בשגיאה שלא צפינו בה. רענון בדרך כלל מסדר את זה — ואם לא, חזרו לדף הבית
-            ונסו שוב מאוחר יותר.
+            {t(
+              'העמוד הזה נתקל בשגיאה שלא צפינו בה. רענון בדרך כלל מסדר את זה — ואם לא, חזרו לדף הבית\n            ונסו שוב מאוחר יותר.',
+            )}
           </p>
 
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
             <button type="button" onClick={this.reload} className="btn-primary">
               <IconRefresh className="h-4 w-4" aria-hidden="true" />
-              רענון העמוד
+              {t('רענון העמוד')}
             </button>
             <a href="/app" className="btn-secondary">
               <IconHome className="h-4 w-4" aria-hidden="true" />
-              חזרה לאפליקציה
+              {t('חזרה לאפליקציה')}
             </a>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { IconTrash } from '@tabler/icons-react';
 import { useConfirm } from '../../../hooks/useConfirm';
+import { t } from '../../../lib/i18n';
 
 interface DeleteButtonProps {
   onConfirm: () => void;
@@ -24,9 +25,9 @@ const DeleteButton = ({
 
   const handleClick = async () => {
     const confirmed = await confirm({
-      title: 'אישור מחיקה',
-      description: `למחוק ${itemLabel}? אי אפשר לבטל את הפעולה.`,
-      confirmLabel: 'מחיקה',
+      title: t('אישור מחיקה'),
+      description: t('למחוק {0}? אי אפשר לבטל את הפעולה.', [itemLabel]),
+      confirmLabel: t('מחיקה'),
       tone: 'danger',
     });
 
@@ -39,10 +40,10 @@ const DeleteButton = ({
       onClick={handleClick}
       disabled={disabled}
       className={`btn-ghost btn-sm shrink-0 text-error ${className}`}
-      aria-label={`מחיקת ${itemLabel}`}
+      aria-label={t('מחיקת {0}', [itemLabel])}
     >
       <IconTrash className="h-4 w-4" />
-      מחיקה
+      {t('מחיקה')}
     </button>
   );
 };

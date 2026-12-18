@@ -9,6 +9,7 @@ import {
   verifyPin,
 } from '../../../lib/appLock';
 import PinInput from '../../ui/PinInput';
+import { t } from '../../../lib/i18n';
 
 interface LockScreenProps {
   onUnlocked: () => void;
@@ -36,7 +37,7 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
     if (ok) {
       onUnlocked();
     } else if (!silent) {
-      setError('הזיהוי הביומטרי לא עבר, הזינו קוד');
+      setError(t('הזיהוי הביומטרי לא עבר, הזינו קוד'));
     }
   };
 
@@ -70,7 +71,7 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
         return;
       }
       setPin('');
-      setError('קוד שגוי, נסו שוב');
+      setError(t(t('קוד שגוי, נסו שוב')));
     });
 
     return () => {
@@ -97,10 +98,10 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
 
       <div className="text-center">
         <h1 id="lock-title" className="text-lg font-semibold text-ink">
-          שלנו נעול
+          {t(t('שלנו נעול'))}
         </h1>
         <p className="mt-1 text-sm text-ink-secondary">
-          הקוד מונע לחיצות בטעות. הזינו {PIN_LENGTH} ספרות.
+          {t(t('הקוד מונע לחיצות בטעות. הזינו'))} {PIN_LENGTH} {t(t('ספרות.'))}
         </p>
       </div>
 
@@ -119,12 +120,12 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
           className="btn-primary btn-sm"
         >
           <IconFingerprint className="h-4 w-4" />
-          פתיחה עם זיהוי ביומטרי
+          {t('פתיחה עם זיהוי ביומטרי')}
         </button>
       )}
 
       <button type="button" onClick={signOut} className="btn-ghost btn-sm">
-        שכחתי את הקוד — התנתקות
+        {t(t('שכחתי את הקוד — התנתקות'))}
       </button>
     </div>
   );

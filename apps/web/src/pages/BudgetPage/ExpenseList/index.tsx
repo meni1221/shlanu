@@ -4,6 +4,7 @@ import DeleteButton from '../../../components/ui/DeleteButton';
 import EmptyState from '../../../components/ui/EmptyState';
 import { formatCurrency, formatDate } from '../../../lib/format';
 import type { Expense, FamilyMember } from '../../../lib/types';
+import { t } from '../../../lib/i18n';
 
 interface ExpenseListProps {
   expenses: Expense[];
@@ -35,7 +36,7 @@ const ExpenseList = ({
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="section-title">הוצאות</h2>
+        <h2 className="section-title">{t(t('הוצאות'))}</h2>
         <button
           type="button"
           className="btn-secondary btn-sm"
@@ -43,7 +44,7 @@ const ExpenseList = ({
           disabled={isExporting}
         >
           <IconFileSpreadsheet className="h-4 w-4" />
-          {isExporting ? 'מכין קובץ…' : 'ייצוא המחזור לאקסל'}
+          {isExporting ? t(t('מכין קובץ…')) : t(t('ייצוא המחזור לאקסל'))}
         </button>
       </div>
 
@@ -51,12 +52,12 @@ const ExpenseList = ({
         <div className="card">
           <EmptyState
             icon={IconCoin}
-            title="אין הוצאות"
-            description="התחילו להזין הוצאות כדי לראות את התמונה הכוללת"
+            title={t(t('אין הוצאות'))}
+            description={t(t('התחילו להזין הוצאות כדי לראות את התמונה הכוללת'))}
             action={
               <button type="button" className="btn-primary btn-sm" onClick={onCreate}>
                 <IconPlus className="h-4 w-4" />
-                הוצאה חדשה
+                {t(t('הוצאה חדשה'))}
               </button>
             }
           />
@@ -78,7 +79,7 @@ const ExpenseList = ({
                   <p className="text-sm font-medium text-ink">{expense.category}</p>
                   <p className="break-words text-xs text-ink-secondary">
                     {formatDate(expense.occurredAt)}
-                    {expense.spentByUserId && <> · {spender ?? 'בן/בת משפחה'}</>}
+                    {expense.spentByUserId && <> · {spender ?? t(t('בן/בת משפחה'))}</>}
                     {expense.description && <> · {expense.description}</>}
                   </p>
                 </div>
@@ -90,7 +91,7 @@ const ExpenseList = ({
                 </Badge>
 
                 <DeleteButton
-                  itemLabel={`ההוצאה על ${expense.category}`}
+                  itemLabel={t(t('ההוצאה על {0}'), [expense.category])}
                   disabled={isDeleting}
                   onConfirm={() => onDelete(expense.id)}
                 />

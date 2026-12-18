@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 export type ContrastMode = 'normal' | 'high' | 'dark' | 'monochrome';
 
 export interface AccessibilitySettings {
@@ -16,10 +17,10 @@ export const FONT_SIZE_STEP = 10;
 export const CONTRAST_MODES: ContrastMode[] = ['normal', 'high', 'dark', 'monochrome'];
 
 export const CONTRAST_LABELS: Record<ContrastMode, string> = {
-  normal: 'רגיל',
-  high: 'גבוהה',
-  dark: 'כהה',
-  monochrome: 'מונוכרומטי',
+  normal: t('רגיל'),
+  high: t('גבוהה'),
+  dark: t('כהה'),
+  monochrome: t('מונוכרומטי'),
 };
 
 export const DEFAULT_ACCESSIBILITY_SETTINGS: AccessibilitySettings = {

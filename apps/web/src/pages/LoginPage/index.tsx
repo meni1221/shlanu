@@ -12,9 +12,10 @@ import { api, ApiError } from '../../lib/api';
 import { postAuthDestination } from '../../lib/postAuth';
 import type { AuthUser } from '../../hooks/useAuth';
 import { loginSchema, type LoginFormData } from './schemas';
+import { t } from '../../lib/i18n';
 
 const LoginPage = () => {
-  useSeo({ title: 'התחברות', noIndex: true, path: '/login' });
+  useSeo({ title: t('התחברות'), noIndex: true, path: '/login' });
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -50,23 +51,29 @@ const LoginPage = () => {
       queryClient.setQueryData(['auth'], result.user);
       navigate(postAuthDestination(searchParams.toString()));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'שגיאה בהתחברות');
+      setError(err instanceof ApiError ? err.message : t('שגיאה בהתחברות'));
     }
   };
 
   const loginWithGoogle = async (credential: string) => {
     setError('');
     try {
-      const result = await api.post<{ user: AuthUser }>('/api/v1/auth/google', { credential });
+      const result = await api.post<{ user: AuthUser }>('/api/v1/auth/google', {
+        credential,
+      });
       queryClient.setQueryData(['auth'], result.user);
       navigate(postAuthDestination(searchParams.toString()));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'שגיאה בהתחברות עם Google');
+      setError(err instanceof ApiError ? err.message : t('שגיאה בהתחברות עם Google'));
     }
   };
 
   return (
-    <AuthCard title="התחברות" subtitle="הזינו את הפרטים שלכם כדי להיכנס למשפחה" error={error}>
+    <AuthCard
+      title={t('התחברות')}
+      subtitle={t('הזינו את הפרטים שלכם כדי להיכנס למשפחה')}
+      error={error}
+    >
       {googleClientId && (
         <>
           <GoogleSignInButton clientId={googleClientId} onCredential={loginWithGoogle} />
@@ -77,7 +84,7 @@ const LoginPage = () => {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label htmlFor="email" className="label">
-            אימייל
+            {t('אימייל')}
           </label>
           <input
             id="email"
@@ -90,7 +97,7 @@ const LoginPage = () => {
         </div>
         <div>
           <label htmlFor="password" className="label">
-            סיסמה
+            {t('סיסמה')}
           </label>
           <input
             id="password"
@@ -102,20 +109,20 @@ const LoginPage = () => {
           {errors.password && <p className="mt-1 text-xs text-error">{errors.password.message}</p>}
           <div className="mt-1 text-end">
             <Link to="/forgot-password" className="text-xs font-medium text-forest hover:underline">
-              שכחתי סיסמה
+              {t('שכחתי סיסמה')}
             </Link>
           </div>
         </div>
         <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
           <IconLogin className="h-4 w-4" />
-          {isSubmitting ? 'מתחבר...' : 'התחברות'}
+          {isSubmitting ? t('מתחבר...') : t('התחברות')}
         </button>
       </form>
 
       <p className="mt-4 text-center text-sm text-ink-secondary">
-        אין לכם חשבון?{' '}
+        {t('אין לכם חשבון?')}{' '}
         <Link to={registerLink()} className="font-medium text-forest hover:underline">
-          הירשמו
+          {t('הירשמו')}
         </Link>
       </p>
     </AuthCard>

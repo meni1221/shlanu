@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { IconPlus } from '@tabler/icons-react';
+import { t } from '../../../../lib/i18n';
 
 interface AddItemFormProps {
   /** True while the add request is in flight. */
@@ -22,14 +23,14 @@ const AddItemForm = ({ isAdding, onAdd }: AddItemFormProps) => {
   return (
     <form onSubmit={handleSubmit} className="flex items-center gap-2">
       <label htmlFor="shopping-add" className="sr-only">
-        הוספת פריט לרשימת הקניות
+        {t('הוספת פריט לרשימת הקניות')}
       </label>
       <input
         id="shopping-add"
         className="input"
         value={name}
         onChange={(event) => setName(event.target.value)}
-        placeholder="מה צריך לקנות?"
+        placeholder={t('מה צריך לקנות?')}
         maxLength={120}
         autoComplete="off"
       />
@@ -37,10 +38,10 @@ const AddItemForm = ({ isAdding, onAdd }: AddItemFormProps) => {
         type="submit"
         className="btn-primary btn-sm shrink-0"
         disabled={isAdding || !name.trim()}
-        aria-label="הוספה לרשימת הקניות"
+        aria-label={t('הוספה לרשימת הקניות')}
       >
         <IconPlus className="h-4 w-4" />
-        הוספה
+        {t('הוספה')}
       </button>
     </form>
   );

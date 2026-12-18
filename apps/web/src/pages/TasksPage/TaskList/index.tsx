@@ -6,6 +6,7 @@ import EmptyState from '../../../components/ui/EmptyState';
 import { formatDate } from '../../../lib/format';
 import type { FamilyMember, Task, TaskPriority } from '../../../lib/types';
 import { priorityLabels, priorityVariants, statusLabels } from '../taskLabels';
+import { t } from '../../../lib/i18n';
 
 interface TaskListProps {
   tasks: Task[];
@@ -57,19 +58,19 @@ const TaskList = ({
     <>
       {Boolean(deleteError) && (
         <p className="mb-3 text-sm text-error" role="alert">
-          {deleteError instanceof Error ? deleteError.message : 'המחיקה נכשלה'}
+          {deleteError instanceof Error ? deleteError.message : t('המחיקה נכשלה')}
         </p>
       )}
 
       {tasks.length === 0 ? (
         <EmptyState
           icon={IconCheck}
-          title="אין משימות"
-          description="צרו את המשימה הראשונה שלכם"
+          title={t('אין משימות')}
+          description={t('צרו את המשימה הראשונה שלכם')}
           action={
             <button type="button" className="btn-primary btn-sm" onClick={onCreate}>
               <IconPlus className="h-4 w-4" />
-              משימה חדשה
+              {t('משימה חדשה')}
             </button>
           }
         />
@@ -92,7 +93,7 @@ const TaskList = ({
                     type="checkbox"
                     checked={selectedIds.has(task.id)}
                     onChange={() => onToggleSelect(task.id)}
-                    aria-label={`בחירת המשימה "${task.title}"`}
+                    aria-label={t('בחירת המשימה "{0}"', [task.title])}
                     className="h-5 w-5 shrink-0 accent-forest"
                   />
                 )}
@@ -102,7 +103,9 @@ const TaskList = ({
                   onClick={() => onToggle(task)}
                   disabled={isUpdating}
                   aria-label={
-                    isCompleted ? `סימון "${task.title}" כפתוחה` : `סימון "${task.title}" כהושלמה`
+                    isCompleted
+                      ? t('סימון "{0}" כפתוחה', [task.title])
+                      : t('סימון "{0}" כהושלמה', [task.title])
                   }
                   aria-pressed={isCompleted}
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
@@ -125,10 +128,16 @@ const TaskList = ({
                     {task.title}
                   </p>
                   <p className="text-xs text-ink-secondary">
-                    {task.dueAt && <>יעד: {formatDate(task.dueAt)} · </>}
+                    {task.dueAt && (
+                      <>
+                        {t('יעד:')} {formatDate(task.dueAt)} ·{' '}
+                      </>
+                    )}
                     {task.category && <>{task.category} · </>}
                     {task.assigneeUserId && (
-                      <>אחראי/ת: {memberName(task.assigneeUserId) ?? 'חבר/ת משפחה'}</>
+                      <>
+                        {t('אחראי/ת:')} {memberName(task.assigneeUserId) ?? t('חבר/ת משפחה')}
+                      </>
                     )}
                   </p>
                 </div>
@@ -143,13 +152,13 @@ const TaskList = ({
                   <button
                     type="button"
                     onClick={() => onEdit(task)}
-                    aria-label={`עריכת המשימה "${task.title}"`}
+                    aria-label={t('עריכת המשימה "{0}"', [task.title])}
                     className="flex h-10 w-10 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
                   >
                     <IconPencil className="h-4 w-4" />
                   </button>
                   <DeleteButton
-                    itemLabel={`המשימה "${task.title}"`}
+                    itemLabel={t('המשימה "{0}"', [task.title])}
                     disabled={isDeleting}
                     onConfirm={() => onDelete(task.id)}
                   />

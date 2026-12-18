@@ -40,9 +40,7 @@ export interface DonutSegment extends DonutSlice {
  * starting offset around the circle.
  */
 export const donutSegments = (slices: DonutSlice[]): DonutSegment[] => {
-  const positive = slices
-    .filter((slice) => slice.value > 0)
-    .sort((a, b) => b.value - a.value);
+  const positive = slices.filter((slice) => slice.value > 0).sort((a, b) => b.value - a.value);
   const total = positive.reduce((sum, slice) => sum + slice.value, 0);
   if (total <= 0) return [];
 
@@ -118,9 +116,7 @@ const DonutChart = ({
           {centerLabel ? (
             <span className="text-[11px] text-ink-secondary">{centerLabel}</span>
           ) : null}
-          <span className="text-numeric text-sm font-semibold text-ink">
-            {formatValue(total)}
-          </span>
+          <span className="text-numeric text-sm font-semibold text-ink">{formatValue(total)}</span>
         </div>
       </div>
       <figcaption className="min-w-0 flex-1">
@@ -133,9 +129,7 @@ const DonutChart = ({
                 aria-hidden="true"
               />
               <span className="min-w-0 flex-1 truncate text-ink">{segment.label}</span>
-              <span className="text-numeric text-ink-secondary">
-                {formatValue(segment.value)}
-              </span>
+              <span className="text-numeric text-ink-secondary">{formatValue(segment.value)}</span>
               <span className="text-numeric w-10 text-left text-ink-secondary">
                 {Math.round(segment.share * 100)}%
               </span>
