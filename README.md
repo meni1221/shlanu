@@ -133,7 +133,7 @@ npm run db:start -w apps/api
 5. Create the tables and seed demo data (optional):
 ```bash
 npm run db:push -w apps/api
-npm run db:seed
+SEED_DEMO_PASSWORD='<choose-a-local-password>' npm run db:seed
 ```
 
 6. Start development servers:
@@ -242,11 +242,13 @@ OAuth console steps. Stored tokens are encrypted with a key derived from
 
 ### Demo Accounts
 
-The seed script creates two demo accounts (`demo@shlanu.app` and
-`sarah@shlanu.app`) for local review. Their password is deliberately not
-published here: this repository is public, and a printed password is an open
-door into any deployment that seeded the demo data. Change the seed password
-before seeding a shared environment, and rotate it if it was ever shared.
+The seed script creates two demo accounts for local review. No demo
+credentials are published in this repository: you choose the demo password
+yourself when seeding, through the `SEED_DEMO_PASSWORD` environment variable
+(see Quick Start above), and the seed refuses to run without it. Never seed a
+shared or production environment with a password anyone else knows, and
+rotate the demo password if it was ever shared. For access to a hosted demo,
+ask the maintainer.
 
 ### API Documentation
 

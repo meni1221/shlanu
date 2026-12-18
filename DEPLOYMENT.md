@@ -134,10 +134,10 @@ DATABASE_URL="postgresql://..." npx prisma migrate resolve --applied 20261214120
 ### נתוני דמו
 
 ```bash
-DATABASE_URL="postgresql://..." npm run db:seed
+DATABASE_URL="postgresql://..." SEED_DEMO_PASSWORD='<choose-a-password>' npm run db:seed
 ```
 
-בפרודקשן אמיתי דלגו על הפקודה — היא יוצרת חשבונות דמו עם סיסמה ידועה מראש,
+בפרודקשן אמיתי דלגו על הפקודה — היא יוצרת חשבונות דמו עם הסיסמה שתבחרו ב־`SEED_DEMO_PASSWORD`,
 ומוחקת את כל הנתונים הקיימים לפני שהיא כותבת.
 
 ### מגבלות התוכנית החינמית
