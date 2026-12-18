@@ -70,8 +70,7 @@ const randomSalt = (): string => {
     .join('');
 };
 
-export const isValidPin = (pin: string): boolean =>
-  new RegExp(`^\\d{${PIN_LENGTH}}$`).test(pin);
+export const isValidPin = (pin: string): boolean => new RegExp(`^\\d{${PIN_LENGTH}}$`).test(pin);
 
 export const readLock = (): LockRecord | null => {
   try {
@@ -86,7 +85,10 @@ export const readLock = (): LockRecord | null => {
       typeof (parsed as LockRecord).salt === 'string' &&
       typeof (parsed as LockRecord).hash === 'string'
     ) {
-      return { salt: (parsed as LockRecord).salt, hash: (parsed as LockRecord).hash };
+      return {
+        salt: (parsed as LockRecord).salt,
+        hash: (parsed as LockRecord).hash,
+      };
     }
 
     return null;

@@ -1,5 +1,6 @@
 import { AccountSection, PasswordSection, ProfileSection } from '../../components/settings';
 import PageHeader from '../../components/ui/PageHeader';
+import { t } from '../../lib/i18n';
 
 /**
  * The account view reached from the avatar menu: who you are plus the
@@ -8,7 +9,7 @@ import PageHeader from '../../components/ui/PageHeader';
 const ProfilePage = () => {
   return (
     <div>
-      <PageHeader title="הפרופיל שלי" subtitle="הפרטים האישיים והסיסמה של החשבון" />
+      <PageHeader title={t('הפרופיל שלי')} subtitle={t('הפרטים האישיים והסיסמה של החשבון')} />
 
       <div className="space-y-4">
         <ProfileSection />

@@ -6,6 +6,7 @@ import Modal from '../../../components/ui/Modal';
 import { toDateInputValue } from '../../../lib/format';
 import type { FamilyMember, Task, TaskPriority } from '../../../lib/types';
 import { taskSchema, type TaskFormData } from '../schemas';
+import { t } from '../../../lib/i18n';
 
 interface TaskFormModalProps {
   open: boolean;
@@ -32,7 +33,12 @@ const TaskFormModal = ({
 }: TaskFormModalProps) => {
   const form = useForm<TaskFormData>({
     resolver: zodResolver(taskSchema),
-    defaultValues: { priority: 'MEDIUM', title: '', description: '', category: '' },
+    defaultValues: {
+      priority: 'MEDIUM',
+      title: '',
+      description: '',
+      category: '',
+    },
   });
 
   // Creating starts blank; editing starts from the task's current values.
@@ -55,7 +61,7 @@ const TaskFormModal = ({
               category: '',
               dueAt: '',
               assigneeUserId: '',
-            }
+            },
       );
     }
   }, [open, task, form]);
@@ -65,7 +71,7 @@ const TaskFormModal = ({
   return (
     <Modal
       open={open}
-      title={task ? 'עריכת משימה' : 'משימה חדשה'}
+      title={task ? t('עריכת משימה') : t('משימה חדשה')}
       onClose={onClose}
       footer={
         <>
@@ -75,10 +81,10 @@ const TaskFormModal = ({
             className="btn-primary btn-sm"
             disabled={form.formState.isSubmitting || isPending}
           >
-            {isPending ? 'שומר…' : task ? 'שמירת שינויים' : 'יצירת משימה'}
+            {isPending ? t('שומר…') : task ? t('שמירת שינויים') : t('יצירת משימה')}
           </button>
           <button type="button" className="btn-secondary btn-sm" onClick={onClose}>
-            ביטול
+            {t('ביטול')}
           </button>
         </>
       }
@@ -86,7 +92,7 @@ const TaskFormModal = ({
       <form id="task-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label htmlFor="task-title" className="label">
-            שם המשימה
+            {t('שם המשימה')}
           </label>
           <input
             id="task-title"
@@ -99,19 +105,19 @@ const TaskFormModal = ({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="task-priority" className="label">
-              עדיפות
+              {t('עדיפות')}
             </label>
             <select id="task-priority" className="input" {...form.register('priority')}>
-              <option value="LOW">נמוכה</option>
-              <option value="MEDIUM">בינונית</option>
-              <option value="HIGH">גבוהה</option>
-              <option value="URGENT">דחופה</option>
+              <option value="LOW">{t('נמוכה')}</option>
+              <option value="MEDIUM">{t('בינונית')}</option>
+              <option value="HIGH">{t('גבוהה')}</option>
+              <option value="URGENT">{t('דחופה')}</option>
             </select>
           </div>
 
           <div>
             <label htmlFor="task-due" className="label">
-              תאריך יעד
+              {t('תאריך יעד')}
             </label>
             <input
               id="task-due"
@@ -139,14 +145,14 @@ const TaskFormModal = ({
 
         <div className="sm:w-1/2 sm:pe-2">
           <label htmlFor="task-assignee" className="label">
-            אחראי/ת
+            {t('אחראי/ת')}
           </label>
           <select id="task-assignee" className="input" {...form.register('assigneeUserId')}>
-            <option value="">ללא שיוך</option>
+            <option value="">{t('ללא שיוך')}</option>
             {members.map((member) => (
               <option key={member.id} value={member.id}>
                 {member.displayName}
-                {member.isYou ? ' (את/ה)' : ''}
+                {member.isYou ? t(' (את/ה)') : ''}
               </option>
             ))}
           </select>
@@ -154,7 +160,7 @@ const TaskFormModal = ({
 
         <div>
           <label htmlFor="task-description" className="label">
-            תיאור
+            {t('תיאור')}
           </label>
           <textarea
             id="task-description"
@@ -166,7 +172,7 @@ const TaskFormModal = ({
 
         {Boolean(error) && (
           <p className="text-xs text-error" role="alert">
-            {error instanceof Error ? error.message : 'שמירת המשימה נכשלה'}
+            {error instanceof Error ? error.message : t('שמירת המשימה נכשלה')}
           </p>
         )}
       </form>

@@ -2,6 +2,7 @@ import { IconChevronDown } from '@tabler/icons-react';
 import Reveal from '../../../components/ui/Reveal';
 import { FAQ } from '../../../lib/seo';
 import SectionHeading from '../SectionHeading';
+import { t } from '../../../lib/i18n';
 
 /**
  * The questions a person asks before signing up, answered where they are asked.
@@ -15,9 +16,9 @@ const Faq = () => {
       <div className="mx-auto max-w-content px-4">
         <Reveal>
           <SectionHeading
-            eyebrow="שאלות נפוצות"
-            title="שאלות ששווה לענות עליהן"
-            subtitle="ואם נשארה שאלה — אפשר לפנות אלינו"
+            eyebrow={t('שאלות נפוצות')}
+            title={t('שאלות ששווה לענות עליהן')}
+            subtitle={t('ואם נשארה שאלה — אפשר לפנות אלינו')}
           />
         </Reveal>
 
@@ -29,9 +30,7 @@ const Faq = () => {
               className="group rounded-12 border border-border bg-canvas/60 px-5 transition-colors open:bg-surface"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-start">
-                <span className="text-sm font-semibold text-ink md:text-base">
-                  {item.question}
-                </span>
+                <span className="text-sm font-semibold text-ink md:text-base">{item.question}</span>
                 <IconChevronDown
                   className="h-4 w-4 shrink-0 text-ink-secondary transition-transform group-open:rotate-180"
                   aria-hidden="true"

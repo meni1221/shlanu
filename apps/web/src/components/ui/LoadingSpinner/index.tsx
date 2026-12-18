@@ -1,3 +1,4 @@
+import { t } from '../../../lib/i18n';
 interface LoadingSpinnerProps {
   size?: 'sm' | 'md' | 'lg';
   className?: string;
@@ -14,7 +15,7 @@ const LoadingSpinner = ({ size = 'md', className = '' }: LoadingSpinnerProps) =>
     <div
       className={`animate-spin rounded-full border-forest border-t-transparent ${sizeClasses[size]} ${className}`}
       role="status"
-      aria-label="טוען"
+      aria-label={t('טוען')}
     />
   );
 };

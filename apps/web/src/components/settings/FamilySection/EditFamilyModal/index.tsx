@@ -5,6 +5,7 @@ import Modal from '../../../ui/Modal';
 import { CURRENCY_LABELS } from '../../../../lib/format';
 import type { Currency, CurrentFamily } from '../../../../lib/types';
 import { familySchema, type FamilyFormData } from '../schemas';
+import { t } from '../../../../lib/i18n';
 
 interface EditFamilyModalProps {
   open: boolean;
@@ -16,15 +17,15 @@ interface EditFamilyModalProps {
 }
 
 const TIMEZONES: Array<{ value: string; label: string }> = [
-  { value: 'Asia/Jerusalem', label: 'ירושלים (ישראל)' },
+  { value: 'Asia/Jerusalem', label: t('ירושלים (ישראל)') },
   { value: 'UTC', label: 'UTC' },
-  { value: 'Europe/London', label: 'לונדון' },
-  { value: 'Europe/Berlin', label: 'ברלין' },
-  { value: 'Europe/Paris', label: 'פריז' },
-  { value: 'America/New_York', label: 'ניו יורק' },
-  { value: 'America/Los_Angeles', label: 'לוס אנג\'לס' },
-  { value: 'Asia/Dubai', label: 'דובאי' },
-  { value: 'Australia/Sydney', label: 'סידני' },
+  { value: 'Europe/London', label: t('לונדון') },
+  { value: 'Europe/Berlin', label: t('ברלין') },
+  { value: 'Europe/Paris', label: t('פריז') },
+  { value: 'America/New_York', label: t('ניו יורק') },
+  { value: 'America/Los_Angeles', label: t("לוס אנג\\'לס") },
+  { value: 'Asia/Dubai', label: t('דובאי') },
+  { value: 'Australia/Sydney', label: t('סידני') },
 ];
 
 /** Dialog for the family owner to edit the family details. */
@@ -64,7 +65,7 @@ const EditFamilyModal = ({
   return (
     <Modal
       open={open}
-      title="עריכת פרטי המשפחה"
+      title={t('עריכת פרטי המשפחה')}
       onClose={onClose}
       footer={
         <>
@@ -74,10 +75,10 @@ const EditFamilyModal = ({
             className="btn-primary btn-sm"
             disabled={isPending}
           >
-            {isPending ? 'שומר…' : 'שמירת שינויים'}
+            {isPending ? t('שומר…') : t('שמירת שינויים')}
           </button>
           <button type="button" className="btn-secondary btn-sm" onClick={onClose}>
-            ביטול
+            {t('ביטול')}
           </button>
         </>
       }
@@ -85,7 +86,7 @@ const EditFamilyModal = ({
       <form id="family-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label htmlFor="family-name" className="label">
-            שם המשפחה
+            {t('שם המשפחה')}
           </label>
           <input
             id="family-name"
@@ -100,7 +101,7 @@ const EditFamilyModal = ({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="family-currency" className="label">
-              מטבע ברירת מחדל
+              {t('מטבע ברירת מחדל')}
             </label>
             <select id="family-currency" className="input" {...form.register('defaultCurrency')}>
               {(['ILS', 'USD', 'EUR', 'GBP'] as const).map((currency) => (
@@ -113,10 +114,10 @@ const EditFamilyModal = ({
 
           <div>
             <label htmlFor="family-locale" className="label">
-              שפת ברירת מחדל
+              {t('שפת ברירת מחדל')}
             </label>
             <select id="family-locale" className="input" {...form.register('defaultLocale')}>
-              <option value="he">עברית</option>
+              <option value="he">{t('עברית')}</option>
               <option value="en">English</option>
             </select>
           </div>
@@ -124,7 +125,7 @@ const EditFamilyModal = ({
 
         <div>
           <label htmlFor="family-timezone" className="label">
-            אזור זמן
+            {t('אזור זמן')}
           </label>
           <select id="family-timezone" className="input" {...form.register('timezone')}>
             {timezoneOptions.map((zone) => (
@@ -140,7 +141,7 @@ const EditFamilyModal = ({
 
         {Boolean(error) && (
           <p className="text-xs text-error" role="alert">
-            {error instanceof Error ? error.message : 'שמירת השינויים נכשלה'}
+            {error instanceof Error ? error.message : t('שמירת השינויים נכשלה')}
           </p>
         )}
       </form>

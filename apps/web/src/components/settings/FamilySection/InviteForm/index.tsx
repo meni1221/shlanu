@@ -5,6 +5,7 @@ import { IconCopy, IconMail, IconUserPlus } from '@tabler/icons-react';
 import { useCreateInvitation } from '../../../../hooks/useFamily';
 import { useToast } from '../../../../hooks/useToast';
 import { inviteSchema, type InviteFormData } from '../schemas';
+import { t } from '../../../../lib/i18n';
 
 interface InviteFormProps {
   /** Only the family owner may invite new people. */
@@ -40,24 +41,24 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
     setInvitedEmail(response.data.email);
     setEmailSent(response.data.emailSent);
     reset({ email: '', role: 'MEMBER' });
-    toast.success(response.data.emailSent ? 'ההזמנה נשלחה באימייל' : 'ההזמנה נוצרה');
+    toast.success(response.data.emailSent ? t('ההזמנה נשלחה באימייל') : t('ההזמנה נוצרה'));
   };
 
   const copyInvite = async () => {
     try {
       await navigator.clipboard.writeText(inviteUrl);
       setCopied(true);
-      toast.success('הקישור הועתק');
+      toast.success(t('הקישור הועתק'));
     } catch {
       setCopied(false);
-      toast.error('העתקת הקישור נכשלה');
+      toast.error(t('העתקת הקישור נכשלה'));
     }
   };
 
   if (!canInvite) {
     return (
       <p className="mb-3 text-xs text-ink-secondary">
-        רק בעל/ת המשפחה יכולים להזמין חברים חדשים.
+        {t('רק בעל/ת המשפחה יכולים להזמין חברים חדשים.')}
       </p>
     );
   }
@@ -68,7 +69,7 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <div>
             <label htmlFor="invite-email" className="label">
-              כתובת אימייל להזמנה
+              {t('כתובת אימייל להזמנה')}
             </label>
             <input
               id="invite-email"
@@ -83,11 +84,11 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
 
           <div>
             <label htmlFor="invite-role" className="label">
-              הרשאה
+              {t('הרשאה')}
             </label>
             <select id="invite-role" className="input" {...register('role')}>
-              <option value="MEMBER">חבר/ה</option>
-              <option value="OWNER">בעל/ת המשפחה</option>
+              <option value="MEMBER">{t('חבר/ה')}</option>
+              <option value="OWNER">{t('בעל/ת המשפחה')}</option>
             </select>
           </div>
         </div>
@@ -98,14 +99,14 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
           disabled={isSubmitting || createInvitation.isPending}
         >
           <IconUserPlus className="h-4 w-4" />
-          {createInvitation.isPending ? 'יוצר הזמנה…' : 'יצירת הזמנה'}
+          {createInvitation.isPending ? t('יוצר הזמנה…') : t('יצירת הזמנה')}
         </button>
 
         {createInvitation.isError && (
           <p className="text-xs text-error" role="alert">
             {createInvitation.error instanceof Error
               ? createInvitation.error.message
-              : 'יצירת ההזמנה נכשלה'}
+              : t('יצירת ההזמנה נכשלה')}
           </p>
         )}
       </form>
@@ -113,12 +114,12 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
       {inviteUrl && (
         <div className="mb-3 rounded-4 border border-forest/30 bg-sage-light px-3 py-2">
           <p className="text-xs font-medium text-forest">
-            {emailSent ? 'ההזמנה נשלחה באימייל' : 'קישור ההזמנה נוצר'}
+            {emailSent ? t('ההזמנה נשלחה באימייל') : t('קישור ההזמנה נוצר')}
           </p>
           <p className="mb-2 text-xs text-ink-secondary">
             {emailSent
-              ? `האימייל נשלח לכתובת ${invitedEmail}. אפשר גם להעביר את הקישור ידנית.`
-              : 'שליחת אימייל אינה מוגדרת בשרת — העבירו את הקישור ידנית למוזמן/ת.'}
+              ? t('האימייל נשלח לכתובת {0}. אפשר גם להעביר את הקישור ידנית.', [invitedEmail])
+              : t('שליחת אימייל אינה מוגדרת בשרת — העבירו את הקישור ידנית למוזמן/ת.')}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <input
@@ -127,20 +128,20 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
               value={inviteUrl}
               readOnly
               onFocus={(event) => event.target.select()}
-              aria-label="קישור הזמנה"
+              aria-label={t('קישור הזמנה')}
             />
             <button type="button" className="btn-secondary btn-sm shrink-0" onClick={copyInvite}>
               <IconCopy className="h-4 w-4" />
-              {copied ? 'הועתק' : 'העתקה'}
+              {copied ? t('הועתק') : t('העתקה')}
             </button>
             <a
               className="btn-secondary btn-sm shrink-0"
               href={`mailto:${invitedEmail}?subject=${encodeURIComponent(
-                'הזמנה להצטרף למשפחה ב״שלנו״'
-              )}&body=${encodeURIComponent(`הוזמנתם להצטרף למשפחה ב״שלנו״.\n\n${inviteUrl}`)}`}
+                t('הזמנה להצטרף למשפחה ב״שלנו״'),
+              )}&body=${encodeURIComponent(t('הוזמנתם להצטרף למשפחה ב״שלנו״.\\n\\n{0}', [inviteUrl]))}`}
             >
               <IconMail className="h-4 w-4" />
-              שליחה במייל
+              {t('שליחה במייל')}
             </a>
           </div>
         </div>

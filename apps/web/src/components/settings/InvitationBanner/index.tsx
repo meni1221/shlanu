@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { IconUserPlus } from '@tabler/icons-react';
 import { useAcceptInvitation } from '../../../hooks/useFamily';
 import { useToast } from '../../../hooks/useToast';
+import { t } from '../../../lib/i18n';
 
 /**
  * Shown when the page is opened from an invitation link
@@ -26,7 +27,7 @@ const InvitationBanner = () => {
     try {
       await acceptInvitation.mutateAsync(token);
       clearToken();
-      toast.success('הצטרפתם למשפחה');
+      toast.success(t('הצטרפתם למשפחה'));
     } catch {
       // The error message is rendered below; keep the token so it can be retried.
     }
@@ -39,9 +40,9 @@ const InvitationBanner = () => {
           <IconUserPlus className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-ink">קיבלתם הזמנה להצטרף למשפחה</p>
+          <p className="text-sm font-semibold text-ink">{t('קיבלתם הזמנה להצטרף למשפחה')}</p>
           <p className="text-xs text-ink-secondary">
-            אישור ההזמנה יצרף אתכם למשפחה ויעביר את החשבון לצפות בנתונים שלה.
+            {t('אישור ההזמנה יצרף אתכם למשפחה ויעביר את החשבון לצפות בנתונים שלה.')}
           </p>
         </div>
         <div className="flex gap-2">
@@ -51,10 +52,10 @@ const InvitationBanner = () => {
             onClick={accept}
             disabled={acceptInvitation.isPending}
           >
-            {acceptInvitation.isPending ? 'מאשר…' : 'אישור ההזמנה'}
+            {acceptInvitation.isPending ? t('מאשר…') : t('אישור ההזמנה')}
           </button>
           <button type="button" className="btn-secondary btn-sm" onClick={clearToken}>
-            לא עכשיו
+            {t('לא עכשיו')}
           </button>
         </div>
       </div>
@@ -63,7 +64,7 @@ const InvitationBanner = () => {
         <p className="mt-2 text-xs text-error" role="alert">
           {acceptInvitation.error instanceof Error
             ? acceptInvitation.error.message
-            : 'אישור ההזמנה נכשל'}
+            : t('אישור ההזמנה נכשל')}
         </p>
       )}
     </div>

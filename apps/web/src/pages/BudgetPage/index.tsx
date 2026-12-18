@@ -10,6 +10,7 @@ import ExpenseList from './ExpenseList';
 import BudgetFormModal from './BudgetFormModal';
 import ExpenseFormModal from './ExpenseFormModal';
 import { useBudgetPage } from './useBudgetPage';
+import { t } from '../../lib/i18n';
 
 /**
  * The family budget: what was budgeted, what was spent this cycle, and the two
@@ -55,15 +56,23 @@ const BudgetPage = () => {
 
   return (
     <div>
-      <PageHeader title="תקציב משפחתי">
+      <PageHeader title={t('תקציב משפחתי')}>
         <div className="flex gap-2">
-          <button type="button" className="btn-secondary btn-sm" onClick={() => setBudgetFormOpen(true)}>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => setBudgetFormOpen(true)}
+          >
             <IconWallet className="h-4 w-4" />
-            תקציב חדש
+            {t('תקציב חדש')}
           </button>
-          <button type="button" className="btn-primary btn-sm" onClick={() => setExpenseFormOpen(true)}>
+          <button
+            type="button"
+            className="btn-primary btn-sm"
+            onClick={() => setExpenseFormOpen(true)}
+          >
             <IconPlus className="h-4 w-4" />
-            הוצאה חדשה
+            {t('הוצאה חדשה')}
           </button>
         </div>
       </PageHeader>
@@ -92,7 +101,7 @@ const BudgetPage = () => {
 
       {(deleteExpense.isError || deleteBudget.isError) && (
         <p className="mb-3 text-sm text-error" role="alert">
-          המחיקה נכשלה. נסו שוב.
+          {t('המחיקה נכשלה. נסו שוב.')}
         </p>
       )}
 
@@ -118,7 +127,7 @@ const BudgetPage = () => {
         hasMore={Boolean(hasNextPage)}
         isLoading={isFetchingNextPage}
         onClick={() => void fetchNextPage()}
-        label="עוד הוצאות"
+        label={t('עוד הוצאות')}
       />
 
       <BudgetFormModal
@@ -129,7 +138,10 @@ const BudgetPage = () => {
         error={createBudget.error}
         onClose={() => setBudgetFormOpen(false)}
         onSubmit={(values) =>
-          createBudget.mutate({ ...values, memberUserId: values.memberUserId || undefined })
+          createBudget.mutate({
+            ...values,
+            memberUserId: values.memberUserId || undefined,
+          })
         }
       />
 
@@ -141,7 +153,10 @@ const BudgetPage = () => {
         error={createExpense.error}
         onClose={() => setExpenseFormOpen(false)}
         onSubmit={(values) =>
-          createExpense.mutate({ ...values, spentByUserId: values.spentByUserId || undefined })
+          createExpense.mutate({
+            ...values,
+            spentByUserId: values.spentByUserId || undefined,
+          })
         }
       />
     </div>

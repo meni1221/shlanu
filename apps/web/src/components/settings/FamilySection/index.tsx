@@ -18,6 +18,7 @@ import InviteForm from './InviteForm';
 import InvitationList from './InvitationList';
 import EditFamilyModal from './EditFamilyModal';
 import type { FamilyFormData } from './schemas';
+import { t } from '../../../lib/i18n';
 
 /** The family card: who is in it, who was invited, and the editable family details. */
 const FamilySection = () => {
@@ -38,21 +39,22 @@ const FamilySection = () => {
 
   const leave = async () => {
     const confirmed = await confirm({
-      title: 'עזיבת המשפחה',
-      description:
+      title: t('עזיבת המשפחה'),
+      description: t(
         'לעזוב את המשפחה? הגישה שלך למשימות, ליומן, לתקציב ולתינוק תיחסם מיד. הנתונים שיצרת יישארו במשפחה, ואפשר לחזור רק בהזמנה חדשה.',
-      confirmLabel: 'עזיבת המשפחה',
-      cancelLabel: 'ביטול',
+      ),
+      confirmLabel: t('עזיבת המשפחה'),
+      cancelLabel: t('ביטול'),
       tone: 'danger',
     });
     if (!confirmed) return;
 
     leaveFamily.mutate(undefined, {
       onSuccess: () => {
-        toast.success('עזבת את המשפחה');
+        toast.success(t('עזבת את המשפחה'));
         navigate('/app', { replace: true });
       },
-      onError: (error) => toast.error('העזיבה נכשלה', errorMessage(error)),
+      onError: (error) => toast.error(t('העזיבה נכשלה'), errorMessage(error)),
     });
   };
 
@@ -60,18 +62,18 @@ const FamilySection = () => {
     updateFamily.mutate(values, {
       onSuccess: () => {
         setEditOpen(false);
-        toast.success('פרטי המשפחה עודכנו');
+        toast.success(t('פרטי המשפחה עודכנו'));
       },
       onError: (error) =>
         toast.error(
-          'עדכון פרטי המשפחה נכשל',
-          error instanceof Error ? error.message : undefined
+          t('עדכון פרטי המשפחה נכשל'),
+          error instanceof Error ? error.message : undefined,
         ),
     });
   };
 
   return (
-    <SectionCard title="המשפחה" description="חברים והזמנות להצטרפות" icon={IconUsers}>
+    <SectionCard title={t('המשפחה')} description={t('חברים והזמנות להצטרפות')} icon={IconUsers}>
       <div className="space-y-5">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
@@ -84,13 +86,13 @@ const FamilySection = () => {
               onClick={() => setEditOpen(true)}
             >
               <IconPencil className="h-4 w-4" />
-              עריכה
+              {t('עריכה')}
             </button>
           )}
         </div>
 
         <div>
-          <h3 className="mb-2 text-sm font-semibold text-ink">חברי המשפחה</h3>
+          <h3 className="mb-2 text-sm font-semibold text-ink">{t('חברי המשפחה')}</h3>
           <MemberList members={members ?? []} canEditRoles={Boolean(isOwner)} />
         </div>
 
@@ -102,17 +104,17 @@ const FamilySection = () => {
             onClick={() => void leave()}
           >
             <IconLogout className="h-4 w-4" />
-            {leaveFamily.isPending ? 'עוזב…' : 'עזיבת המשפחה'}
+            {leaveFamily.isPending ? t('עוזב…') : t('עזיבת המשפחה')}
           </button>
           {isLastOwner && (
             <p className="mt-1 text-xs text-ink-secondary">
-              את/ה בעל/ת המשפחה היחיד/ה — כדי לעזוב, קודם צריך למנות בעלים נוסף/ת.
+              {t('את/ה בעל/ת המשפחה היחיד/ה — כדי לעזוב, קודם צריך למנות בעלים נוסף/ת.')}
             </p>
           )}
         </div>
 
         <div>
-          <h3 className="mb-2 text-sm font-semibold text-ink">הזמנות</h3>
+          <h3 className="mb-2 text-sm font-semibold text-ink">{t('הזמנות')}</h3>
           <InviteForm canInvite={canInvite} />
           <InvitationList invitations={invitations ?? []} canInvite={canInvite} />
         </div>

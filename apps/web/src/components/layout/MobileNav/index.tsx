@@ -1,11 +1,6 @@
 import { NavLink } from 'react-router-dom';
-import {
-  IconHome,
-  IconCheck,
-  IconCalendar,
-  IconBabyBottle,
-  IconWallet,
-} from '@tabler/icons-react';
+import { IconHome, IconCheck, IconCalendar, IconBabyBottle, IconWallet } from '@tabler/icons-react';
+import { t } from '../../../lib/i18n';
 
 /**
  * The five main screens in the app, in one row. Everything else lives in
@@ -20,11 +15,11 @@ import {
  * the baby tracker at the edges.
  */
 const navItems = [
-  { to: '/app/calendar', icon: IconCalendar, label: 'יומן' },
-  { to: '/app/budget', icon: IconWallet, label: 'תקציב' },
-  { to: '/app', icon: IconHome, label: 'בית', end: true },
-  { to: '/app/tasks', icon: IconCheck, label: 'משימות' },
-  { to: '/app/baby', icon: IconBabyBottle, label: 'תינוק' },
+  { to: '/app/calendar', icon: IconCalendar, label: t('יומן') },
+  { to: '/app/budget', icon: IconWallet, label: t('תקציב') },
+  { to: '/app', icon: IconHome, label: t('בית'), end: true },
+  { to: '/app/tasks', icon: IconCheck, label: t('משימות') },
+  { to: '/app/baby', icon: IconBabyBottle, label: t('תינוק') },
 ];
 
 const MobileNav = () => {

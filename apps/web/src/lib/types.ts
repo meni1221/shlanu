@@ -40,7 +40,10 @@ export type {
   UserRole,
 } from '@shlanu/shared-types';
 
-import type { DashboardData as SharedDashboardData, Expense as SharedExpense } from '@shlanu/shared-types';
+import type {
+  DashboardData as SharedDashboardData,
+  Expense as SharedExpense,
+} from '@shlanu/shared-types';
 
 /** Envelope used by every list endpoint. */
 export interface ListResponse<T> {
@@ -57,7 +60,6 @@ export interface Page<T> {
 }
 
 /** `GET /api/v1/dashboard` — the shared shape plus the recent-expense list. */
-export interface DashboardPayload
-  extends Omit<SharedDashboardData, 'budget'> {
+export interface DashboardPayload extends Omit<SharedDashboardData, 'budget'> {
   budget: SharedDashboardData['budget'] & { recentExpenses: SharedExpense[] };
 }

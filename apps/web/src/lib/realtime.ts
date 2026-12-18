@@ -76,16 +76,8 @@ export const REALTIME_INVALIDATIONS: Record<RealtimeEvent, string[][]> = {
   'shopping-item:updated': [['shopping']],
   'shopping-item:deleted': [['shopping']],
   'shopping-list:cleared': [['shopping']],
-  'notification:created': [
-    ['notifications'],
-    ['notifications', 'unread'],
-    ['dashboard'],
-  ],
-  'notification:read': [
-    ['notifications'],
-    ['notifications', 'unread'],
-    ['dashboard'],
-  ],
+  'notification:created': [['notifications'], ['notifications', 'unread'], ['dashboard']],
+  'notification:read': [['notifications'], ['notifications', 'unread'], ['dashboard']],
 };
 
 /**
@@ -105,10 +97,7 @@ export const createRealtimeSocket = (): Socket => {
  * Subscribe every realtime event and invalidate the matching react-query keys.
  * Returns a cleanup that removes exactly the listeners it added.
  */
-export const attachRealtimeInvalidations = (
-  socket: Socket,
-  client: QueryClient
-): (() => void) => {
+export const attachRealtimeInvalidations = (socket: Socket, client: QueryClient): (() => void) => {
   const subscriptions: Array<{ event: RealtimeEvent; handler: () => void }> = [];
 
   for (const event of REALTIME_EVENTS) {

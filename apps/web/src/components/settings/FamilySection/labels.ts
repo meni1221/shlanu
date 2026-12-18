@@ -1,8 +1,9 @@
 import type { FamilyInvitation } from '../../../lib/types';
+import { t } from '../../../lib/i18n';
 
 export const roleLabels: Record<string, string> = {
-  OWNER: 'בעל/ת המשפחה',
-  MEMBER: 'חבר/ה',
+  OWNER: t('בעל/ת המשפחה'),
+  MEMBER: t('חבר/ה'),
 };
 
 export const invitationVariant: Record<
@@ -15,7 +16,7 @@ export const invitationVariant: Record<
 };
 
 export const invitationLabels: Record<FamilyInvitation['status'], string> = {
-  PENDING: 'ממתינה',
-  ACCEPTED: 'אושרה',
-  EXPIRED: 'פגה תוקף',
+  PENDING: t('ממתינה'),
+  ACCEPTED: t('אושרה'),
+  EXPIRED: t('פגה תוקף'),
 };

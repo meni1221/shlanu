@@ -1,9 +1,10 @@
 import type { TaskFilter } from '../types';
+import { t } from '../../../lib/i18n';
 
 const FILTERS: Array<{ value: TaskFilter; label: string }> = [
-  { value: 'all', label: 'הכל' },
-  { value: 'open', label: 'פתוחות' },
-  { value: 'completed', label: 'הושלמו' },
+  { value: 'all', label: t('הכל') },
+  { value: 'open', label: t('פתוחות') },
+  { value: 'completed', label: t('הושלמו') },
 ];
 
 interface TaskFilterBarProps {

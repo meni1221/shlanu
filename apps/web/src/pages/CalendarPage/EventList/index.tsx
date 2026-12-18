@@ -3,6 +3,7 @@ import DeleteButton from '../../../components/ui/DeleteButton';
 import EmptyState from '../../../components/ui/EmptyState';
 import { formatTime } from '../../../lib/format';
 import type { CalendarEvent } from '../../../lib/types';
+import { t } from '../../../lib/i18n';
 
 interface EventListProps {
   events: CalendarEvent[];
@@ -15,20 +16,14 @@ interface EventListProps {
 }
 
 /** Everything on the calendar this month, as a plain list. */
-const EventList = ({
-  events,
-  isDeleting,
-  deleteError,
-  onCreate,
-  onDelete,
-}: EventListProps) => {
+const EventList = ({ events, isDeleting, deleteError, onCreate, onDelete }: EventListProps) => {
   return (
     <div className="mt-6">
-      <h2 className="section-title mb-3">אירועי החודש</h2>
+      <h2 className="section-title mb-3">{t('אירועי החודש')}</h2>
 
       {Boolean(deleteError) && (
         <p className="mb-3 text-sm text-error" role="alert">
-          {deleteError instanceof Error ? deleteError.message : 'המחיקה נכשלה'}
+          {deleteError instanceof Error ? deleteError.message : t('המחיקה נכשלה')}
         </p>
       )}
 
@@ -36,12 +31,12 @@ const EventList = ({
         <div className="card">
           <EmptyState
             icon={IconCalendar}
-            title="אין אירועים בחודש הזה"
-            description="הוסיפו אירוע כדי שכולם במשפחה יראו"
+            title={t('אין אירועים בחודש הזה')}
+            description={t('הוסיפו אירוע כדי שכולם במשפחה יראו')}
             action={
               <button type="button" className="btn-primary btn-sm" onClick={onCreate}>
                 <IconPlus className="h-4 w-4" />
-                אירוע חדש
+                {t('אירוע חדש')}
               </button>
             }
           />
@@ -66,7 +61,7 @@ const EventList = ({
               </div>
 
               <DeleteButton
-                itemLabel={`האירוע "${event.title}"`}
+                itemLabel={t('האירוע "{0}"', [event.title])}
                 disabled={isDeleting}
                 onConfirm={() => onDelete(event.id)}
               />

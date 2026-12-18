@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { t } from '../../../lib/i18n';
 
 const LOGO_SIZES = {
   sm: { image: 'h-8 w-8', text: 'text-lg' },
@@ -32,7 +33,7 @@ const BrandLogo = ({ to, size = 'sm', className = '' }: BrandLogoProps) => {
         aria-hidden="true"
         className={`${styles.image} shrink-0 rounded-4`}
       />
-      <span className={`${styles.text} font-bold text-ink`}>שלנו</span>
+      <span className={`${styles.text} font-bold text-ink`}>{t('שלנו')}</span>
     </>
   );
 
@@ -40,7 +41,7 @@ const BrandLogo = ({ to, size = 'sm', className = '' }: BrandLogoProps) => {
 
   if (to) {
     return (
-      <Link to={to} className={classes} aria-label="שלנו — לדף הבית">
+      <Link to={to} className={classes} aria-label={t('שלנו — לדף הבית')}>
         {content}
       </Link>
     );

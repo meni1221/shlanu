@@ -7,13 +7,7 @@ interface SectionCardProps {
 }
 
 /** Consistent wrapper for every settings block. */
-const SectionCard = ({
-  title,
-  description,
-  icon: Icon,
-  action,
-  children,
-}: SectionCardProps) => {
+const SectionCard = ({ title, description, icon: Icon, action, children }: SectionCardProps) => {
   return (
     <section className="card">
       <div className="card-header">

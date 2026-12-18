@@ -16,7 +16,10 @@ describe('categories', () => {
   });
 
   it('normalizes whitespace and case when merging custom categories after presets', () => {
-    const merged = mergeCategories(['בית', 'ילדים'], ['  בית  ', 'גינון', 'ילדים', 'גינון', 'גינון  שלי']);
+    const merged = mergeCategories(
+      ['בית', 'ילדים'],
+      ['  בית  ', 'גינון', 'ילדים', 'גינון', 'גינון  שלי'],
+    );
     expect(merged).toEqual(['בית', 'ילדים', 'גינון', 'גינון שלי']);
   });
 

@@ -7,6 +7,7 @@ import {
   rememberInstallDismissed,
   type InstallPromptEvent,
 } from '../../../lib/install';
+import { t } from '../../../lib/i18n';
 
 /**
  * An offer to keep the app on the home screen, shown once on the dashboard.
@@ -66,24 +67,26 @@ const InstallPrompt = () => {
   return (
     <section
       className="mb-4 flex items-start gap-3 rounded-12 border border-border bg-sage-light/50 p-4"
-      aria-label="התקנת האפליקציה"
+      aria-label={t('התקנת האפליקציה')}
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-4 bg-white text-forest">
         <IconDeviceMobilePlus className="h-5 w-5" />
       </span>
 
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-ink">שלנו — קיצור דרך במסך הבית</p>
+        <p className="text-sm font-semibold text-ink">{t('שלנו — קיצור דרך במסך הבית')}</p>
 
         {showIosInstructions ? (
           <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-            ב-Safari: לוחצים על{' '}
-            <IconShare className="inline h-4 w-4 align-text-bottom" aria-label="שיתוף" /> ואז
-            בוחרים «הוספה למסך הבית». האפליקציה תיפתח במסך מלא, כמו כל אפליקציה אחרת.
+            {t('ב-Safari: לוחצים על')}{' '}
+            <IconShare className="inline h-4 w-4 align-text-bottom" aria-label={t('שיתוף')} />{' '}
+            {t(
+              'ואז\n            בוחרים «הוספה למסך הבית». האפליקציה תיפתח במסך מלא, כמו כל אפליקציה אחרת.',
+            )}
           </p>
         ) : (
           <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-            התקינו את שלנו כמו אפליקציה: פתיחה במסך מלא ובקיצור דרך אחד, בלי לחפש בדפדפן.
+            {t('התקינו את שלנו כמו אפליקציה: פתיחה במסך מלא ובקיצור דרך אחד, בלי לחפש בדפדפן.')}
           </p>
         )}
 
@@ -91,11 +94,11 @@ const InstallPrompt = () => {
           {promptEvent && (
             <button type="button" className="btn-primary btn-sm" onClick={install}>
               <IconDeviceMobilePlus className="h-4 w-4" />
-              התקנה
+              {t('התקנה')}
             </button>
           )}
           <button type="button" className="btn-ghost btn-sm" onClick={dismiss}>
-            לא עכשיו
+            {t('לא עכשיו')}
           </button>
         </div>
       </div>
@@ -104,7 +107,7 @@ const InstallPrompt = () => {
         type="button"
         onClick={dismiss}
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-white hover:text-ink"
-        aria-label="סגירת ההמלצה"
+        aria-label={t('סגירת ההמלצה')}
       >
         <IconX className="h-4 w-4" />
       </button>

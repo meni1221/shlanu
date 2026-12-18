@@ -11,17 +11,18 @@ import { SkipLink } from '../../accessibility';
 import { useSeo } from '../../../hooks/useSeo';
 import { useAppLock } from '../../../hooks/useAppLock';
 import { hasSeenTour, startTour } from '../../../lib/tour';
+import { t } from '../../../lib/i18n';
 
 /** Screen names, so the browser history and the tab title say where you are. */
 const ROUTE_TITLES: Record<string, string> = {
-  '/app': 'לוח בקרה',
-  '/app/tasks': 'משימות',
-  '/app/calendar': 'יומן',
-  '/app/baby': 'התינוק',
-  '/app/budget': 'תקציב',
-  '/app/notifications': 'התראות',
-  '/app/settings': 'הגדרות',
-  '/app/profile': 'פרופיל',
+  '/app': t('לוח בקרה'),
+  '/app/tasks': t('משימות'),
+  '/app/calendar': t('יומן'),
+  '/app/baby': t('התינוק'),
+  '/app/budget': t('תקציב'),
+  '/app/notifications': t('התראות'),
+  '/app/settings': t('הגדרות'),
+  '/app/profile': t('פרופיל'),
 };
 
 /** The tour waits for the dashboard to paint; a modal over an empty page is a form. */
@@ -37,7 +38,7 @@ const AppShell = () => {
   const { pathname } = useLocation();
   const { locked, unlock } = useAppLock();
 
-  useSeo({ title: ROUTE_TITLES[pathname] ?? 'האזור האישי', noIndex: true });
+  useSeo({ title: ROUTE_TITLES[pathname] ?? t('האזור האישי'), noIndex: true });
 
   useEffect(() => {
     if (hasSeenTour()) return;

@@ -6,22 +6,26 @@ import { IconUser } from '@tabler/icons-react';
 import SectionCard from '../SectionCard';
 import { useProfile, useUpdateProfile } from '../../../hooks/useSettings';
 import { useToast } from '../../../hooks/useToast';
-import { applyLocale, LOCALE_LABELS } from '../../../lib/locale';
+import { LOCALE_LABELS, switchLocale } from '../../../lib/locale';
 import type { Locale } from '../../../lib/types';
+import { t } from '../../../lib/i18n';
 
 const TIMEZONE_OPTIONS: Array<{ value: string; label: string }> = [
-  { value: 'Asia/Jerusalem', label: 'ירושלים (Asia/Jerusalem)' },
-  { value: 'Europe/London', label: 'לונדון (Europe/London)' },
-  { value: 'Europe/Paris', label: 'פריז (Europe/Paris)' },
-  { value: 'Europe/Berlin', label: 'ברלין (Europe/Berlin)' },
-  { value: 'America/New_York', label: 'ניו יורק (America/New_York)' },
-  { value: 'America/Los_Angeles', label: 'לוס אנג׳לס (America/Los_Angeles)' },
+  { value: 'Asia/Jerusalem', label: t('ירושלים (Asia/Jerusalem)') },
+  { value: 'Europe/London', label: t('לונדון (Europe/London)') },
+  { value: 'Europe/Paris', label: t('פריז (Europe/Paris)') },
+  { value: 'Europe/Berlin', label: t('ברלין (Europe/Berlin)') },
+  { value: 'America/New_York', label: t('ניו יורק (America/New_York)') },
+  {
+    value: 'America/Los_Angeles',
+    label: t('לוס אנג׳לס (America/Los_Angeles)'),
+  },
   { value: 'UTC', label: 'UTC' },
 ];
 
 const schema = z.object({
-  displayName: z.string().min(2, 'שם חייב להכיל לפחות 2 תווים'),
-  timezone: z.string().min(1, 'נדרש אזור זמן'),
+  displayName: z.string().min(2, t('שם חייב להכיל לפחות 2 תווים')),
+  timezone: z.string().min(1, t('נדרש אזור זמן')),
   preferredLocale: z.enum(['he', 'en']),
 });
 
@@ -51,8 +55,8 @@ const ProfileSection = () => {
   const onSubmit = async (values: ProfileFormData) => {
     await updateProfile.mutateAsync(values);
     // Keep the document direction/formatting in sync with the saved language.
-    applyLocale(values.preferredLocale as Locale);
-    toast.success('השינויים נשמרו');
+    switchLocale(values.preferredLocale as Locale);
+    toast.success(t('השינויים נשמרו'));
   };
 
   const timezones = profile?.timezone
@@ -62,14 +66,14 @@ const ProfileSection = () => {
     : TIMEZONE_OPTIONS;
 
   return (
-    <SectionCard title="פרופיל" description="השם, השפה ואזור הזמן שלכם" icon={IconUser}>
+    <SectionCard title={t('פרופיל')} description={t('השם, השפה ואזור הזמן שלכם')} icon={IconUser}>
       {isLoading ? (
-        <p className="text-sm text-ink-secondary">טוען…</p>
+        <p className="text-sm text-ink-secondary">{t('טוען…')}</p>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label htmlFor="displayName" className="label">
-              שם מלא
+              {t('שם מלא')}
             </label>
             <input
               id="displayName"
@@ -83,7 +87,7 @@ const ProfileSection = () => {
 
           <div>
             <label htmlFor="email" className="label">
-              אימייל
+              {t('אימייל')}
             </label>
             <input
               id="email"
@@ -94,14 +98,14 @@ const ProfileSection = () => {
               aria-describedby="email-hint"
             />
             <p id="email-hint" className="mt-1 text-xs text-ink-secondary">
-              כתובת האימייל מזוהה עם החשבון ואינה ניתנת לשינוי
+              {t('כתובת האימייל מזוהה עם החשבון ואינה ניתנת לשינוי')}
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="preferredLocale" className="label">
-                שפה
+                {t('שפה')}
               </label>
               <select id="preferredLocale" className="input" {...register('preferredLocale')}>
                 {(Object.keys(LOCALE_LABELS) as Locale[]).map((locale) => (
@@ -114,7 +118,7 @@ const ProfileSection = () => {
 
             <div>
               <label htmlFor="timezone" className="label">
-                אזור זמן
+                {t('אזור זמן')}
               </label>
               <select id="timezone" className="input" {...register('timezone')}>
                 {timezones.map((option) => (
@@ -128,14 +132,14 @@ const ProfileSection = () => {
 
           <div className="flex flex-wrap items-center gap-3">
             <button type="submit" className="btn-primary btn-sm" disabled={isSubmitting}>
-              {isSubmitting ? 'שומר…' : 'שמירת שינויים'}
+              {isSubmitting ? t('שומר…') : t('שמירת שינויים')}
             </button>
 
             {updateProfile.isError && (
               <span className="text-xs text-error" role="alert">
                 {updateProfile.error instanceof Error
                   ? updateProfile.error.message
-                  : 'השמירה נכשלה'}
+                  : t('השמירה נכשלה')}
               </span>
             )}
           </div>

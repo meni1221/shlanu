@@ -77,7 +77,7 @@ export const isIosDevice = (userAgent?: string, maxTouchPoints?: number): boolea
   // `navigator`, and a default parameter would throw before the check runs.
   const ua = userAgent ?? (typeof navigator === 'undefined' ? '' : navigator.userAgent);
   const touch =
-    maxTouchPoints ?? (typeof navigator === 'undefined' ? 0 : navigator.maxTouchPoints ?? 0);
+    maxTouchPoints ?? (typeof navigator === 'undefined' ? 0 : (navigator.maxTouchPoints ?? 0));
 
   if (/iPhone|iPad|iPod/i.test(ua)) return true;
 

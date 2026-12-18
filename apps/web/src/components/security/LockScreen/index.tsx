@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLogout } from '../../../hooks/useAuth';
 import { PIN_LENGTH, verifyPin } from '../../../lib/appLock';
 import PinInput from '../../ui/PinInput';
+import { t } from '../../../lib/i18n';
 
 interface LockScreenProps {
   onUnlocked: () => void;
@@ -46,7 +47,7 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
         return;
       }
       setPin('');
-      setError('קוד שגוי, נסו שוב');
+      setError(t('קוד שגוי, נסו שוב'));
     });
 
     return () => {
@@ -73,10 +74,10 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
 
       <div className="text-center">
         <h1 id="lock-title" className="text-lg font-semibold text-ink">
-          שלנו נעול
+          {t('שלנו נעול')}
         </h1>
         <p className="mt-1 text-sm text-ink-secondary">
-          הקוד מונע לחיצות בטעות. הזינו {PIN_LENGTH} ספרות.
+          {t('הקוד מונע לחיצות בטעות. הזינו')} {PIN_LENGTH} {t('ספרות.')}
         </p>
       </div>
 
@@ -89,7 +90,7 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
       />
 
       <button type="button" onClick={signOut} className="btn-ghost btn-sm">
-        שכחתי את הקוד — התנתקות
+        {t('שכחתי את הקוד — התנתקות')}
       </button>
     </div>
   );
