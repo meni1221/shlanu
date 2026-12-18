@@ -114,7 +114,9 @@ const TaskList = ({
                   {isCompleted && <IconCheck className="h-3 w-3" />}
                 </button>
 
-                <div className="min-w-0 flex-1">
+                {/* basis-48 keeps the text readable: badges and actions wrap below
+                    on narrow screens instead of squeezing the title word by word. */}
+                <div className="min-w-0 flex-1 basis-48">
                   <p
                     className={`text-sm font-medium ${
                       isCompleted ? 'text-ink-secondary line-through' : 'text-ink'
@@ -131,7 +133,7 @@ const TaskList = ({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="ms-auto flex items-center gap-2">
                   <Badge variant={priorityVariants[task.priority as TaskPriority]}>
                     {priorityLabels[task.priority]}
                   </Badge>
@@ -142,7 +144,7 @@ const TaskList = ({
                     type="button"
                     onClick={() => onEdit(task)}
                     aria-label={`עריכת המשימה "${task.title}"`}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
                   >
                     <IconPencil className="h-4 w-4" />
                   </button>
