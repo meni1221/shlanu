@@ -624,7 +624,10 @@ describe('Shlanu end-to-end journey', () => {
     });
     expect(invalid.status).toBe(StatusCodes.BAD_REQUEST);
 
-    const run = await request('POST', '/api/v1/calendar/reminders/run', { body: {} });
+    const run = await request('POST', '/api/v1/calendar/reminders/run', {
+      body: {},
+      headers: { 'x-digest-secret': DIGEST_SECRET },
+    });
     expect(run.status).toBe(StatusCodes.OK);
     expect(run.json.sent).toBeGreaterThanOrEqual(1);
 
@@ -636,7 +639,10 @@ describe('Shlanu end-to-end journey', () => {
     expect(reminder.title).toContain('תור לרופא');
 
     // A second run sends nothing again for the same event.
-    const rerun = await request('POST', '/api/v1/calendar/reminders/run', { body: {} });
+    const rerun = await request('POST', '/api/v1/calendar/reminders/run', {
+      body: {},
+      headers: { 'x-digest-secret': DIGEST_SECRET },
+    });
     expect(rerun.json.sent).toBe(0);
   });
 
