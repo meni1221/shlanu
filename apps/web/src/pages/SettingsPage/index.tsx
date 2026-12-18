@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   FamilySection,
   InvitationBanner,
+  LegalLinks,
   LockSection,
   PreferencesSection,
   PushNotificationsSection,
@@ -45,6 +46,8 @@ const SettingsPage = () => {
             התנתקות
           </button>
         </div>
+
+        <LegalLinks />
       </div>
     </div>
   );

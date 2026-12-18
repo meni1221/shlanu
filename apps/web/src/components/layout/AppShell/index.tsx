@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../Sidebar';
 import Header from '../Header';
-import Footer from '../Footer';
 import MobileNav from '../MobileNav';
 import PageTransition from '../PageTransition';
 import InstallPrompt from '../../ui/InstallPrompt';
@@ -60,7 +59,8 @@ const AppShell = () => {
           <Sidebar />
 
           <div className="flex flex-1 flex-col lg:ms-60">
-            <main className="flex-1 p-4 pb-8 md:p-6 lg:p-8" id="main-content">
+            {/* Bottom padding clears the fixed mobile nav; desktop has none. */}
+            <main className="flex-1 p-4 pb-24 md:p-6 md:pb-24 lg:p-8" id="main-content">
               <div className="mx-auto max-w-content">
                 {pathname === '/app' && <InstallPrompt />}
                 {/* Only the page content transitions. Animating a wrapper
@@ -71,7 +71,6 @@ const AppShell = () => {
                 </PageTransition>
               </div>
             </main>
-            <Footer className="pb-24 lg:pb-8" />
             <MobileNav />
           </div>
         </div>
