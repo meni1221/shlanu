@@ -74,7 +74,7 @@ const ExpenseList = ({
                   <IconCoin className="h-5 w-5" />
                 </span>
 
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-48">
                   <p className="text-sm font-medium text-ink">{expense.category}</p>
                   <p className="break-words text-xs text-ink-secondary">
                     {formatDate(expense.occurredAt)}

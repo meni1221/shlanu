@@ -43,7 +43,7 @@ const BudgetList = ({ budgets, members, isDeleting, onCreate, onDelete }: Budget
             const owner = budget.memberUserId ? memberName(budget.memberUserId) : null;
             return (
               <li key={budget.id} className="card flex flex-wrap items-center gap-3 py-3">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-48">
                   <p className="text-sm font-medium text-ink">{budget.name}</p>
                   <p className="text-xs text-ink-secondary">
                     {budget.period === 'MONTHLY' ? 'חודשי' : 'שנתי'}

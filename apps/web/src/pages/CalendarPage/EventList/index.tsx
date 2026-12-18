@@ -55,7 +55,7 @@ const EventList = ({
                 <span>{formatTime(event.startsAt)}</span>
               </span>
 
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-48">
                 <p className="text-sm font-medium text-ink">{event.title}</p>
                 <p className="text-xs text-ink-secondary">
                   {formatTime(event.startsAt)}–{formatTime(event.endsAt)}
