@@ -267,9 +267,7 @@ const seed = async () => {
   });
 
   console.log('Seed data created successfully.');
-  console.log('Demo accounts:');
-  console.log('  - demo account (password: the SEED_DEMO_PASSWORD you set)');
-  console.log('  - demo account (password: the SEED_DEMO_PASSWORD you set)');
+  console.log('Demo accounts created (password: the SEED_DEMO_PASSWORD you set).');
 };
 
 seed()
