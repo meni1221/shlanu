@@ -194,6 +194,10 @@ model CalendarEvent {
   timezone        String   @default("Asia/Jerusalem")
   location        String?
   category        String?
+  /** Minutes before `startsAt` to remind the family; null means no reminder. */
+  reminderMinutes Int?     @default(60)
+  /** Set once the reminder went out, so a rerun never sends it twice. */
+  reminderSentAt  DateTime?
   source          String   @default("SHLANU")
   createdByUserId String?
   createdAt       DateTime @default(now())
@@ -204,6 +208,7 @@ model CalendarEvent {
   googleEventLinks GoogleCalendarEventLink[]
 
   @@index([familyId, startsAt])
+  @@index([reminderSentAt, startsAt])
   @@map("calendar_events")
 }
 

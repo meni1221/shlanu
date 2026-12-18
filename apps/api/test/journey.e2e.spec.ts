@@ -601,6 +601,51 @@ describe('Shlanu end-to-end journey', () => {
     expect(range.json.data.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('sends an event reminder once when its moment arrives', async () => {
+    // Starts in half an hour with a one-hour reminder: already due.
+    const created = await request('POST', '/api/v1/calendar', {
+      body: {
+        title: 'תור לרופא',
+        startsAt: new Date(Date.now() + 1_800_000).toISOString(),
+        endsAt: new Date(Date.now() + 3_600_000).toISOString(),
+        reminderMinutes: 60,
+      },
+    });
+    expect(created.status).toBe(StatusCodes.CREATED);
+    expect(created.json.data.reminderMinutes).toBe(60);
+
+    const invalid = await request('POST', '/api/v1/calendar', {
+      body: {
+        title: 'תזכורת לא תקינה',
+        startsAt: new Date(Date.now() + 1_800_000).toISOString(),
+        endsAt: new Date(Date.now() + 3_600_000).toISOString(),
+        reminderMinutes: 30,
+      },
+    });
+    expect(invalid.status).toBe(StatusCodes.BAD_REQUEST);
+
+    const run = await request('POST', '/api/v1/calendar/reminders/run', {
+      body: {},
+      headers: { 'x-digest-secret': DIGEST_SECRET },
+    });
+    expect(run.status).toBe(StatusCodes.OK);
+    expect(run.json.sent).toBeGreaterThanOrEqual(1);
+
+    const notifications = await request('GET', '/api/v1/notifications');
+    const reminder = notifications.json.data.find(
+      (item: { type: string }) => item.type === 'EVENT_REMINDER',
+    );
+    expect(reminder).toBeTruthy();
+    expect(reminder.title).toContain('תור לרופא');
+
+    // A second run sends nothing again for the same event.
+    const rerun = await request('POST', '/api/v1/calendar/reminders/run', {
+      body: {},
+      headers: { 'x-digest-secret': DIGEST_SECRET },
+    });
+    expect(rerun.json.sent).toBe(0);
+  });
+
   it('manages budgets and expenses with realtime events', async () => {
     const budgetEvent = waitForEvent('budget:created');
     const budget = await request('POST', '/api/v1/budget', { body: { name: 'מזון', amount: 2500 } });
