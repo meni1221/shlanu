@@ -11,7 +11,7 @@ const SectionCard = ({ title, description, icon: Icon, action, children }: Secti
   return (
     <section className="card">
       <div className="card-header">
-        <div className="flex items-start gap-3">
+        <div className="flex min-w-0 items-start gap-3">
           {Icon && (
             <span
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-4 bg-sand"
@@ -20,7 +20,7 @@ const SectionCard = ({ title, description, icon: Icon, action, children }: Secti
               <Icon className="h-5 w-5 text-ink-secondary" />
             </span>
           )}
-          <div>
+          <div className="min-w-0">
             <h2 className="card-title">{title}</h2>
             {description && <p className="text-xs text-ink-secondary">{description}</p>}
           </div>

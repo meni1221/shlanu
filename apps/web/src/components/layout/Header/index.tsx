@@ -45,19 +45,22 @@ const Header = () => {
     navigate('/login', { replace: true });
   };
 
+  // px sizes throughout the header: it is a fixed-height strip, so the
+  // accessibility font-size setting must not inflate its controls past
+  // its height or clip the unread badge.
   return (
-    <header className="sticky top-0 z-30 flex h-[var(--header-height)] shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 md:px-6">
+    <header className="sticky top-0 z-30 flex h-[var(--header-height)] shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 pt-[env(safe-area-inset-top,0px)] md:px-6">
       <BrandLogo to="/app" size="lg" />
 
-      <div className="flex items-center gap-2 md:gap-3">
+      <div className="flex items-center gap-[8px] md:gap-[12px]">
         <Link
           to="/app/notifications"
-          className="relative flex h-11 w-11 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
+          className="relative flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
           aria-label={unreadCount > 0 ? t('התראות, {0} שלא נקראו', [unreadCount]) : t('התראות')}
         >
-          <IconBell className="h-5 w-5" />
+          <IconBell className="h-[20px] w-[20px]" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 text-[11px] font-semibold text-white">
+            <span className="absolute -top-[4px] -end-[4px] flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-error px-[4px] text-[11px] font-semibold text-white">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}
@@ -73,7 +76,7 @@ const Header = () => {
             aria-haspopup="menu"
             aria-label={t('חשבון: {0}', [user?.displayName ?? t('משתמש')])}
             title={user?.displayName ?? t('החשבון שלי')}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-sage-light text-base font-semibold text-forest transition-colors hover:bg-sand"
+            className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-sage-light text-[16px] font-semibold text-forest transition-colors hover:bg-sand"
           >
             {user?.displayName?.charAt(0) ?? '?'}
           </button>
@@ -81,7 +84,7 @@ const Header = () => {
           {menuOpen && (
             <div
               role="menu"
-              className="absolute end-0 top-full z-30 mt-2 w-60 overflow-hidden rounded-12 border border-border bg-surface shadow-modal"
+              className="absolute end-0 top-full z-30 mt-2 w-[240px] max-w-[calc(100vw-32px)] overflow-hidden rounded-12 border border-border bg-surface shadow-modal"
             >
               <div className="border-b border-border px-4 py-3">
                 <p className="truncate text-base font-semibold text-ink">

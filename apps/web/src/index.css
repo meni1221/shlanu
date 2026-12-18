@@ -14,18 +14,27 @@
   html {
     /* The app header is a fixed-height strip: px, not rem, so the
        accessibility font-size setting cannot grow or shrink it (or move
-       the sidebar that starts underneath it) between screens. */
-    --header-height: 80px;
+       the sidebar that starts underneath it) between screens. The
+       safe-area inset keeps it clear of the iPhone status bar when the
+       app runs installed, full-screen. */
+    --header-height: calc(80px + env(safe-area-inset-top, 0px));
     font-family: 'Heebo', system-ui, sans-serif;
-    /* Reserve the scrollbar track on every screen, so moving between a
-       short screen and a long one (or opening a modal, which locks body
-       scroll) never shifts the header sideways. */
-    scrollbar-gutter: stable;
     scroll-behavior: smooth;
     /* Stop mobile Chrome from auto-inflating text on load (font boosting),
        which looked like the whole app zooming on entry and refresh. */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+  }
+
+  /* Reserve the scrollbar track on screens with a classic scrollbar, so
+     moving between a short screen and a long one (or opening a modal,
+     which locks body scroll) never shifts the header sideways. On touch
+     devices the scrollbar overlays the page, and reserving the track
+     only left a blank strip beside the header. */
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      scrollbar-gutter: stable;
+    }
   }
 
   body {
@@ -220,7 +229,7 @@
   }
 
   .card-header {
-    @apply flex items-center justify-between;
+    @apply flex items-center justify-between gap-3;
     margin-bottom: 1rem;
   }
 
@@ -263,7 +272,7 @@
   }
 
   .page-header {
-    @apply flex items-center justify-between;
+    @apply flex flex-wrap items-center justify-between gap-3;
     margin-bottom: 1.5rem;
   }
 
