@@ -129,7 +129,6 @@ const BudgetPage = () => {
         budgets={budgets}
         members={members}
         isDeleting={deleteBudget.isPending}
-        onCreate={() => setBudgetFormOpen(true)}
         onDelete={(id) => deleteBudget.mutate(id)}
       />
 
@@ -138,7 +137,6 @@ const BudgetPage = () => {
         members={members}
         isDeleting={deleteExpense.isPending}
         isExporting={exportExpenses.isPending}
-        onCreate={() => setExpenseFormOpen(true)}
         onDelete={(id) => deleteExpense.mutate(id)}
         onExport={() => exportExpenses.mutate()}
       />

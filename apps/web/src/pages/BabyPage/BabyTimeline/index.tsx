@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { IconBabyBottle, IconFile, IconPlus } from '@tabler/icons-react';
+import { IconBabyBottle, IconFile } from '@tabler/icons-react';
 import DeleteButton from '../../../components/ui/DeleteButton';
 import EmptyState from '../../../components/ui/EmptyState';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
@@ -21,7 +21,6 @@ interface BabyTimelineProps {
   isLoading: boolean;
   /** A deletion is in flight, so every delete button waits. */
   isDeleting: boolean;
-  onAdd: () => void;
   onDelete: (id: string) => void;
 }
 
@@ -33,7 +32,6 @@ const BabyTimeline = ({
   babyName,
   isLoading,
   isDeleting,
-  onAdd,
   onDelete,
 }: BabyTimelineProps) => {
   const groupedLogs = useMemo(() => {
@@ -69,12 +67,6 @@ const BabyTimeline = ({
             babyName
               ? t(t('עדיין לא נרשמה פעילות של {0}'), [babyName])
               : t(t('התחילו לרשום את הפעילות הראשונה של התינוק'))
-          }
-          action={
-            <button type="button" className="btn-primary btn-sm" onClick={onAdd}>
-              <IconPlus className="h-4 w-4" />
-              {t(t('רשום פעילות'))}
-            </button>
           }
         />
       </div>

@@ -196,7 +196,6 @@ const CalendarPage = () => {
             events={events ?? []}
             isDeleting={deleteEvent.isPending}
             deleteError={deleteEvent.error}
-            onCreate={() => openForm(new Date())}
             onEdit={openEditForm}
             onDelete={(id) => deleteEvent.mutate(id)}
           />

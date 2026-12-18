@@ -99,7 +99,6 @@ const BabyPage = () => {
             babyName={selectedProfile?.displayName ?? onlyProfile?.displayName ?? null}
             isLoading={logsLoading}
             isDeleting={deleteLog.isPending}
-            onAdd={() => setActiveTab('add')}
             onDelete={(id) => deleteLog.mutate(id)}
           />
         )}
