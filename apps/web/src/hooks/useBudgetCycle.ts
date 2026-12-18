@@ -14,7 +14,9 @@ export const useUpdateBudgetCycle = () => {
 
   return useMutation({
     mutationFn: (budgetStartDay: number) =>
-      api.patch<{ data: BudgetSummary }>('/api/v1/budget/cycle', { budgetStartDay }),
+      api.patch<{ data: BudgetSummary }>('/api/v1/budget/cycle', {
+        budgetStartDay,
+      }),
     onSuccess: () => invalidateBudget(client),
   });
 };

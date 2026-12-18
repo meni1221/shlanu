@@ -9,6 +9,7 @@ import { useToast } from '../../../hooks/useToast';
 import { api } from '../../../lib/api';
 import { errorMessage } from '../../../lib/errorMessage';
 import { saveFile } from '../../../lib/download';
+import { t } from '../../../lib/i18n';
 
 /**
  * Taking your data with you, and closing the account.
@@ -29,27 +30,28 @@ const AccountSection = () => {
     mutationFn: () => api.download('/api/v1/settings/export'),
     onSuccess: (file) => {
       saveFile(file);
-      toast.success('קובץ האקסל הורד');
+      toast.success(t('קובץ האקסל הורד'));
     },
-    onError: (error) => toast.error('הייצוא נכשל', errorMessage(error)),
+    onError: (error) => toast.error(t('הייצוא נכשל'), errorMessage(error)),
   });
 
   const removeAccount = useMutation({
     mutationFn: () => api.del('/api/v1/settings/account', { password }),
     onSuccess: () => {
-      toast.success('החשבון נמחק');
+      toast.success(t('החשבון נמחק'));
       client.clear();
       navigate('/login', { replace: true });
     },
-    onError: (error) => toast.error('מחיקת החשבון נכשלה', errorMessage(error)),
+    onError: (error) => toast.error(t('מחיקת החשבון נכשלה'), errorMessage(error)),
   });
 
   const askToDelete = async () => {
     const ok = await confirm({
-      title: 'למחוק את החשבון?',
-      description:
+      title: t('למחוק את החשבון?'),
+      description: t(
         'החשבון ייסגר לצמיתות. אם עוד אנשים חברים במשפחה, הבעלות תעבור לחבר/ה הוותיק/ה ביותר והנתונים יישארו אצלם. אם לא, גם נתוני המשפחה יימחקו. אין דרך חזרה.',
-      confirmLabel: 'המשך למחיקה',
+      ),
+      confirmLabel: t('המשך למחיקה'),
       tone: 'danger',
     });
     if (!ok) return;
@@ -60,13 +62,17 @@ const AccountSection = () => {
 
   return (
     <>
-      <SectionCard icon={IconUserCircle} title="החשבון" description="ייצוא הנתונים וסגירת החשבון">
+      <SectionCard
+        icon={IconUserCircle}
+        title={t('החשבון')}
+        description={t('ייצוא הנתונים וסגירת החשבון')}
+      >
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-medium text-ink">הורדת הנתונים</p>
+              <p className="text-sm font-medium text-ink">{t('הורדת הנתונים')}</p>
               <p className="text-xs text-ink-secondary">
-                קובץ אקסל בעברית עם הפרופיל וכל נתוני המשפחה — גיליון לכל סוג נתונים.
+                {t('קובץ אקסל בעברית עם הפרופיל וכל נתוני המשפחה — גיליון לכל סוג נתונים.')}
               </p>
             </div>
             <button
@@ -76,22 +82,20 @@ const AccountSection = () => {
               disabled={download.isPending}
             >
               <IconDownload className="h-4 w-4" />
-              {download.isPending ? 'מכין…' : 'הורדת הקובץ'}
+              {download.isPending ? t('מכין…') : t('הורדת הקובץ')}
             </button>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <div>
-              <p className="text-sm font-medium text-error">מחיקת החשבון</p>
-              <p className="text-xs text-ink-secondary">סגירה סופית של החשבון ושל החברות במשפחה.</p>
+              <p className="text-sm font-medium text-error">{t('מחיקת החשבון')}</p>
+              <p className="text-xs text-ink-secondary">
+                {t('סגירה סופית של החשבון ושל החברות במשפחה.')}
+              </p>
             </div>
-            <button
-              type="button"
-              className="btn-danger btn-sm"
-              onClick={() => void askToDelete()}
-            >
+            <button type="button" className="btn-danger btn-sm" onClick={() => void askToDelete()}>
               <IconTrash className="h-4 w-4" />
-              מחיקת החשבון
+              {t('מחיקת החשבון')}
             </button>
           </div>
         </div>
@@ -99,12 +103,12 @@ const AccountSection = () => {
 
       <Modal
         open={isDeleteOpen}
-        title="אישור מחיקת החשבון"
+        title={t('אישור מחיקת החשבון')}
         onClose={() => setIsDeleteOpen(false)}
         footer={
           <>
             <button type="button" className="btn-secondary" onClick={() => setIsDeleteOpen(false)}>
-              ביטול
+              {t('ביטול')}
             </button>
             <button
               type="button"
@@ -112,7 +116,7 @@ const AccountSection = () => {
               disabled={!password || removeAccount.isPending}
               onClick={() => removeAccount.mutate()}
             >
-              {removeAccount.isPending ? 'מוחק…' : 'מחיקת החשבון'}
+              {removeAccount.isPending ? t('מוחק…') : t('מחיקת החשבון')}
             </button>
           </>
         }
@@ -125,11 +129,11 @@ const AccountSection = () => {
           }}
         >
           <p className="text-sm text-ink-secondary">
-            הזינו את הסיסמה הנוכחית כדי לאשר. הפעולה אינה הפיכה.
+            {t('הזינו את הסיסמה הנוכחית כדי לאשר. הפעולה אינה הפיכה.')}
           </p>
           <div>
             <label htmlFor="delete-password" className="label">
-              סיסמה
+              {t('סיסמה')}
             </label>
             <input
               id="delete-password"

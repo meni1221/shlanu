@@ -19,8 +19,7 @@ const EMPTY_CATEGORIES: FamilyCategories = { task: [], event: [], expense: [] };
 export const useCurrentFamily = () => {
   return useQuery({
     queryKey: currentKey,
-    queryFn: async () =>
-      (await api.get<{ data: CurrentFamily }>('/api/v1/families/current')).data,
+    queryFn: async () => (await api.get<{ data: CurrentFamily }>('/api/v1/families/current')).data,
   });
 };
 
@@ -83,10 +82,9 @@ export const useUpdateMemberRole = () => {
 
   return useMutation({
     mutationFn: (payload: { userId: string; role: UserRole }) =>
-      api.patch<{ data: FamilyMember }>(
-        `/api/v1/families/members/${payload.userId}/role`,
-        { role: payload.role }
-      ),
+      api.patch<{ data: FamilyMember }>(`/api/v1/families/members/${payload.userId}/role`, {
+        role: payload.role,
+      }),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: membersKey });
       void client.invalidateQueries({ queryKey: ['dashboard'] });

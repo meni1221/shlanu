@@ -5,6 +5,7 @@ import Modal from '../../../components/ui/Modal';
 import { CURRENCY_LABELS } from '../../../lib/format';
 import type { Currency, FamilyMember } from '../../../lib/types';
 import { CURRENCIES, budgetSchema, type BudgetFormData } from '../schemas';
+import { t } from '../../../lib/i18n';
 
 interface BudgetFormModalProps {
   open: boolean;
@@ -54,37 +55,38 @@ const BudgetFormModal = ({
   }, [open, defaultCurrency, form]);
 
   const memberLabel = (member: FamilyMember) =>
-    member.isYou ? `${member.displayName} (אני)` : member.displayName;
+    member.isYou ? t('{0} (אני)', [member.displayName]) : member.displayName;
 
   return (
     <Modal
       open={open}
-      title="תקציב חדש"
+      title={t('תקציב חדש')}
       onClose={onClose}
       footer={
         <>
-          <button type="submit" form="budget-form" className="btn-primary btn-sm" disabled={isPending}>
-            {isPending ? 'יוצר…' : 'יצירת תקציב'}
+          <button
+            type="submit"
+            form="budget-form"
+            className="btn-primary btn-sm"
+            disabled={isPending}
+          >
+            {isPending ? t('יוצר…') : t('יצירת תקציב')}
           </button>
           <button type="button" className="btn-secondary btn-sm" onClick={onClose}>
-            ביטול
+            {t('ביטול')}
           </button>
         </>
       }
     >
-      <form
-        id="budget-form"
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-4"
-      >
+      <form id="budget-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label htmlFor="budget-name" className="label">
-            שם התקציב
+            {t('שם התקציב')}
           </label>
           <input
             id="budget-name"
             className={`input ${form.formState.errors.name ? 'input-error' : ''}`}
-            placeholder="מזון, בילויים, חינוך…"
+            placeholder={t('מזון, בילויים, חינוך…')}
             {...form.register('name')}
           />
           {form.formState.errors.name && (
@@ -95,7 +97,7 @@ const BudgetFormModal = ({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="budget-amount" className="label">
-              סכום
+              {t('סכום')}
             </label>
             <input
               id="budget-amount"
@@ -113,7 +115,7 @@ const BudgetFormModal = ({
 
           <div>
             <label htmlFor="budget-currency" className="label">
-              מטבע
+              {t('מטבע')}
             </label>
             <select id="budget-currency" className="input" {...form.register('currency')}>
               {CURRENCIES.map((currency) => (
@@ -128,20 +130,20 @@ const BudgetFormModal = ({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="budget-period" className="label">
-              תקופה
+              {t('תקופה')}
             </label>
             <select id="budget-period" className="input" {...form.register('period')}>
-              <option value="MONTHLY">חודשי</option>
-              <option value="YEARLY">שנתי</option>
+              <option value="MONTHLY">{t('חודשי')}</option>
+              <option value="YEARLY">{t('שנתי')}</option>
             </select>
           </div>
 
           <div>
             <label htmlFor="budget-member" className="label">
-              שייך ל
+              {t('שייך ל')}
             </label>
             <select id="budget-member" className="input" {...form.register('memberUserId')}>
-              <option value="">תקציב משותף למשפחה</option>
+              <option value="">{t('תקציב משותף למשפחה')}</option>
               {members.map((member) => (
                 <option key={member.id} value={member.id}>
                   {memberLabel(member)}
@@ -153,7 +155,7 @@ const BudgetFormModal = ({
 
         {Boolean(error) && (
           <p className="text-xs text-error" role="alert">
-            {error instanceof Error ? error.message : 'יצירת התקציב נכשלה'}
+            {error instanceof Error ? error.message : t('יצירת התקציב נכשלה')}
           </p>
         )}
       </form>

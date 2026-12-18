@@ -1,5 +1,6 @@
 import type { BabyProfile } from '../../../lib/types';
 import { babyColorTokens } from '../../../lib/babyColors';
+import { t } from '../../../lib/i18n';
 
 interface BabySwitcherProps {
   profiles: BabyProfile[];
@@ -29,7 +30,7 @@ const BabySwitcher = ({ profiles, selected, onSelect }: BabySwitcherProps) => {
         aria-pressed={selected === 'all'}
         className={chipClass(selected === 'all')}
       >
-        כולם
+        {t('כולם')}
       </button>
 
       {profiles.map((profile) => (

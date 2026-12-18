@@ -18,6 +18,7 @@ import TaskSelectionBar from './TaskSelectionBar';
 import type { TaskFilter } from './types';
 import type { TaskFormData } from './schemas';
 import PageHeader from '../../components/ui/PageHeader';
+import { t } from '../../lib/i18n';
 
 const TASKS_PAGE_SIZE = 50;
 
@@ -59,14 +60,20 @@ const TasksPage = () => {
     if (focusId) setFilter('all');
   }, [focusId]);
 
-  const { data: pages, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useInfiniteQuery({
-      queryKey: ['tasks', filter],
-      queryFn: ({ pageParam }) => fetchTaskPage(filter, pageParam),
-      initialPageParam: 0,
-      getNextPageParam: (lastPage, allPages) =>
-        lastPage.hasMore ? allPages.length * TASKS_PAGE_SIZE : undefined,
-    });
+  const {
+    data: pages,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ['tasks', filter],
+    queryFn: ({ pageParam }) => fetchTaskPage(filter, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.hasMore ? allPages.length * TASKS_PAGE_SIZE : undefined,
+  });
 
   const loadedTasks = pages?.pages.flatMap((page) => page.data) ?? [];
 
@@ -102,25 +109,25 @@ const TasksPage = () => {
       }),
     onSuccess: () => {
       invalidate();
-      toast.success('המשימה נוצרה');
+      toast.success(t('המשימה נוצרה'));
     },
-    onError: (error) => toast.error('המשימה לא נוצרה', errorMessage(error)),
+    onError: (error) => toast.error(t('המשימה לא נוצרה'), errorMessage(error)),
   });
 
   const updateTask = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) =>
       api.patch(`/api/v1/tasks/${id}`, { status }),
     onSuccess: invalidate,
-    onError: (error) => toast.error('עדכון המשימה נכשל', errorMessage(error)),
+    onError: (error) => toast.error(t('עדכון המשימה נכשל'), errorMessage(error)),
   });
 
   const deleteTask = useMutation({
     mutationFn: (id: string) => api.del(`/api/v1/tasks/${id}`),
     onSuccess: () => {
       invalidate();
-      toast.success('המשימה נמחקה');
+      toast.success(t('המשימה נמחקה'));
     },
-    onError: (error) => toast.error('מחיקת המשימה נכשלה', errorMessage(error)),
+    onError: (error) => toast.error(t('מחיקת המשימה נכשלה'), errorMessage(error)),
   });
 
   const editTask = useMutation({
@@ -135,9 +142,9 @@ const TasksPage = () => {
       }),
     onSuccess: () => {
       invalidate();
-      toast.success('המשימה עודכנה');
+      toast.success(t('המשימה עודכנה'));
     },
-    onError: (error) => toast.error('עדכון המשימה נכשל', errorMessage(error)),
+    onError: (error) => toast.error(t('עדכון המשימה נכשל'), errorMessage(error)),
   });
 
   const bulkDelete = useMutation({
@@ -147,9 +154,11 @@ const TasksPage = () => {
       invalidate();
       setSelectedIds(new Set());
       setSelectionMode(false);
-      toast.success(result.deleted === 1 ? 'משימה אחת נמחקה' : `${result.deleted} משימות נמחקו`);
+      toast.success(
+        result.deleted === 1 ? t('משימה אחת נמחקה') : t('{0} משימות נמחקו', [result.deleted]),
+      );
     },
-    onError: (error) => toast.error('מחיקת המשימות נכשלה', errorMessage(error)),
+    onError: (error) => toast.error(t('מחיקת המשימות נכשלה'), errorMessage(error)),
   });
 
   const onSubmit = async (values: TaskFormData) => {
@@ -183,9 +192,9 @@ const TasksPage = () => {
   const confirmBulkDelete = async () => {
     const count = selectedIds.size;
     const ok = await confirm({
-      title: count === 1 ? 'למחוק משימה אחת?' : `למחוק ${count} משימות?`,
-      description: 'המשימות שנבחרו יימחקו לצמיתות.',
-      confirmLabel: 'מחיקה',
+      title: count === 1 ? t('למחוק משימה אחת?') : t('למחוק {0} משימות?', [count]),
+      description: t('המשימות שנבחרו יימחקו לצמיתות.'),
+      confirmLabel: t('מחיקה'),
       tone: 'danger',
     });
     if (ok) bulkDelete.mutate([...selectedIds]);
@@ -201,13 +210,17 @@ const TasksPage = () => {
 
   if (error) {
     return (
-      <EmptyState icon={IconCheck} title="שגיאה בטעינת משימות" description="נסו שוב מאוחר יותר" />
+      <EmptyState
+        icon={IconCheck}
+        title={t('שגיאה בטעינת משימות')}
+        description={t('נסו שוב מאוחר יותר')}
+      />
     );
   }
 
   return (
     <div>
-      <PageHeader title="משימות">
+      <PageHeader title={t('משימות')}>
         {!selectionMode && tasks.length > 0 && (
           <button
             type="button"
@@ -215,12 +228,12 @@ const TasksPage = () => {
             onClick={() => setSelectionMode(true)}
           >
             <IconCheckbox className="h-4 w-4" />
-            בחירה
+            {t('בחירה')}
           </button>
         )}
         <button type="button" className="btn-primary btn-sm" onClick={openCreate}>
           <IconPlus className="h-4 w-4" />
-          משימה חדשה
+          {t('משימה חדשה')}
         </button>
       </PageHeader>
 
@@ -266,7 +279,7 @@ const TasksPage = () => {
         hasMore={Boolean(hasNextPage)}
         isLoading={isFetchingNextPage}
         onClick={() => void fetchNextPage()}
-        label="עוד משימות"
+        label={t('עוד משימות')}
       />
 
       <TaskFormModal

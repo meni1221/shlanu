@@ -6,6 +6,7 @@ import BabyManagerModal from './BabyManagerModal';
 import BabySwitcher from './BabySwitcher';
 import BabyTimeline from './BabyTimeline';
 import { useBabyPage } from './useBabyPage';
+import { t } from '../../lib/i18n';
 
 /**
  * The baby routine: the babies of the family, the timeline of whichever one is
@@ -47,7 +48,7 @@ const BabyPage = () => {
             onClick={() => setIsManagerOpen(true)}
           >
             <IconUsers className="h-4 w-4" />
-            תינוקות
+            {t('תינוקות')}
           </button>
           <button
             type="button"
@@ -55,17 +56,13 @@ const BabyPage = () => {
             onClick={() => setActiveTab(activeTab === 'add' ? 'timeline' : 'add')}
           >
             <IconPlus className="h-4 w-4" />
-            {activeTab === 'add' ? 'חזרה לציר הזמן' : 'רשום פעילות'}
+            {activeTab === 'add' ? t('חזרה לציר הזמן') : t('רשום פעילות')}
           </button>
         </div>
       </PageHeader>
 
       {activeTab === 'timeline' && profiles.length > 1 && (
-        <BabySwitcher
-          profiles={profiles}
-          selected={activeId ?? 'all'}
-          onSelect={setSelected}
-        />
+        <BabySwitcher profiles={profiles} selected={activeId ?? 'all'} onSelect={setSelected} />
       )}
 
       {activeTab === 'add' ? (
@@ -97,7 +94,7 @@ const BabyPage = () => {
           hasMore={Boolean(hasNextPage)}
           isLoading={isFetchingNextPage}
           onClick={() => void fetchNextPage()}
-          label="עוד רשומות"
+          label={t('עוד רשומות')}
         />
       )}
 

@@ -49,7 +49,7 @@ const Reveal = ({ children, className, delay = 0, stagger = 0 }: RevealProps) =>
       // passed.
       void document.fonts?.ready.then(() => ScrollTrigger.refresh());
     },
-    { scope: ref }
+    { scope: ref },
   );
 
   return (

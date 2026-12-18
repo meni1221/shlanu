@@ -6,12 +6,13 @@ import { useToast } from '../../hooks/useToast';
 import type { BabyLog, BabyProfile, Page } from '../../lib/types';
 import { profileAge } from './profileAge';
 import type { LogFormData, ProfileFormData } from './schemas';
+import { t } from '../../lib/i18n';
 
 const BABY_LOGS_PAGE_SIZE = 50;
 
 const fetchLogPage = async (
   babyProfileId: string | null,
-  offset: number
+  offset: number,
 ): Promise<Page<BabyLog>> => {
   const params = new URLSearchParams({
     limit: String(BABY_LOGS_PAGE_SIZE),
@@ -87,18 +88,18 @@ export const useBabyPage = () => {
     onSuccess: () => {
       invalidate();
       setActiveTab('timeline');
-      toast.success('הרשומה נוספה ליומן');
+      toast.success(t('הרשומה נוספה ליומן'));
     },
-    onError: (error) => toast.error('הוספת הרשומה נכשלה', errorMessage(error)),
+    onError: (error) => toast.error(t('הוספת הרשומה נכשלה'), errorMessage(error)),
   });
 
   const deleteLog = useMutation({
     mutationFn: (id: string) => api.del(`/api/v1/baby/logs/${id}`),
     onSuccess: () => {
       invalidate();
-      toast.success('הרשומה נמחקה');
+      toast.success(t('הרשומה נמחקה'));
     },
-    onError: (error) => toast.error('מחיקת הרשומה נכשלה', errorMessage(error)),
+    onError: (error) => toast.error(t('מחיקת הרשומה נכשלה'), errorMessage(error)),
   });
 
   const saveProfile = useMutation({
@@ -117,9 +118,9 @@ export const useBabyPage = () => {
       invalidate();
       // Adding a baby selects it, which is what a parent adding a twin wants.
       if (!variables.id && result?.data?.id) setSelected(result.data.id);
-      toast.success(variables.id ? 'הפרטים עודכנו' : 'התינוק/ת נוספו');
+      toast.success(variables.id ? t('הפרטים עודכנו') : t('התינוק/ת נוספו'));
     },
-    onError: (error) => toast.error('שמירת הפרטים נכשלה', errorMessage(error)),
+    onError: (error) => toast.error(t('שמירת הפרטים נכשלה'), errorMessage(error)),
   });
 
   const deleteProfile = useMutation({
@@ -128,25 +129,25 @@ export const useBabyPage = () => {
     onSuccess: (result) => {
       invalidate();
       toast.success(
-        'הפרופיל נמחק',
-        result?.deletedLogs ? `נמחקו גם ${result.deletedLogs} רשומות` : undefined
+        t('הפרופיל נמחק'),
+        result?.deletedLogs ? t('נמחקו גם {0} רשומות', [result.deletedLogs]) : undefined,
       );
     },
-    onError: (error) => toast.error('מחיקת הפרופיל נכשלה', errorMessage(error)),
+    onError: (error) => toast.error(t('מחיקת הפרופיל נכשלה'), errorMessage(error)),
   });
 
-  const heading = profiles.length > 1 ? 'שגרת התינוקות' : 'שגרת התינוק';
+  const heading = profiles.length > 1 ? t('שגרת התינוקות') : t('שגרת התינוק');
   const onlyProfile = profiles.length === 1 ? profiles[0] : null;
   const headerProfile = selectedProfile ?? onlyProfile;
   const headerAge = profileAge(headerProfile);
 
   const summary = profilesLoading
-    ? 'טוען…'
+    ? t('טוען…')
     : headerProfile
       ? `${headerProfile.displayName}${headerAge ? ` · ${headerAge}` : ''}`
       : profiles.length > 1
-        ? `${profiles.length} תינוקות`
-        : 'הגדירו פרופיל תינוק כדי להתחיל';
+        ? t('{0} תינוקות', [profiles.length])
+        : t('הגדירו פרופיל תינוק כדי להתחיל');
 
   return {
     activeTab,

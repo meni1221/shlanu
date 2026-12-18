@@ -16,6 +16,7 @@ import {
   isLockEnabled,
   setPin,
 } from '../../../lib/appLock';
+import { t } from '../../../lib/i18n';
 
 type Step = 'create' | 'confirm';
 
@@ -78,7 +79,7 @@ const LockSection = () => {
 
     if (pin !== firstPin) {
       setPinValue('');
-      setError('הקוד לא תואם. נסו שוב.');
+      setError(t('הקוד לא תואם. נסו שוב.'));
       return;
     }
 
@@ -91,12 +92,12 @@ const LockSection = () => {
       setBusy(false);
       if (!saved) {
         setPinValue('');
-        setError('לא הצלחנו לשמור את הקוד במכשיר הזה');
+        setError(t('לא הצלחנו לשמור את הקוד במכשיר הזה'));
         return;
       }
       setEnabled(true);
       setOpen(false);
-      toast.success('הנעילה הופעלה במכשיר הזה');
+      toast.success(t('הנעילה הופעלה במכשיר הזה'));
     });
 
     return () => {
@@ -115,9 +116,9 @@ const LockSection = () => {
 
   const disable = async () => {
     const ok = await confirm({
-      title: 'לבטל את הנעילה?',
-      description: 'האפליקציה תיפתח בלי קוד במכשיר הזה.',
-      confirmLabel: 'ביטול נעילה',
+      title: t('לבטל את הנעילה?'),
+      description: t('האפליקציה תיפתח בלי קוד במכשיר הזה.'),
+      confirmLabel: t('ביטול נעילה'),
       tone: 'danger',
     });
 
@@ -126,51 +127,51 @@ const LockSection = () => {
     clearLock();
     setEnabled(false);
     setBiometric(false);
-    toast.success('הנעילה בוטלה');
+    toast.success(t('הנעילה בוטלה'));
   };
 
   const toggleBiometric = async (next: boolean) => {
     if (!next) {
       disableBiometric();
       setBiometric(false);
-      toast.success('הפתיחה הביומטרית בוטלה');
+      toast.success(t('הפתיחה הביומטרית בוטלה'));
       return;
     }
     const ok = await enableBiometric();
     setBiometric(ok);
     if (ok) {
-      toast.success('הפתיחה הביומטרית הופעלה במכשיר הזה');
+      toast.success(t('הפתיחה הביומטרית הופעלה במכשיר הזה'));
     } else {
-      toast.error('לא הצלחנו להפעיל זיהוי ביומטרי במכשיר הזה');
+      toast.error(t('לא הצלחנו להפעיל זיהוי ביומטרי במכשיר הזה'));
     }
   };
 
   return (
     <SectionCard
-      title="נעילת מסך"
-      description="מונע פתיחה של משימות ולחיצות בטעות כשהטלפון בכיס"
+      title={t('נעילת מסך')}
+      description={t('מונע פתיחה של משימות ולחיצות בטעות כשהטלפון בכיס')}
       icon={IconLock}
     >
       <div className="space-y-3">
         <SwitchRow
-          label="לדרוש קוד בכניסה"
+          label={t('לדרוש קוד בכניסה')}
           checked={enabled}
           onChange={(next) => (next ? openForm() : void disable())}
-          description={`${PIN_LENGTH} ספרות, במכשיר הזה בלבד`}
+          description={t('{0} ספרות, במכשיר הזה בלבד', [PIN_LENGTH])}
         />
 
         {enabled && (
           <button type="button" className="btn-ghost btn-sm" onClick={openForm}>
-            שינוי הקוד
+            {t('שינוי הקוד')}
           </button>
         )}
 
         {enabled && biometricSupported && (
           <SwitchRow
-            label="פתיחה עם זיהוי ביומטרי"
+            label={t('פתיחה עם זיהוי ביומטרי')}
             checked={biometric}
             onChange={(next) => void toggleBiometric(next)}
-            description="Face ID או טביעת אצבע של המכשיר, במקום הקלדת הקוד"
+            description={t('Face ID או טביעת אצבע של המכשיר, במקום הקלדת הקוד')}
           />
         )}
 
@@ -181,17 +182,17 @@ const LockSection = () => {
 
       <Modal
         open={open}
-        title={enabled ? 'שינוי קוד הנעילה' : 'בחירת קוד נעילה'}
+        title={enabled ? t('שינוי קוד הנעילה') : t('בחירת קוד נעילה')}
         onClose={() => setOpen(false)}
         footer={
           <>
             {step === 'confirm' && (
               <button type="button" className="btn-ghost btn-sm" onClick={restart} disabled={busy}>
-                בחירת קוד אחר
+                {t('בחירת קוד אחר')}
               </button>
             )}
             <button type="button" className="btn-ghost btn-sm" onClick={() => setOpen(false)}>
-              ביטול
+              {t('ביטול')}
             </button>
           </>
         }
@@ -199,8 +200,8 @@ const LockSection = () => {
         <div className="space-y-4">
           <p className="text-center text-sm text-ink-secondary">
             {step === 'create'
-              ? `הקלידו קוד חדש של ${PIN_LENGTH} ספרות`
-              : 'הקלידו שוב את אותו הקוד לאימות'}
+              ? t('הקלידו קוד חדש של {0} ספרות', [PIN_LENGTH])
+              : t('הקלידו שוב את אותו הקוד לאימות')}
           </p>
 
           <PinInput
@@ -210,7 +211,7 @@ const LockSection = () => {
             onChange={changePin}
             error={error}
             disabled={busy}
-            label={step === 'create' ? 'קוד חדש' : 'אימות הקוד'}
+            label={step === 'create' ? t('קוד חדש') : t('אימות הקוד')}
           />
         </div>
       </Modal>

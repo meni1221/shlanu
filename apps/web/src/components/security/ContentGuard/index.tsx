@@ -4,8 +4,7 @@ import { useEffect } from 'react';
  * Elements that keep their normal clipboard behaviour: the form controls the
  * app is unusable without, plus anything explicitly marked as copyable.
  */
-const EDITABLE_SELECTOR =
-  'input, textarea, select, [contenteditable="true"], [data-copyable]';
+const EDITABLE_SELECTOR = 'input, textarea, select, [contenteditable="true"], [data-copyable]';
 
 const isEditableTarget = (target: EventTarget | null): boolean => {
   return target instanceof Element && target.closest(EDITABLE_SELECTOR) !== null;

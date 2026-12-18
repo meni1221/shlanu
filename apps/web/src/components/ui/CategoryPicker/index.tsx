@@ -10,6 +10,7 @@ import {
 import { errorMessage } from '../../../lib/errorMessage';
 import type { CategoryKind } from '../../../lib/types';
 import { useAddCategory, useFamilyCategories } from '../../../hooks/useFamily';
+import { t } from '../../../lib/i18n';
 
 interface CategoryPickerProps {
   /** Kept on the group so tests and labels can point at it (`task-category`…). */
@@ -59,7 +60,7 @@ const CategoryPicker = ({ id, kind, value = '', onChange, error }: CategoryPicke
   const submitAdd = async () => {
     const name = normalizeCategoryName(draft);
     if (!name) {
-      setAddError('נדרש שם לקטגוריה');
+      setAddError(t('נדרש שם לקטגוריה'));
       return;
     }
 
@@ -76,21 +77,16 @@ const CategoryPicker = ({ id, kind, value = '', onChange, error }: CategoryPicke
       onChange(added);
       closeAdd();
     } catch (err) {
-      setAddError(errorMessage(err, 'הוספת הקטגוריה נכשלה'));
+      setAddError(errorMessage(err, t('הוספת הקטגוריה נכשלה')));
     }
   };
 
   return (
     <div>
       <span id={labelId} className="label">
-        קטגוריה
+        {t('קטגוריה')}
       </span>
-      <div
-        id={id}
-        role="group"
-        aria-labelledby={labelId}
-        className="flex flex-wrap gap-2"
-      >
+      <div id={id} role="group" aria-labelledby={labelId} className="flex flex-wrap gap-2">
         {options.map((option) => {
           const isSelected = option === selected;
           return (
@@ -117,7 +113,7 @@ const CategoryPicker = ({ id, kind, value = '', onChange, error }: CategoryPicke
             className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-1.5 text-sm text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
           >
             <IconPlus className="h-3.5 w-3.5" aria-hidden="true" />
-            קטגוריה חדשה
+            {t('קטגוריה חדשה')}
           </button>
         )}
       </div>
@@ -140,8 +136,8 @@ const CategoryPicker = ({ id, kind, value = '', onChange, error }: CategoryPicke
                 }
               }}
               maxLength={CATEGORY_MAX_LENGTH}
-              placeholder="שם הקטגוריה"
-              aria-label="שם הקטגוריה החדשה"
+              placeholder={t('שם הקטגוריה')}
+              aria-label={t('שם הקטגוריה החדשה')}
               autoFocus
             />
             <button
@@ -150,10 +146,10 @@ const CategoryPicker = ({ id, kind, value = '', onChange, error }: CategoryPicke
               onClick={() => void submitAdd()}
               disabled={addCategory.isPending}
             >
-              {addCategory.isPending ? 'מוסיף…' : 'הוספה'}
+              {addCategory.isPending ? t('מוסיף…') : t('הוספה')}
             </button>
             <button type="button" className="btn-ghost btn-sm" onClick={closeAdd}>
-              ביטול
+              {t('ביטול')}
             </button>
           </div>
           {addError && (

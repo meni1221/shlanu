@@ -4,6 +4,7 @@ import { toDateTimeInputValue } from '../../../lib/format';
 import { LOG_TYPES } from '../../../lib/babyLogTypes';
 import type { BabyProfile } from '../../../lib/types';
 import { logSchema, type LogFormData } from '../schemas';
+import { t } from '../../../lib/i18n';
 
 interface BabyLogFormProps {
   /** The babies a log can be recorded for; empty until one exists. */
@@ -43,13 +44,13 @@ const BabyLogForm = ({
 
   return (
     <div className="card">
-      <h2 className="section-title mb-4">רשום פעילות חדשה</h2>
+      <h2 className="section-title mb-4">{t('רשום פעילות חדשה')}</h2>
       <form onSubmit={form.handleSubmit(submit)} className="space-y-4">
         {/* With one baby there is nothing to choose; with twins there is. */}
         {profiles.length > 0 && (
           <div>
             <label htmlFor="log-baby" className="label">
-              תינוק/ת
+              {t('תינוק/ת')}
             </label>
             <select id="log-baby" className="input" {...form.register('babyProfileId')}>
               {profiles.map((profile) => (
@@ -86,7 +87,7 @@ const BabyLogForm = ({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="log-occurred" className="label">
-              מועד
+              {t('מועד')}
             </label>
             <input
               id="log-occurred"
@@ -102,7 +103,7 @@ const BabyLogForm = ({
           {form.watch('type') === 'FEEDING' && (
             <div>
               <label htmlFor="log-amount" className="label">
-                כמות (מ״ל)
+                {t('כמות (מ״ל)')}
               </label>
               <input
                 id="log-amount"
@@ -118,7 +119,7 @@ const BabyLogForm = ({
           {form.watch('type') === 'SLEEP' && (
             <div>
               <label htmlFor="log-duration" className="label">
-                משך (דקות)
+                {t('משך (דקות)')}
               </label>
               <input
                 id="log-duration"
@@ -134,13 +135,13 @@ const BabyLogForm = ({
           {form.watch('type') === 'DIAPER' && (
             <div>
               <label htmlFor="log-diaper" className="label">
-                סוג
+                {t('סוג')}
               </label>
               <select id="log-diaper" className="input" {...form.register('diaperType')}>
-                <option value="">לא צוין</option>
-                <option value="WET">רטוב</option>
-                <option value="DIRTY">מלוכלך</option>
-                <option value="BOTH">שניהם</option>
+                <option value="">{t('לא צוין')}</option>
+                <option value="WET">{t('רטוב')}</option>
+                <option value="DIRTY">{t('מלוכלך')}</option>
+                <option value="BOTH">{t('שניהם')}</option>
               </select>
             </div>
           )}
@@ -148,19 +149,19 @@ const BabyLogForm = ({
 
         <div>
           <label htmlFor="log-note" className="label">
-            הערה
+            {t('הערה')}
           </label>
           <textarea id="log-note" rows={2} className="input" {...form.register('note')} />
         </div>
 
         {Boolean(error) && (
           <p className="text-xs text-error" role="alert">
-            {error instanceof Error ? error.message : 'שמירת הרשומה נכשלה'}
+            {error instanceof Error ? error.message : t('שמירת הרשומה נכשלה')}
           </p>
         )}
 
         <button type="submit" className="btn-primary btn-sm" disabled={isPending}>
-          {isPending ? 'שומר…' : 'שמירת רשומה'}
+          {isPending ? t('שומר…') : t('שמירת רשומה')}
         </button>
       </form>
     </div>

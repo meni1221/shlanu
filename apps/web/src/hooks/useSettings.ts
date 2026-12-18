@@ -6,8 +6,7 @@ import type { NotificationPreferences, UserProfile } from '../lib/types';
 export const useProfile = () => {
   return useQuery({
     queryKey: ['settings', 'profile'],
-    queryFn: async () =>
-      (await api.get<{ data: UserProfile }>('/api/v1/settings/profile')).data,
+    queryFn: async () => (await api.get<{ data: UserProfile }>('/api/v1/settings/profile')).data,
   });
 };
 
@@ -16,8 +15,9 @@ export const useUpdateProfile = () => {
   const client = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: Partial<Pick<UserProfile, 'displayName' | 'timezone' | 'preferredLocale'>>) =>
-      api.patch<{ data: UserProfile }>('/api/v1/settings/profile', payload),
+    mutationFn: (
+      payload: Partial<Pick<UserProfile, 'displayName' | 'timezone' | 'preferredLocale'>>,
+    ) => api.patch<{ data: UserProfile }>('/api/v1/settings/profile', payload),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['settings', 'profile'] });
       // The header renders the display name from `/auth/me`.

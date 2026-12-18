@@ -1,11 +1,7 @@
 import type { ComponentType } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  IconBabyBottle,
-  IconCalendar,
-  IconCheck,
-  IconWallet,
-} from '@tabler/icons-react';
+import { IconBabyBottle, IconCalendar, IconCheck, IconWallet } from '@tabler/icons-react';
+import { t } from '../../../lib/i18n';
 
 interface QuickAction {
   to: string;
@@ -14,17 +10,17 @@ interface QuickAction {
 }
 
 const QUICK_ACTIONS: QuickAction[] = [
-  { to: '/app/tasks', icon: IconCheck, label: 'הוסף משימה' },
-  { to: '/app/calendar', icon: IconCalendar, label: 'הוסף אירוע' },
-  { to: '/app/baby', icon: IconBabyBottle, label: 'רשום פעילות' },
-  { to: '/app/budget', icon: IconWallet, label: 'הוסף הוצאה' },
+  { to: '/app/tasks', icon: IconCheck, label: t('הוסף משימה') },
+  { to: '/app/calendar', icon: IconCalendar, label: t('הוסף אירוע') },
+  { to: '/app/baby', icon: IconBabyBottle, label: t('רשום פעילות') },
+  { to: '/app/budget', icon: IconWallet, label: t('הוסף הוצאה') },
 ];
 
 /** The shortcuts under the dashboard cards. Notifications live in the header bell. */
 const QuickActions = () => {
   return (
     <div className="mt-6">
-      <h2 className="section-title mb-3">פעולות מהירות</h2>
+      <h2 className="section-title mb-3">{t('פעולות מהירות')}</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {QUICK_ACTIONS.map((action) => (
           <Link
