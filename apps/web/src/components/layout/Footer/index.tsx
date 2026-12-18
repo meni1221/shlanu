@@ -1,25 +1,15 @@
 import { Link } from 'react-router-dom';
 import BrandLogo from '../../ui/BrandLogo';
 
-interface FooterProps {
-  /**
-   * The app shell passes bottom padding here so the last line clears the fixed
-   * mobile navigation; the marketing page does not need it.
-   */
-  className?: string;
-}
-
 /**
- * The single footer for the whole product — marketing page and app alike — so
- * the brand, the legal links and the credit never drift apart.
+ * The marketing footer for the public pages — landing and legal alike.
+ * Inside the app there is no footer; the legal links live in Settings.
  */
-const Footer = ({ className = '' }: FooterProps) => {
+const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer
-      className={`border-t border-border bg-surface py-8 print:hidden ${className}`.trim()}
-    >
+    <footer className="border-t border-border bg-surface py-8 print:hidden">
       <div className="mx-auto flex max-w-content flex-col items-center gap-3 px-4 text-center text-sm text-ink-secondary">
         <BrandLogo size="md" />
 
