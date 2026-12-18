@@ -19,7 +19,7 @@ const Badge = ({ variant = 'neutral', children, className }: BadgeProps) => {
       className={clsx(
         'inline-flex items-center rounded-4 px-2 py-0.5 text-xs font-medium',
         variantClasses[variant],
-        className
+        className,
       )}
     >
       {children}

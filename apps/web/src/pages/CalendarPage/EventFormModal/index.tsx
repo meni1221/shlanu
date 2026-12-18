@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import CategoryPicker from '../../../components/ui/CategoryPicker';
 import Modal from '../../../components/ui/Modal';
 import { eventSchema, type EventFormData } from '../schemas';
+import { t } from '../../../lib/i18n';
 
 interface EventFormModalProps {
   open: boolean;
@@ -58,7 +59,7 @@ const EventFormModal = ({
   return (
     <Modal
       open={open}
-      title="אירוע חדש"
+      title={t('אירוע חדש')}
       onClose={onClose}
       footer={
         <>
@@ -68,10 +69,10 @@ const EventFormModal = ({
             className="btn-primary btn-sm"
             disabled={form.formState.isSubmitting || isPending}
           >
-            {isPending ? 'יוצר…' : 'יצירת אירוע'}
+            {isPending ? t('יוצר…') : t('יצירת אירוע')}
           </button>
           <button type="button" className="btn-secondary btn-sm" onClick={onClose}>
-            ביטול
+            {t('ביטול')}
           </button>
         </>
       }
@@ -79,7 +80,7 @@ const EventFormModal = ({
       <form id="event-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label htmlFor="event-title" className="label">
-            שם האירוע
+            {t('שם האירוע')}
           </label>
           <input
             id="event-title"
@@ -92,19 +93,19 @@ const EventFormModal = ({
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
             <label htmlFor="event-date" className="label">
-              תאריך
+              {t('תאריך')}
             </label>
             <input id="event-date" type="date" className="input" {...form.register('date')} />
           </div>
           <div>
             <label htmlFor="event-start" className="label">
-              משעה
+              {t('משעה')}
             </label>
             <input id="event-start" type="time" className="input" {...form.register('startTime')} />
           </div>
           <div>
             <label htmlFor="event-end" className="label">
-              עד שעה
+              {t('עד שעה')}
             </label>
             <input id="event-end" type="time" className="input" {...form.register('endTime')} />
           </div>
@@ -113,7 +114,7 @@ const EventFormModal = ({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="event-location" className="label">
-              מקום
+              {t('מקום')}
             </label>
             <input id="event-location" className="input" {...form.register('location')} />
           </div>
@@ -135,7 +136,7 @@ const EventFormModal = ({
 
         <div>
           <label htmlFor="event-description" className="label">
-            תיאור
+            {t('תיאור')}
           </label>
           <textarea
             id="event-description"
@@ -147,13 +148,13 @@ const EventFormModal = ({
 
         {(errors.date || errors.startTime || errors.endTime) && (
           <p className="text-xs text-error" role="alert">
-            נדרשים תאריך ושעות התחלה וסיום
+            {t('נדרשים תאריך ושעות התחלה וסיום')}
           </p>
         )}
 
         {Boolean(error) && (
           <p className="text-xs text-error" role="alert">
-            {error instanceof Error ? error.message : 'יצירת האירוע נכשלה'}
+            {error instanceof Error ? error.message : t('יצירת האירוע נכשלה')}
           </p>
         )}
       </form>

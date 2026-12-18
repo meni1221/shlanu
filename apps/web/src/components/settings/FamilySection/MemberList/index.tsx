@@ -7,6 +7,7 @@ import { useConfirm } from '../../../../hooks/useConfirm';
 import { errorMessage } from '../../../../lib/errorMessage';
 import type { FamilyMember, UserRole } from '../../../../lib/types';
 import { roleLabels } from '../labels';
+import { t } from '../../../../lib/i18n';
 
 interface MemberListProps {
   members: FamilyMember[];
@@ -29,12 +30,17 @@ const MemberList = ({ members, canEditRoles }: MemberListProps) => {
     // first; promoting a member is additive and goes straight through.
     if (member.role === 'OWNER' && role === 'MEMBER') {
       const confirmed = await confirm({
-        title: 'הורדת תפקיד',
+        title: t('הורדת תפקיד'),
         description: member.isYou
-          ? 'להוריד את עצמך מבעל/ת המשפחה לחבר/ה? לא תוכל/י יותר לערוך את המשפחה, להזמין חברים או לשנות תפקידים.'
-          : `להוריד את ${member.displayName} מבעל/ת המשפחה לחבר/ה? לא תהיה לו/לה יותר אפשרות לערוך את המשפחה, להזמין חברים או לשנות תפקידים.`,
-        confirmLabel: 'הורדת התפקיד',
-        cancelLabel: 'ביטול',
+          ? t(
+              'להוריד את עצמך מבעל/ת המשפחה לחבר/ה? לא תוכל/י יותר לערוך את המשפחה, להזמין חברים או לשנות תפקידים.',
+            )
+          : t(
+              'להוריד את {0} מבעל/ת המשפחה לחבר/ה? לא תהיה לו/לה יותר אפשרות לערוך את המשפחה, להזמין חברים או לשנות תפקידים.',
+              [member.displayName],
+            ),
+        confirmLabel: t('הורדת התפקיד'),
+        cancelLabel: t('ביטול'),
         tone: 'danger',
       });
       if (!confirmed) return;
@@ -45,27 +51,30 @@ const MemberList = ({ members, canEditRoles }: MemberListProps) => {
       { userId: member.id, role },
       {
         onSuccess: () =>
-          toast.success('התפקיד עודכן', `${member.displayName}: ${roleLabels[role]}`),
-        onError: (error) => toast.error('עדכון התפקיד נכשל', errorMessage(error)),
+          toast.success(t('התפקיד עודכן'), `${member.displayName}: ${roleLabels[role]}`),
+        onError: (error) => toast.error(t('עדכון התפקיד נכשל'), errorMessage(error)),
         onSettled: () => setPendingId(null),
-      }
+      },
     );
   };
 
   const remove = async (member: FamilyMember) => {
     const confirmed = await confirm({
-      title: 'הסרת חבר/ה מהמשפחה',
-      description: `להסיר את ${member.displayName} מהמשפחה? הגישה שלו/ה למשימות, ליומן, לתקציב ולתינוק תיחסם מיד. הנתונים שהוא/היא יצר/ה יישארו במשפחה.`,
-      confirmLabel: 'הסרה מהמשפחה',
-      cancelLabel: 'ביטול',
+      title: t('הסרת חבר/ה מהמשפחה'),
+      description: t(
+        'להסיר את {0} מהמשפחה? הגישה שלו/ה למשימות, ליומן, לתקציב ולתינוק תיחסם מיד. הנתונים שהוא/היא יצר/ה יישארו במשפחה.',
+        [member.displayName],
+      ),
+      confirmLabel: t('הסרה מהמשפחה'),
+      cancelLabel: t('ביטול'),
       tone: 'danger',
     });
     if (!confirmed) return;
 
     setPendingId(member.id);
     removeMember.mutate(member.id, {
-      onSuccess: () => toast.success('החבר/ה הוסר/ה מהמשפחה', member.displayName),
-      onError: (error) => toast.error('ההסרה נכשלה', errorMessage(error)),
+      onSuccess: () => toast.success(t('החבר/ה הוסר/ה מהמשפחה'), member.displayName),
+      onError: (error) => toast.error(t('ההסרה נכשלה'), errorMessage(error)),
       onSettled: () => setPendingId(null),
     });
   };
@@ -83,7 +92,7 @@ const MemberList = ({ members, canEditRoles }: MemberListProps) => {
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm text-ink">
               {member.displayName}
-              {member.isYou && <span className="text-ink-secondary"> (את/ה)</span>}
+              {member.isYou && <span className="text-ink-secondary"> {t('(את/ה)')}</span>}
             </span>
             <span className="block truncate text-xs text-ink-secondary">{member.email}</span>
           </span>
@@ -93,7 +102,7 @@ const MemberList = ({ members, canEditRoles }: MemberListProps) => {
               value={member.role}
               disabled={pendingId === member.id}
               onChange={(event) => void changeRole(member, event.target.value as UserRole)}
-              aria-label={`תפקיד של ${member.displayName}`}
+              aria-label={t('תפקיד של {0}', [member.displayName])}
             >
               <option value="OWNER">{roleLabels.OWNER}</option>
               <option value="MEMBER">{roleLabels.MEMBER}</option>
@@ -109,15 +118,17 @@ const MemberList = ({ members, canEditRoles }: MemberListProps) => {
               className="btn-ghost btn-sm shrink-0 text-error"
               disabled={pendingId === member.id}
               onClick={() => void remove(member)}
-              aria-label={`הסרת ${member.displayName} מהמשפחה`}
-              title="הסרה מהמשפחה"
+              aria-label={t('הסרת {0} מהמשפחה', [member.displayName])}
+              title={t('הסרה מהמשפחה')}
             >
               <IconUserMinus className="h-4 w-4" />
             </button>
           )}
         </li>
       ))}
-      {members.length === 0 && <li className="text-sm text-ink-secondary">אין חברים להצגה</li>}
+      {members.length === 0 && (
+        <li className="text-sm text-ink-secondary">{t('אין חברים להצגה')}</li>
+      )}
     </ul>
   );
 };

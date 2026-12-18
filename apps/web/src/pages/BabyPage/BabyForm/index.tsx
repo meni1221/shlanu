@@ -5,6 +5,7 @@ import { toDateInputValue } from '../../../lib/format';
 import type { BabyProfile } from '../../../lib/types';
 import { BABY_COLORS, BABY_COLOR_TOKENS } from '../../../lib/babyColors';
 import { profileSchema, type ProfileFormData } from '../schemas';
+import { t } from '../../../lib/i18n';
 
 interface BabyFormProps {
   /** The baby being edited, or `null` while adding one. */
@@ -45,7 +46,7 @@ const BabyForm = ({ profile, isPending, error, onCancel, onSubmit }: BabyFormPro
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
       <div>
         <label htmlFor="baby-name" className="label">
-          שם
+          {t('שם')}
         </label>
         <input
           id="baby-name"
@@ -59,7 +60,7 @@ const BabyForm = ({ profile, isPending, error, onCancel, onSubmit }: BabyFormPro
 
       <div>
         <label htmlFor="baby-dob" className="label">
-          תאריך לידה
+          {t('תאריך לידה')}
         </label>
         <input
           id="baby-dob"
@@ -71,8 +72,8 @@ const BabyForm = ({ profile, isPending, error, onCancel, onSubmit }: BabyFormPro
       </div>
 
       {/* The colour is how a parent tells the twins apart on the timeline. */}
-      <div role="group" aria-label="צבע">
-        <span className="label">צבע</span>
+      <div role="group" aria-label={t('צבע')}>
+        <span className="label">{t('צבע')}</span>
         <div className="flex flex-wrap gap-3">
           {BABY_COLORS.map((color) => {
             const tokens = BABY_COLOR_TOKENS[color];
@@ -97,16 +98,16 @@ const BabyForm = ({ profile, isPending, error, onCancel, onSubmit }: BabyFormPro
 
       {Boolean(error) && (
         <p className="text-xs text-error" role="alert">
-          {error instanceof Error ? error.message : 'השמירה נכשלה'}
+          {error instanceof Error ? error.message : t('השמירה נכשלה')}
         </p>
       )}
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row">
         <button type="submit" className="btn-primary btn-sm" disabled={isPending}>
-          {isPending ? 'שומר…' : 'שמירה'}
+          {isPending ? t('שומר…') : t('שמירה')}
         </button>
         <button type="button" className="btn-secondary btn-sm" onClick={onCancel}>
-          ביטול
+          {t('ביטול')}
         </button>
       </div>
     </form>

@@ -8,6 +8,7 @@ import { useSeo } from '../../hooks/useSeo';
 import { api } from '../../lib/api';
 import { errorMessage } from '../../lib/errorMessage';
 import type { InvitationPreview } from '../../lib/types';
+import { t } from '../../lib/i18n';
 
 /**
  * The page an invitation link opens.
@@ -18,7 +19,7 @@ import type { InvitationPreview } from '../../lib/types';
  * deliberate click rather than a side effect of opening a link.
  */
 const InvitePage = () => {
-  useSeo({ title: 'הזמנה למשפחה', noIndex: true });
+  useSeo({ title: t('הזמנה למשפחה'), noIndex: true });
 
   const { token = '' } = useParams();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -33,7 +34,7 @@ const InvitePage = () => {
     queryFn: async () =>
       (
         await api.get<{ data: InvitationPreview }>(
-          `/api/v1/families/invitations/preview?token=${encodeURIComponent(token)}`
+          `/api/v1/families/invitations/preview?token=${encodeURIComponent(token)}`,
         )
       ).data,
     enabled: Boolean(token),
@@ -63,9 +64,9 @@ const InvitePage = () => {
     if (preview.status === 'ACCEPTED') {
       return (
         <div className="space-y-4 text-center">
-          <p className="text-sm text-ink-secondary">ההזמנה הזו כבר נוצלה.</p>
+          <p className="text-sm text-ink-secondary">{t('ההזמנה הזו כבר נוצלה.')}</p>
           <Link to={isAuthenticated ? '/app' : '/login'} className="btn-primary w-full">
-            {isAuthenticated ? 'מעבר לאפליקציה' : 'התחברות'}
+            {isAuthenticated ? t('מעבר לאפליקציה') : t('התחברות')}
           </Link>
         </div>
       );
@@ -74,7 +75,7 @@ const InvitePage = () => {
     if (preview.status === 'EXPIRED') {
       return (
         <p className="text-center text-sm text-ink-secondary">
-          תוקף ההזמנה פג. בקשו מבעל/ת המשפחה לשלוח הזמנה חדשה.
+          {t('תוקף ההזמנה פג. בקשו מבעל/ת המשפחה לשלוח הזמנה חדשה.')}
         </p>
       );
     }
@@ -82,17 +83,20 @@ const InvitePage = () => {
     return (
       <div className="space-y-4">
         <p className="text-center text-sm text-ink-secondary">
-          ההזמנה נשלחה לכתובת <span dir="ltr" className="font-medium text-ink">{preview.email}</span>
+          {t('ההזמנה נשלחה לכתובת')}{' '}
+          <span dir="ltr" className="font-medium text-ink">
+            {preview.email}
+          </span>
         </p>
 
         {isAuthenticated ? (
           <>
             <Link to={invitePath} className="btn-primary w-full">
               <IconUserPlus className="h-4 w-4" />
-              הצטרפות למשפחה
+              {t('הצטרפות למשפחה')}
             </Link>
             <p className="text-center text-xs text-ink-secondary">
-              אפשר לאשר את ההצטרפות במסך ההגדרות.
+              {t('אפשר לאשר את ההצטרפות במסך ההגדרות.')}
             </p>
           </>
         ) : (
@@ -102,17 +106,17 @@ const InvitePage = () => {
               className="btn-primary w-full"
             >
               <IconUserPlus className="h-4 w-4" />
-              הרשמה והצטרפות
+              {t('הרשמה והצטרפות')}
             </Link>
             <Link
               to={`/login?invite=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`}
               className="btn-secondary w-full"
             >
               <IconLogin className="h-4 w-4" />
-              כבר יש לי חשבון
+              {t('כבר יש לי חשבון')}
             </Link>
             <p className="text-center text-xs text-ink-secondary">
-              כדאי להירשם עם הכתובת שאליה נשלחה ההזמנה.
+              {t('כדאי להירשם עם הכתובת שאליה נשלחה ההזמנה.')}
             </p>
           </>
         )}
@@ -122,8 +126,8 @@ const InvitePage = () => {
 
   return (
     <AuthCard
-      title="הזמנה למשפחה"
-      subtitle={preview ? `הוזמנתם להצטרף ל״${preview.familyName}״` : 'בודקים את ההזמנה…'}
+      title={t('הזמנה למשפחה')}
+      subtitle={preview ? t('הוזמנתם להצטרף ל״{0}״', [preview.familyName]) : t('בודקים את ההזמנה…')}
       error=""
     >
       {content()}

@@ -7,6 +7,7 @@ import { babyColorTokens, babyInitial } from '../../../lib/babyColors';
 import { profileAge } from '../profileAge';
 import type { ProfileFormData } from '../schemas';
 import BabyForm from '../BabyForm';
+import { t } from '../../../lib/i18n';
 
 interface BabyManagerModalProps {
   open: boolean;
@@ -39,7 +40,9 @@ const BabyManagerModal = ({
   onDelete,
 }: BabyManagerModalProps) => {
   /** `null` shows the list; otherwise the form, for a new or existing baby. */
-  const [editing, setEditing] = useState<{ profile: BabyProfile | null } | null>(null);
+  const [editing, setEditing] = useState<{
+    profile: BabyProfile | null;
+  } | null>(null);
 
   const stepBack = () => {
     if (editing) {
@@ -56,9 +59,9 @@ const BabyManagerModal = ({
 
   const title = editing
     ? editing.profile
-      ? 'עריכת תינוק/ת'
-      : 'הוספת תינוק/ת'
-    : 'התינוקות שלי';
+      ? t('עריכת תינוק/ת')
+      : t('הוספת תינוק/ת')
+    : t('התינוקות שלי');
 
   return (
     <Modal open={open} title={title} onClose={stepBack}>
@@ -74,7 +77,7 @@ const BabyManagerModal = ({
         <>
           {profiles.length === 0 ? (
             <p className="text-sm text-ink-secondary">
-              עוד לא הוגדר תינוק/ת. אפשר גם פשוט לרשום פעילות ביומן — הפרופיל ייווצר לבד.
+              {t('עוד לא הוגדר תינוק/ת. אפשר גם פשוט לרשום פעילות ביומן — הפרופיל ייווצר לבד.')}
             </p>
           ) : (
             <ul className="space-y-2">
@@ -96,21 +99,21 @@ const BabyManagerModal = ({
 
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-ink">{profile.displayName}</p>
-                      <p className="text-xs text-ink-secondary">{age ?? 'בלי תאריך לידה'}</p>
+                      <p className="text-xs text-ink-secondary">{age ?? t('בלי תאריך לידה')}</p>
                     </div>
 
                     <button
                       type="button"
                       className="btn-ghost btn-sm shrink-0"
                       onClick={() => setEditing({ profile })}
-                      aria-label={`עריכת ${profile.displayName}`}
+                      aria-label={t('עריכת {0}', [profile.displayName])}
                     >
                       <IconPencil className="h-4 w-4" />
-                      עריכה
+                      {t('עריכה')}
                     </button>
 
                     <DeleteButton
-                      itemLabel={`את ${profile.displayName} ואת הרשומות שלו`}
+                      itemLabel={t('את {0} ואת הרשומות שלו', [profile.displayName])}
                       disabled={isDeleting}
                       onConfirm={() => onDelete(profile)}
                     />
@@ -126,7 +129,7 @@ const BabyManagerModal = ({
             onClick={() => setEditing({ profile: null })}
           >
             <IconPlus className="h-4 w-4" />
-            הוספת תינוק/ת
+            {t('הוספת תינוק/ת')}
           </button>
         </>
       )}

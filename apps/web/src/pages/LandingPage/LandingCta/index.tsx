@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Reveal from '../../../components/ui/Reveal';
+import { t } from '../../../lib/i18n';
 
 /** The closing call to action. */
 const LandingCta = () => {
@@ -17,18 +18,22 @@ const LandingCta = () => {
           />
 
           <div className="relative">
-            <h2 className="mb-3 text-3xl font-bold text-white md:text-4xl">מוכנים להתחיל?</h2>
+            <h2 className="mb-3 text-3xl font-bold text-white md:text-4xl">
+              {t('מוכנים להתחיל?')}
+            </h2>
             <p className="mx-auto mb-8 max-w-xl text-white/75">
-              הצטרפו למשפחות שמנהלות את חייהן בצורה חכמה יותר — בעברית, בלי עומס ובלי כרטיס אשראי.
+              {t(
+                'הצטרפו למשפחות שמנהלות את חייהן בצורה חכמה יותר — בעברית, בלי עומס ובלי כרטיס אשראי.',
+              )}
             </p>
             <Link
               to="/register"
               className="inline-flex items-center justify-center rounded-4 bg-gold px-6 py-3 text-sm font-semibold text-forest-deep transition-colors duration-150 hover:bg-gold-light"
             >
-              צרו משפחה חינם
+              {t('צרו משפחה חינם')}
             </Link>
             <p className="mt-4 text-caption text-white/60">
-              אפשר להוריד עותק של הנתונים ולמחוק את החשבון בכל רגע
+              {t('אפשר להוריד עותק של הנתונים ולמחוק את החשבון בכל רגע')}
             </p>
           </div>
         </div>

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { IconHome } from '@tabler/icons-react';
 import Footer from '../Footer';
+import { t } from '../../../lib/i18n';
 
 interface LegalPageProps {
   children: ReactNode;
@@ -21,7 +22,7 @@ const LegalPage = ({ children }: LegalPageProps) => {
         <div className="mx-auto max-w-3xl">
           <Link to="/" className="btn-ghost btn-sm mb-2">
             <IconHome className="h-4 w-4" />
-            חזרה לדף הבית
+            {t('חזרה לדף הבית')}
           </Link>
         </div>
 

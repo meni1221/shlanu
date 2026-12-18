@@ -18,6 +18,7 @@ import {
   FONT_SIZE_STEP,
 } from '../settings';
 import SwitchRow from '../../ui/Switch';
+import { t } from '../../../lib/i18n';
 
 interface AccessibilityMenuProps {
   settings: AccessibilitySettings;
@@ -39,10 +40,7 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
     };
 
     const changeFontSize = (delta: number) => {
-      const next = Math.min(
-        Math.max(settings.fontSize + delta, FONT_SIZE_MIN),
-        FONT_SIZE_MAX
-      );
+      const next = Math.min(Math.max(settings.fontSize + delta, FONT_SIZE_MIN), FONT_SIZE_MAX);
       onChange({ fontSize: next });
     };
 
@@ -57,13 +55,13 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
       >
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <h2 id="accessibility-menu-title" className="text-base font-semibold text-ink">
-            תפריט נגישות
+            {t('תפריט נגישות')}
           </h2>
           <button
             type="button"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
-            aria-label="סגור תפריט נגישות"
+            aria-label={t('סגור תפריט נגישות')}
           >
             <IconX className="h-5 w-5" />
           </button>
@@ -73,7 +71,7 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
           {/* Font size */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-ink">גודל גופן</span>
+              <span className="text-sm font-medium text-ink">{t('גודל גופן')}</span>
               <span className="text-xs text-ink-secondary" aria-live="polite">
                 {settings.fontSize}%
               </span>
@@ -84,7 +82,7 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
                 onClick={() => changeFontSize(-FONT_SIZE_STEP)}
                 disabled={settings.fontSize <= FONT_SIZE_MIN}
                 className="flex h-7 w-7 items-center justify-center rounded-4 border border-border text-ink-secondary transition-colors hover:bg-cream hover:text-ink disabled:opacity-40 disabled:hover:bg-transparent"
-                aria-label="הקטן גודל גופן"
+                aria-label={t('הקטן גודל גופן')}
               >
                 <IconTextDecrease className="h-3.5 w-3.5" />
               </button>
@@ -93,7 +91,7 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
                 onClick={() => changeFontSize(FONT_SIZE_STEP)}
                 disabled={settings.fontSize >= FONT_SIZE_MAX}
                 className="flex h-7 w-7 items-center justify-center rounded-4 border border-border text-ink-secondary transition-colors hover:bg-cream hover:text-ink disabled:opacity-40 disabled:hover:bg-transparent"
-                aria-label="הגדל גודל גופן"
+                aria-label={t('הגדל גודל גופן')}
               >
                 <IconTextIncrease className="h-3.5 w-3.5" />
               </button>
@@ -102,19 +100,21 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
                 onClick={() => onChange({ fontSize: 100 })}
                 className="ms-auto rounded-4 px-2 py-1 text-xs text-forest transition-colors hover:bg-cream"
               >
-                איפוס
+                {t('איפוס')}
               </button>
             </div>
           </div>
 
           {/* Contrast */}
           <div className="space-y-2">
-            <span className="text-sm font-medium text-ink">ניגודיות צבעים</span>
+            <span className="text-sm font-medium text-ink">{t('ניגודיות צבעים')}</span>
             <button
               type="button"
               onClick={cycleContrast}
               aria-pressed={settings.contrast !== 'normal'}
-              aria-label={`שנה מצב ניגודיות. מצב נוכחי: ${CONTRAST_LABELS[settings.contrast]}`}
+              aria-label={t('שנה מצב ניגודיות. מצב נוכחי: {0}', [
+                CONTRAST_LABELS[settings.contrast],
+              ])}
               className="flex w-full items-center justify-between rounded-4 border border-border px-3 py-2 text-start transition-colors hover:bg-cream"
             >
               <span className="text-sm text-ink">{CONTRAST_LABELS[settings.contrast]}</span>
@@ -124,21 +124,21 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
 
           <SwitchRow
             icon={<IconPlayerPause className="h-4 w-4" />}
-            label="השבת אנימציות"
+            label={t('השבת אנימציות')}
             checked={settings.animationsDisabled}
             onChange={(next) => onChange({ animationsDisabled: next })}
           />
 
           <SwitchRow
             icon={<IconPhotoOff className="h-4 w-4" />}
-            label="הסתר תמונות"
+            label={t('הסתר תמונות')}
             checked={settings.imagesHidden}
             onChange={(next) => onChange({ imagesHidden: next })}
           />
 
           <SwitchRow
             icon={<IconVolumeOff className="h-4 w-4" />}
-            label="השתק קול"
+            label={t('השתק קול')}
             checked={settings.soundMuted}
             onChange={(next) => onChange({ soundMuted: next })}
           />
@@ -150,12 +150,12 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
             onClick={onClose}
             className="text-xs font-medium text-forest hover:underline"
           >
-            להצהרת הנגישות המלאה
+            {t('להצהרת הנגישות המלאה')}
           </Link>
         </div>
       </div>
     );
-  }
+  },
 );
 
 AccessibilityMenu.displayName = 'AccessibilityMenu';

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { IconCheck } from '@tabler/icons-react';
+import { t } from '../../../lib/i18n';
 
 interface PinInputProps {
   /** How many digits the code has. */
@@ -72,7 +73,7 @@ const PinInput = ({
           autoCorrect="off"
           autoCapitalize="none"
           enterKeyHint={showConfirm ? 'done' : 'go'}
-          aria-label={label ?? `קוד של ${length} ספרות`}
+          aria-label={label ?? t('קוד של {0} ספרות', [length])}
           value={value}
           disabled={disabled}
           onChange={(event) => change(event.target.value)}
@@ -100,7 +101,7 @@ const PinInput = ({
           onClick={onConfirm}
         >
           <IconCheck className="h-4 w-4" />
-          אישור
+          {t('אישור')}
         </button>
       )}
     </div>

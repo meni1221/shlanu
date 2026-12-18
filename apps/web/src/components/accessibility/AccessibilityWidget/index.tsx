@@ -8,6 +8,7 @@ import {
   loadAccessibilitySettings,
   saveAccessibilitySettings,
 } from '../settings';
+import { t } from '../../../lib/i18n';
 
 /**
  * Floating accessibility control, mounted once for the whole app.
@@ -23,7 +24,7 @@ const AccessibilityWidget = () => {
   const isApp = pathname.startsWith('/app');
   const [isOpen, setIsOpen] = useState(false);
   const [settings, setSettings] = useState<AccessibilitySettings>(() =>
-    loadAccessibilitySettings()
+    loadAccessibilitySettings(),
   );
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -103,15 +104,11 @@ const AccessibilityWidget = () => {
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        aria-label="תפריט נגישות"
-        title="תפריט נגישות"
+        aria-label={t('תפריט נגישות')}
+        title={t('תפריט נגישות')}
         className="flex h-11 w-11 items-center justify-center rounded-full bg-forest text-white shadow-modal transition-all hover:scale-105 hover:bg-forest-deep"
       >
-        {isOpen ? (
-          <IconX className="h-5 w-5" />
-        ) : (
-          <IconAccessible className="h-5 w-5" />
-        )}
+        {isOpen ? <IconX className="h-5 w-5" /> : <IconAccessible className="h-5 w-5" />}
       </button>
     </div>
   );

@@ -1,4 +1,5 @@
 import seoContent from '../seo/content.json';
+import { t } from './i18n';
 
 /**
  * One place for the facts search engines are told about the site, so a change
@@ -11,15 +12,15 @@ import seoContent from '../seo/content.json';
  */
 export const SITE_URL = seoContent.siteUrl;
 
-export const SITE_NAME = 'שלנו';
+export const SITE_NAME = t('שלנו');
 
-export const SITE_TAGLINE = seoContent.pages['/'].title;
+export const SITE_TAGLINE = t(seoContent.pages['/'].title);
 
-export const DEFAULT_DESCRIPTION = seoContent.pages['/'].description;
+export const DEFAULT_DESCRIPTION = t(seoContent.pages['/'].description);
 
 export const OG_IMAGE = `${SITE_URL}/og.png`;
 
-export const OG_IMAGE_ALT = 'שלנו — אפליקציה לניהול חיי המשפחה';
+export const OG_IMAGE_ALT = t('שלנו — אפליקציה לניהול חיי המשפחה');
 
 export type PublicPath = keyof typeof seoContent.pages;
 
@@ -28,27 +29,33 @@ export interface PublicPageSeo {
   description: string;
 }
 
-export const publicPageSeo = (path: PublicPath): PublicPageSeo => seoContent.pages[path];
+export const publicPageSeo = (path: PublicPath): PublicPageSeo => ({
+  title: t(seoContent.pages[path].title),
+  description: t(seoContent.pages[path].description),
+});
 
 export interface FaqItem {
   question: string;
   answer: string;
 }
 
-export const FAQ: FaqItem[] = seoContent.faq;
+export const FAQ: FaqItem[] = seoContent.faq.map((item) => ({
+  question: t(item.question),
+  answer: t(item.answer),
+}));
 
 /** Words a family would actually type, not a list of every synonym. */
 export const SITE_KEYWORDS = [
-  'ניהול משפחה',
-  'אפליקציה למשפחה',
-  'משימות משפחתיות',
-  'לוח שנה משפחתי',
-  'מעקב תינוק',
-  'יומן האכלות',
-  'תקציב משפחתי',
-  'הוצאות הבית',
-  'ארגון המשפחה',
-  'אפליקציה בעברית',
+  t('ניהול משפחה'),
+  t('אפליקציה למשפחה'),
+  t('משימות משפחתיות'),
+  t('לוח שנה משפחתי'),
+  t('מעקב תינוק'),
+  t('יומן האכלות'),
+  t('תקציב משפחתי'),
+  t('הוצאות הבית'),
+  t('ארגון המשפחה'),
+  t('אפליקציה בעברית'),
   'family management app',
   'family organizer',
   'shlanu',

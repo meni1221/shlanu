@@ -5,6 +5,7 @@ import { useToast } from '../../../hooks/useToast';
 import type { ListResponse, ShoppingItem } from '../../../lib/types';
 import AddItemForm from './AddItemForm';
 import ShoppingItemRow from './ShoppingItemRow';
+import { t } from '../../../lib/i18n';
 
 const fetchItems = async (): Promise<ShoppingItem[]> => {
   const response = await api.get<ListResponse<ShoppingItem>>('/api/v1/shopping');
@@ -23,7 +24,11 @@ const ShoppingCard = () => {
   const queryClient = useQueryClient();
   const toast = useToast();
 
-  const { data: items = [], isLoading, error } = useQuery({
+  const {
+    data: items = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['shopping'],
     queryFn: fetchItems,
   });
@@ -36,29 +41,29 @@ const ShoppingCard = () => {
   const addItem = useMutation({
     mutationFn: (name: string) => api.post('/api/v1/shopping', { name }),
     onSuccess: refresh,
-    onError: reportError('הוספת הפריט נכשלה'),
+    onError: reportError(t('הוספת הפריט נכשלה')),
   });
 
   const toggleItem = useMutation({
     mutationFn: (item: ShoppingItem) =>
       api.patch(`/api/v1/shopping/${item.id}`, { isBought: !item.isBought }),
     onSuccess: refresh,
-    onError: reportError('עדכון הפריט נכשל'),
+    onError: reportError(t('עדכון הפריט נכשל')),
   });
 
   const deleteItem = useMutation({
     mutationFn: (item: ShoppingItem) => api.del(`/api/v1/shopping/${item.id}`),
     onSuccess: refresh,
-    onError: reportError('הסרת הפריט נכשלה'),
+    onError: reportError(t('הסרת הפריט נכשלה')),
   });
 
   const clearBought = useMutation({
     mutationFn: () => api.post('/api/v1/shopping/clear-bought'),
     onSuccess: () => {
       void refresh();
-      toast.success('הפריטים שנקנו נוקו מהרשימה');
+      toast.success(t('הפריטים שנקנו נוקו מהרשימה'));
     },
-    onError: reportError('ניקוי הרשימה נכשל'),
+    onError: reportError(t('ניקוי הרשימה נכשל')),
   });
 
   const boughtCount = items.filter((item) => item.isBought).length;
@@ -69,7 +74,7 @@ const ShoppingCard = () => {
       <div className="card-header">
         <h2 className="card-title flex items-center gap-2">
           <IconShoppingCart className="h-5 w-5 text-forest" aria-hidden="true" />
-          רשימת קניות
+          {t('רשימת קניות')}
         </h2>
         {boughtCount > 0 && (
           <button
@@ -78,7 +83,7 @@ const ShoppingCard = () => {
             disabled={isBusy}
             className="text-xs text-forest hover:underline disabled:opacity-50"
           >
-            ניקוי שנקנו ({boughtCount})
+            {t('ניקוי שנקנו ({0})', [boughtCount])}
           </button>
         )}
       </div>
@@ -86,10 +91,10 @@ const ShoppingCard = () => {
       <AddItemForm isAdding={addItem.isPending} onAdd={(name) => addItem.mutate(name)} />
 
       {isLoading ? (
-        <p className="mt-3 text-sm text-ink-secondary">טוען את הרשימה…</p>
+        <p className="mt-3 text-sm text-ink-secondary">{t('טוען את הרשימה…')}</p>
       ) : error ? (
         <p className="mt-3 text-sm text-error" role="alert">
-          טעינת רשימת הקניות נכשלה
+          {t('טעינת רשימת הקניות נכשלה')}
         </p>
       ) : items.length ? (
         <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto">
@@ -105,7 +110,7 @@ const ShoppingCard = () => {
         </ul>
       ) : (
         <p className="mt-3 text-sm text-ink-secondary">
-          הרשימה ריקה — הוסיפו את הפריט הראשון
+          {t('הרשימה ריקה — הוסיפו את הפריט הראשון')}
         </p>
       )}
     </div>

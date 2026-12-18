@@ -6,6 +6,7 @@ import Modal from '../../../components/ui/Modal';
 import { CURRENCY_LABELS, toDateInputValue } from '../../../lib/format';
 import type { Currency, FamilyMember } from '../../../lib/types';
 import { CURRENCIES, expenseSchema, type ExpenseFormData } from '../schemas';
+import { t } from '../../../lib/i18n';
 
 interface ExpenseFormModalProps {
   open: boolean;
@@ -57,12 +58,12 @@ const ExpenseFormModal = ({
   }, [open, defaultCurrency, form]);
 
   const memberLabel = (member: FamilyMember) =>
-    member.isYou ? `${member.displayName} (אני)` : member.displayName;
+    member.isYou ? t('{0} (אני)', [member.displayName]) : member.displayName;
 
   return (
     <Modal
       open={open}
-      title="הוצאה חדשה"
+      title={t('הוצאה חדשה')}
       onClose={onClose}
       footer={
         <>
@@ -72,19 +73,15 @@ const ExpenseFormModal = ({
             className="btn-primary btn-sm"
             disabled={isPending}
           >
-            {isPending ? 'שומר…' : 'שמירת הוצאה'}
+            {isPending ? t('שומר…') : t('שמירת הוצאה')}
           </button>
           <button type="button" className="btn-secondary btn-sm" onClick={onClose}>
-            ביטול
+            {t('ביטול')}
           </button>
         </>
       }
     >
-      <form
-        id="expense-form"
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-4"
-      >
+      <form id="expense-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <Controller
           control={form.control}
           name="category"
@@ -102,7 +99,7 @@ const ExpenseFormModal = ({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="expense-amount" className="label">
-              סכום
+              {t('סכום')}
             </label>
             <input
               id="expense-amount"
@@ -120,7 +117,7 @@ const ExpenseFormModal = ({
 
           <div>
             <label htmlFor="expense-currency" className="label">
-              מטבע
+              {t('מטבע')}
             </label>
             <select id="expense-currency" className="input" {...form.register('currency')}>
               {CURRENCIES.map((currency) => (
@@ -135,7 +132,7 @@ const ExpenseFormModal = ({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="expense-date" className="label">
-              תאריך
+              {t('תאריך')}
             </label>
             <input
               id="expense-date"
@@ -147,10 +144,10 @@ const ExpenseFormModal = ({
 
           <div>
             <label htmlFor="expense-member" className="label">
-              מי הוציא?
+              {t('מי הוציא?')}
             </label>
             <select id="expense-member" className="input" {...form.register('spentByUserId')}>
-              <option value="">לא משויך לאף אחד</option>
+              <option value="">{t('לא משויך לאף אחד')}</option>
               {members.map((member) => (
                 <option key={member.id} value={member.id}>
                   {memberLabel(member)}
@@ -162,18 +159,14 @@ const ExpenseFormModal = ({
 
         <div>
           <label htmlFor="expense-description" className="label">
-            תיאור
+            {t('תיאור')}
           </label>
-          <input
-            id="expense-description"
-            className="input"
-            {...form.register('description')}
-          />
+          <input id="expense-description" className="input" {...form.register('description')} />
         </div>
 
         {Boolean(error) && (
           <p className="text-xs text-error" role="alert">
-            {error instanceof Error ? error.message : 'שמירת ההוצאה נכשלה'}
+            {error instanceof Error ? error.message : t('שמירת ההוצאה נכשלה')}
           </p>
         )}
       </form>

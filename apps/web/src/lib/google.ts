@@ -52,7 +52,9 @@ interface GoogleAccountsOAuth2 {
 
 declare global {
   interface Window {
-    google?: { accounts: { id: GoogleAccountsId; oauth2: GoogleAccountsOAuth2 } };
+    google?: {
+      accounts: { id: GoogleAccountsId; oauth2: GoogleAccountsOAuth2 };
+    };
   }
 }
 

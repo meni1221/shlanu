@@ -2,8 +2,11 @@ import { useCallback, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import ConfirmDialog from '../ConfirmDialog';
 import { ConfirmContext, ConfirmFn, ConfirmOptions } from './context';
+import { t } from '../../../lib/i18n';
 
-type PendingConfirm = ConfirmOptions & { resolve: (confirmed: boolean) => void };
+type PendingConfirm = ConfirmOptions & {
+  resolve: (confirmed: boolean) => void;
+};
 
 /**
  * Renders one confirm dialog for the whole app and hands out the
@@ -22,18 +25,15 @@ const ConfirmProvider = ({ children }: { children: ReactNode }) => {
       new Promise<boolean>((resolve) => {
         setPending({ ...options, resolve });
       }),
-    []
+    [],
   );
 
-  const settle = useCallback(
-    (confirmed: boolean) => {
-      setPending((current) => {
-        current?.resolve(confirmed);
-        return null;
-      });
-    },
-    []
-  );
+  const settle = useCallback((confirmed: boolean) => {
+    setPending((current) => {
+      current?.resolve(confirmed);
+      return null;
+    });
+  }, []);
 
   const value = useMemo(() => confirm, [confirm]);
 
@@ -45,8 +45,8 @@ const ConfirmProvider = ({ children }: { children: ReactNode }) => {
         open={pending !== null}
         title={pending?.title ?? ''}
         description={pending?.description}
-        confirmLabel={pending?.confirmLabel ?? 'אישור'}
-        cancelLabel={pending?.cancelLabel ?? 'ביטול'}
+        confirmLabel={pending?.confirmLabel ?? t('אישור')}
+        cancelLabel={pending?.cancelLabel ?? t('ביטול')}
         tone={pending?.tone ?? 'default'}
         onConfirm={() => settle(true)}
         onCancel={() => settle(false)}

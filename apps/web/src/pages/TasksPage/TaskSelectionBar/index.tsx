@@ -1,4 +1,5 @@
 import { IconTrash, IconX } from '@tabler/icons-react';
+import { t } from '../../../lib/i18n';
 
 interface TaskSelectionBarProps {
   selectedCount: number;
@@ -20,13 +21,17 @@ const TaskSelectionBar = ({
   onDelete,
   onExit,
 }: TaskSelectionBarProps) => (
-  <div className="card mb-3 flex flex-wrap items-center gap-2 py-2" role="toolbar" aria-label="בחירת משימות">
+  <div
+    className="card mb-3 flex flex-wrap items-center gap-2 py-2"
+    role="toolbar"
+    aria-label={t('בחירת משימות')}
+  >
     <span className="text-sm font-medium text-ink" aria-live="polite">
-      נבחרו {selectedCount} מתוך {totalCount}
+      {t('נבחרו {0} מתוך {1}', [selectedCount, totalCount])}
     </span>
     <div className="ms-auto flex flex-wrap items-center gap-2">
       <button type="button" className="btn-secondary btn-sm" onClick={onSelectAll}>
-        בחירת הכול
+        {t('בחירת הכול')}
       </button>
       <button
         type="button"
@@ -34,7 +39,7 @@ const TaskSelectionBar = ({
         onClick={onClear}
         disabled={selectedCount === 0}
       >
-        ניקוי בחירה
+        {t('ניקוי בחירה')}
       </button>
       <button
         type="button"
@@ -43,11 +48,16 @@ const TaskSelectionBar = ({
         disabled={selectedCount === 0 || isDeleting}
       >
         <IconTrash className="h-4 w-4" />
-        {isDeleting ? 'מוחק…' : 'מחיקת הנבחרות'}
+        {isDeleting ? t('מוחק…') : t('מחיקת הנבחרות')}
       </button>
-      <button type="button" className="btn-secondary btn-sm" onClick={onExit} aria-label="יציאה ממצב בחירה">
+      <button
+        type="button"
+        className="btn-secondary btn-sm"
+        onClick={onExit}
+        aria-label={t('יציאה ממצב בחירה')}
+      >
         <IconX className="h-4 w-4" />
-        סיום
+        {t('סיום')}
       </button>
     </div>
   </div>

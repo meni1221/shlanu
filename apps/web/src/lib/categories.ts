@@ -1,4 +1,5 @@
 import type { CategoryKind } from './types';
+import { t } from './i18n';
 
 /**
  * The closed list of categories each form offers.
@@ -8,16 +9,34 @@ import type { CategoryKind } from './types';
  * stored on the family row and merged after these presets.
  */
 export const CATEGORY_PRESETS: Record<CategoryKind, string[]> = {
-  task: ['בית', 'ילדים', 'קניות', 'עבודה', 'בריאות', 'כספים', 'רכב', 'לימודים'],
-  event: ['משפחה', 'ילדים', 'בית', 'עבודה', 'בריאות', 'לימודים', 'חברים'],
-  expense: ['מזון', 'סופר', 'תחבורה', 'פנאי', 'בית', 'בריאות', 'חינוך', 'ביגוד', 'חשבונות'],
+  task: [
+    t('בית'),
+    t('ילדים'),
+    t('קניות'),
+    t('עבודה'),
+    t('בריאות'),
+    t('כספים'),
+    t('רכב'),
+    t('לימודים'),
+  ],
+  event: [t('משפחה'), t('ילדים'), t('בית'), t('עבודה'), t('בריאות'), t('לימודים'), t('חברים')],
+  expense: [
+    t('מזון'),
+    t('סופר'),
+    t('תחבורה'),
+    t('פנאי'),
+    t('בית'),
+    t('בריאות'),
+    t('חינוך'),
+    t('ביגוד'),
+    t('חשבונות'),
+  ],
 };
 
 export const CATEGORY_MAX_LENGTH = 30;
 
 /** Collapses repeated whitespace and trims, so "  בית   שלי " and "בית שלי" match. */
-export const normalizeCategoryName = (raw: string): string =>
-  raw.replace(/\s+/g, ' ').trim();
+export const normalizeCategoryName = (raw: string): string => raw.replace(/\s+/g, ' ').trim();
 
 /**
  * Presets first, then the family's own additions, with case-insensitive

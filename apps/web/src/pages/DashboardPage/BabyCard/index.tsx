@@ -3,6 +3,7 @@ import { babyColorTokens } from '../../../lib/babyColors';
 import { formatDate, formatTime } from '../../../lib/format';
 import type { DashboardPayload } from '../../../lib/types';
 import DashboardCard from '../DashboardCard';
+import { t } from '../../../lib/i18n';
 
 interface BabyCardProps {
   babyLogs: DashboardPayload['babyLogs'];
@@ -16,7 +17,7 @@ interface BabyCardProps {
  */
 const BabyCard = ({ babyLogs }: BabyCardProps) => {
   const { recent, profiles } = babyLogs;
-  const title = profiles.length > 1 ? 'שגרת התינוקות' : 'שגרת התינוק';
+  const title = profiles.length > 1 ? t('שגרת התינוקות') : t('שגרת התינוק');
 
   const content = () => {
     if (profiles.length > 1) {
@@ -37,7 +38,7 @@ const BabyCard = ({ babyLogs }: BabyCardProps) => {
                 <span className="shrink-0 text-xs text-ink-secondary">
                   {latest
                     ? `${logTypeLabel(latest.type)} · ${formatTime(latest.occurredAt)}`
-                    : 'אין רשומות אחרונות'}
+                    : t('אין רשומות אחרונות')}
                 </span>
               </li>
             );
@@ -47,7 +48,7 @@ const BabyCard = ({ babyLogs }: BabyCardProps) => {
     }
 
     if (recent.length === 0) {
-      return <p className="text-sm text-ink-secondary">אין רשומות אחרונות</p>;
+      return <p className="text-sm text-ink-secondary">{t('אין רשומות אחרונות')}</p>;
     }
 
     return (

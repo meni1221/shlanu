@@ -1,3 +1,4 @@
+import { t } from './i18n';
 /**
  * Thin, typed wrapper around `fetch` for the Shlanu API.
  *
@@ -43,11 +44,11 @@ const extractMessage = (payload: unknown, status: number): string => {
     if (typeof raw === 'string' && raw) return raw;
   }
 
-  if (status === 401) return 'נדרשת התחברות';
-  if (status === 403) return 'אין לך הרשאה לבצע פעולה זו';
-  if (status === 404) return 'הפריט המבוקש לא נמצא';
-  if (status >= 500) return 'אירעה שגיאה בשרת. נסו שוב מאוחר יותר.';
-  return 'אירעה שגיאה. נסו שוב.';
+  if (status === 401) return t('נדרשת התחברות');
+  if (status === 403) return t('אין לך הרשאה לבצע פעולה זו');
+  if (status === 404) return t('הפריט המבוקש לא נמצא');
+  if (status >= 500) return t('אירעה שגיאה בשרת. נסו שוב מאוחר יותר.');
+  return t('אירעה שגיאה. נסו שוב.');
 };
 
 const extractCode = (payload: unknown): string | undefined => {
@@ -68,7 +69,7 @@ const filenameFrom = (response: Response): string => {
 const request = async <T>(
   method: string,
   path: string,
-  options: RequestOptions = {}
+  options: RequestOptions = {},
 ): Promise<T> => {
   const headers: Record<string, string> = {};
   let body: BodyInit | undefined;
@@ -88,7 +89,7 @@ const request = async <T>(
       signal: options.signal,
     });
   } catch {
-    throw new ApiError('לא ניתן להתחבר לשרת. בדקו את החיבור ונסו שוב.', 0);
+    throw new ApiError(t('לא ניתן להתחבר לשרת. בדקו את החיבור ונסו שוב.'), 0);
   }
 
   if (response.status === 204) {
@@ -109,7 +110,7 @@ const request = async <T>(
     throw new ApiError(
       extractMessage(payload, response.status),
       response.status,
-      extractCode(payload)
+      extractCode(payload),
     );
   }
 
@@ -132,7 +133,7 @@ export const api = {
     try {
       response = await fetch(path, { credentials: 'include' });
     } catch {
-      throw new ApiError('לא ניתן להתחבר לשרת. בדקו את החיבור ונסו שוב.', 0);
+      throw new ApiError(t('לא ניתן להתחבר לשרת. בדקו את החיבור ונסו שוב.'), 0);
     }
 
     if (!response.ok) {
@@ -146,7 +147,7 @@ export const api = {
       throw new ApiError(
         extractMessage(payload, response.status),
         response.status,
-        extractCode(payload)
+        extractCode(payload),
       );
     }
 

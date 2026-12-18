@@ -10,6 +10,7 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import type { Notification, Page } from '../../lib/types';
 import NotificationList from './NotificationList';
 import PageHeader from '../../components/ui/PageHeader';
+import { t } from '../../lib/i18n';
 
 const NOTIFICATIONS_PAGE_SIZE = 30;
 
@@ -62,9 +63,9 @@ const NotificationsPage = () => {
     mutationFn: () => api.post('/api/v1/notifications/read-all'),
     onSuccess: () => {
       invalidate();
-      toast.success('כל ההתראות סומנו כנקראו');
+      toast.success(t('כל ההתראות סומנו כנקראו'));
     },
-    onError: (error) => toast.error('סימון ההתראות נכשל', errorMessage(error)),
+    onError: (error) => toast.error(t('סימון ההתראות נכשל'), errorMessage(error)),
   });
 
   if (isLoading) {
@@ -79,8 +80,8 @@ const NotificationsPage = () => {
     return (
       <EmptyState
         icon={IconBell}
-        title="שגיאה בטעינת התראות"
-        description="נסו לרענן את הדף"
+        title={t('שגיאה בטעינת התראות')}
+        description={t('נסו לרענן את הדף')}
       />
     );
   }
@@ -88,8 +89,8 @@ const NotificationsPage = () => {
   return (
     <div>
       <PageHeader
-        title="התראות"
-        subtitle={unread > 0 ? `${unread} התראות שלא נקראו` : undefined}
+        title={t('התראות')}
+        subtitle={unread > 0 ? t('{0} התראות שלא נקראו', [unread]) : undefined}
       >
         <button
           type="button"
@@ -98,13 +99,13 @@ const NotificationsPage = () => {
           disabled={unread === 0 || markAll.isPending}
         >
           <IconCheck className="h-4 w-4" />
-          סמן הכל כנקרא
+          {t('סמן הכל כנקרא')}
         </button>
       </PageHeader>
 
       {markAll.isError && (
         <p className="mb-3 text-sm text-error" role="alert">
-          {markAll.error instanceof Error ? markAll.error.message : 'העדכון נכשל'}
+          {markAll.error instanceof Error ? markAll.error.message : t('העדכון נכשל')}
         </p>
       )}
 
@@ -118,7 +119,7 @@ const NotificationsPage = () => {
         hasMore={Boolean(hasNextPage)}
         isLoading={isFetchingNextPage}
         onClick={() => void fetchNextPage()}
-        label="עוד התראות"
+        label={t('עוד התראות')}
       />
     </div>
   );

@@ -4,10 +4,10 @@ import type { Locale } from './types';
 /**
  * Locale handling for the UI shell.
  *
- * The app ships Hebrew-first (RTL) with English as a second option. Switching
- * updates the document direction, the language attribute and the locale used by
- * every date/number/currency formatter — UI strings are still Hebrew-only, see
- * `docs/AUDIT.md` for that documented gap.
+ * The app ships Hebrew-first (RTL) with a full English (LTR) translation.
+ * Switching updates the document direction, the language attribute and the
+ * locale used by every date/number/currency formatter, and reloads so every
+ * translated string (see `lib/i18n`) resolves in the new language.
  */
 
 const STORAGE_KEY = 'shlanu:locale';
@@ -49,4 +49,15 @@ export const applyLocale = (locale: Locale): void => {
   } catch {
     // Private browsing: the preference just won't survive a reload.
   }
+};
+
+/**
+ * Switches the UI language and reloads. The reload is deliberate: translated
+ * strings are resolved when modules load, so a fresh boot is what guarantees
+ * every screen, constant and formatter agrees on the new language.
+ */
+export const switchLocale = (locale: Locale): void => {
+  if (getStoredLocale() === locale) return;
+  applyLocale(locale);
+  window.location.reload();
 };

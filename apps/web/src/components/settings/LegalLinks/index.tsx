@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
+import { t } from '../../../lib/i18n';
 
 const LINKS = [
-  { to: '/privacy', label: 'מדיניות פרטיות' },
-  { to: '/terms', label: 'תנאי שימוש' },
-  { to: '/accessibility', label: 'הצהרת נגישות' },
+  { to: '/privacy', label: t('מדיניות פרטיות') },
+  { to: '/terms', label: t('תנאי שימוש') },
+  { to: '/accessibility', label: t('הצהרת נגישות') },
 ];
 
 /**
@@ -12,7 +13,7 @@ const LINKS = [
  */
 const LegalLinks = () => (
   <nav
-    aria-label="קישורים משפטיים"
+    aria-label={t('קישורים משפטיים')}
     className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-2 text-xs text-ink-secondary"
   >
     {LINKS.map((link, index) => (

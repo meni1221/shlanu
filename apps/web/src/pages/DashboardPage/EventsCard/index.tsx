@@ -1,6 +1,7 @@
 import { formatTime } from '../../../lib/format';
 import type { DashboardPayload } from '../../../lib/types';
 import DashboardCard from '../DashboardCard';
+import { t } from '../../../lib/i18n';
 
 interface EventsCardProps {
   events: DashboardPayload['events']['today'];
@@ -9,7 +10,7 @@ interface EventsCardProps {
 /** Up to three events happening today. */
 const EventsCard = ({ events }: EventsCardProps) => {
   return (
-    <DashboardCard title="אירועים היום" to="/app/calendar">
+    <DashboardCard title={t('אירועים היום')} to="/app/calendar">
       {events.length ? (
         <ul className="space-y-2">
           {events.slice(0, 3).map((event) => (
@@ -22,7 +23,7 @@ const EventsCard = ({ events }: EventsCardProps) => {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-ink-secondary">אין אירועים להיום</p>
+        <p className="text-sm text-ink-secondary">{t('אין אירועים להיום')}</p>
       )}
     </DashboardCard>
   );
