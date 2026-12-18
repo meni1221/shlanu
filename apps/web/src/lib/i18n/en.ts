@@ -984,8 +984,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'שגיאה בטעינת שגרת התינוק': 'Error loading the baby routine',
   'שגרת התינוק': 'Baby routine',
   'שגרת התינוקות': "Babies' routine",
-  'שויכה לך משימה': 'A task was assigned to you',
-  'שויכה לך משימה חדשה': 'A new task was assigned to you',
+  'שויכה לכם משימה': 'A task was assigned to you',
+  'שויכה לכם משימה חדשה': 'A new task was assigned to you',
   'שולח…': 'Sending…',
   'שומר…': 'Saving…',
   'שיבוש פעולת השירות, עקיפת מגבלות אבטחה או עומס מכוון על השרתים.':
@@ -1027,7 +1027,6 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'שלנו שומרת עוגיית התחברות חיונית בלבד, בלי פרסום או מעקב. פרטים ב':
     'Shlanu stores only an essential sign-in cookie, with no advertising or tracking. Details in the ',
   'שלנו — אפליקציה לניהול חיי המשפחה': 'Shlanu — an app for managing family life',
-  'שלנו — התראת בדיקה': 'Shlanu — test notification',
   'שלנו — לדף הבית': 'Shlanu — home',
   'שלנו — קיצור דרך במסך הבית': 'Shlanu — a shortcut on your Home Screen',
   שם: 'Name',
