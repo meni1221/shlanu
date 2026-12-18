@@ -71,6 +71,11 @@ const envSchema = z.object({
   DIGEST_HOUR: optionalNumber(7, 0, 23),
   DIGEST_SECRET: optionalString,
 
+  // Optional: Sentry error monitoring. Without it nothing is reported and the
+  // API behaves exactly as before; with it, unexpected (5xx) failures are sent
+  // to the Sentry project the DSN belongs to (see logging/sentry.ts).
+  SENTRY_DSN: optionalString,
+
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(300),
   AUTH_RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(20),

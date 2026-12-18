@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { IconAlertTriangle, IconHome, IconRefresh } from '@tabler/icons-react';
 import { t } from '../../../lib/i18n';
+import { captureRenderError } from '../../../lib/sentry';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -29,6 +30,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     // A browser user can only tell us it broke; the console and the deployment's
     // log are where the actual stack lives.
     console.error('Unhandled render error:', error, info.componentStack);
+    captureRenderError(error, info.componentStack);
   }
 
   private readonly reload = () => {

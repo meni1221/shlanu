@@ -1,10 +1,11 @@
 import { ValidationPipe } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
+import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { NestApplicationOptions } from '@nestjs/common/interfaces/nest-application-options.interface';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { createLogger } from './logging/logger';
+import { SentryExceptionFilter } from './logging/sentry-exception.filter';
 import { RequestIdMiddleware } from './middleware/request-id.middleware';
 import { LoggingMiddleware } from './middleware/logging.middleware';
 import { SecurityHeadersMiddleware } from './middleware/security-headers.middleware';
@@ -43,6 +44,10 @@ export const configureApp = (app: NestExpressApplication): NestExpressApplicatio
   app.use(new AuthMiddleware().use.bind(new AuthMiddleware()));
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+
+  // Reports unexpected (5xx) failures to Sentry when SENTRY_DSN is set, and
+  // otherwise only preserves Nest's default error responses.
+  app.useGlobalFilters(new SentryExceptionFilter(app.get(HttpAdapterHost).httpAdapter));
 
   app.enableCors({
     origin: process.env.FRONTEND_URL ?? 'http://localhost:5173',
