@@ -95,7 +95,7 @@ const AccessibilityPage = () => {
             </p>
             <div className="text-body space-y-1">
               <p>
-                {t('טלפון:')} <ContactLink />
+                {t('דוא״ל וטלפון:')} <ContactLink />
               </p>
             </div>
           </section>

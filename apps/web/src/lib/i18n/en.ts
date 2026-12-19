@@ -518,6 +518,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
     'Google Calendar connection is not currently configured on the server. Try again later.',
   חינוך: 'Education',
   'חיוג אלינו: {0}': 'Call us: {0}',
+  'שליחת דוא״ל אלינו: {0}': 'Email us: {0}',
   חיתול: 'Diaper',
   'חסמתם התראות לאתר הזה בדפדפן. אפשר לפתוח אותן שוב דרך סמל המנעול ליד הכתובת ← התראות.':
     "You've blocked notifications for this site in your browser. You can turn them back on via the lock icon next to the address ← Notifications.",
@@ -527,6 +528,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'טוען את הרשימה…': 'Loading list…',
   'טוען…': 'Loading…',
   'טלפון:': 'Phone:',
+  'דוא״ל וטלפון:': 'Email and phone:',
   'טעינת רשימת הקניות נכשלה': 'Failed to load shopping list',
   'יום איפוס בחודש': 'Reset day of the month',
   'יום האיפוס חייב להיות בין 1 ל-28': 'Reset day must be between 1 and 28',
@@ -916,8 +918,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'צרו משימות, אירועים ותקציב משותף': 'Create tasks, events, and a shared budget',
   'צרו משפחה': 'Create a family',
   'צרו משפחה חינם': 'Create a family for free',
-  'צריכים עזרה או יש שאלה? אפשר לפנות אלינו בטלפון':
-    'Need help or have a question? You can reach us by phone at',
+  'צריכים עזרה או יש שאלה? אפשר לפנות אלינו:':
+    'Need help or have a question? You can reach us at:',
   'צריך לכתוב מה לקנות': 'Write what to buy',
   'קביעת גודל הגופן, בין 70% ל-200%.': 'Setting the font size, between 70% and 200%.',
   'קביעת סיסמה חדשה': 'Set a new password',

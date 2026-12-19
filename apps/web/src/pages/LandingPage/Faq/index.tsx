@@ -44,7 +44,7 @@ const Faq = () => {
 
         <Reveal className="mt-8 text-center">
           <p className="text-sm text-ink-secondary">
-            {t('צריכים עזרה או יש שאלה? אפשר לפנות אלינו בטלפון')} <ContactLink />
+            {t('צריכים עזרה או יש שאלה? אפשר לפנות אלינו:')} <ContactLink />
           </p>
         </Reveal>
       </div>
