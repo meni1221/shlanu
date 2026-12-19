@@ -1165,4 +1165,9 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'Face ID או טביעת אצבע של המכשיר, במקום הקלדת הקוד':
     "Use this device's Face ID or fingerprint instead of typing the code",
   'הזיהוי הביומטרי לא עבר, הזינו קוד': 'Biometric check did not pass, enter your code',
+  'עזרה ופידבק': 'Help & feedback',
+  'משהו לא עובד, חסר לכם משהו, או סתם יש רעיון? כתבו לנו — אנחנו קוראים הכול.':
+    'Something not working, missing a feature, or just have an idea? Write to us — we read everything.',
+  'שליחת מייל לתמיכה': 'Email support',
+  'עזרה ופידבק — שלנו': 'Help & feedback — shlanu',
 };

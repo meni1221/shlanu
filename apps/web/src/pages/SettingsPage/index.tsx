@@ -1,5 +1,6 @@
 import {
   FamilySection,
+  HelpFeedbackSection,
   InvitationBanner,
   LegalLinks,
   LockSection,
@@ -17,6 +18,7 @@ const SettingsPage = () => {
 
       <div className="space-y-4">
         <InvitationBanner />
+        <HelpFeedbackSection />
         <PreferencesSection />
         <PushNotificationsSection />
         <LockSection />
