@@ -9,6 +9,18 @@ export const monthRange = (date: Date): { start: string; end: string } => {
   return { start: start.toISOString(), end: end.toISOString() };
 };
 
+/**
+ * Events that have not happened yet, soonest first. An event that is
+ * happening right now still counts — it only drops off once it has ended.
+ */
+export const upcomingEvents = <T extends { startsAt: string; endsAt: string }>(
+  events: T[],
+  now: Date = new Date(),
+): T[] =>
+  events
+    .filter((event) => new Date(event.endsAt).getTime() > now.getTime())
+    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
+
 /** `YYYY-MM-DD` in local time, used to bucket events into calendar days. */
 export const dayKey = (value: string | Date): string => {
   const date = typeof value === 'string' ? new Date(value) : value;

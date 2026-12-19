@@ -4,6 +4,7 @@ import EmptyState from '../../../components/ui/EmptyState';
 import { formatTime } from '../../../lib/format';
 import type { CalendarEvent } from '../../../lib/types';
 import { t } from '../../../lib/i18n';
+import { upcomingEvents } from '../calendarUtils';
 
 interface EventListProps {
   events: CalendarEvent[];
@@ -15,17 +16,22 @@ interface EventListProps {
   onDelete: (id: string) => void;
 }
 
-/** Everything on the calendar this month, as a plain list. */
+/**
+ * The events under the calendar grid: only ones that have not happened yet,
+ * so the list always answers "what is coming up" instead of repeating the past.
+ */
 const EventList = ({
-  events,
+  events: allEvents,
   isDeleting,
   deleteError,
   onEdit,
   onDelete,
 }: EventListProps) => {
+  const events = upcomingEvents(allEvents);
+
   return (
     <div className="mt-6">
-      <h2 className="section-title mb-3">{t(t('אירועי החודש'))}</h2>
+      <h2 className="section-title mb-3">{t('אירועים קרובים')}</h2>
 
       {Boolean(deleteError) && (
         <p className="mb-3 text-sm text-error" role="alert">
@@ -37,8 +43,8 @@ const EventList = ({
         <div className="card">
           <EmptyState
             icon={IconCalendar}
-            title={t(t('אין אירועים בחודש הזה'))}
-            description={t(t('הוסיפו אירוע כדי שכולם במשפחה יראו'))}
+            title={t('אין אירועים קרובים')}
+            description={t('הוסיפו אירוע כדי שכולם במשפחה יראו')}
           />
         </div>
       ) : (

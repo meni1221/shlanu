@@ -50,7 +50,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'אימות סיסמה': 'Confirm password',
   אימייל: 'Email',
   'אימייל או סיסמה שגויים': 'Incorrect email or password',
-  'אין אירועים בחודש הזה': 'No events this month',
+  'אין אירועים קרובים': 'No upcoming events',
   'אין אירועים להיום': 'No events today',
   'אין הוצאות': 'No expenses',
   'אין הזמנות ממתינות': 'No pending invitations',
@@ -73,7 +73,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'אירו (€)': 'Euro (€)',
   'אירוע חדש': 'New event',
   'אירוע לא נמצא': 'Event not found',
-  'אירועי החודש': "This month's events",
+  'אירועים קרובים': 'Upcoming events',
   'אירועים היום': 'Events today',
   'אירועים עוברים בשני הכיוונים — מ-Google לכאן ומכאן ל-Google':
     'Events sync both ways — from Google to here and from here to Google',
