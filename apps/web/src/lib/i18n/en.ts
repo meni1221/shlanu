@@ -355,10 +355,10 @@ export const EN_TRANSLATIONS: Record<string, string> = {
     'The new password must differ from the current password',
   'הסיסמה החדשה חייבת להכיל לפחות 8 תווים': 'The new password must be at least 8 characters',
   'הסיסמה הנוכחית שגויה': 'Current password is incorrect',
-  'הסנכרון מ-Google לכאן ידני: שינויים שעשיתם ב-Google יופיעו כאן רק אחרי לחיצה על "סנכרן עכשיו"':
-    'Syncing from Google to here is manual: changes you make in Google will appear here only after you tap "Sync now"',
-  'הסנכרון ידני: שינויים שעשיתם ב-Google יופיעו כאן רק אחרי לחיצה על "סנכרן עכשיו". אירועים מהיומן הראשי של החשבון נראים לכל בני המשפחה.':
-    'Syncing is manual: changes you make in Google will appear here only after you tap "Sync now". Events from the account\'s primary calendar are visible to all family members.',
+  'הסנכרון אוטומטי כל רבע שעה, ואפשר גם לסנכרן מיד בלחיצה על "סנכרן עכשיו"':
+    'Syncing runs automatically every fifteen minutes, and you can also sync right away by tapping "Sync now"',
+  'הסנכרון אוטומטי כל רבע שעה, ואפשר גם לסנכרן מיד. אירועים מהיומן הראשי של החשבון נראים לכל בני המשפחה.':
+    'Syncing runs automatically every fifteen minutes, and you can also sync right away. Events from the account\'s primary calendar are visible to all family members.',
   'הסיסמה חייבת להכיל לפחות 8 תווים': 'Password must be at least 8 characters',
   'הסיסמה עודכנה': 'Password updated',
   'הסיסמה שגויה': 'Incorrect password',

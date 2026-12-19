@@ -83,6 +83,24 @@ export interface GoogleCalendarSyncResult {
   lastSyncedAt: string;
 }
 
+export interface GoogleCalendarPeriodicSyncResult {
+  /** Connections that were due and synced cleanly. */
+  synced: number;
+  /** Connections that were due but failed; the next run retries them. */
+  failed: number;
+}
+
+/**
+ * How stale a connection may get before the periodic run syncs it. The
+ * Worker ticks every fifteen minutes; a slightly shorter window keeps a
+ * connection from skipping a tick just because the last manual sync landed
+ * a minute after the previous one.
+ */
+export const PERIODIC_SYNC_STALE_MS = 10 * 60_000;
+
+/** Cap per run, so one tick stays short however many families connect. */
+export const PERIODIC_SYNC_BATCH = 50;
+
 class GoogleApiError extends Error {
   constructor(
     readonly status: number,
@@ -408,6 +426,59 @@ export class GoogleCalendarService {
       }
       return { data: await this.doSync(familyId, connection) };
     });
+  }
+
+  /**
+   * Syncs every connection that has gone stale, oldest first.
+   *
+   * Called by the Cloudflare Worker cron every fifteen minutes, so changes
+   * made in Google appear here on their own instead of waiting for someone
+   * to tap "Sync now". One family's failure (a revoked token, a Google
+   * outage) is logged and counted, never allowed to stop the rest, and the
+   * connection keeps its old `lastSyncedAt` so the next tick retries it.
+   */
+  async syncDueConnections(
+    now: Date = new Date()
+  ): Promise<GoogleCalendarPeriodicSyncResult> {
+    if (!config()) return { synced: 0, failed: 0 };
+
+    const staleBefore = new Date(now.getTime() - PERIODIC_SYNC_STALE_MS);
+    const due = await this.prisma.googleCalendarConnection.findMany({
+      where: {
+        OR: [{ lastSyncedAt: null }, { lastSyncedAt: { lt: staleBefore } }],
+      },
+      orderBy: { lastSyncedAt: { sort: 'asc', nulls: 'first' } },
+      take: PERIODIC_SYNC_BATCH,
+    });
+
+    let synced = 0;
+    let failed = 0;
+    for (const connection of due) {
+      try {
+        let didSync = false;
+        await this.withLock(connection.familyId, async () => {
+          // Re-read inside the lock: a manual sync may have just finished,
+          // or the owner may have disconnected since the query above.
+          const latest = await this.prisma.googleCalendarConnection.findUnique({
+            where: { familyId: connection.familyId },
+          });
+          if (!latest) return;
+          if (latest.lastSyncedAt && latest.lastSyncedAt >= staleBefore) return;
+          await this.doSync(connection.familyId, latest);
+          didSync = true;
+        });
+        if (didSync) synced += 1;
+      } catch (error) {
+        failed += 1;
+        this.logger.warn(
+          `Periodic Google Calendar sync for family ${connection.familyId} failed: ${
+            error instanceof Error ? error.message : 'unknown error'
+          }`
+        );
+      }
+    }
+
+    return { synced, failed };
   }
 
   /** Pushes one local change to the connected Google calendar. Never throws. */

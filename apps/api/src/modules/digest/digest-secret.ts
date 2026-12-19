@@ -23,3 +23,14 @@ export const isDigestRequestAuthorized = (provided: string | undefined): boolean
 
   return timingSafeEqual(given, wanted);
 };
+
+/**
+ * Stricter variant for scheduler routes that do real work on demand (the
+ * periodic Google Calendar sync): unlike the digest, they are not naturally
+ * guarded by the clock, so they stay closed until `DIGEST_SECRET` is set on
+ * both the API and the Worker.
+ */
+export const isSchedulerRequestAuthorized = (provided: string | undefined): boolean => {
+  if (!process.env.DIGEST_SECRET?.trim()) return false;
+  return isDigestRequestAuthorized(provided);
+};

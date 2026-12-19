@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { isDigestRequestAuthorized } from './digest-secret';
+import { isDigestRequestAuthorized, isSchedulerRequestAuthorized } from './digest-secret';
 
 const original = process.env.DIGEST_SECRET;
 
@@ -30,5 +30,22 @@ describe('isDigestRequestAuthorized', () => {
     process.env.DIGEST_SECRET = '   ';
 
     expect(isDigestRequestAuthorized(undefined)).toBe(true);
+  });
+});
+
+describe('isSchedulerRequestAuthorized', () => {
+  it('stays closed until a secret is configured, unlike the digest route', () => {
+    delete process.env.DIGEST_SECRET;
+
+    expect(isSchedulerRequestAuthorized(undefined)).toBe(false);
+    expect(isSchedulerRequestAuthorized('anything')).toBe(false);
+  });
+
+  it('demands the exact secret once one is configured', () => {
+    process.env.DIGEST_SECRET = 's3cret';
+
+    expect(isSchedulerRequestAuthorized('s3cret')).toBe(true);
+    expect(isSchedulerRequestAuthorized('s3cres')).toBe(false);
+    expect(isSchedulerRequestAuthorized(undefined)).toBe(false);
   });
 });
