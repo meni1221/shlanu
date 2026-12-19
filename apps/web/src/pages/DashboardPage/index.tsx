@@ -7,6 +7,7 @@ import TasksCard from './TasksCard';
 import EventsCard from './EventsCard';
 import BudgetCard from './BudgetCard';
 import BabyCard from './BabyCard';
+import AddBabyCard from './AddBabyCard';
 import ShoppingCard from './ShoppingCard';
 import QuickActions from './QuickActions';
 import { t } from '../../lib/i18n';
@@ -66,7 +67,11 @@ const DashboardPage = () => {
         <TasksCard tasks={data?.tasks.today ?? []} overdueCount={data?.tasks.overdue.length ?? 0} />
         <EventsCard events={data?.events.today ?? []} />
         <BudgetCard budget={data?.budget} />
-        <BabyCard babyLogs={data?.babyLogs ?? { recent: [], profiles: [] }} />
+        {data && data.babyLogs.profiles.length === 0 ? (
+          <AddBabyCard />
+        ) : (
+          <BabyCard babyLogs={data?.babyLogs ?? { recent: [], profiles: [] }} />
+        )}
       </div>
     </div>
   );

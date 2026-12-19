@@ -1,4 +1,5 @@
 import {
+  BabySection,
   FamilySection,
   HelpFeedbackSection,
   InvitationBanner,
@@ -23,6 +24,7 @@ const SettingsPage = () => {
         <PushNotificationsSection />
         <LockSection />
         <FamilySection />
+        <BabySection />
         <LegalLinks />
       </div>
     </div>

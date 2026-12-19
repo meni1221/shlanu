@@ -15,6 +15,7 @@ export const ANALYTICS_EVENTS = [
   'page_tasks',
   'page_calendar',
   'page_baby',
+  'page_shopping',
   'page_budget',
   'page_notifications',
   'page_settings',

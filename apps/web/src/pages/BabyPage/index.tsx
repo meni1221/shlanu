@@ -3,7 +3,7 @@ import LoadMore from '../../components/ui/LoadMore';
 import PageHeader from '../../components/ui/PageHeader';
 import QueryError from '../../components/ui/QueryError';
 import BabyLogForm from './BabyLogForm';
-import BabyManagerModal from './BabyManagerModal';
+import BabyManagerModal from '../../components/baby/BabyManagerModal';
 import BabySwitcher from './BabySwitcher';
 import BabyTimeline from './BabyTimeline';
 import { useBabyPage } from './useBabyPage';

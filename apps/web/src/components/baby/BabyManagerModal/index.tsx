@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IconPencil, IconPlus } from '@tabler/icons-react';
-import DeleteButton from '../../../components/ui/DeleteButton';
-import Modal from '../../../components/ui/Modal';
+import DeleteButton from '../../ui/DeleteButton';
+import Modal from '../../ui/Modal';
 import type { BabyProfile } from '../../../lib/types';
 import { babyColorTokens, babyInitial } from '../../../lib/babyColors';
 import { profileAge } from '../profileAge';
@@ -18,6 +18,8 @@ interface BabyManagerModalProps {
   /** A delete is in flight, so every delete button waits. */
   isDeleting: boolean;
   onClose: () => void;
+  /** Open straight on the add form, for "add a baby" buttons outside the routine. */
+  startAdding?: boolean;
   onSave: (values: ProfileFormData, profileId: string | null) => Promise<unknown>;
   onDelete: (profile: BabyProfile) => void;
 }
@@ -36,6 +38,7 @@ const BabyManagerModal = ({
   saveError,
   isDeleting,
   onClose,
+  startAdding = false,
   onSave,
   onDelete,
 }: BabyManagerModalProps) => {
@@ -43,6 +46,10 @@ const BabyManagerModal = ({
   const [editing, setEditing] = useState<{
     profile: BabyProfile | null;
   } | null>(null);
+
+  useEffect(() => {
+    if (open) setEditing(startAdding ? { profile: null } : null);
+  }, [open, startAdding]);
 
   const stepBack = () => {
     if (editing) {

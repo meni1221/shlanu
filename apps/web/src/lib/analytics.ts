@@ -19,6 +19,7 @@ const PAGE_BY_PATH: Record<string, string> = {
   '/app/tasks': 'page_tasks',
   '/app/calendar': 'page_calendar',
   '/app/baby': 'page_baby',
+  '/app/shopping': 'page_shopping',
   '/app/budget': 'page_budget',
   '/app/notifications': 'page_notifications',
   '/app/settings': 'page_settings',
