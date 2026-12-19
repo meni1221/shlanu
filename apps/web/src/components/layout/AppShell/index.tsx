@@ -59,10 +59,13 @@ const AppShell = () => {
         <div className="flex flex-1">
           <Sidebar />
 
-          <div className="flex flex-1 flex-col lg:ms-60">
+          {/* min-w-0: without it, wide page content stretches this flex
+              column past the viewport, the page drags sideways (RTL,
+              Samsung Internet) and the fixed bottom nav looks displaced. */}
+          <div className="flex min-w-0 flex-1 flex-col lg:ms-60">
             {/* Bottom padding clears the fixed mobile nav; desktop has none. */}
-            <main className="flex-1 p-4 pb-24 md:p-6 md:pb-24 lg:p-8" id="main-content">
-              <div className="mx-auto max-w-content">
+            <main className="min-w-0 flex-1 p-4 pb-24 md:p-6 md:pb-24 lg:p-8" id="main-content">
+              <div className="mx-auto w-full min-w-0 max-w-content">
                 {/* Only the page content transitions. Animating a wrapper
                     around the whole shell moved the sticky header on every
                     route change. */}

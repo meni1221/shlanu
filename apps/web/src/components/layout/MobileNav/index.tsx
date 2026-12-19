@@ -24,7 +24,7 @@ const navItems = [
 
 const MobileNav = () => {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-30 flex w-full max-w-full border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       {navItems.map((item) => (
         <NavLink
           key={item.to}
@@ -39,7 +39,7 @@ const MobileNav = () => {
           {({ isActive }) => (
             <>
               <span
-                className={`flex items-center justify-center rounded-full px-5 py-1 transition-all duration-200 ${
+                className={`flex max-w-full min-w-0 items-center justify-center rounded-full px-5 py-1 transition-all duration-200 ${
                   isActive ? 'bg-forest text-white' : 'bg-transparent'
                 }`}
               >

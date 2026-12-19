@@ -24,6 +24,14 @@
        which looked like the whole app zooming on entry and refresh. */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* Wide content (a card, chart or long word) must never widen the page
+       past the viewport. In RTL, and especially in Samsung Internet,
+       horizontal overflow lets the whole page drag sideways and the
+       fixed bottom nav looks like it escapes to the side. `clip` keeps
+       the sticky header working; `hidden` is the fallback for older
+       browsers. */
+    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Reserve the scrollbar track on screens with a classic scrollbar, so
@@ -41,6 +49,10 @@
     @apply bg-canvas text-ink antialiased;
     font-size: 0.875rem;
     line-height: 1.55;
+    /* See the note on `html` above: no sideways page drag, ever. */
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   /*
