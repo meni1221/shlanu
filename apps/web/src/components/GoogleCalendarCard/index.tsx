@@ -1,12 +1,9 @@
-import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   IconAlertTriangle,
   IconArrowsExchange,
   IconBrandGoogle,
   IconCalendarCheck,
-  IconChevronDown,
-  IconChevronUp,
   IconClock,
   IconCloudOff,
   IconInfoCircle,
@@ -15,14 +12,14 @@ import {
   IconShieldCheck,
   IconUnlink,
 } from '@tabler/icons-react';
-import { api } from '../../../lib/api';
-import { errorMessage } from '../../../lib/errorMessage';
-import { formatDateTime } from '../../../lib/format';
-import { useToast } from '../../../hooks/useToast';
-import { useConfirm } from '../../../hooks/useConfirm';
-import type { GoogleCalendarStatus, GoogleCalendarSyncResult } from '../../../lib/types';
+import { api } from '../../lib/api';
+import { errorMessage } from '../../lib/errorMessage';
+import { formatDateTime } from '../../lib/format';
+import { useToast } from '../../hooks/useToast';
+import { useConfirm } from '../../hooks/useConfirm';
+import type { GoogleCalendarStatus, GoogleCalendarSyncResult } from '../../lib/types';
 import StatusPill, { type ConnectionState } from './StatusPill';
-import { t } from '../../../lib/i18n';
+import { t } from '../../lib/i18n';
 
 const STATUS_KEY = ['calendar', 'google', 'status'];
 
@@ -82,8 +79,8 @@ const CardHeader = ({ state, connected }: { state: ConnectionState; connected: b
 );
 
 /** Placeholder while the connection status loads, so the page does not jump. */
-const LoadingCard = () => (
-  <div className="card mb-6" aria-busy="true">
+const LoadingCard = ({ className }: { className: string }) => (
+  <div className={className} aria-busy="true">
     <span className="sr-only" role="status">
       {t('בודק את מצב החיבור ליומן Google…')}
     </span>
@@ -99,8 +96,16 @@ const LoadingCard = () => (
 );
 
 /** Shown when the status itself could not be loaded, with a way to retry. */
-const ErrorCard = ({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) => (
-  <div className="card mb-6">
+const ErrorCard = ({
+  onRetry,
+  retrying,
+  className,
+}: {
+  onRetry: () => void;
+  retrying: boolean;
+  className: string;
+}) => (
+  <div className={className}>
     <div className="flex items-center gap-3">
       <span
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-error-light text-error"
@@ -131,16 +136,16 @@ const ErrorCard = ({ onRetry, retrying }: { onRetry: () => void; retrying: boole
  * Only the family owner can connect, sync or disconnect; everyone else sees
  * the current status so it is clear where the pulled events come from.
  *
- * Once connected the sync runs on its own every quarter hour, so the card
- * collapses to a single status line; the account, the explanation and the
- * sync/disconnect actions live behind "sync details". The full card stays
- * for the not-connected state, where connecting needs the attention.
+ * Once connected the sync runs on its own every quarter hour, so on the
+ * calendar page the card disappears and only a small "updates every
+ * 15 minutes" caption stays; managing the connection (account, sync now,
+ * disconnect) lives in settings. The full card stays for the
+ * not-connected state, where connecting needs the attention.
  */
-const GoogleCalendarCard = () => {
+const GoogleCalendarCard = ({ placement = 'calendar' }: { placement?: 'calendar' | 'settings' }) => {
   const client = useQueryClient();
   const toast = useToast();
   const confirm = useConfirm();
-  const [expanded, setExpanded] = useState(false);
 
   const {
     data: status,
@@ -208,9 +213,15 @@ const GoogleCalendarCard = () => {
     if (ok) disconnect.mutate();
   };
 
-  if (isLoading) return <LoadingCard />;
+  const cardClassName = placement === 'settings' ? 'card' : 'card mb-6';
+
+  if (isLoading) {
+    return placement === 'settings' ? <LoadingCard className={cardClassName} /> : null;
+  }
   if (isError || !status) {
-    return <ErrorCard onRetry={() => void refetch()} retrying={isFetching} />;
+    return (
+      <ErrorCard onRetry={() => void refetch()} retrying={isFetching} className={cardClassName} />
+    );
   }
 
   const busy = connect.isPending || sync.isPending || disconnect.isPending;
@@ -228,39 +239,17 @@ const GoogleCalendarCard = () => {
       ? t('סנכרון אחרון: {0}', [formatDateTime(status.lastSyncedAt)])
       : t('עדיין לא בוצע סנכרון');
 
-  if (status.connected && !expanded) {
+  if (status.connected && placement === 'calendar') {
     return (
-      <section className="card mb-4 p-3" aria-label={t('חיבור יומן Google')}>
-        <div className="flex items-center gap-3">
-          <span
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest text-white"
-            aria-hidden="true"
-          >
-            <IconBrandGoogle className="h-4 w-4" />
-          </span>
-          <div className="min-w-0 flex-1" aria-live="polite">
-            <p className="text-sm font-semibold text-ink">{t('יומן Google מחובר')}</p>
-            <p className="flex items-center gap-1.5 text-xs text-ink-secondary">
-              <IconClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              {lastSyncText}
-            </p>
-          </div>
-          <button
-            type="button"
-            className="btn-ghost btn-sm shrink-0"
-            aria-expanded={false}
-            onClick={() => setExpanded(true)}
-          >
-            {t('פרטי סנכרון')}
-            <IconChevronDown className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-      </section>
+      <p className="mb-4 flex items-center gap-1.5 text-xs text-ink-secondary">
+        <IconClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        {t('יומן Google מתעדכן כל רבע שעה')}
+      </p>
     );
   }
 
   return (
-    <section className="card mb-6" aria-label={t('חיבור יומן Google')}>
+    <section className={cardClassName} aria-label={t('חיבור יומן Google')}>
       <CardHeader state={state} connected={status.connected} />
 
       {!status.configured && (
@@ -359,15 +348,6 @@ const GoogleCalendarCard = () => {
             </p>
           )}
 
-          <button
-            type="button"
-            className="btn-ghost btn-sm mt-3"
-            aria-expanded={true}
-            onClick={() => setExpanded(false)}
-          >
-            {t('הסתרת פרטים')}
-            <IconChevronUp className="h-4 w-4" aria-hidden="true" />
-          </button>
         </>
       )}
     </section>

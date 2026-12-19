@@ -1,4 +1,4 @@
-import { t } from '../../../../lib/i18n';
+import { t } from '../../../lib/i18n';
 export type ConnectionState = 'connected' | 'syncing' | 'disconnected' | 'unavailable';
 
 const PILL_STYLES: Record<

@@ -8,6 +8,7 @@ import {
   PreferencesSection,
   PushNotificationsSection,
 } from '../../components/settings';
+import GoogleCalendarCard from '../../components/GoogleCalendarCard';
 import PageHeader from '../../components/ui/PageHeader';
 import { t } from '../../lib/i18n';
 
@@ -25,6 +26,7 @@ const SettingsPage = () => {
         <LockSection />
         <FamilySection />
         <BabySection />
+        <GoogleCalendarCard placement="settings" />
         <LegalLinks />
       </div>
     </div>
