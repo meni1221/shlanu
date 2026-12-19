@@ -231,6 +231,16 @@ export interface BudgetCycle {
   isManuallyReset: boolean;
 }
 
+/** One expense behind a member's cycle total. */
+export interface MemberExpense {
+  id: string;
+  amount: number;
+  currency: Currency;
+  category: string;
+  description?: string;
+  occurredAt: string;
+}
+
 /** Totals for one family member's personal budgets. */
 export interface PersonalBudgetSummary {
   userId: string;
@@ -238,6 +248,8 @@ export interface PersonalBudgetSummary {
   budgetTotal: number;
   spent: number;
   remaining: number;
+  /** This member's expenses this cycle, newest first (up to 50). */
+  expenses: MemberExpense[];
 }
 
 /** One rule-based, descriptive budget insight. Computed on the server. */

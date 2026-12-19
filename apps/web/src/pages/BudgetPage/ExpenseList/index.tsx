@@ -1,4 +1,4 @@
-import { IconCoin, IconFileSpreadsheet } from '@tabler/icons-react';
+import { IconCoin, IconFileSpreadsheet, IconPencil } from '@tabler/icons-react';
 import Badge from '../../../components/ui/Badge';
 import DeleteButton from '../../../components/ui/DeleteButton';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -14,6 +14,7 @@ interface ExpenseListProps {
   isDeleting: boolean;
   /** The Excel export is being prepared. */
   isExporting: boolean;
+  onEdit: (expense: Expense) => void;
   onDelete: (id: string) => void;
   onExport: () => void;
 }
@@ -25,6 +26,7 @@ const ExpenseList = ({
   members,
   isDeleting,
   isExporting,
+  onEdit,
   onDelete,
   onExport,
 }: ExpenseListProps) => {
@@ -81,6 +83,15 @@ const ExpenseList = ({
                     {formatCurrency(expense.amount, expense.currency)}
                   </span>
                 </Badge>
+
+                <button
+                  type="button"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
+                  aria-label={t('עריכת ההוצאה על {0}', [expense.category])}
+                  onClick={() => onEdit(expense)}
+                >
+                  <IconPencil className="h-4 w-4" aria-hidden="true" />
+                </button>
 
                 <DeleteButton
                   itemLabel={t(t('ההוצאה על {0}'), [expense.category])}

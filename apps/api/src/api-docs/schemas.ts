@@ -450,6 +450,26 @@ export class BudgetCycleDto {
   isManuallyReset: boolean;
 }
 
+export class MemberExpenseDto {
+  @ApiProperty({ example: '65f1c2a9b4d3e2a1c8f0a999' })
+  id: string;
+
+  @ApiProperty({ example: 1350 })
+  amount: number;
+
+  @ApiProperty({ example: 'ILS' })
+  currency: string;
+
+  @ApiProperty({ example: 'סופר' })
+  category: string;
+
+  @ApiProperty({ required: false, example: 'קניות לשבת' })
+  description?: string;
+
+  @ApiProperty({ example: '2026-12-19T18:00:00.000Z' })
+  occurredAt: string;
+}
+
 export class PersonalBudgetSummaryDto {
   @ApiProperty({ example: '65f1c2a9b4d3e2a1c8f0a111' })
   userId: string;
@@ -465,6 +485,12 @@ export class PersonalBudgetSummaryDto {
 
   @ApiProperty({ example: 880 })
   remaining: number;
+
+  @ApiProperty({
+    type: [MemberExpenseDto],
+    description: 'This member’s cycle expenses, newest first, up to 50.',
+  })
+  expenses: MemberExpenseDto[];
 }
 
 export class CategoryShareDto {
