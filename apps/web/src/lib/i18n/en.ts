@@ -612,6 +612,9 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'כל המידע במקום אחד — לא צריך לזכור כלום':
     'All the information in one place — no need to remember anything',
   'כל מה שהמשפחה צריכה, במקום אחד': 'Everything the family needs, in one place',
+  'אפליקציה לניהול משפחה — משימות, יומן, תינוק ותקציב':
+    'Family management app — tasks, calendar, baby and budget',
+  'יכולות האפליקציה': 'App features',
   'כל מה שהמשפחה שלכם צריכה': 'Everything your family needs',
   'כלים פשוטים לניהול החיים המשפחתיים': 'Simple tools for managing family life',
   כללי: 'General',
