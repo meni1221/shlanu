@@ -10,7 +10,7 @@
 
 Shlanu is a family life management SaaS application that helps families coordinate daily tasks, schedules, baby routines, household spending, and reminders through a shared, secure workspace. The interface is Hebrew-first and right-to-left; the code, the API and this document are in English.
 
-- **Live app** — <https://shlanu.menilevi0533011599.workers.dev>
+- **Live app** — <https://shlanu.com>
 - **API** — <https://shlanu.onrender.com> · [interactive API docs](https://shlanu.onrender.com/api/docs) · [health](https://shlanu.onrender.com/health)
 - **Built by** — [levi-tec](https://levi-tec.menilevi0533011599.workers.dev/)
 

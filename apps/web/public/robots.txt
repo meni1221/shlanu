@@ -1,4 +1,4 @@
-# https://shlanu.menilevi0533011599.workers.dev
+# https://shlanu.com
 # The public pages are meant to be found. Everything under /app sits behind a
 # login and is marked noindex by the app itself.
 
@@ -10,4 +10,4 @@ Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
 
-Sitemap: https://shlanu.menilevi0533011599.workers.dev/sitemap.xml
+Sitemap: https://shlanu.com/sitemap.xml
