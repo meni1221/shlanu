@@ -740,6 +740,11 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'משימה חדשה': 'New task',
   'משימה לא נמצאה': 'Task not found',
   'משימה שהוקצתה לי': 'A task assigned to me',
+  'עדכוני תינוק': 'Baby updates',
+  'כשמישהו במשפחה מדווח פעילות תינוק': 'When someone in the family reports baby activity',
+  'כשמישהו במשפחה מוסיף הוצאה (לבעל/ת המשפחה)':
+    'When someone in the family adds an expense (family owner)',
+  'דיווח/ה {0}': 'Reported by {0}',
   'משימה שמתקרבת למועד': 'Task approaching its due date',
   משימות: 'Tasks',
   'משימות להיום': "Today's tasks",
