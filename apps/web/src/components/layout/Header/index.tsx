@@ -13,6 +13,7 @@ import { useUnreadCount } from '../../../hooks/useUnreadCount';
 import { startTour } from '../../../lib/tour';
 import { CONTACT_EMAIL_HREF } from '../../../lib/contact';
 import BrandLogo from '../../ui/BrandLogo';
+import InviteFamilyButton from './InviteFamilyButton';
 import { t } from '../../../lib/i18n';
 
 const Header = () => {
@@ -57,10 +58,14 @@ const Header = () => {
   // accessibility font-size setting must not inflate its controls past
   // its height or clip the unread badge.
   return (
-    <header className="sticky top-0 z-30 flex h-[var(--header-height)] shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 pt-[env(safe-area-inset-top,0px)] md:px-6">
-      <BrandLogo to="/app" size="lg" />
+    <header className="sticky top-0 z-30 flex h-[var(--header-height)] shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-3 pt-[env(safe-area-inset-top,0px)] md:gap-4 md:px-6">
+      {/* Wordmark hides on narrow phones so the invite pill, bell, help and
+          avatar all fit without pushing the header sideways. */}
+      <BrandLogo to="/app" size="lg" className="[&>span]:hidden min-[420px]:[&>span]:inline" />
 
-      <div className="flex items-center gap-[8px] md:gap-[12px]">
+      <div className="flex items-center gap-[4px] md:gap-[12px]">
+        <InviteFamilyButton />
+
         <Link
           to="/app/notifications"
           className="relative flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
