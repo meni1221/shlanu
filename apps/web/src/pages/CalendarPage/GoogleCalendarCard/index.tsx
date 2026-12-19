@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   IconAlertTriangle,
   IconArrowsExchange,
   IconBrandGoogle,
   IconCalendarCheck,
+  IconChevronDown,
+  IconChevronUp,
   IconClock,
   IconCloudOff,
   IconInfoCircle,
@@ -127,11 +130,17 @@ const ErrorCard = ({ onRetry, retrying }: { onRetry: () => void; retrying: boole
  *
  * Only the family owner can connect, sync or disconnect; everyone else sees
  * the current status so it is clear where the pulled events come from.
+ *
+ * Once connected the sync runs on its own every quarter hour, so the card
+ * collapses to a single status line; the account, the explanation and the
+ * sync/disconnect actions live behind "sync details". The full card stays
+ * for the not-connected state, where connecting needs the attention.
  */
 const GoogleCalendarCard = () => {
   const client = useQueryClient();
   const toast = useToast();
   const confirm = useConfirm();
+  const [expanded, setExpanded] = useState(false);
 
   const {
     data: status,
@@ -213,6 +222,43 @@ const GoogleCalendarCard = () => {
         ? 'connected'
         : 'disconnected';
 
+  const lastSyncText = sync.isPending
+    ? t('מסנכרן עכשיו מול Google…')
+    : status.lastSyncedAt
+      ? t('סנכרון אחרון: {0}', [formatDateTime(status.lastSyncedAt)])
+      : t('עדיין לא בוצע סנכרון');
+
+  if (status.connected && !expanded) {
+    return (
+      <section className="card mb-4 p-3" aria-label={t('חיבור יומן Google')}>
+        <div className="flex items-center gap-3">
+          <span
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest text-white"
+            aria-hidden="true"
+          >
+            <IconBrandGoogle className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1" aria-live="polite">
+            <p className="text-sm font-semibold text-ink">{t('יומן Google מחובר')}</p>
+            <p className="flex items-center gap-1.5 text-xs text-ink-secondary">
+              <IconClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {lastSyncText}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn-ghost btn-sm shrink-0"
+            aria-expanded={false}
+            onClick={() => setExpanded(true)}
+          >
+            {t('פרטי סנכרון')}
+            <IconChevronDown className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="card mb-6" aria-label={t('חיבור יומן Google')}>
       <CardHeader state={state} connected={status.connected} />
@@ -276,11 +322,7 @@ const GoogleCalendarCard = () => {
             </p>
             <p className="flex items-center gap-1.5 text-xs">
               <IconClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              {sync.isPending
-                ? t('מסנכרן עכשיו מול Google…')
-                : status.lastSyncedAt
-                  ? t('סנכרון אחרון: {0}', [formatDateTime(status.lastSyncedAt)])
-                  : t('עדיין לא בוצע סנכרון')}
+              {lastSyncText}
             </p>
             <p className="text-xs">
               {t(
@@ -316,6 +358,16 @@ const GoogleCalendarCard = () => {
               {t('רק בעל/ת המשפחה יכול/ה לסנכרן או לנתק את יומן Google.')}
             </p>
           )}
+
+          <button
+            type="button"
+            className="btn-ghost btn-sm mt-3"
+            aria-expanded={true}
+            onClick={() => setExpanded(false)}
+          >
+            {t('הסתרת פרטים')}
+            <IconChevronUp className="h-4 w-4" aria-hidden="true" />
+          </button>
         </>
       )}
     </section>
