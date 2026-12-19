@@ -294,6 +294,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'הזמנה להצטרף למשפחה ב״שלנו״': 'Invitation to join a family on "Shlanu"',
   'הזמנה למשפחה': 'Family invitation',
   'הזמינו את המשפחה': 'Invite your family',
+  הזמינו: 'Invite',
   הזמנות: 'Invitations',
   הזנה: 'Feeding',
   'החבר/ה הוסר/ה מהמשפחה': 'Member removed from the family',
@@ -1180,4 +1181,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
     'Something not working, missing a feature, or just have an idea? Write to us — we read everything.',
   'שליחת מייל לתמיכה': 'Email support',
   'עזרה ופידבק — שלנו': 'Help & feedback — shlanu',
+  'בוקר טוב': 'Good morning',
+  'צהריים טובים': 'Good afternoon',
+  'ערב טוב': 'Good evening',
+  'לילה טוב': 'Good night',
 };

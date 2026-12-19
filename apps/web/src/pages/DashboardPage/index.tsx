@@ -9,7 +9,6 @@ import BudgetCard from './BudgetCard';
 import BabyCard from './BabyCard';
 import ShoppingCard from './ShoppingCard';
 import QuickActions from './QuickActions';
-import InviteFamilyButton from './InviteFamilyButton';
 import { t } from '../../lib/i18n';
 
 const fetchDashboard = async (): Promise<DashboardPayload> => {
@@ -60,8 +59,6 @@ const DashboardPage = () => {
       </div>
 
       <QuickActions />
-
-      <InviteFamilyButton />
 
       {/* Shopping first: the list people add to all day, right under the actions. */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
