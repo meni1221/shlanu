@@ -561,6 +561,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
     "The link may have been cut off in the email. You can request a new link — it's valid for one hour.",
   ילדים: 'Kids',
   'יעד:': 'Due:',
+  'יצא עדכון חדש, והעמוד הזה עוד בגרסה הקודמת. לחצו על ״עדכון״ כדי לעבור לגרסה החדשה.':
+    'A new update is out, and this page is still on the previous version. Tap “Update” to move to the new version.',
   'יציאה מהחשבון במכשיר הזה. תמיד אפשר להתחבר מחדש.':
     'Sign out on this device. You can always sign back in.',
   'יציאה ממצב בחירה': 'Exit selection mode',
@@ -880,6 +882,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'עדיין לא נרשמה פעילות של {0}': 'No activity has been logged for {0} yet',
   עדיפות: 'Priority',
   'עדיפות לא תקינה': 'Invalid priority',
+  עדכון: 'Update',
   'עדכון המשימה נכשל': 'Failed to update the task',
   'עדכון הסיסמה': 'Update password',
   'עדכון הסיסמה נכשל': 'Failed to update password',
@@ -973,6 +976,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   רטוב: 'Wet',
   רכב: 'Car',
   'רמת הנגישות באתר': "The site's accessibility level",
+  'רעננו כדי לעדכן': 'Refresh to update',
   'רענון העמוד': 'Refresh page',
   'רק בעל/ת המשפחה יכול/ה לבטל הזמנה': 'Only the family owner can cancel an invitation',
   'רק בעל/ת המשפחה יכול/ה להזמין': 'Only the family owner can invite',
