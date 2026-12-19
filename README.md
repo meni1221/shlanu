@@ -8,14 +8,21 @@
 [![Node](https://img.shields.io/badge/Node.js-20%2B-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-proprietary-21483C?style=flat-square)](LICENSE)
 
-Shlanu is a family life management SaaS application that helps families coordinate daily tasks, schedules, baby routines, household spending, and reminders through a shared, secure workspace. The interface is Hebrew-first and right-to-left; the code, the API and this document are in English.
+Shlanu is a mobile-first, installable PWA for family life management. It helps
+families coordinate daily tasks, schedules, baby routines, household spending,
+and reminders through a shared, secure workspace. The interface is available in
+Hebrew (right-to-left) and English (left-to-right); the code, the API and this
+document are in English.
 
-- **Live app** — <https://shlanu.com>
+- **Website** — <https://shlanu.com>
+- **Live app** — <https://shlanu.com/app>
+- **Support** — [support@shlanu.com](mailto:support@shlanu.com)
 - **API** — <https://shlanu.onrender.com> · [interactive API docs](https://shlanu.onrender.com/api/docs) · [health](https://shlanu.onrender.com/health)
 - **Built by** — [levi-tec](https://levi-tec.menilevi0533011599.workers.dev/)
 
-Both hosts run on free tiers, so the first request after a quiet period can take
-about a minute: Render stops the API container, and the browser waits for it.
+The API runs on Render's free tier; a periodic keep-alive ping from the
+Cloudflare Worker (see *API keep-alive* below) keeps it from sleeping between
+visits.
 
 ## Screenshots
 
@@ -63,16 +70,19 @@ Production notes and split timings: [stories-vertical.md](docs/videos/03-stories
 - **Family Calendar** — Coordinate events and schedules
 - **Baby Tracker** — Log feeding, sleep, and diaper changes
 - **Family Budget** — Track shared budgets and per-person budgets, naming who each expense belongs to
-- **Google Calendar sync** — Optional two-way sync with a family Google Calendar, managed by the owner
+- **Google Calendar sync** — Optional two-way sync with a family Google Calendar, managed by the owner and synced periodically every 15 minutes
 - **Family roles** — The owner can promote or demote members (owner/member), remove a member, and members can leave; removal revokes access immediately and the last owner cannot leave or be demoted
-- **Notifications** — In-app notifications from the header bell, plus push to the phone's lock screen
+- **Family notifications** — In-app notifications from the header bell, plus push to the phone's lock screen, routed to the right people: baby updates go to all family members and name the reporter, task updates go to the assignee, and expense updates go to the expense owner
 - **Morning Digest** — One notification at 07:00 local time: today's tasks, what is overdue, today's events and the last feeding
-- **Installable** — One tap keeps the app on the home screen; Safari gets the two-step instructions instead
+- **Installable PWA** — A full-screen install prompt helps keep the app on the home screen (Safari gets the two-step instructions instead), and a full-screen notification prompt guides enabling push notifications
+- **Help** — A prominent help icon for help and feedback; support is also available at [support@shlanu.com](mailto:support@shlanu.com)
 - **Pocket lock** — An optional four-digit code on the device, with an on-screen keypad and keyboard support
 - **Guided tour** — The tutorial video plus a short walkthrough on the first visit, replayable from the account menu
 - **Sign in with Google** — Optional one-tap sign-in; email and password always work
 - **Multi-language** — Hebrew (RTL) and English (LTR)
-- **Responsive** — Mobile-first design; the bottom nav keeps the five daily screens (overview, tasks, calendar, baby, budget), with notifications in the header and settings in the account menu
+- **Anonymous first-party measurement** — Error counting and usage analytics are anonymous and first-party, kept on Shlanu's own server
+- **Encrypted backups** — Daily encrypted database backups
+- **Mobile / PWA focus** — Mobile-first, installable design; the bottom nav keeps the five daily screens (overview, tasks, calendar, baby, budget), with notifications in the header and settings in the account menu
 - **Accessible** — Keyboard navigation, skip links, and an on-page accessibility panel
 - **Motion with restraint** — GSAP entrances that respect the reduced-motion setting
 
@@ -177,17 +187,19 @@ npx web-push generate-vapid-keys
 # apps/api/.env
 VAPID_PUBLIC_KEY=BEl...
 VAPID_PRIVATE_KEY=abc...
-VAPID_SUBJECT=mailto:no-reply@shlanu.app
+VAPID_SUBJECT=mailto:support@shlanu.com
 ```
 
 The public key is served to the browser by `GET /api/v1/push/config`, so it
 does not need a second copy in the web build. Without the pair the server
 reports push as off and the settings screen hides the switch.
 
-Who gets what: every in-app notification keeps working as before, and the same
-event is also pushed to each device the person registered. The settings screen
-has a switch per type of update, and a switch that is off stops the push for
-that type without stopping the in-app row.
+Who gets what: family notifications are routed by type — baby updates go to
+all family members and name the reporter, task updates go to the assignee, and
+expense updates go to the expense owner. Every in-app notification keeps
+working as before, and the same event is also pushed to each device the person
+registered. The settings screen has a switch per type of update, and a switch
+that is off stops the push for that type without stopping the in-app row.
 
 Two platform notes worth knowing before testing: iOS only allows push from
 16.4 and only for an app added to the home screen, and browsers require HTTPS
@@ -231,7 +243,9 @@ revisit the ping if a second one is added or the plan is upgraded.
 
 A family owner can connect one Google Calendar to the family from the calendar
 screen. Shlanu events are pushed to Google; Google events are pulled back into
-Shlanu, and later changes sync both ways with incremental sync tokens. Setup
+Shlanu, and later changes sync both ways with incremental sync tokens.
+Connected calendars also sync periodically, every 15 minutes, so changes made
+on either side appear without anyone opening the app to trigger a sync. Setup
 requires a Google OAuth client with the Calendar API enabled and these API
 variables: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and optionally
 `GOOGLE_CALENDAR_REDIRECT_URI` (default: `<API_URL>/api/v1/calendar/google/callback`).
@@ -239,6 +253,13 @@ Without the credentials the calendar card shows that sync is not configured and
 the connect/sync routes answer `503`. See [DEPLOYMENT.md](DEPLOYMENT.md) for the
 OAuth console steps. Stored tokens are encrypted with a key derived from
 `GOOGLE_CLIENT_SECRET`.
+
+### Error counting, analytics and backups
+
+Production errors are counted anonymously on Shlanu's own server, and usage
+analytics are anonymous and first-party as well — measurement stays with
+Shlanu instead of being handed to a third-party tracker. The database is
+backed up daily, and the backups are encrypted.
 
 ### Demo Accounts
 
@@ -328,5 +349,7 @@ reference; it is not licensed for reuse or redistribution.
 ## Contact
 
 Built and maintained by [levi-tec](https://levi-tec.menilevi0533011599.workers.dev/).
-For questions, bug reports or access requests, open an
-[issue](https://github.com/meni1221/shlanu/issues).
+For support, email [support@shlanu.com](mailto:support@shlanu.com). For
+questions, bug reports or access requests, open an
+[issue](https://github.com/meni1221/shlanu/issues). The live app is at
+<https://shlanu.com/app>.

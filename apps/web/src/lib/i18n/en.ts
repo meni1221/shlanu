@@ -293,6 +293,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'הזינו את הפרטים שלכם כדי להיכנס למשפחה': 'Enter your details to sign in to your family',
   'הזמנה להצטרף למשפחה ב״שלנו״': 'Invitation to join a family on "Shlanu"',
   'הזמנה למשפחה': 'Family invitation',
+  'הזמינו את המשפחה': 'Invite your family',
   הזמנות: 'Invitations',
   הזנה: 'Feeding',
   'החבר/ה הוסר/ה מהמשפחה': 'Member removed from the family',
