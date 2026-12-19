@@ -65,7 +65,7 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
       {/* Backdrop: presentational, the dialog itself is the actionable element. */}
       <div className="absolute inset-0" aria-hidden="true" onClick={onClose} />
 
@@ -74,7 +74,7 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-12 border border-border bg-surface shadow-modal sm:max-w-lg sm:rounded-12 ${className}`}
+        className={`relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-12 border border-border bg-surface shadow-modal ${className}`}
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 id="modal-title" className="text-base font-semibold text-ink">

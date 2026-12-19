@@ -183,12 +183,12 @@ const PostLoginPrompts = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-stretch justify-center bg-canvas sm:items-center sm:bg-ink/50 sm:p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="post-login-prompt-title"
     >
-      <div className="flex w-full flex-col items-center justify-center gap-4 bg-surface px-6 py-10 text-center sm:max-w-md sm:rounded-12 sm:shadow-modal">
+      <div className="flex w-full max-w-md flex-col items-center justify-center gap-4 rounded-12 bg-surface px-6 py-10 text-center shadow-modal">
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-sage-light text-forest">
           {isInstall ? (
             <IconDeviceMobilePlus className="h-8 w-8" />
