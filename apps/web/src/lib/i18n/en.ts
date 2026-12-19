@@ -293,6 +293,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'הזינו את הפרטים שלכם כדי להיכנס למשפחה': 'Enter your details to sign in to your family',
   'הזמנה להצטרף למשפחה ב״שלנו״': 'Invitation to join a family on "Shlanu"',
   'הזמנה למשפחה': 'Family invitation',
+  'הזמינו את המשפחה': 'Invite your family',
   הזמנות: 'Invitations',
   הזנה: 'Feeding',
   'החבר/ה הוסר/ה מהמשפחה': 'Member removed from the family',
@@ -745,6 +746,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'משימה שמתקרבת למועד': 'Task approaching its due date',
   משימות: 'Tasks',
   'משימות להיום': "Today's tasks",
+  'משימות משותפות': 'Shared tasks',
   'משימות משפחתיות': 'Family tasks',
   'משימות שעברו את מועד היעד': 'Overdue tasks',
   'משך (דקות)': 'Duration (minutes)',
@@ -831,6 +833,12 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'סיום השימוש ומחיקת חשבון': 'Ending use and deleting an account',
   'סיור במערכת': 'App tour',
   'סיכום יומי': 'Daily summary',
+  'סיכום חודשי': 'Monthly summary',
+  'בתחילת החודש: כמה הוצאתם בכל קטגוריה, באחוזים':
+    'At the start of the month: what you spent in each category, in percent',
+  'סיכום החודש שעבר': 'Last month in summary',
+  'התפלגות הוצאות החודש שעבר לפי קטגוריה': 'Last month\'s spending by category',
+  'לא היו הוצאות בחודש שעבר': 'No expenses last month',
   'סיכום שבועי': 'Weekly summary',
   'סימון "{0}" כהושלמה': 'Mark "{0}" as completed',
   'סימון "{0}" כפתוחה': 'Mark "{0}" as open',
@@ -1140,8 +1148,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'תקציב משפחתי': 'Family budget',
   'תקציב, התראות והגדרות': 'Budget, notifications, and settings',
   תקציבים: 'Budgets',
-  'שלנו היא אפליקציה לניהול חיי המשפחה: משימות משותפות, לוח שנה משפחתי, מעקב אחר תינוקות, תקציב הבית והתראות — במקום אחד, בעברית ובחינם.':
-    'Shlanu is a family life management app: shared tasks, a family calendar, baby tracking, the household budget and notifications — in one place, free.',
+  'שלנו היא אפליקציה לניהול משפחה בעברית ובאנגלית: משימות משותפות, יומן משפחתי, מעקב תינוק, תקציב משפחתי והתראות — הכול במקום אחד ובחינם.':
+    'Shlanu is a family management app in Hebrew and English: shared tasks, a family calendar, baby tracking, a family budget and notifications — all in one place, free.',
   'תנאי השימוש של שלנו: מה מותר ומה אסור, מה קורה לנתונים שלכם, ואיך מוחקים חשבון.':
     "Shlanu's terms of use: what is allowed and what is not, what happens to your data, and how to delete an account.",
   'איזה מידע שלנו אוספת, למה הוא נאסף, למי הוא נמסר, ואיך אפשר לייצא או למחוק אותו.':

@@ -9,12 +9,14 @@
   Query,
   Req,
   Res,
+  Headers,
   HttpCode,
+  ForbiddenException,
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { ApiTags, ApiOperation, ApiBody, ApiParam, ApiProduces, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiBody, ApiHeader, ApiParam, ApiProduces, ApiResponse } from '@nestjs/swagger';
 import { BudgetService } from './budget.service';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
 import {
@@ -33,6 +35,7 @@ import {
 } from '../../api-docs';
 import { PageQueryDto } from '../../pagination/pagination';
 import { buildExpensesWorkbook } from '../../export';
+import { isSchedulerRequestAuthorized } from '../digest/digest-secret';
 import {
   CreateBudgetDto,
   UpdateBudgetDto,
@@ -65,6 +68,27 @@ export class BudgetController {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
     return this.budgetService.createBudget(user.familyId, body);
+  }
+
+  @Post('monthly-summary/run')
+  @HttpCode(StatusCodes.OK)
+  @ApiOperation({
+    summary: 'Send last month\'s expense summary (scheduler only)',
+    description:
+      'Called by the Cloudflare Worker cron every hour, not by a browser: on the 1st of the month at the digest hour (default 07:00 local) each member gets last month\'s spending by category, in percent, as a notification and a push. At most once per person; a month with no expenses sends nothing. Closed until DIGEST_SECRET is set, like the other scheduler routes.',
+  })
+  @ApiHeader({
+    name: 'x-digest-secret',
+    required: true,
+    description: 'The shared secret from `DIGEST_SECRET`. The route is closed without it.',
+  })
+  async runMonthlySummary(@Headers('x-digest-secret') secret?: string) {
+    if (!isSchedulerRequestAuthorized(secret)) {
+      throw new ForbiddenException({
+        error: { code: 'DIGEST_FORBIDDEN', message: 'מפתח התזמון שגוי' },
+      });
+    }
+    return this.budgetService.runMonthlySummary();
   }
 
   @Get('summary')

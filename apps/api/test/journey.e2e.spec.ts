@@ -1533,6 +1533,21 @@ describe('Shlanu end-to-end journey', () => {
     expect(run.json.skipped.outsideHour).toBeGreaterThan(0);
   });
 
+  it('runs the monthly expense summary only for the scheduler', async () => {
+    const unsigned = await request('POST', '/api/v1/budget/monthly-summary/run', { body: {} });
+    expect(unsigned.status).toBe(StatusCodes.FORBIDDEN);
+
+    const run = await request<{ sent: number; skipped: { outsideWindow: number } }>(
+      'POST',
+      '/api/v1/budget/monthly-summary/run',
+      { body: {}, headers: { 'x-digest-secret': DIGEST_SECRET } }
+    );
+    expect(run.status).toBe(StatusCodes.OK);
+    // The suite runs at an hour that is not the digest hour on the 1st, so
+    // the run is a no-op rather than a surprise notification.
+    expect(run.json.sent).toBe(0);
+  });
+
   it('rejects unauthenticated writes and reads', async () => {
     const write = await request('POST', '/api/v1/tasks', { cookie: '', body: { title: 'אנונימי' } });
     expect(write.status).toBe(StatusCodes.UNAUTHORIZED);

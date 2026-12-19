@@ -72,6 +72,9 @@ export class NotificationPreferencesDto {
 
   @ApiProperty({ example: true })
   weeklySummary: boolean;
+
+  @ApiProperty({ example: true, description: 'The monthly expense summary, on the 1st.' })
+  monthlySummary: boolean;
 }
 
 export class UserProfileDto {
@@ -464,6 +467,31 @@ export class PersonalBudgetSummaryDto {
   remaining: number;
 }
 
+export class CategoryShareDto {
+  @ApiProperty({ example: 'מזון' })
+  category: string;
+
+  @ApiProperty({ example: 1350 })
+  amount: number;
+
+  @ApiProperty({ example: 66.5, description: 'Share of the month, 0–100.' })
+  percent: number;
+}
+
+export class LastMonthSummaryDto {
+  @ApiProperty({ example: '2026-01-01T00:00:00.000Z' })
+  start: string;
+
+  @ApiProperty({ example: '2026-02-01T00:00:00.000Z' })
+  end: string;
+
+  @ApiProperty({ example: 2030 })
+  total: number;
+
+  @ApiProperty({ type: [CategoryShareDto] })
+  categories: CategoryShareDto[];
+}
+
 export class BudgetSummaryDto {
   @ApiProperty({ example: 2030, description: 'Expenses in the current cycle.' })
   monthlyExpenses: number;
@@ -479,6 +507,9 @@ export class BudgetSummaryDto {
 
   @ApiProperty({ type: BudgetCycleDto })
   cycle: BudgetCycleDto;
+
+  @ApiProperty({ type: LastMonthSummaryDto, description: 'The previous calendar month, by category.' })
+  lastMonth: LastMonthSummaryDto;
 }
 
 export class ExpenseDto {

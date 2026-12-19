@@ -1,31 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Only the pages a visitor can reach without an account. The app itself is
-  behind a login and is excluded here and in robots.txt.
-  Titles and descriptions live in src/seo/content.json; update lastmod when the
-  public pages change.
+  Only the pages a visitor can reach without an account. The app itself
+  (https://shlanu.com/app) is behind a login and is excluded here and in
+  robots.txt. One URL serves Hebrew (default) and English (in-app switch),
+  so the hreflang alternates name the languages each canonical URL is
+  available in rather than a separate /en route that does not exist.
+  Titles and descriptions live in src/seo/content.json; update lastmod when
+  the public pages change.
 -->
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml"
+>
   <url>
     <loc>https://shlanu.com/</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/" />
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://shlanu.com/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/privacy" />
     <lastmod>2026-12-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://shlanu.com/terms</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/terms" />
     <lastmod>2026-12-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://shlanu.com/accessibility</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/accessibility" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/accessibility" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/accessibility" />
     <lastmod>2026-12-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
