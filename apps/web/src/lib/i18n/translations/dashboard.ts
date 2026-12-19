@@ -1,0 +1,31 @@
+// English translations: The dashboard and greetings.
+// Keyed by the Hebrew source string; merged into EN_TRANSLATIONS in ../en.ts.
+
+export const EN_DASHBOARD: Record<string, string> = {
+  'אין אירועים להיום': 'No events today',
+  'אין משימות להיום': 'No tasks for today',
+  'אין נתונים': 'No data',
+  'אין רשומות אחרונות': 'No recent entries',
+  'הוסף אירוע': 'Add event',
+  'הוסף הוצאה': 'Add expense',
+  'הוסף משימה': 'Add task',
+  'הוספת הפריט נכשלה': 'Failed to add item',
+  'הסרת הפריט נכשלה': 'Failed to remove item',
+  הסתרה: 'Hide',
+  'הפריטים שנקנו נוקו מהרשימה': 'Purchased items cleared from the list',
+  'הצג הכל': 'Show all',
+  'הרשימה ריקה — הוסיפו את הפריט הראשון': 'The list is empty — add the first item',
+  'התפלגות הוצאות המחזור לפי קטגוריה': 'Breakdown of cycle expenses by category',
+  'טוען את הרשימה…': 'Loading list…',
+  'משימות שעברו את מועד היעד': 'Overdue tasks',
+  'ניקוי הרשימה נכשל': 'Failed to clear list',
+  'ניקוי שנקנו ({0})': 'Clear bought ({0})',
+  'עדיין אין הוצאות במחזור הזה': 'No expenses in this cycle yet',
+  'עדכון הפריט נכשל': 'Failed to update item',
+  'פעולות מהירות': 'Quick actions',
+  'שגיאה בטעינת הנתונים': 'Error loading data',
+  'תקציב המחזור': 'Cycle budget',
+  'צהריים טובים': 'Good afternoon',
+  'ערב טוב': 'Good evening',
+  'לילה טוב': 'Good night',
+};
