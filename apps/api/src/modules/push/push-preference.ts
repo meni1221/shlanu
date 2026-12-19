@@ -15,6 +15,7 @@ export const PREFERENCE_BY_TYPE: Record<string, keyof NotificationPreferences> =
   EXPENSE_ADDED: 'expenseAdded',
   BABY_LOG: 'babyLog',
   WEEKLY_SUMMARY: 'weeklySummary',
+  MONTHLY_SUMMARY: 'monthlySummary',
 };
 
 /**

@@ -3,6 +3,7 @@ import {
   IconCalendar,
   IconChecklist,
   IconReceipt,
+  IconChartPie,
   IconSunrise,
   IconTicket,
 } from '@tabler/icons-react';
@@ -48,6 +49,12 @@ const PREFERENCE_FIELDS: Array<{
     label: t('הוצאה חדשה'),
     description: t('כשמישהו במשפחה מוסיף הוצאה (לבעל/ת המשפחה)'),
     icon: <IconReceipt className="h-4 w-4" />,
+  },
+  {
+    key: 'monthlySummary',
+    label: t('סיכום חודשי'),
+    description: t('בתחילת החודש: כמה הוצאתם בכל קטגוריה, באחוזים'),
+    icon: <IconChartPie className="h-4 w-4" />,
   },
   {
     key: 'dailyDigest',

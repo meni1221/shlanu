@@ -831,6 +831,12 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'סיום השימוש ומחיקת חשבון': 'Ending use and deleting an account',
   'סיור במערכת': 'App tour',
   'סיכום יומי': 'Daily summary',
+  'סיכום חודשי': 'Monthly summary',
+  'בתחילת החודש: כמה הוצאתם בכל קטגוריה, באחוזים':
+    'At the start of the month: what you spent in each category, in percent',
+  'סיכום החודש שעבר': 'Last month in summary',
+  'התפלגות הוצאות החודש שעבר לפי קטגוריה': 'Last month\'s spending by category',
+  'לא היו הוצאות בחודש שעבר': 'No expenses last month',
   'סיכום שבועי': 'Weekly summary',
   'סימון "{0}" כהושלמה': 'Mark "{0}" as completed',
   'סימון "{0}" כפתוחה': 'Mark "{0}" as open',

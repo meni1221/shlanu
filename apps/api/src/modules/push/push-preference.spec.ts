@@ -33,6 +33,7 @@ describe('isPushEnabledFor', () => {
       'expenseAdded',
       'babyLog',
       'weeklySummary',
+      'monthlySummary',
     ]);
 
     for (const key of mapped) {
@@ -43,5 +44,6 @@ describe('isPushEnabledFor', () => {
     expect(isPushEnabledFor('WEEKLY_SUMMARY', { ...preferences, weeklySummary: false })).toBe(false);
     expect(isPushEnabledFor('DAILY_DIGEST', { ...preferences, dailyDigest: false })).toBe(false);
     expect(isPushEnabledFor('DAILY_DIGEST', preferences)).toBe(true);
+    expect(isPushEnabledFor('MONTHLY_SUMMARY', { ...preferences, monthlySummary: false })).toBe(false);
   });
 });

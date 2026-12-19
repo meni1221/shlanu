@@ -27,6 +27,7 @@ export type {
   GoogleCalendarSyncResult,
   InvitationPreview,
   InvitationStatus,
+  LastMonthSummary,
   Locale,
   PersonalBudgetSummary,
   ShoppingItem,
