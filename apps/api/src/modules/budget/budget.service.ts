@@ -10,13 +10,22 @@ import {
   UpdateExpenseDto,
 } from './dto';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
+import { NotificationsService } from '../notifications/notifications.service';
 import { PageQueryDto, resolvePage, toPage } from '../../pagination/pagination';
+
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  ILS: '₪',
+  USD: '$',
+  EUR: '€',
+  GBP: '£',
+};
 
 @Injectable()
 export class BudgetService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async getBudgets(familyId: string) {
@@ -351,8 +360,51 @@ export class BudgetService {
     });
 
     this.realtime.emitExpenseCreated(familyId, expense);
+    await this.notifyOwners(familyId, userId, expense);
 
     return { data: expense };
+  }
+
+  /**
+   * A new expense pops up for the family owner(s) — whoever holds the
+   * budget — unless they are the one who added it. A failed notification
+   * must not undo the expense that caused it.
+   */
+  private async notifyOwners(
+    familyId: string,
+    actingUserId: string,
+    expense: { id: string; amount: number; currency: string; category: string; description: string | null },
+  ) {
+    try {
+      const [actor, owners] = await Promise.all([
+        this.prisma.user.findUnique({
+          where: { id: actingUserId },
+          select: { displayName: true },
+        }),
+        this.prisma.familyMembership.findMany({
+          where: { familyId, role: 'OWNER', userId: { not: actingUserId } },
+          select: { userId: true },
+        }),
+      ]);
+
+      const reporter = actor?.displayName ?? 'בן/בת משפחה';
+      const symbol = CURRENCY_SYMBOLS[expense.currency] ?? expense.currency;
+      const what = expense.description?.trim() || expense.category;
+
+      await Promise.all(
+        owners.map((owner) =>
+          this.notifications.create(familyId, owner.userId, {
+            type: 'EXPENSE_ADDED',
+            title: 'הוצאה חדשה',
+            message: `${reporter}: ${what} · ${expense.amount} ${symbol}`,
+            relatedEntityType: 'Expense',
+            relatedEntityId: expense.id,
+          }),
+        ),
+      );
+    } catch {
+      // The expense is saved; a notification failure is not the adder's error.
+    }
   }
 
   async updateExpense(familyId: string, expenseId: string, dto: UpdateExpenseDto) {

@@ -1,4 +1,11 @@
-import { IconCalendar, IconChecklist, IconSunrise, IconTicket } from '@tabler/icons-react';
+import {
+  IconBabyBottle,
+  IconCalendar,
+  IconChecklist,
+  IconReceipt,
+  IconSunrise,
+  IconTicket,
+} from '@tabler/icons-react';
 import SectionCard from '../SectionCard';
 import QueryError from '../../ui/QueryError';
 import SwitchRow from '../../ui/Switch';
@@ -7,10 +14,10 @@ import type { NotificationPreferences } from '../../../lib/types';
 import { t } from '../../../lib/i18n';
 
 /**
- * Only switches that actually send something belong here. Task-due-soon,
- * expense-added and weekly-summary preferences exist in the API but nothing
- * sends them yet, so offering the switches would be a promise the app does
- * not keep; they return when the notifications do.
+ * Only switches that actually send something belong here. Task-due-soon and
+ * weekly-summary preferences exist in the API but nothing sends them yet, so
+ * offering the switches would be a promise the app does not keep; they
+ * return when the notifications do.
  */
 const PREFERENCE_FIELDS: Array<{
   key: keyof NotificationPreferences;
@@ -29,6 +36,18 @@ const PREFERENCE_FIELDS: Array<{
     label: t('תזכורת לאירוע'),
     description: t('לפני אירוע ביומן המשפחתי'),
     icon: <IconCalendar className="h-4 w-4" />,
+  },
+  {
+    key: 'babyLog',
+    label: t('עדכוני תינוק'),
+    description: t('כשמישהו במשפחה מדווח פעילות תינוק'),
+    icon: <IconBabyBottle className="h-4 w-4" />,
+  },
+  {
+    key: 'expenseAdded',
+    label: t('הוצאה חדשה'),
+    description: t('כשמישהו במשפחה מוסיף הוצאה (לבעל/ת המשפחה)'),
+    icon: <IconReceipt className="h-4 w-4" />,
   },
   {
     key: 'dailyDigest',

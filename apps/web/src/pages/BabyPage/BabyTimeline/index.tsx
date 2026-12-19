@@ -107,9 +107,17 @@ const BabyTimeline = ({
                       )}
                       {meta?.label ?? log.type} · {formatTime(log.occurredAt)}
                     </p>
-                    {(details.length > 0 || log.note) && (
+                    {(details.length > 0 || log.note || log.createdByName) && (
                       <p className="break-words text-xs text-ink-secondary">
-                        {[...details, log.note].filter(Boolean).join(' · ')}
+                        {[
+                          ...details,
+                          log.note,
+                          log.createdByName
+                            ? t(t('דיווח/ה {0}'), [log.createdByName])
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </p>
                     )}
                   </div>
