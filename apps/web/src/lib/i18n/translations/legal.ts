@@ -124,7 +124,9 @@ export const EN_LEGAL: Record<string, string> = {
   'סיום השימוש ומחיקת חשבון': 'Ending use and deleting an account',
   עבודה: 'Work',
   'עוגיות (Cookies)': 'Cookies',
-  'עודכן לאחרונה: 19 בדצמבר 2026': 'Last updated: December 19, 2026',
+  'להצגת ברכה בימי חג, צום ושבת, הדפדפן פונה פעם ביום לשירות Hebcal ומבקש את מועדי היום לפי ירושלים. הבקשה אינה כוללת פרטים אישיים או תוכן שהזנתם, והתוצאה נשמרת באחסון המקומי במכשיר שלכם בלבד.':
+    'To show a greeting on holidays, fasts and Shabbat, your browser contacts the Hebcal service once a day for that day\'s times in Jerusalem. The request includes no personal details or content you entered, and the result is kept only in local storage on your device.',
+  'עודכן לאחרונה: 20 בדצמבר 2026': 'Last updated: December 20, 2026',
   'על תנאים אלה יחולו דיני מדינת ישראל. סמכות השיפוט הבלעדית בכל מחלוקת הנוגעת לשירות תהא לבתי המשפט המוסמכים בישראל.':
     'These terms are governed by the laws of the State of Israel. Exclusive jurisdiction over any dispute concerning the Service lies with the competent courts in Israel.',
   'עליכם למסור פרטים נכונים בעת ההרשמה ולעדכן אותם אם הם משתנים.':
