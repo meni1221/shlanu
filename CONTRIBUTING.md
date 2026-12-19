@@ -70,6 +70,9 @@ npx tsc -p apps/api/tsconfig.json --noEmit
 - **Comments** explain the reason behind a non-obvious decision. A comment that
   restates the code is noise; a paragraph on why the obvious alternative was
   wrong is what a future reader needs.
+- **Legal pages** (privacy, terms, accessibility): whenever one is edited,
+  update its "last updated" date at the bottom of the page (and the English
+  translation) to the date of the change.
 - **Database changes** are a Prisma migration, committed with the schema change
   (`npm run db:migrate:dev -w apps/api -- --name <name>`). Production applies
   them on boot with `prisma migrate deploy`.

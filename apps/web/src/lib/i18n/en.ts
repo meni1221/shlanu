@@ -888,7 +888,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
     'No baby has been set up yet. You can also just log an activity in the journal — the profile will be created automatically.',
   'עוד משימות': 'More tasks',
   'עוד רשומות': 'More entries',
-  'עודכן לאחרונה: 21 באוקטובר 2026': 'Last updated: October 21, 2026',
+  'עודכן לאחרונה: 19 בדצמבר 2026': 'Last updated: December 19, 2026',
   'עוזב…': 'Leaving…',
   'עזבת את המשפחה': 'You left the family',
   'עזיבת המשפחה': 'Leave the family',

@@ -144,6 +144,8 @@ const PrivacyPage = () => {
               </p>
             </div>
           </section>
+
+          <p className="text-caption">{t('עודכן לאחרונה: 19 בדצמבר 2026')}</p>
         </div>
       </div>
     </LegalPage>
