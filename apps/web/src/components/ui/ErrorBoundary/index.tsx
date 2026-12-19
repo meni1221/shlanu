@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { IconAlertTriangle, IconHome, IconRefresh } from '@tabler/icons-react';
 import { t } from '../../../lib/i18n';
 import { captureRenderError } from '../../../lib/sentry';
+import { isStaleVersionError } from './isStaleVersionError';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -42,6 +43,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return this.props.children;
     }
 
+    // A tab left open across a deploy asks for a chunk that no longer exists.
+    // That is not something breaking — it is a new version waiting — so it gets
+    // a refresh-to-update message with an update button, not an error.
+    const staleVersion = isStaleVersionError(this.state.error);
+
     return (
       <div
         role="alert"
@@ -49,26 +55,42 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         className="flex min-h-screen items-center justify-center bg-canvas px-6"
       >
         <div className="w-full max-w-md rounded-16 border border-border bg-surface p-8 text-center shadow-card">
-          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-error-light">
-            <IconAlertTriangle className="h-7 w-7 text-error" aria-hidden="true" />
+          <div
+            className={`mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full ${
+              staleVersion ? 'bg-sage-light' : 'bg-error-light'
+            }`}
+          >
+            {staleVersion ? (
+              <IconRefresh className="h-7 w-7 text-forest" aria-hidden="true" />
+            ) : (
+              <IconAlertTriangle className="h-7 w-7 text-error" aria-hidden="true" />
+            )}
           </div>
 
-          <h1 className="mb-2 text-xl font-semibold text-ink">{t('משהו נשבר בדרך')}</h1>
+          <h1 className="mb-2 text-xl font-semibold text-ink">
+            {staleVersion ? t('רעננו כדי לעדכן') : t('משהו נשבר בדרך')}
+          </h1>
           <p className="mb-6 text-sm text-ink-secondary">
-            {t(
-              'העמוד הזה נתקל בשגיאה שלא צפינו בה. רענון בדרך כלל מסדר את זה — ואם לא, חזרו לדף הבית\n            ונסו שוב מאוחר יותר.',
-            )}
+            {staleVersion
+              ? t(
+                  'יצא עדכון חדש, והעמוד הזה עוד בגרסה הקודמת. לחצו על ״עדכון״ כדי לעבור לגרסה החדשה.',
+                )
+              : t(
+                  'העמוד הזה נתקל בשגיאה שלא צפינו בה. רענון בדרך כלל מסדר את זה — ואם לא, חזרו לדף הבית\n            ונסו שוב מאוחר יותר.',
+                )}
           </p>
 
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
             <button type="button" onClick={this.reload} className="btn-primary">
               <IconRefresh className="h-4 w-4" aria-hidden="true" />
-              {t('רענון העמוד')}
+              {staleVersion ? t('עדכון') : t('רענון העמוד')}
             </button>
-            <a href="/app" className="btn-secondary">
-              <IconHome className="h-4 w-4" aria-hidden="true" />
-              {t('חזרה לאפליקציה')}
-            </a>
+            {!staleVersion && (
+              <a href="/app" className="btn-secondary">
+                <IconHome className="h-4 w-4" aria-hidden="true" />
+                {t('חזרה לאפליקציה')}
+              </a>
+            )}
           </div>
         </div>
       </div>
