@@ -10,6 +10,7 @@ import { api } from '../../../lib/api';
 import { errorMessage } from '../../../lib/errorMessage';
 import { saveFile } from '../../../lib/download';
 import { t } from '../../../lib/i18n';
+import PasswordInput from '../../ui/PasswordInput';
 
 /**
  * Taking your data with you, and closing the account.
@@ -135,9 +136,8 @@ const AccountSection = () => {
             <label htmlFor="delete-password" className="label">
               {t('סיסמה')}
             </label>
-            <input
+            <PasswordInput
               id="delete-password"
-              type="password"
               autoComplete="current-password"
               className="input"
               value={password}

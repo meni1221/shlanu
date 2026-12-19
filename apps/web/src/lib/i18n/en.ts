@@ -369,6 +369,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'הסרת {0} מרשימת הקניות': 'Remove {0} from shopping list',
   'הסרת הפריט נכשלה': 'Failed to remove item',
   'הסרת חבר/ה מהמשפחה': 'Remove a member from the family',
+  'הסתר סיסמה': 'Hide password',
   'הסתר תמונות': 'Hide images',
   'הסתרת תמונות.': 'Hiding images.',
   'העדכון נכשל': 'Update failed',
@@ -396,6 +397,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'הפריט המבוקש לא נמצא': 'The requested item was not found',
   'הפריטים שנקנו נוקו מהרשימה': 'Purchased items cleared from the list',
   'הצג הכל': 'Show all',
+  'הצג סיסמה': 'Show password',
   'הצהרת נגישות': 'Accessibility Statement',
   'הצטרפו למשפחות שמנהלות את חייהן בצורה חכמה יותר — בעברית, בלי עומס ובלי כרטיס אשראי.':
     'Join the families managing their lives in a smarter way — in Hebrew, without the overload and without a credit card.',

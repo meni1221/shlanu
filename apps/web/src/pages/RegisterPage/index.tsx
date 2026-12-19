@@ -15,6 +15,7 @@ import { useToast } from '../../hooks/useToast';
 import type { AuthUser } from '../../hooks/useAuth';
 import { registerSchema, type RegisterFormData } from './schemas';
 import { t } from '../../lib/i18n';
+import PasswordInput from '../../components/ui/PasswordInput';
 
 const RegisterPage = () => {
   useSeo({ title: t('הרשמה'), noIndex: true, path: '/register' });
@@ -129,9 +130,9 @@ const RegisterPage = () => {
           <label htmlFor="password" className="label">
             {t('סיסמה')}
           </label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
+            autoComplete="new-password"
             className={`input ${errors.password ? 'input-error' : ''}`}
             placeholder={t('לפחות 8 תווים')}
             {...register('password')}
@@ -142,9 +143,9 @@ const RegisterPage = () => {
           <label htmlFor="confirmPassword" className="label">
             {t('אימות סיסמה')}
           </label>
-          <input
+          <PasswordInput
             id="confirmPassword"
-            type="password"
+            autoComplete="new-password"
             className={`input ${errors.confirmPassword ? 'input-error' : ''}`}
             placeholder={t('וודאו את הסיסמה')}
             {...register('confirmPassword')}

@@ -15,6 +15,7 @@ import { useToast } from '../../hooks/useToast';
 import type { AuthUser } from '../../hooks/useAuth';
 import { loginSchema, type LoginFormData } from './schemas';
 import { t } from '../../lib/i18n';
+import PasswordInput from '../../components/ui/PasswordInput';
 
 const LoginPage = () => {
   useSeo({ title: t('התחברות'), noIndex: true, path: '/login' });
@@ -110,9 +111,9 @@ const LoginPage = () => {
           <label htmlFor="password" className="label">
             {t('סיסמה')}
           </label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
+            autoComplete="current-password"
             className={`input ${errors.password ? 'input-error' : ''}`}
             placeholder="••••••••"
             {...register('password')}

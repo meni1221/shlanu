@@ -6,6 +6,7 @@ import SectionCard from '../SectionCard';
 import { useChangePassword } from '../../../hooks/useSettings';
 import { useToast } from '../../../hooks/useToast';
 import { t } from '../../../lib/i18n';
+import PasswordInput from '../../ui/PasswordInput';
 
 const schema = z
   .object({
@@ -58,9 +59,8 @@ const PasswordSection = () => {
           <label htmlFor="currentPassword" className="label">
             {t('סיסמה נוכחית')}
           </label>
-          <input
+          <PasswordInput
             id="currentPassword"
-            type="password"
             autoComplete="current-password"
             className={`input ${errors.currentPassword ? 'input-error' : ''}`}
             {...register('currentPassword')}
@@ -75,9 +75,8 @@ const PasswordSection = () => {
             <label htmlFor="newPassword" className="label">
               {t('סיסמה חדשה')}
             </label>
-            <input
+            <PasswordInput
               id="newPassword"
-              type="password"
               autoComplete="new-password"
               className={`input ${errors.newPassword ? 'input-error' : ''}`}
               {...register('newPassword')}
@@ -91,9 +90,8 @@ const PasswordSection = () => {
             <label htmlFor="confirmPassword" className="label">
               {t('אימות הסיסמה החדשה')}
             </label>
-            <input
+            <PasswordInput
               id="confirmPassword"
-              type="password"
               autoComplete="new-password"
               className={`input ${errors.confirmPassword ? 'input-error' : ''}`}
               {...register('confirmPassword')}
