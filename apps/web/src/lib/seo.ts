@@ -12,6 +12,9 @@ import { t } from './i18n';
  */
 export const SITE_URL = seoContent.siteUrl;
 
+/** The shareable entry link into the app itself (behind a login, noindex). */
+export const APP_URL = `${SITE_URL}/app`;
+
 export const SITE_NAME = t('שלנו');
 
 export const SITE_TAGLINE = t(seoContent.pages['/'].title);
@@ -47,16 +50,21 @@ export const FAQ: FaqItem[] = seoContent.faq.map((item) => ({
 /** Words a family would actually type, not a list of every synonym. */
 export const SITE_KEYWORDS = [
   t('ניהול משפחה'),
-  t('אפליקציה למשפחה'),
-  t('משימות משפחתיות'),
-  t('לוח שנה משפחתי'),
   t('מעקב תינוק'),
-  t('יומן האכלות'),
   t('תקציב משפחתי'),
+  t('משימות משותפות'),
+  t('יומן משפחתי'),
+  t('אפליקציה למשפחה'),
+  t('לוח שנה משפחתי'),
+  t('יומן האכלות'),
   t('הוצאות הבית'),
   t('ארגון המשפחה'),
   t('אפליקציה בעברית'),
-  'family management app',
+  'family management',
+  'baby tracking',
+  'family budget',
+  'shared tasks',
+  'family calendar',
   'family organizer',
   'shlanu',
 ].join(', ');

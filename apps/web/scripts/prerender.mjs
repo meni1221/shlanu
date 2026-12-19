@@ -119,10 +119,17 @@ for (const [path, page] of Object.entries(content.pages)) {
   );
   html = replaceOnce(
     html,
+    /<link rel="alternate" hreflang="en" href="[^"]*"\s*\/>/,
+    `<link rel="alternate" hreflang="en" href="${url}" />`,
+    'hreflang en'
+  );
+  html = replaceOnce(
+    html,
     /<link rel="alternate" hreflang="x-default" href="[^"]*"\s*\/>/,
     `<link rel="alternate" hreflang="x-default" href="${url}" />`,
     'hreflang x-default'
   );
+  html = setMeta(html, 'twitter:url', url);
 
   html = replaceOnce(
     html,

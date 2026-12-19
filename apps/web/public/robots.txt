@@ -4,7 +4,11 @@
 
 User-agent: *
 Allow: /
+# Behind a login / one-time tokens; also marked noindex by the app itself.
+# https://shlanu.com/app is the shareable entry link for people, not a page
+# for the index, so it stays out of the sitemap too.
 Disallow: /app
+Disallow: /invite/
 Disallow: /login
 Disallow: /register
 Disallow: /forgot-password

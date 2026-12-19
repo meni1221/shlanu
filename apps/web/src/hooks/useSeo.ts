@@ -1,5 +1,12 @@
 import { useEffect } from 'react';
-import { DEFAULT_DESCRIPTION, OG_IMAGE, OG_IMAGE_ALT, SITE_NAME, SITE_URL } from '../lib/seo';
+import {
+  DEFAULT_DESCRIPTION,
+  OG_IMAGE,
+  OG_IMAGE_ALT,
+  SITE_KEYWORDS,
+  SITE_NAME,
+  SITE_URL,
+} from '../lib/seo';
 
 interface SeoOptions {
   /** The page's own name, without the site suffix. */
@@ -59,8 +66,11 @@ export const useSeo = ({
 
     document.title = fullTitle;
     setMeta('name', 'description', description);
+    setMeta('name', 'keywords', SITE_KEYWORDS);
     setMeta('name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
     setMeta('property', 'og:type', 'website');
+    setMeta('property', 'og:locale', 'he_IL');
+    setMeta('property', 'og:locale:alternate', 'en_US');
     setMeta('property', 'og:site_name', SITE_NAME);
     setMeta('property', 'og:title', fullTitle);
     setMeta('property', 'og:description', description);
@@ -70,13 +80,18 @@ export const useSeo = ({
     setMeta('property', 'og:image:width', '1200');
     setMeta('property', 'og:image:height', '630');
     setMeta('name', 'twitter:card', 'summary_large_image');
+    setMeta('name', 'twitter:url', url);
     setMeta('name', 'twitter:title', fullTitle);
     setMeta('name', 'twitter:description', description);
     setMeta('name', 'twitter:image', OG_IMAGE);
     setMeta('name', 'twitter:image:alt', OG_IMAGE_ALT);
 
     setLink('canonical', url);
+    // One URL serves both languages (English is an in-app switch, there is
+    // no /en route), so the alternates name the languages this canonical
+    // URL itself is available in. Keep in step with index.html/sitemap.xml.
     setLink('alternate', url, { hreflang: 'he-IL' });
+    setLink('alternate', url, { hreflang: 'en' });
     setLink('alternate', url, { hreflang: 'x-default' });
   }, [title, description, noIndex, path]);
 };
