@@ -8,6 +8,7 @@ import { useSeo } from '../../hooks/useSeo';
 import { api, ApiError } from '../../lib/api';
 import { resetPasswordSchema, type ResetPasswordFormData } from './schemas';
 import { t } from '../../lib/i18n';
+import PasswordInput from '../../components/ui/PasswordInput';
 
 /**
  * The other half of the reset mail: the token from the link, and a new
@@ -83,9 +84,8 @@ const ResetPasswordPage = () => {
           <label htmlFor="password" className="label">
             {t('סיסמה חדשה')}
           </label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             className={`input ${errors.password ? 'input-error' : ''}`}
             placeholder="••••••••"
@@ -98,9 +98,8 @@ const ResetPasswordPage = () => {
           <label htmlFor="confirmPassword" className="label">
             {t('אימות סיסמה')}
           </label>
-          <input
+          <PasswordInput
             id="confirmPassword"
-            type="password"
             autoComplete="new-password"
             className={`input ${errors.confirmPassword ? 'input-error' : ''}`}
             placeholder="••••••••"
