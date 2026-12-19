@@ -47,7 +47,7 @@ const TourVideo = () => {
         aria-label={t('סרטון הדרכה על השימוש בשלנו')}
       >
         <source
-          src={isMobile ? verticalTutorialUrl : '/videos/shlanu-tutorial-90s.mp4'}
+          src={isMobile ? verticalTutorialUrl : '/videos/shlanu-tutorial-90s-domain.mp4'}
           type="video/mp4"
         />
         {t('הדפדפן הזה לא תומך בניגון וידאו.')}
