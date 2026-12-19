@@ -131,7 +131,7 @@ const PrivacyPage = () => {
             <h2 className="section-title mb-2">{t('יצירת קשר')}</h2>
             <div className="text-body space-y-1">
               <p>
-                {t('טלפון:')} <ContactLink />
+                {t('דוא״ל וטלפון:')} <ContactLink />
               </p>
             </div>
           </section>

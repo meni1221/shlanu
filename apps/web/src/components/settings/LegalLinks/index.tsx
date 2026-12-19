@@ -15,7 +15,7 @@ const LINKS = [
 const LegalLinks = () => (
   <div className="space-y-3 pt-2">
     <p className="text-center text-sm text-ink-secondary">
-      {t('צריכים עזרה או יש שאלה? אפשר לפנות אלינו בטלפון')} <ContactLink />
+      {t('צריכים עזרה או יש שאלה? אפשר לפנות אלינו:')} <ContactLink />
     </p>
     <nav
       aria-label={t('קישורים משפטיים')}
