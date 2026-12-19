@@ -4,25 +4,35 @@ import {
   IconCheck,
   IconCalendar,
   IconBabyBottle,
+  IconShoppingCart,
   IconWallet,
 } from '@tabler/icons-react';
+import { useBabyProfiles } from '../../../hooks/useBabyProfiles';
 import { t } from '../../../lib/i18n';
 
 // Same priority order as the mobile bottom nav: home, tasks and budget
-// first, then calendar and baby. Settings live in the account menu.
-const navItems = [
-  { to: '/app', icon: IconHome, label: t('בית'), end: true },
-  { to: '/app/tasks', icon: IconCheck, label: t('משימות') },
-  { to: '/app/budget', icon: IconWallet, label: t('תקציב') },
-  { to: '/app/calendar', icon: IconCalendar, label: t('יומן משפחתי') },
-  { to: '/app/baby', icon: IconBabyBottle, label: t('שגרת התינוק') },
-];
+// first, then calendar, and the baby routine while the family has a baby
+// or the shopping list while it does not. Settings live in the account menu.
 
 /**
  * Starts below the full-width header (matching `--header-height`) and the
  * brand now lives in that header, so there is no logo row here.
  */
 const Sidebar = () => {
+  const { hasBaby, profilesKnown } = useBabyProfiles();
+  const lastItem =
+    profilesKnown && !hasBaby
+      ? { to: '/app/shopping', icon: IconShoppingCart, label: t('קניות') }
+      : { to: '/app/baby', icon: IconBabyBottle, label: t('שגרת התינוק') };
+
+  const navItems: Array<{ to: string; icon: typeof IconHome; label: string; end?: boolean }> = [
+    { to: '/app', icon: IconHome, label: t('בית'), end: true },
+    { to: '/app/tasks', icon: IconCheck, label: t('משימות') },
+    { to: '/app/budget', icon: IconWallet, label: t('תקציב') },
+    { to: '/app/calendar', icon: IconCalendar, label: t('יומן משפחתי') },
+    lastItem,
+  ];
+
   return (
     <aside className="fixed bottom-0 start-0 top-[var(--header-height)] z-20 hidden w-60 flex-col border-e border-border bg-surface lg:flex">
       <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3 md:pt-6 lg:pt-8">

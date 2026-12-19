@@ -20,6 +20,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/app/tasks': t('משימות'),
   '/app/calendar': t('יומן'),
   '/app/baby': t('התינוק'),
+  '/app/shopping': t('קניות'),
   '/app/budget': t('תקציב'),
   '/app/notifications': t('התראות'),
   '/app/settings': t('הגדרות'),
