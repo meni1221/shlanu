@@ -21,7 +21,7 @@ export const expenseSchema = z.object({
   currency: z.enum(['ILS', 'USD', 'EUR', 'GBP']),
   description: z.string().optional(),
   occurredAt: z.string().min(1, t('נדרש תאריך')),
-  spentByUserId: z.string().optional(),
+  spentByUserId: z.string().nullable().optional(),
 });
 
 export type ExpenseFormData = z.infer<typeof expenseSchema>;

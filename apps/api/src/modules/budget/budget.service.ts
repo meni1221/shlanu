@@ -189,7 +189,15 @@ export class BudgetService {
     const cycleMs = cycle.end.getTime() - cycle.configuredStart.getTime();
     const previousStart = new Date(cycle.configuredStart.getTime() - cycleMs);
     const previousEnd = new Date(previousStart.getTime() + (now.getTime() - cycle.start.getTime()));
-    const expenseSelect = { amount: true, category: true, description: true, occurredAt: true } as const;
+    const expenseSelect = {
+      id: true,
+      amount: true,
+      currency: true,
+      category: true,
+      description: true,
+      occurredAt: true,
+      spentByUserId: true,
+    } as const;
 
     const [budgets, totals, spentByMember, memberships, family, currentExpenses, previousExpenses] =
       await Promise.all([
@@ -217,6 +225,7 @@ export class BudgetService {
       this.prisma.expense.findMany({
         where: { familyId, occurredAt: { gte: cycle.start, lt: cycle.end } },
         select: expenseSelect,
+        orderBy: { occurredAt: 'desc' },
       }),
       this.prisma.expense.findMany({
         where: { familyId, occurredAt: { gte: previousStart, lt: previousEnd } },
@@ -257,6 +266,19 @@ export class BudgetService {
           budgetTotal: personalBudgetTotal,
           spent,
           remaining: personalBudgetTotal - spent,
+          // What this person spent on this cycle, newest first, so their
+          // card can open into the actual expenses behind the total.
+          expenses: currentExpenses
+            .filter((expense) => expense.spentByUserId === membership.userId)
+            .slice(0, 50)
+            .map((expense) => ({
+              id: expense.id,
+              amount: expense.amount,
+              currency: expense.currency,
+              category: expense.category,
+              description: expense.description ?? undefined,
+              occurredAt: expense.occurredAt.toISOString(),
+            })),
         };
       });
 
@@ -488,7 +510,12 @@ export class BudgetService {
   }
 
   async createExpense(familyId: string, userId: string, dto: CreateExpenseDto) {
-    const spentByUserId = await this.resolveMemberId(familyId, dto.spentByUserId);
+    // Default: the expense is on whoever writes it. An explicit null (or
+    // empty string) means unassigned; another member can be chosen instead.
+    const spentByUserId =
+      dto.spentByUserId === undefined
+        ? userId
+        : await this.resolveMemberId(familyId, dto.spentByUserId);
     const expense = await this.prisma.expense.create({
       data: {
         familyId,

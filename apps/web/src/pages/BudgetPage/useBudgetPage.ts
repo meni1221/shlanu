@@ -43,9 +43,13 @@ export const useBudgetPage = () => {
 
   const [budgetFormOpen, setBudgetFormOpen] = useState(false);
   const [expenseFormOpen, setExpenseFormOpen] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
   // A quick action arrives as `/app/budget?new=expense`: open that form at once.
-  const openExpenseFromLink = useCallback(() => setExpenseFormOpen(true), []);
+  const openExpenseFromLink = useCallback(() => {
+    setEditingExpense(null);
+    setExpenseFormOpen(true);
+  }, []);
   useConsumeNewParam('expense', openExpenseFromLink);
 
   const {
@@ -124,9 +128,26 @@ export const useBudgetPage = () => {
     onSuccess: () => {
       invalidate();
       setExpenseFormOpen(false);
+      setEditingExpense(null);
       toast.success(t('ההוצאה נוספה'));
     },
     onError: (error) => toast.error(t('הוספת ההוצאה נכשלה'), errorMessage(error)),
+  });
+
+  const updateExpense = useMutation({
+    mutationFn: ({ id, values }: { id: string; values: ExpenseFormData }) =>
+      api.patch(`/api/v1/budget/expenses/${id}`, {
+        ...values,
+        description: values.description?.trim() || null,
+        occurredAt: new Date(values.occurredAt).toISOString(),
+      }),
+    onSuccess: () => {
+      invalidate();
+      setExpenseFormOpen(false);
+      setEditingExpense(null);
+      toast.success(t('ההוצאה עודכנה'));
+    },
+    onError: (error) => toast.error(t('עריכת ההוצאה נכשלה'), errorMessage(error)),
   });
 
   const deleteExpense = useMutation({
@@ -204,6 +225,9 @@ export const useBudgetPage = () => {
     setBudgetFormOpen,
     expenseFormOpen,
     setExpenseFormOpen,
+    editingExpense,
+    setEditingExpense,
+    updateExpense,
     budgets: budgets ?? [],
     expenses,
     summary,

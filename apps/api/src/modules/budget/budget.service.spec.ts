@@ -46,7 +46,7 @@ const buildService = () => {
     realtime as unknown as RealtimeGateway,
     notifications as unknown as NotificationsService,
   );
-  return { service, notifications };
+  return { service, notifications, prisma };
 };
 
 const expense = {
@@ -79,5 +79,29 @@ describe('BudgetService expense notifications', () => {
     await service.createExpense('fam1', 'dad', expense);
 
     expect(notifications.create).not.toHaveBeenCalled();
+  });
+});
+
+describe('BudgetService expense attribution', () => {
+  it('defaults a new expense to whoever writes it', async () => {
+    const { service, prisma } = buildService();
+    await service.createExpense('fam1', 'mom', expense);
+    expect(prisma.expense.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ spentByUserId: 'mom', createdByUserId: 'mom' }),
+      }),
+    );
+  });
+
+  it('keeps an explicitly chosen member, and explicit null as unassigned', async () => {
+    const { service, prisma } = buildService();
+    await service.createExpense('fam1', 'mom', { ...(expense as object), spentByUserId: 'dad' } as never);
+    expect(prisma.expense.create).toHaveBeenLastCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ spentByUserId: 'dad' }) }),
+    );
+    await service.createExpense('fam1', 'mom', { ...(expense as object), spentByUserId: null } as never);
+    expect(prisma.expense.create).toHaveBeenLastCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ spentByUserId: null }) }),
+    );
   });
 });

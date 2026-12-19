@@ -4,12 +4,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import CategoryPicker from '../../../components/ui/CategoryPicker';
 import Modal from '../../../components/ui/Modal';
 import { CURRENCY_LABELS, toDateInputValue } from '../../../lib/format';
-import type { Currency, FamilyMember } from '../../../lib/types';
+import type { Currency, Expense, FamilyMember } from '../../../lib/types';
 import { CURRENCIES, expenseSchema, type ExpenseFormData } from '../schemas';
 import { t } from '../../../lib/i18n';
 
 interface ExpenseFormModalProps {
   open: boolean;
+  /** The expense being edited, or null/undefined for a new one. */
+  expense?: Expense | null;
   /** The family currency a new expense starts on. */
   defaultCurrency: Currency;
   /** Family members an expense can be attributed to. */
@@ -24,6 +26,7 @@ interface ExpenseFormModalProps {
 /** Dialog for recording one expense. */
 const ExpenseFormModal = ({
   open,
+  expense,
   defaultCurrency,
   members,
   isPending,
@@ -43,19 +46,30 @@ const ExpenseFormModal = ({
     },
   });
 
-  // Every opening starts blank and dated today.
+  // A new expense starts blank, dated today, and on whoever is writing it
+  // (changeable in the form). Editing starts from the expense itself.
   useEffect(() => {
-    if (open) {
+    if (!open) return;
+    if (expense) {
+      form.reset({
+        category: expense.category,
+        amount: expense.amount,
+        currency: expense.currency,
+        occurredAt: toDateInputValue(new Date(expense.occurredAt)),
+        description: expense.description ?? '',
+        spentByUserId: expense.spentByUserId ?? '',
+      });
+    } else {
       form.reset({
         category: '',
         amount: 0,
         currency: defaultCurrency,
         occurredAt: toDateInputValue(),
         description: '',
-        spentByUserId: '',
+        spentByUserId: members.find((member) => member.isYou)?.id ?? '',
       });
     }
-  }, [open, defaultCurrency, form]);
+  }, [open, expense, defaultCurrency, members, form]);
 
   const memberLabel = (member: FamilyMember) =>
     member.isYou ? t('{0} (אני)', [member.displayName]) : member.displayName;
@@ -63,7 +77,7 @@ const ExpenseFormModal = ({
   return (
     <Modal
       open={open}
-      title={t('הוצאה חדשה')}
+      title={expense ? t('עריכת הוצאה') : t('הוצאה חדשה')}
       onClose={onClose}
       footer={
         <>

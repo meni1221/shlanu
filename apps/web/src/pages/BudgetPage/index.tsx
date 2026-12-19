@@ -31,6 +31,9 @@ const BudgetPage = () => {
     setBudgetFormOpen,
     expenseFormOpen,
     setExpenseFormOpen,
+    editingExpense,
+    setEditingExpense,
+    updateExpense,
     budgets,
     expenses,
     summary,
@@ -90,7 +93,10 @@ const BudgetPage = () => {
           <button
             type="button"
             className="btn-primary btn-sm"
-            onClick={() => setExpenseFormOpen(true)}
+            onClick={() => {
+              setEditingExpense(null);
+              setExpenseFormOpen(true);
+            }}
           >
             <IconPlus className="h-4 w-4" />
             {t('הוצאה חדשה')}
@@ -142,6 +148,10 @@ const BudgetPage = () => {
         members={members}
         isDeleting={deleteExpense.isPending}
         isExporting={exportExpenses.isPending}
+        onEdit={(expense) => {
+          setEditingExpense(expense);
+          setExpenseFormOpen(true);
+        }}
         onDelete={(id) => deleteExpense.mutate(id)}
         onExport={() => exportExpenses.mutate()}
       />
@@ -170,17 +180,25 @@ const BudgetPage = () => {
 
       <ExpenseFormModal
         open={expenseFormOpen}
+        expense={editingExpense}
         defaultCurrency={defaultCurrency}
         members={members}
-        isPending={createExpense.isPending}
-        error={createExpense.error}
-        onClose={() => setExpenseFormOpen(false)}
-        onSubmit={(values) =>
-          createExpense.mutate({
-            ...values,
-            spentByUserId: values.spentByUserId || undefined,
-          })
-        }
+        isPending={createExpense.isPending || updateExpense.isPending}
+        error={editingExpense ? updateExpense.error : createExpense.error}
+        onClose={() => {
+          setExpenseFormOpen(false);
+          setEditingExpense(null);
+        }}
+        onSubmit={(values) => {
+          // Empty means explicitly unassigned; the form defaults a new
+          // expense to whoever is writing it.
+          const payload = { ...values, spentByUserId: values.spentByUserId || null };
+          if (editingExpense) {
+            updateExpense.mutate({ id: editingExpense.id, values: payload });
+          } else {
+            createExpense.mutate(payload);
+          }
+        }}
       />
     </div>
   );
