@@ -1,11 +1,27 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { captureRenderError, initSentry } from './sentry';
 
-describe('sentry (no DSN configured)', () => {
-  it('initialises as a no-op and never throws when reporting', () => {
+describe('error monitoring (no Sentry DSN configured)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('initialises Sentry as a no-op', () => {
     // The test build has no VITE_SENTRY_DSN, which is also the state of any
-    // deployment that has not opted in: nothing loads, nothing reports.
+    // deployment that has not opted in: the SDK never loads.
     expect(() => initSentry()).not.toThrow();
-    expect(() => captureRenderError(new Error('boom'), 'at App')).not.toThrow();
+  });
+
+  it('still counts the error on our own server, name and page only', () => {
+    const fetchMock = vi.fn().mockResolvedValue({});
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(() => captureRenderError(new TypeError('boom with a name in it'), 'at App')).not.toThrow();
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/v1/errors/report',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ name: 'TypeError', page: 'page_other' }),
+      })
+    );
   });
 });

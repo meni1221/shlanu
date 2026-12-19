@@ -26,10 +26,36 @@ curl -H "x-digest-secret: $DIGEST_SECRET" \
 The summary route uses the same shared secret as the scheduler routes and
 is open only when the deployment has not set `DIGEST_SECRET`.
 
-## Error monitoring with Sentry (code ready, off until keys are set)
+## Anonymous error counts (live, nothing to configure)
 
-Error reporting is already wired on both sides and stays a no-op until a
-DSN is configured, so nothing is sent anywhere today:
+Unexpected failures are counted on our own server, with no third-party
+service and no account to create:
+
+- API: the exception filter counts every 5xx by fingerprint — error class,
+  method and normalized route (`TypeError:POST /api/v1/tasks`), with ids and
+  query strings stripped (`apps/api/src/logging/error-recorder.ts`).
+- Web: a render error is counted by class name and allowlisted page
+  (`TypeError:page_tasks`) through `POST /api/v1/errors/report`.
+- A stored row is only `(day, source, fingerprint, count)` in
+  `error_daily_counts`: no message, stack, user, family, IP address or
+  cookie, so a count cannot be traced to a person. Stacks stay in the
+  deployment log, findable by request id. The privacy policy describes
+  this counting.
+
+To read the last 30 days:
+
+```bash
+curl -H "x-digest-secret: <redacted>" \
+  https://shlanu.onrender.com/api/v1/errors/summary
+```
+
+The summary route requires `DIGEST_SECRET` and stays closed without it.
+
+## Error monitoring with Sentry (optional, off until keys are set)
+
+For full stack traces beyond the counts above, Sentry reporting is wired
+on both sides and stays a no-op until a DSN is configured, so nothing is
+sent anywhere today:
 
 - Web: `apps/web/src/lib/sentry.ts` loads the SDK lazily only when
   `VITE_SENTRY_DSN` was present at build time. Tracing is off and every

@@ -17,6 +17,7 @@ import { SettingsModule } from './modules/settings/settings.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ShoppingModule } from './modules/shopping/shopping.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { ErrorsModule } from './modules/errors/errors.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
     DashboardModule,
     ShoppingModule,
     AnalyticsModule,
+    ErrorsModule,
   ],
 })
 export class AppModule {}
