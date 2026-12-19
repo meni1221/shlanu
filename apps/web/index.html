@@ -14,40 +14,50 @@
     <title>כל מה שהמשפחה צריכה, במקום אחד · שלנו</title>
     <meta
       name="description"
-      content="שלנו היא אפליקציה לניהול חיי המשפחה: משימות משותפות, לוח שנה משפחתי, מעקב אחר תינוקות, תקציב הבית והתראות — במקום אחד, בעברית ובחינם."
+      content="שלנו היא אפליקציה לניהול משפחה בעברית ובאנגלית: משימות משותפות, יומן משפחתי, מעקב תינוק, תקציב משפחתי והתראות — הכול במקום אחד ובחינם."
     />
     <meta
       name="keywords"
-      content="ניהול משפחה, אפליקציה למשפחה, משימות משפחתיות, לוח שנה משפחתי, מעקב תינוק, יומן האכלות, תקציב משפחתי, הוצאות הבית, ארגון המשפחה, אפליקציה בעברית, family management app, family organizer, shlanu"
+      content="ניהול משפחה, מעקב תינוק, תקציב משפחתי, משימות משותפות, יומן משפחתי, אפליקציה למשפחה, לוח שנה משפחתי, יומן האכלות, הוצאות הבית, ארגון המשפחה, אפליקציה בעברית, family management, baby tracking, family budget, shared tasks, family calendar, family organizer, shlanu"
     />
     <meta name="robots" content="index, follow" />
     <meta name="author" content="שלנו" />
     <meta name="theme-color" content="#21483C" />
     <link rel="canonical" href="https://shlanu.com/" />
+    <!--
+      One URL serves both languages: Hebrew is the default and English is an
+      in-app switch on the same page, so there is no separate /en route to
+      point an alternate at. The alternates below name the languages this
+      canonical URL itself is available in.
+    -->
     <link rel="alternate" hreflang="he-IL" href="https://shlanu.com/" />
+    <link rel="alternate" hreflang="en" href="https://shlanu.com/" />
     <link rel="alternate" hreflang="x-default" href="https://shlanu.com/" />
 
     <!-- Open Graph / social sharing -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="שלנו" />
     <meta property="og:locale" content="he_IL" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:title" content="כל מה שהמשפחה צריכה, במקום אחד · שלנו" />
     <meta
       property="og:description"
-      content="שלנו היא אפליקציה לניהול חיי המשפחה: משימות משותפות, לוח שנה משפחתי, מעקב אחר תינוקות, תקציב הבית והתראות — במקום אחד, בעברית ובחינם."
+      content="שלנו היא אפליקציה לניהול משפחה בעברית ובאנגלית: משימות משותפות, יומן משפחתי, מעקב תינוק, תקציב משפחתי והתראות — הכול במקום אחד ובחינם."
     />
     <meta property="og:url" content="https://shlanu.com/" />
     <meta property="og:image" content="https://shlanu.com/og.png" />
+    <meta property="og:image:secure_url" content="https://shlanu.com/og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="שלנו — אפליקציה לניהול חיי המשפחה" />
 
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://shlanu.com/" />
     <meta name="twitter:title" content="כל מה שהמשפחה צריכה, במקום אחד · שלנו" />
     <meta
       name="twitter:description"
-      content="שלנו היא אפליקציה לניהול חיי המשפחה: משימות משותפות, לוח שנה משפחתי, מעקב אחר תינוקות, תקציב הבית והתראות — במקום אחד, בעברית ובחינם."
+      content="שלנו היא אפליקציה לניהול משפחה בעברית ובאנגלית: משימות משותפות, יומן משפחתי, מעקב תינוק, תקציב משפחתי והתראות — הכול במקום אחד ובחינם."
     />
     <meta name="twitter:image" content="https://shlanu.com/og.png" />
     <meta name="twitter:image:alt" content="שלנו — אפליקציה לניהול חיי המשפחה" />
@@ -67,8 +77,8 @@
             "url": "https://shlanu.com/",
             "name": "שלנו",
             "alternateName": "Shlanu",
-            "description": "אפליקציה לניהול חיי המשפחה: משימות, לוח שנה, מעקב תינוק ותקציב.",
-            "inLanguage": "he-IL",
+            "description": "שלנו היא אפליקציה לניהול משפחה בעברית ובאנגלית: משימות משותפות, יומן משפחתי, מעקב תינוק, תקציב משפחתי והתראות — הכול במקום אחד ובחינם.",
+            "inLanguage": ["he-IL", "en"],
             "publisher": { "@id": "https://shlanu.com/#organization" }
           },
           {
@@ -88,7 +98,8 @@
             "isPartOf": { "@id": "https://shlanu.com/#website" },
             "about": { "@id": "https://shlanu.com/#organization" },
             "inLanguage": "he-IL",
-            "primaryImageOfPage": "https://shlanu.com/og.png"
+            "primaryImageOfPage": "https://shlanu.com/og.png",
+            "keywords": "ניהול משפחה, מעקב תינוק, תקציב משפחתי, משימות משותפות, יומן משפחתי"
           },
           {
             "@type": "SoftwareApplication",
@@ -96,14 +107,19 @@
             "alternateName": "Shlanu",
             "applicationCategory": "LifestyleApplication",
             "operatingSystem": "Web",
-            "url": "https://shlanu.com/",
-            "inLanguage": "he-IL",
-            "description": "אפליקציה בעברית לניהול חיי המשפחה: משימות משותפות, לוח שנה, מעקב תינוק ותקציב משפחתי.",
+            "url": "https://shlanu.com/app",
+            "installUrl": "https://shlanu.com/app",
+            "inLanguage": ["he-IL", "en"],
+            "availableLanguage": ["he", "en"],
+            "description": "אפליקציה לניהול משפחה בעברית ובאנגלית: משימות משותפות, יומן משפחתי, מעקב תינוק ותקציב משפחתי.",
+            "keywords": "ניהול משפחה, מעקב תינוק, תקציב משפחתי, משימות משותפות, יומן משפחתי, family management, baby tracking, family budget, shared tasks, family calendar",
+            "screenshot": "https://shlanu.com/og.png",
             "featureList": [
-              "משימות משפחתיות משותפות",
-              "לוח שנה משפחתי",
-              "מעקב אחר תינוקות",
-              "תקציב והוצאות הבית",
+              "ניהול משפחה",
+              "משימות משותפות",
+              "יומן משפחתי",
+              "מעקב תינוק",
+              "תקציב משפחתי",
               "התראות בזמן אמת"
             ],
             "offers": {
@@ -169,11 +185,12 @@
       <div dir="rtl">
         <h1>שלנו — כל מה שהמשפחה צריכה, במקום אחד</h1>
         <p>
-          שלנו היא אפליקציה בעברית לניהול חיי המשפחה: משימות משותפות, לוח שנה משפחתי,
-          מעקב אחר תינוקות, תקציב הבית והתראות — במקום אחד ובחינם.
+          שלנו היא אפליקציה לניהול משפחה בעברית ובאנגלית: משימות משותפות, יומן משפחתי,
+          מעקב תינוק, תקציב משפחתי והתראות — הכול במקום אחד ובחינם.
         </p>
         <p>כדי להשתמש באפליקציה יש להפעיל JavaScript בדפדפן.</p>
         <ul>
+          <li><a href="https://shlanu.com/app">פתיחת האפליקציה</a></li>
           <li><a href="/terms">תנאי שימוש</a></li>
           <li><a href="/privacy">מדיניות פרטיות</a></li>
           <li><a href="/accessibility">הצהרת נגישות</a></li>

@@ -744,6 +744,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'משימה שמתקרבת למועד': 'Task approaching its due date',
   משימות: 'Tasks',
   'משימות להיום': "Today's tasks",
+  'משימות משותפות': 'Shared tasks',
   'משימות משפחתיות': 'Family tasks',
   'משימות שעברו את מועד היעד': 'Overdue tasks',
   'משך (דקות)': 'Duration (minutes)',
@@ -1139,8 +1140,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'תקציב משפחתי': 'Family budget',
   'תקציב, התראות והגדרות': 'Budget, notifications, and settings',
   תקציבים: 'Budgets',
-  'שלנו היא אפליקציה לניהול חיי המשפחה: משימות משותפות, לוח שנה משפחתי, מעקב אחר תינוקות, תקציב הבית והתראות — במקום אחד, בעברית ובחינם.':
-    'Shlanu is a family life management app: shared tasks, a family calendar, baby tracking, the household budget and notifications — in one place, free.',
+  'שלנו היא אפליקציה לניהול משפחה בעברית ובאנגלית: משימות משותפות, יומן משפחתי, מעקב תינוק, תקציב משפחתי והתראות — הכול במקום אחד ובחינם.':
+    'Shlanu is a family management app in Hebrew and English: shared tasks, a family calendar, baby tracking, a family budget and notifications — all in one place, free.',
   'תנאי השימוש של שלנו: מה מותר ומה אסור, מה קורה לנתונים שלכם, ואיך מוחקים חשבון.':
     "Shlanu's terms of use: what is allowed and what is not, what happens to your data, and how to delete an account.",
   'איזה מידע שלנו אוספת, למה הוא נאסף, למי הוא נמסר, ואיך אפשר לייצא או למחוק אותו.':
