@@ -215,6 +215,12 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   הבא: 'Next',
   'הבא בתור': 'Up next',
   הבנתי: 'Got it',
+  'הוסיפו את שלנו למסך הבית': 'Add shlanu to your home screen',
+  'הוספה למסך הבית': 'Add to home screen',
+  'להפעיל התראות?': 'Turn on notifications?',
+  'הפעלת התראות': 'Turn on notifications',
+  'כך תקבלו עדכון כשמישהו במשפחה מדווח על התינוק, כשמשימה משויכת אליכם וכשנוספת הוצאה — גם כשהאפליקציה סגורה.':
+    'Get an update when someone in the family reports baby activity, when a task is assigned to you and when an expense is added — even when the app is closed.',
   'הגבלת אחריות': 'Limitation of liability',
   'הגדירו פרופיל תינוק כדי להתחיל': 'Set up a baby profile to get started',
   'הגדירו תקציב חודשי כדי לעקוב אחרי ההוצאות': 'Set a monthly budget to track expenses',
