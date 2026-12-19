@@ -10,7 +10,7 @@ import type { CalendarEvent } from '../../lib/types';
 import CalendarGrid from './CalendarGrid';
 import EventList from './EventList';
 import EventFormModal from './EventFormModal';
-import GoogleCalendarCard from './GoogleCalendarCard';
+import GoogleCalendarCard from '../../components/GoogleCalendarCard';
 import { monthRange } from './calendarUtils';
 import type { EventFormData } from './schemas';
 import PageHeader from '../../components/ui/PageHeader';
