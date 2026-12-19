@@ -1,0 +1,20 @@
+.status-pill {
+  @apply shrink-0 gap-1.5;
+
+  &__dot {
+    @apply h-1.5 w-1.5 rounded-full;
+
+    &--connected {
+      @apply bg-success;
+    }
+
+    &--syncing {
+      @apply animate-pulse bg-warning;
+    }
+
+    &--disconnected,
+    &--unavailable {
+      @apply bg-ink-secondary;
+    }
+  }
+}

@@ -505,8 +505,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'התראת בדיקה': 'Test notification',
   'התראת הבדיקה נשלחה למכשירים הרשומים': 'Test notification sent to registered devices',
   'ה׳': 'Thu',
-  'ואז\\n            בוחרים «הוספה למסך הבית». האפליקציה תיפתח במסך מלא, כמו כל אפליקציה אחרת.':
-    'and then\n            choose “Add to Home Screen”. The app will open full-screen, like any other app.',
+  'ואז בוחרים «הוספה למסך הבית». האפליקציה תיפתח במסך מלא, כמו כל אפליקציה אחרת.':
+    'and then choose “Add to Home Screen”. The app will open full-screen, like any other app.',
   'ואם נשארה שאלה — אפשר לפנות אלינו': 'And if you still have a question — you can reach out to us',
   ואת: 'and the',
   'וודאו את הסיסמה': 'Confirm your password',

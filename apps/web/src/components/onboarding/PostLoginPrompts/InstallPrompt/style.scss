@@ -1,0 +1,17 @@
+.install-prompt {
+  &__hero-icon {
+    @apply h-8 w-8;
+  }
+
+  &__share-icon {
+    @apply inline h-4 w-4 align-text-bottom;
+  }
+
+  &__button {
+    @apply w-full;
+  }
+
+  &__button-icon {
+    @apply h-4 w-4;
+  }
+}

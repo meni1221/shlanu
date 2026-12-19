@@ -1,0 +1,9 @@
+.tasks-page {
+  &__loading {
+    @apply flex items-center justify-center py-20;
+  }
+
+  &__icon {
+    @apply h-4 w-4;
+  }
+}

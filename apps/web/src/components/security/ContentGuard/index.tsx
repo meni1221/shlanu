@@ -13,7 +13,7 @@ const isEditableTarget = (target: EventTarget | null): boolean => {
 /**
  * Keeps the site's own content out of the clipboard.
  *
- * The matching CSS in `index.css` stops the text from being selected at all;
+ * The matching CSS in `index.scss` stops the text from being selected at all;
  * these listeners cover the rest — the clipboard events themselves, the
  * right-click menu and dragging an image out of the page. Everything that
  * accepts input stays untouched, so typing, pasting into a form and copying

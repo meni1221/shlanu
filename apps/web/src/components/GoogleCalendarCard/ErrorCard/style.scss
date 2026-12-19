@@ -1,0 +1,37 @@
+.google-error-card {
+  &__row {
+    @apply flex items-center gap-3;
+  }
+
+  &__mark {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-error-light text-error;
+  }
+
+  &__mark-icon {
+    @apply h-5 w-5;
+  }
+
+  &__titles {
+    @apply min-w-0 flex-1;
+  }
+
+  &__title {
+    @apply text-base font-semibold text-ink;
+  }
+
+  &__body {
+    @apply text-sm text-ink-secondary;
+  }
+
+  &__retry {
+    @apply mt-4;
+  }
+
+  &__retry-icon {
+    @apply h-4 w-4;
+
+    &--spinning {
+      @apply animate-spin;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+.notifications-prompt {
+  &__hero-icon {
+    @apply h-8 w-8;
+  }
+
+  &__button {
+    @apply w-full;
+  }
+
+  &__button-icon {
+    @apply h-4 w-4;
+  }
+}

@@ -10,7 +10,7 @@ import {
 import { queryClient } from './lib/queryClient';
 import { registerServiceWorker } from './lib/push';
 import { initSentry } from './lib/sentry';
-import './index.css';
+import './index.scss';
 
 // Opt in early to the two v7 behaviours we already rely on, so the router stops
 // logging its deprecation warnings and the upgrade stays a no-op:

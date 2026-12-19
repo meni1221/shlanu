@@ -1,0 +1,25 @@
+.google-loading-card {
+  &__row {
+    @apply flex animate-pulse items-center gap-3;
+  }
+
+  &__mark {
+    @apply h-11 w-11 shrink-0 rounded-full bg-cream;
+  }
+
+  &__lines {
+    @apply flex-1 space-y-2;
+  }
+
+  &__line-title {
+    @apply block h-4 w-28 rounded bg-cream;
+  }
+
+  &__line-subtitle {
+    @apply block h-3 w-44 max-w-full rounded bg-cream;
+  }
+
+  &__pill {
+    @apply h-6 w-16 shrink-0 rounded bg-cream;
+  }
+}

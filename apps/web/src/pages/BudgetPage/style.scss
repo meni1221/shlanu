@@ -1,0 +1,17 @@
+.budget-page {
+  &__loading {
+    @apply flex items-center justify-center py-20;
+  }
+
+  &__actions {
+    @apply flex gap-2;
+  }
+
+  &__icon {
+    @apply h-4 w-4;
+  }
+
+  &__delete-error {
+    @apply mb-3 text-sm text-error;
+  }
+}
