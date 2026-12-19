@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { IconFingerprint, IconLock } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useLogout } from '../../../hooks/useAuth';
+import { useScrollLock } from '../../../hooks/useScrollLock';
 import {
   PIN_LENGTH,
   isBiometricEnabled,
@@ -23,6 +24,8 @@ interface LockScreenProps {
  * and it is the only way back in without signing out.
  */
 const LockScreen = ({ onUnlocked }: LockScreenProps) => {
+  // The app behind the lock must not scroll while it is covered.
+  useScrollLock(true);
   const logout = useLogout();
   const navigate = useNavigate();
 

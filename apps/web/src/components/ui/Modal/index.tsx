@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { IconX } from '@tabler/icons-react';
+import { useScrollLock } from '../../../hooks/useScrollLock';
 import { t } from '../../../lib/i18n';
 
 interface ModalProps {
@@ -28,6 +29,10 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
+  // Freeze the page behind the dialog: dragging on the backdrop must not
+  // scroll the content underneath.
+  useScrollLock(open);
+
   useEffect(() => {
     if (!open) return;
 
@@ -41,8 +46,6 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
     };
 
     document.addEventListener('keydown', onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     // Focus the first field so keyboard users land inside the form; the close
     // button is only the fallback when the dialog has no field at all.
@@ -55,7 +58,6 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
 
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
       previouslyFocused.current?.focus?.();
     };
   }, [open]);
@@ -63,7 +65,7 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
       {/* Backdrop: presentational, the dialog itself is the actionable element. */}
       <div className="absolute inset-0" aria-hidden="true" onClick={onClose} />
 
@@ -72,7 +74,7 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-12 border border-border bg-surface shadow-modal sm:max-w-lg sm:rounded-12 ${className}`}
+        className={`relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-12 border border-border bg-surface shadow-modal ${className}`}
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 id="modal-title" className="text-base font-semibold text-ink">
@@ -88,7 +90,7 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
 
         {footer && (
           <div className="flex flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-start">
