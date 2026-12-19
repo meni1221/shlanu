@@ -215,17 +215,6 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   הבא: 'Next',
   'הבא בתור': 'Up next',
   הבנתי: 'Got it',
-  'הוסיפו את שלנו למסך הבית': 'Add shlanu to your home screen',
-  'הוספה למסך הבית': 'Add to home screen',
-  'להפעיל התראות?': 'Turn on notifications?',
-  'הפעלת התראות': 'Turn on notifications',
-  'כך תקבלו עדכון כשמישהו במשפחה מדווח על התינוק, כשמשימה משויכת אליכם וכשנוספת הוצאה — גם כשהאפליקציה סגורה.':
-    'Get an update when someone in the family reports baby activity, when a task is assigned to you and when an expense is added — even when the app is closed.',
-  'עזרה ופידבק': 'Help & feedback',
-  'משהו לא עובד, חסר לכם משהו, או סתם יש רעיון? כתבו לנו — אנחנו קוראים הכול.':
-    'Something not working, missing a feature, or just have an idea? Write to us — we read everything.',
-  'שליחת מייל לתמיכה': 'Email support',
-  'עזרה ופידבק — שלנו': 'Help & feedback — shlanu',
   'הגבלת אחריות': 'Limitation of liability',
   'הגדירו פרופיל תינוק כדי להתחיל': 'Set up a baby profile to get started',
   'הגדירו תקציב חודשי כדי לעקוב אחרי ההוצאות': 'Set a monthly budget to track expenses',
@@ -740,11 +729,6 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'משימה חדשה': 'New task',
   'משימה לא נמצאה': 'Task not found',
   'משימה שהוקצתה לי': 'A task assigned to me',
-  'עדכוני תינוק': 'Baby updates',
-  'כשמישהו במשפחה מדווח פעילות תינוק': 'When someone in the family reports baby activity',
-  'כשמישהו במשפחה מוסיף הוצאה (לבעל/ת המשפחה)':
-    'When someone in the family adds an expense (family owner)',
-  'דיווח/ה {0}': 'Reported by {0}',
   'משימה שמתקרבת למועד': 'Task approaching its due date',
   משימות: 'Tasks',
   'משימות להיום': "Today's tasks",
@@ -1170,4 +1154,9 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'Face ID או טביעת אצבע של המכשיר, במקום הקלדת הקוד':
     "Use this device's Face ID or fingerprint instead of typing the code",
   'הזיהוי הביומטרי לא עבר, הזינו קוד': 'Biometric check did not pass, enter your code',
+  'עזרה ופידבק': 'Help & feedback',
+  'משהו לא עובד, חסר לכם משהו, או סתם יש רעיון? כתבו לנו — אנחנו קוראים הכול.':
+    'Something not working, missing a feature, or just have an idea? Write to us — we read everything.',
+  'שליחת מייל לתמיכה': 'Email support',
+  'עזרה ופידבק — שלנו': 'Help & feedback — shlanu',
 };
