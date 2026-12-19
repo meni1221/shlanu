@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { IconX } from '@tabler/icons-react';
+import { useScrollLock } from '../../../hooks/useScrollLock';
 import { t } from '../../../lib/i18n';
 
 interface ModalProps {
@@ -28,6 +29,10 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
+  // Freeze the page behind the dialog: dragging on the backdrop must not
+  // scroll the content underneath.
+  useScrollLock(open);
+
   useEffect(() => {
     if (!open) return;
 
@@ -41,8 +46,6 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
     };
 
     document.addEventListener('keydown', onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     // Focus the first field so keyboard users land inside the form; the close
     // button is only the fallback when the dialog has no field at all.
@@ -55,7 +58,6 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
 
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
       previouslyFocused.current?.focus?.();
     };
   }, [open]);
@@ -88,7 +90,7 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
 
         {footer && (
           <div className="flex flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-start">

@@ -16,6 +16,7 @@ import {
   subscribeToPush,
 } from '../../../lib/push';
 import { hasSeenTour } from '../../../lib/tour';
+import { useScrollLock } from '../../../hooks/useScrollLock';
 import { useToast } from '../../../hooks/useToast';
 import { t } from '../../../lib/i18n';
 
@@ -50,6 +51,9 @@ const PostLoginPrompts = () => {
   const [busy, setBusy] = useState(false);
   const stepRef = useRef(step);
   stepRef.current = step;
+
+  // Full-screen offer: the page behind it must not scroll underneath.
+  useScrollLock(step === 'install' || step === 'notifications');
 
   const showNotifications = useCallback(async () => {
     if (hasDismissedPushPrompt() || pushEnvironment() !== 'ready') {
