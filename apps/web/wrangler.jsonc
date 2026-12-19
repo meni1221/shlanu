@@ -15,8 +15,9 @@
   "previews": {},
   "triggers": {
     // Hourly: morning digest. Every five minutes: event reminders. Every
-    // ten minutes: API keep-alive ping. All handled by `scheduled` in
-    // worker/index.ts, told apart by the cron expression that fired.
-    "crons": ["0 * * * *", "*/5 * * * *", "*/10 * * * *"]
+    // ten minutes: API keep-alive ping. Every fifteen minutes: periodic
+    // Google Calendar sync. All handled by `scheduled` in worker/index.ts,
+    // told apart by the cron expression that fired.
+    "crons": ["0 * * * *", "*/5 * * * *", "*/10 * * * *", "*/15 * * * *"]
   }
 }

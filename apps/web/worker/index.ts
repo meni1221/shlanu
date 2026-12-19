@@ -12,8 +12,9 @@
  *
  * The Worker also owns the clock (see `scheduled` below): cron triggers call
  * the API's morning digest every hour, its event reminders every five
- * minutes, and ping the API's health route every ten minutes so the free
- * hosting never gets the fifteen idle minutes it needs to fall asleep.
+ * minutes, its periodic Google Calendar sync every fifteen minutes, and ping
+ * the API's health route every ten minutes so the free hosting never gets
+ * the fifteen idle minutes it needs to fall asleep.
  */
 
 interface Env {
@@ -147,12 +148,16 @@ export default {
   },
 
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-    // Three crons share this handler; the expression that fired says which
+    // Four crons share this handler; the expression that fired says which
     // job runs. Anything unrecognized falls back to the digest, the oldest.
     const jobs: Record<string, { label: string; run: () => Promise<string> }> = {
       '*/5 * * * *': {
         label: 'event reminders',
         run: () => triggerScheduled(env, '/api/v1/calendar/reminders/run'),
+      },
+      '*/15 * * * *': {
+        label: 'google calendar sync',
+        run: () => triggerScheduled(env, '/api/v1/calendar/google/sync/run'),
       },
       [KEEP_ALIVE_CRON]: { label: 'keep-alive ping', run: () => pingHealth(env) },
     };

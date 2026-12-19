@@ -1,7 +1,9 @@
 import {
   Controller,
   Delete,
+  ForbiddenException,
   Get,
+  Headers,
   HttpCode,
   Post,
   Query,
@@ -10,9 +12,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiHeader, ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { StatusCodes } from 'http-status-codes';
 import { GoogleCalendarService } from './google-calendar.service';
+import { isSchedulerRequestAuthorized } from '../digest/digest-secret';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
 import {
   ApiData,
@@ -62,6 +65,28 @@ export class GoogleCalendarController {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
     return this.googleCalendarService.syncNow(user.familyId, user.id);
+  }
+
+  @Post('sync/run')
+  @HttpCode(StatusCodes.OK)
+  @ApiStandardErrors()
+  @ApiOperation({
+    summary: 'Sync every stale Google Calendar connection (scheduler only)',
+    description:
+      'Called by the Cloudflare Worker cron every fifteen minutes, not by a browser: every family connection whose last sync is stale is synced, oldest first, and one failure never stops the rest. Unlike the digest route this stays closed until DIGEST_SECRET is set, because it does real work on demand. Answers how many connections synced and how many failed.',
+  })
+  @ApiHeader({
+    name: 'x-digest-secret',
+    required: true,
+    description: 'The shared secret from `DIGEST_SECRET`. The route is closed without it.',
+  })
+  async syncRun(@Headers('x-digest-secret') secret?: string) {
+    if (!isSchedulerRequestAuthorized(secret)) {
+      throw new ForbiddenException({
+        error: { code: 'DIGEST_FORBIDDEN', message: 'מפתח התזמון שגוי' },
+      });
+    }
+    return this.googleCalendarService.syncDueConnections();
   }
 
   @Delete()
