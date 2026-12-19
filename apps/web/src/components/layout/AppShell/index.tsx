@@ -4,7 +4,7 @@ import Sidebar from '../Sidebar';
 import Header from '../Header';
 import MobileNav from '../MobileNav';
 import PageTransition from '../PageTransition';
-import InstallPrompt from '../../ui/InstallPrompt';
+import PostLoginPrompts from '../../onboarding/PostLoginPrompts';
 import { AppTour } from '../../onboarding';
 import { LockScreen } from '../../security';
 import { SkipLink } from '../../accessibility';
@@ -63,7 +63,6 @@ const AppShell = () => {
             {/* Bottom padding clears the fixed mobile nav; desktop has none. */}
             <main className="flex-1 p-4 pb-24 md:p-6 md:pb-24 lg:p-8" id="main-content">
               <div className="mx-auto max-w-content">
-                {pathname === '/app' && <InstallPrompt />}
                 {/* Only the page content transitions. Animating a wrapper
                     around the whole shell moved the sticky header on every
                     route change. */}
@@ -78,6 +77,7 @@ const AppShell = () => {
       </div>
 
       <AppTour />
+      <PostLoginPrompts />
     </>
   );
 };
