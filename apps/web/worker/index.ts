@@ -162,8 +162,15 @@ export default {
       [KEEP_ALIVE_CRON]: { label: 'keep-alive ping', run: () => pingHealth(env) },
     };
     const job = jobs[event.cron] ?? {
-      label: 'digest run',
-      run: () => triggerScheduled(env, '/api/v1/digest/run'),
+      label: 'digest + monthly summary run',
+      // The monthly summary rides the hourly tick: the API only acts on the
+      // 1st of the month at the digest hour, so the other 743 calls a month
+      // are cheap no-ops, and no extra cron trigger is needed.
+      run: async () => {
+        const digest = await triggerScheduled(env, '/api/v1/digest/run');
+        const monthly = await triggerScheduled(env, '/api/v1/budget/monthly-summary/run');
+        return `digest ${digest} | monthly ${monthly}`;
+      },
     };
 
     // `waitUntil` keeps the Worker alive until the fetch settles, so a slow

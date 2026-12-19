@@ -36,4 +36,9 @@ export class NotificationPreferencesDto {
   @IsOptional()
   @IsBoolean()
   weeklySummary?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  monthlySummary?: boolean;
 }

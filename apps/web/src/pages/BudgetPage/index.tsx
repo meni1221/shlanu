@@ -5,6 +5,7 @@ import PageHeader from '../../components/ui/PageHeader';
 import QueryError from '../../components/ui/QueryError';
 import BudgetSummaryCards from './BudgetSummary';
 import BudgetInsights from './BudgetInsights';
+import MonthlySummaryCard from './MonthlySummaryCard';
 import BudgetCycleCard from './BudgetCycleCard';
 import BudgetList from './BudgetList';
 import ExpenseList from './ExpenseList';
@@ -106,6 +107,10 @@ const BudgetPage = () => {
       />
 
       <BudgetInsights insights={summary?.insights ?? []} />
+
+      {summary?.lastMonth && (
+        <MonthlySummaryCard lastMonth={summary.lastMonth} currency={defaultCurrency} />
+      )}
 
       {summary && (
         <BudgetCycleCard

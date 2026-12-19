@@ -99,6 +99,7 @@ export interface NotificationPreferences {
   expenseAdded: boolean;
   babyLog: boolean;
   weeklySummary: boolean;
+  monthlySummary: boolean;
 }
 
 /** `GET/PATCH /api/v1/settings/profile` — never includes password material. */
@@ -254,6 +255,22 @@ export interface BudgetInsight {
 }
 
 /** `GET /api/v1/budget/summary`. */
+/** One category's share of a month's spending. */
+export interface CategoryShare {
+  category: string;
+  amount: number;
+  /** Share of the month's total, 0–100, one decimal. */
+  percent: number;
+}
+
+/** The previous calendar month's spending, by category. */
+export interface LastMonthSummary {
+  start: string;
+  end: string;
+  total: number;
+  categories: CategoryShare[];
+}
+
 export interface BudgetSummary {
   monthlyExpenses: number;
   budgetTotal: number;
@@ -261,6 +278,7 @@ export interface BudgetSummary {
   personalBudgets: PersonalBudgetSummary[];
   cycle: BudgetCycle;
   insights: BudgetInsight[];
+  lastMonth: LastMonthSummary;
 }
 
 /** `GET /api/v1/calendar/google/status`. */

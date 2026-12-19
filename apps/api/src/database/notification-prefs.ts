@@ -7,6 +7,7 @@ export interface NotificationPreferences {
   expenseAdded: boolean;
   babyLog: boolean;
   weeklySummary: boolean;
+  monthlySummary: boolean;
 }
 
 /**
@@ -26,6 +27,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   expenseAdded: true,
   babyLog: true,
   weeklySummary: true,
+  monthlySummary: true,
 };
 
 export const withNotificationDefaults = (value: unknown): NotificationPreferences => {
