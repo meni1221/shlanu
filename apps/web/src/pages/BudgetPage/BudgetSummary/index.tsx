@@ -71,7 +71,7 @@ const BudgetSummary = ({
 
 export default BudgetSummary;
 
-/** One member's totals; opening it lists what they actually spent on. */
+/** One member's totals. Clicking the person opens their expense breakdown. */
 const PersonCard = ({
   entry,
   currency,
@@ -81,64 +81,78 @@ const PersonCard = ({
 }) => {
   const [open, setOpen] = useState(false);
   const expenses = entry.expenses ?? [];
+  const hasExpenses = expenses.length > 0;
 
-  return (
-    <div className="card">
-      <p className="mb-2 text-sm font-semibold text-ink">{entry.displayName}</p>
-      <dl className="space-y-1 text-xs text-ink-secondary">
-        <div className="flex items-center justify-between gap-2">
-          <dt>{t('תקציב')}</dt>
-          <dd className="text-numeric text-ink">{formatCurrency(entry.budgetTotal, currency)}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <dt>{t('הוציא/ה')}</dt>
-          <dd className="text-numeric text-ink">{formatCurrency(entry.spent, currency)}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <dt>{t('נותר')}</dt>
-          <dd
-            className={`text-numeric font-semibold ${
-              entry.remaining < 0 ? 'text-error' : 'text-success'
-            }`}
-          >
-            {formatCurrency(entry.remaining, currency)}
-          </dd>
-        </div>
-      </dl>
-
-      {expenses.length > 0 && (
-        <>
-          <button
-            type="button"
-            className="btn-secondary btn-sm mt-3 w-full"
-            aria-expanded={open}
-            onClick={() => setOpen((value) => !value)}
-          >
+  const totals = (
+    <>
+      <span className="mb-2 flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-ink">{entry.displayName}</span>
+        {hasExpenses && (
+          <span className="flex items-center gap-1 text-xs text-ink-secondary">
             {open ? t('סגירת הפירוט') : t('על מה הוציא/ה?')}
             <IconChevronDown
               className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`}
               aria-hidden="true"
             />
-          </button>
-          {open && (
-            <ul className="mt-3 space-y-2 border-t border-border pt-3">
-              {expenses.map((expense) => (
-                <li key={expense.id} className="flex items-start justify-between gap-2 text-xs">
-                  <span className="min-w-0">
-                    <span className="block font-medium text-ink">{expense.category}</span>
-                    <span className="block break-words text-ink-secondary">
-                      {formatDate(expense.occurredAt)}
-                      {expense.description && <> · {expense.description}</>}
-                    </span>
-                  </span>
-                  <span className="text-numeric shrink-0 font-medium text-ink">
-                    {formatCurrency(expense.amount, expense.currency)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+          </span>
+        )}
+      </span>
+      <span className="block space-y-1 text-xs text-ink-secondary">
+        <span className="flex items-center justify-between gap-2">
+          <span>{t('תקציב')}</span>
+          <span className="text-numeric text-ink">{formatCurrency(entry.budgetTotal, currency)}</span>
+        </span>
+        <span className="flex items-center justify-between gap-2">
+          <span>{t('הוציא/ה')}</span>
+          <span className="text-numeric text-ink">{formatCurrency(entry.spent, currency)}</span>
+        </span>
+        <span className="flex items-center justify-between gap-2">
+          <span>{t('נותר')}</span>
+          <span
+            className={`text-numeric font-semibold ${
+              entry.remaining < 0 ? 'text-error' : 'text-success'
+            }`}
+          >
+            {formatCurrency(entry.remaining, currency)}
+          </span>
+        </span>
+      </span>
+    </>
+  );
+
+  return (
+    <div className="card">
+      {hasExpenses ? (
+        <button
+          type="button"
+          className="block w-full text-start"
+          aria-expanded={open}
+          aria-label={t('פירוט ההוצאות של {0}', [entry.displayName])}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {totals}
+        </button>
+      ) : (
+        totals
+      )}
+
+      {open && hasExpenses && (
+        <ul className="mt-3 space-y-2 border-t border-border pt-3">
+          {expenses.map((expense) => (
+            <li key={expense.id} className="flex items-start justify-between gap-2 text-xs">
+              <span className="min-w-0">
+                <span className="block font-medium text-ink">{expense.category}</span>
+                <span className="block break-words text-ink-secondary">
+                  {formatDate(expense.occurredAt)}
+                  {expense.description && <> · {expense.description}</>}
+                </span>
+              </span>
+              <span className="text-numeric shrink-0 font-medium text-ink">
+                {formatCurrency(expense.amount, expense.currency)}
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

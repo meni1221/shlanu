@@ -281,6 +281,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'עריכת ההוצאה נכשלה': 'Editing the expense failed',
   'על מה הוציא/ה?': 'What did they spend on?',
   'סגירת הפירוט': 'Close breakdown',
+  'פירוט ההוצאות של {0}': "{0}'s expense breakdown",
   'הוצאה לא נמצאה': 'Expense not found',
   הוצאות: 'Expenses',
   'הוצאות הבית': 'Household expenses',
