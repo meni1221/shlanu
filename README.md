@@ -26,6 +26,10 @@ visits.
 
 ## Screenshots
 
+Current interface, shown with fictional demo data: time-of-day greeting,
+family invite in the header, per-member budgets with a last-month summary,
+and the collapsed Google Calendar sync line.
+
 | Dashboard | Tasks |
 |-----------|-------|
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Tasks](docs/screenshots/tasks.png) |
