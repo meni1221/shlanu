@@ -1,5 +1,13 @@
 import { NavLink } from 'react-router-dom';
-import { IconHome, IconCheck, IconCalendar, IconBabyBottle, IconWallet } from '@tabler/icons-react';
+import {
+  IconHome,
+  IconCheck,
+  IconCalendar,
+  IconBabyBottle,
+  IconShoppingCart,
+  IconWallet,
+} from '@tabler/icons-react';
+import { useBabyProfiles } from '../../../hooks/useBabyProfiles';
 import { t } from '../../../lib/i18n';
 
 /**
@@ -11,18 +19,27 @@ import { t } from '../../../lib/i18n';
  * where you are is obvious at a glance and not just a color change.
  *
  * Ordered by priority: home (the overview) sits in the middle of the bar,
- * flanked by the most-used screens, budget and tasks, with the calendar and
- * the baby tracker at the edges.
+ * flanked by the most-used screens, budget and tasks, with the calendar at
+ * one edge and, at the other, the baby tracker while the family has a baby
+ * and the shopping list while it does not.
  */
-const navItems = [
-  { to: '/app/calendar', icon: IconCalendar, label: t(t('יומן')) },
-  { to: '/app/budget', icon: IconWallet, label: t(t('תקציב')) },
-  { to: '/app', icon: IconHome, label: t(t('בית')), end: true },
-  { to: '/app/tasks', icon: IconCheck, label: t(t('משימות')) },
-  { to: '/app/baby', icon: IconBabyBottle, label: t(t('תינוק')) },
-];
-
 const MobileNav = () => {
+  const { hasBaby, profilesKnown } = useBabyProfiles();
+  // Until the server answers, keep the baby tab: swapping it away and back
+  // on every load would be worse than one late swap for a family with no baby.
+  const lastItem =
+    profilesKnown && !hasBaby
+      ? { to: '/app/shopping', icon: IconShoppingCart, label: t('קניות') }
+      : { to: '/app/baby', icon: IconBabyBottle, label: t('תינוק') };
+
+  const navItems: Array<{ to: string; icon: typeof IconHome; label: string; end?: boolean }> = [
+    { to: '/app/calendar', icon: IconCalendar, label: t('יומן') },
+    { to: '/app/budget', icon: IconWallet, label: t('תקציב') },
+    { to: '/app', icon: IconHome, label: t('בית'), end: true },
+    { to: '/app/tasks', icon: IconCheck, label: t('משימות') },
+    lastItem,
+  ];
+
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 flex w-full max-w-full border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       {navItems.map((item) => (

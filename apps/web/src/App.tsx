@@ -33,6 +33,7 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const TasksPage = lazy(() => import('./pages/TasksPage'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 const BabyPage = lazy(() => import('./pages/BabyPage'));
+const ShoppingPage = lazy(() => import('./pages/ShoppingPage'));
 const BudgetPage = lazy(() => import('./pages/BudgetPage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
@@ -168,6 +169,7 @@ const App = () => {
               <Route path="tasks" element={withSuspense(<TasksPage />)} />
               <Route path="calendar" element={withSuspense(<CalendarPage />)} />
               <Route path="baby" element={withSuspense(<BabyPage />)} />
+              <Route path="shopping" element={withSuspense(<ShoppingPage />)} />
               <Route path="budget" element={withSuspense(<BudgetPage />)} />
               <Route path="notifications" element={withSuspense(<NotificationsPage />)} />
               <Route path="settings" element={withSuspense(<SettingsPage />)} />

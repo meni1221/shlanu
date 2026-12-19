@@ -9,3 +9,4 @@ export { default as AccountSection } from './AccountSection';
 export { default as InvitationBanner } from './InvitationBanner';
 export { default as LegalLinks } from './LegalLinks';
 export { default as HelpFeedbackSection } from './HelpFeedbackSection';
+export { default as BabySection } from './BabySection';
