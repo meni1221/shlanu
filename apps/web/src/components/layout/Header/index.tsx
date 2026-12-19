@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconBell, IconCompass, IconLogout, IconSettings, IconUser } from '@tabler/icons-react';
+import {
+  IconBell,
+  IconCompass,
+  IconLifebuoy,
+  IconLogout,
+  IconSettings,
+  IconUser,
+} from '@tabler/icons-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth, useLogout } from '../../../hooks/useAuth';
 import { useUnreadCount } from '../../../hooks/useUnreadCount';
 import { startTour } from '../../../lib/tour';
+import { CONTACT_EMAIL_HREF } from '../../../lib/contact';
 import BrandLogo from '../../ui/BrandLogo';
 import { t } from '../../../lib/i18n';
 
@@ -66,6 +74,16 @@ const Header = () => {
           )}
         </Link>
 
+        {/* Help is one tap away on every screen, not buried in Settings. */}
+        <a
+          href={CONTACT_EMAIL_HREF}
+          className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-4 text-ink-secondary transition-colors hover:bg-cream hover:text-ink"
+          aria-label={t('עזרה ופידבק')}
+          title={t('עזרה ופידבק')}
+        >
+          <IconLifebuoy className="h-[20px] w-[20px]" />
+        </a>
+
         {/* Settings live in the account menu below; no separate gear here. */}
         <div className="relative" ref={menuRef}>
           {/* The initials are the trigger; the name lives inside the menu. */}
@@ -112,6 +130,19 @@ const Header = () => {
                 <IconSettings className="h-5 w-5 text-ink-secondary" />
                 {t('הגדרות')}
               </Link>
+
+              <a
+                href={CONTACT_EMAIL_HREF}
+                role="menuitem"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-3 border-t border-border px-4 py-3 text-base text-ink transition-colors hover:bg-cream"
+              >
+                <IconLifebuoy className="h-5 w-5 text-ink-secondary" />
+                {t('עזרה ופידבק')}
+                <span dir="ltr" className="ms-auto text-xs text-ink-secondary">
+                  support@shlanu.com
+                </span>
+              </a>
 
               <button
                 type="button"
