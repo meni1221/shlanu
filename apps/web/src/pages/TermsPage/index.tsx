@@ -147,7 +147,7 @@ const TermsPage = () => {
             </div>
           </section>
 
-          <p className="text-caption">{t('עודכן לאחרונה: 21 באוקטובר 2026')}</p>
+          <p className="text-caption">{t('עודכן לאחרונה: 19 בדצמבר 2026')}</p>
         </div>
       </div>
     </LegalPage>
