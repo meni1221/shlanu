@@ -22,6 +22,27 @@ const Footer = () => {
         </p>
 
         <nav
+          aria-label={t('יכולות האפליקציה')}
+          className="flex flex-wrap items-center justify-center gap-4"
+        >
+          <a href="/family-organizer" className="transition-colors hover:text-ink">
+            {t('ניהול משפחה')}
+          </a>
+          <a href="/family-tasks" className="transition-colors hover:text-ink">
+            {t('משימות משפחתיות')}
+          </a>
+          <a href="/family-calendar" className="transition-colors hover:text-ink">
+            {t('יומן משפחתי')}
+          </a>
+          <a href="/family-budget" className="transition-colors hover:text-ink">
+            {t('תקציב משפחתי')}
+          </a>
+          <a href="/baby-tracking" className="transition-colors hover:text-ink">
+            {t('מעקב תינוק')}
+          </a>
+        </nav>
+
+        <nav
           aria-label={t('קישורים בתחתית העמוד')}
           className="flex flex-wrap items-center justify-center gap-4"
         >
