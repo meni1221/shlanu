@@ -249,6 +249,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'ההתראות כובו במכשיר הזה': 'Notifications turned off on this device',
   'ההתראות מגיעות גם כשהאפליקציה סגורה, ישר למסך הנעילה. ההגדרה היא לכל מכשיר בנפרד.':
     'Notifications arrive even when the app is closed, right on your lock screen. This setting is per device.',
+  'הודעות דוא״ל מהמערכת': 'System emails',
   'הוזמנתם להצטרף למשפחה ב״שלנו״.\\n\\n{0}':
     'You\'ve been invited to join a family on "Shlanu".\n\n{0}',
   'הוזמנתם להצטרף ל״{0}״': 'You\'ve been invited to join "{0}"',
@@ -716,6 +717,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'מעקב הזנה, שינה וחיתולים — גם לתאומים, עם סיכומים יומיים':
     'Track feeding, sleep, and diapers — including for twins, with daily summaries',
   'מעקב תינוק': 'Baby tracking',
+  'מעת לעת אנו עשויים לשלוח לכתובת הדוא״ל שאיתה נרשמתם הודעות מהמערכת, כגון הודעות שירות, עדכונים על שינויים או תכונות חדשות בשירות והודעות חשובות בנוגע לחשבונכם. הודעות שאינן חיוניות לתפעול החשבון יכללו אפשרות הסרה מרשימת התפוצה, ותוכלו לבקש בכל עת להפסיק לקבל אותן באמצעות פנייה אלינו לפי פרטי הקשר שלהלן. הודעות חיוניות, כגון איפוס סיסמה או התראות אבטחה, עשויות להישלח גם לאחר הסרה.':
+    'From time to time we may send system emails to the email address you signed up with, such as service messages, updates about changes or new features in the Service, and important notices about your account. Messages that are not essential for operating your account will include an option to unsubscribe, and you may ask us at any time to stop receiving them by contacting us using the details below. Essential messages, such as password resets or security alerts, may still be sent after you unsubscribe.',
   'מצב הקנייה אינו תקין': 'Invalid bought state',
   מקום: 'Location',
   'מקור הבקשה אינו מורשה': 'Request origin is not allowed',
