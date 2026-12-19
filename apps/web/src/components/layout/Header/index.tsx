@@ -131,19 +131,6 @@ const Header = () => {
                 {t('הגדרות')}
               </Link>
 
-              <a
-                href={CONTACT_EMAIL_HREF}
-                role="menuitem"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-3 border-t border-border px-4 py-3 text-base text-ink transition-colors hover:bg-cream"
-              >
-                <IconLifebuoy className="h-5 w-5 text-ink-secondary" />
-                {t('עזרה ופידבק')}
-                <span dir="ltr" className="ms-auto text-xs text-ink-secondary">
-                  support@shlanu.com
-                </span>
-              </a>
-
               <button
                 type="button"
                 role="menuitem"
