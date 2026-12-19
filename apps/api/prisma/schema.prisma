@@ -408,3 +408,16 @@ model AnalyticsDailyCount {
   @@id([day, name])
   @@map("analytics_daily_counts")
 }
+
+/// Anonymous error count for one fingerprint on one day. The fingerprint is
+/// only an error class name plus an allowlisted page or a normalized route;
+/// no message, stack, user, family, IP address or cookie is stored.
+model ErrorDailyCount {
+  day         DateTime @db.Date
+  source      String
+  fingerprint String
+  count       Int      @default(0)
+
+  @@id([day, source, fingerprint])
+  @@map("error_daily_counts")
+}

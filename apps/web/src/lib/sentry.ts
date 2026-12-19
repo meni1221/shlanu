@@ -1,17 +1,17 @@
 /**
- * Error monitoring (Sentry), from the page's side.
+ * Error monitoring, from the page's side.
  *
- * Entirely opt-in: without `VITE_SENTRY_DSN` at build time nothing is loaded
- * and every function here is a no-op, so local development and any deployment
- * that has not set the variable behave exactly as before. When the DSN is
- * set, the SDK is fetched with a dynamic import — it stays out of the main
- * bundle and is only downloaded by builds that actually report errors.
- *
- * No personal data is sent: every `dataCollection` category is off (the SDK
- * collects several by default), tracing is disabled
- * (errors only, which also keeps the free tier plenty), and the only context
+ * Two layers. Always on, with no account and no third party: a render error
+ * is counted on our own server by class name and allowlisted page only —
+ * never a message, stack, user or URL (see the API's modules/errors).
+ * Entirely opt-in on top: Sentry, only when `VITE_SENTRY_DSN` was set at
+ * build time; then the SDK is fetched with a dynamic import, stays out of
+ * the main bundle, and every `dataCollection` category is off (the SDK
+ * collects several by default), tracing is disabled, and the only context
  * attached is the React component stack of a render error.
  */
+
+import { analyticsPageForPath } from './analytics';
 
 type SentryModule = typeof import('@sentry/browser');
 
@@ -50,11 +50,28 @@ export const initSentry = (): void => {
 };
 
 /**
- * Reports a render error the ErrorBoundary caught. Safe to call when Sentry
- * was never configured, and before the SDK chunk has finished loading — the
- * report waits for the same promise `initSentry` started.
+ * Reports a render error the ErrorBoundary caught: counted anonymously on
+ * our own server, and sent to Sentry too when it was configured. Safe to
+ * call before the SDK chunk has finished loading — the Sentry report waits
+ * for the same promise `initSentry` started.
  */
 export const captureRenderError = (error: Error, componentStack?: string | null): void => {
+  // Fire and forget, like the page-view count: reporting must never break
+  // the error screen itself. Only the class name and the counted page name
+  // leave the browser.
+  void fetch('/api/v1/errors/report', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: error.name,
+      page:
+        (typeof window !== 'undefined'
+          ? analyticsPageForPath(window.location.pathname)
+          : null) ?? 'page_other',
+    }),
+    keepalive: true,
+  }).catch(() => undefined);
+
   void sentryPromise?.then((Sentry) => {
     Sentry?.captureException(error, {
       contexts: { react: { componentStack: componentStack ?? undefined } },

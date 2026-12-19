@@ -15,6 +15,7 @@ import { frontendOriginsFromEnv } from './middleware/origin';
 import { AuthMiddleware } from './middleware/auth.middleware';
 import { PrismaService } from './database/prisma.service';
 import { bindPrismaClient } from './modules/auth/session.store';
+import { bindErrorRecorder } from './logging/error-recorder';
 import { AppModule } from './app.module';
 import { ErrorResponseDto, RESPONSE_MODELS } from './api-docs';
 
@@ -35,6 +36,7 @@ export const configureApp = (app: NestExpressApplication): NestExpressApplicatio
   // The session store is a module singleton (the auth middleware is built by
   // hand below), so it receives the database client once, here.
   bindPrismaClient(app.get(PrismaService));
+  bindErrorRecorder(app.get(PrismaService));
 
   app.use(cookieParser());
   app.use(new RequestIdMiddleware().use.bind(new RequestIdMiddleware()));
@@ -46,8 +48,8 @@ export const configureApp = (app: NestExpressApplication): NestExpressApplicatio
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
-  // Reports unexpected (5xx) failures to Sentry when SENTRY_DSN is set, and
-  // otherwise only preserves Nest's default error responses.
+  // Counts unexpected (5xx) failures in our own database, reports them to
+  // Sentry when SENTRY_DSN is set, and preserves Nest's default responses.
   app.useGlobalFilters(new SentryExceptionFilter(app.get(HttpAdapterHost).httpAdapter));
 
   app.enableCors({
