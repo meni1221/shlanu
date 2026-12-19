@@ -30,5 +30,10 @@ export class NotificationPreferencesDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsBoolean()
+  babyLog?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
   weeklySummary?: boolean;
 }

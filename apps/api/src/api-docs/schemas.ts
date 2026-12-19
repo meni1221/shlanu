@@ -68,6 +68,9 @@ export class NotificationPreferencesDto {
   expenseAdded: boolean;
 
   @ApiProperty({ example: true })
+  babyLog: boolean;
+
+  @ApiProperty({ example: true })
   weeklySummary: boolean;
 }
 

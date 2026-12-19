@@ -97,6 +97,7 @@ export interface NotificationPreferences {
   eventReminder: boolean;
   dailyDigest: boolean;
   expenseAdded: boolean;
+  babyLog: boolean;
   weeklySummary: boolean;
 }
 
@@ -185,6 +186,8 @@ export interface BabyLog {
   details?: Record<string, unknown>;
   note?: string;
   createdByUserId: string;
+  /** Who reported this activity, for the timeline; null for old rows. */
+  createdByName?: string | null;
   createdAt: string;
   updatedAt: string;
 }

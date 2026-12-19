@@ -9,15 +9,25 @@ import { BABY_COLORS, DEFAULT_BABY_COLOR } from './baby-colors';
 import { CreateBabyLogDto, UpdateBabyLogDto } from './dto/index';
 import { CreateBabyProfileDto, UpdateBabyProfileDto } from './dto/index';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
+import { NotificationsService } from '../notifications/notifications.service';
 import { PageQueryDto, resolvePage, toPage } from '../../pagination/pagination';
 
 const DEFAULT_BABY_DISPLAY_NAME = 'התינוק/ת שלי';
+
+/** How each kind of activity reads inside a notification. */
+const BABY_LOG_LABELS: Record<string, string> = {
+  FEEDING: 'הזנה',
+  SLEEP: 'שינה',
+  DIAPER: 'חיתול',
+  NOTE: 'הערה',
+};
 
 @Injectable()
 export class BabyService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Every baby of the family, oldest first — the order the switcher shows. */
@@ -155,9 +165,17 @@ export class BabyService {
       orderBy: { occurredAt: 'desc' },
       skip: offset,
       take: limit + 1,
+      include: { createdByUser: { select: { displayName: true } } },
     });
 
-    return toPage(logs, limit);
+    // The timeline says who reported each activity, so the name travels
+    // with the row instead of the client resolving user ids itself.
+    const withReporter = logs.map(({ createdByUser, ...log }) => ({
+      ...log,
+      createdByName: createdByUser?.displayName ?? null,
+    }));
+
+    return toPage(withReporter, limit);
   }
 
   async createLog(familyId: string, userId: string, dto: CreateBabyLogDto) {
@@ -177,7 +195,51 @@ export class BabyService {
     });
 
     this.realtime.emitBabyLogCreated(familyId, log);
+    await this.notifyFamily(familyId, userId, profile.displayName, log.type, log.id);
     return { data: log };
+  }
+
+  /**
+   * Every other member hears about a new baby activity, with the name of
+   * whoever reported it — that is the question the notification answers.
+   * A failed notification must not undo the log that caused it.
+   */
+  private async notifyFamily(
+    familyId: string,
+    actingUserId: string,
+    babyName: string,
+    logType: string,
+    logId: string,
+  ) {
+    try {
+      const [actor, members] = await Promise.all([
+        this.prisma.user.findUnique({
+          where: { id: actingUserId },
+          select: { displayName: true },
+        }),
+        this.prisma.familyMembership.findMany({
+          where: { familyId, userId: { not: actingUserId } },
+          select: { userId: true },
+        }),
+      ]);
+
+      const label = BABY_LOG_LABELS[logType] ?? logType;
+      const reporter = actor?.displayName ?? 'בן/בת משפחה';
+
+      await Promise.all(
+        members.map((member) =>
+          this.notifications.create(familyId, member.userId, {
+            type: 'BABY_LOG',
+            title: 'עדכון תינוק',
+            message: `${reporter} דיווח/ה: ${label} · ${babyName}`,
+            relatedEntityType: 'BabyLog',
+            relatedEntityId: logId,
+          }),
+        ),
+      );
+    } catch {
+      // The log is saved; a notification failure is not the reporter's error.
+    }
   }
 
   async updateLog(familyId: string, logId: string, dto: UpdateBabyLogDto) {

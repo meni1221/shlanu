@@ -9,6 +9,7 @@ describe('isPushEnabledFor', () => {
     expect(isPushEnabledFor('TASK_ASSIGNED', preferences)).toBe(true);
     expect(isPushEnabledFor('TASK_ASSIGNED', { ...preferences, taskAssigned: false })).toBe(false);
     expect(isPushEnabledFor('EXPENSE_ADDED', { ...preferences, expenseAdded: false })).toBe(false);
+    expect(isPushEnabledFor('BABY_LOG', { ...preferences, babyLog: false })).toBe(false);
     expect(isPushEnabledFor('EVENT_REMINDER', { ...preferences, expenseAdded: false })).toBe(true);
   });
 
@@ -30,6 +31,7 @@ describe('isPushEnabledFor', () => {
       'eventReminder',
       'dailyDigest',
       'expenseAdded',
+      'babyLog',
       'weeklySummary',
     ]);
 
