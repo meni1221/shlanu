@@ -11,6 +11,7 @@ import {
 import { Server, Socket } from 'socket.io';
 import { PrismaService } from '../../database/prisma.service';
 import { hashToken, sessionStore, SessionData } from '../auth/session.store';
+import { frontendOriginsFromEnv } from '../../middleware/origin';
 
 /** Parses a `Cookie` request header without pulling in a dependency. */
 const parseCookieHeader = (header: string | undefined): Record<string, string> => {
@@ -40,7 +41,7 @@ const parseCookieHeader = (header: string | undefined): Record<string, string> =
  */
 @WebSocketGateway({
   cors: {
-    origin: process.env.FRONTEND_URL ?? 'http://localhost:5173',
+    origin: frontendOriginsFromEnv(),
     credentials: true,
   },
 })

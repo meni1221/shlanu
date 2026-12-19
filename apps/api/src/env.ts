@@ -43,6 +43,10 @@ const envSchema = z.object({
     ),
 
   FRONTEND_URL: z.string().url().default('http://localhost:5173'),
+  // Optional: extra origins the web app is also served from (www, a legacy
+  // hostname), comma-separated. CORS, CSRF and realtime accept these next to
+  // FRONTEND_URL; links in mail still point at FRONTEND_URL only.
+  FRONTEND_ORIGINS: optionalString,
   API_URL: z.string().url().default('http://localhost:3001'),
 
   // Optional: without it the API refuses `POST /auth/google` with a 503 and the
@@ -98,6 +102,27 @@ const envSchema = z.object({
   SMTP_PASS: optionalString,
   SMTP_FROM: optionalString.default('שלנו <no-reply@shlanu.app>'),
 }).superRefine((value, context) => {
+  // A typo in the extra-origins list would silently drop that address from
+  // CORS/CSRF; refuse to boot and name the key instead.
+  const badOrigin = (value.FRONTEND_ORIGINS ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .find((entry) => {
+      try {
+        return new URL(entry).origin === 'null';
+      } catch {
+        return true;
+      }
+    });
+  if (badOrigin) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['FRONTEND_ORIGINS'],
+      message: `every comma-separated entry must be a URL, got "${badOrigin}"`,
+    });
+  }
+
   // A username without a password (or the other way round) is a half-configured
   // server that would fail on the first reset instead of on boot.
   if (Boolean(value.SMTP_USER) !== Boolean(value.SMTP_PASS)) {

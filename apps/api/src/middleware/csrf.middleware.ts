@@ -1,6 +1,6 @@
 import { Injectable, NestMiddleware, ForbiddenException } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
-import { isAllowedOrigin } from './origin';
+import { frontendOriginsFromEnv, isAllowedOrigin } from './origin';
 
 /**
  * CSRF protection for cookie-authenticated, state-changing requests.
@@ -23,7 +23,7 @@ export class CsrfMiddleware implements NestMiddleware {
   private readonly safeMethods = ['GET', 'HEAD', 'OPTIONS'];
 
   private readonly allowedOrigins = [
-    process.env.FRONTEND_URL ?? 'http://localhost:5173',
+    ...frontendOriginsFromEnv(),
     process.env.API_URL ?? 'http://localhost:3001',
   ].filter(Boolean);
 

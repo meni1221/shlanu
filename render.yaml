@@ -30,6 +30,10 @@ services:
         sync: false
       - key: FRONTEND_URL
         sync: false
+      # Comma-separated extra origins (www, legacy workers.dev) accepted by
+      # CORS/CSRF/realtime next to FRONTEND_URL.
+      - key: FRONTEND_ORIGINS
+        sync: false
       - key: API_URL
         sync: false
       - key: GOOGLE_CLIENT_ID

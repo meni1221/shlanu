@@ -69,6 +69,19 @@ describe('validateEnv', () => {
     expect(env.SMTP_FROM).toContain('no-reply@shlanu.app');
   });
 
+  it('accepts a comma-separated FRONTEND_ORIGINS list', () => {
+    const env = envWith({
+      FRONTEND_URL: 'https://shlanu.com',
+      FRONTEND_ORIGINS: 'https://www.shlanu.com,https://shlanu.example.workers.dev',
+    });
+
+    expect(env.FRONTEND_ORIGINS).toContain('www.shlanu.com');
+  });
+
+  it('refuses a FRONTEND_ORIGINS entry that is not a URL', () => {
+    expect(() => envWith({ FRONTEND_ORIGINS: 'www.shlanu.com' })).toThrow(/FRONTEND_ORIGINS/);
+  });
+
   it('refuses half an SMTP credential pair instead of failing on the first reset', () => {
     expect(() => envWith({ SMTP_HOST: 'smtp.example.com', SMTP_USER: 'mailer' })).toThrow(
       /SMTP_USER/
