@@ -1,4 +1,4 @@
-import { isAllowedOrigin, originOf } from './origin';
+import { isAllowedOrigin, originOf, parseFrontendOrigins } from './origin';
 
 const ALLOWED = ['https://app.shlanu.app', 'http://localhost:5173'];
 
@@ -53,5 +53,36 @@ describe('isAllowedOrigin', () => {
 
   it('ignores an allowlist entry that is not a URL', () => {
     expect(isAllowedOrigin('https://app.shlanu.app', ['app.shlanu.app'])).toBe(false);
+  });
+});
+
+describe('parseFrontendOrigins', () => {
+  it('falls back to the dev origin when nothing is set', () => {
+    expect(parseFrontendOrigins(undefined, undefined)).toEqual(['http://localhost:5173']);
+  });
+
+  it('keeps the canonical URL first and adds the extra origins', () => {
+    expect(
+      parseFrontendOrigins(
+        'https://shlanu.com',
+        'https://www.shlanu.com,https://shlanu.example.workers.dev'
+      )
+    ).toEqual([
+      'https://shlanu.com',
+      'https://www.shlanu.com',
+      'https://shlanu.example.workers.dev',
+    ]);
+  });
+
+  it('trims spaces, drops trailing slashes and de-duplicates', () => {
+    expect(
+      parseFrontendOrigins('https://shlanu.com/', ' https://shlanu.com , https://www.shlanu.com/ ')
+    ).toEqual(['https://shlanu.com', 'https://www.shlanu.com']);
+  });
+
+  it('ignores empty and malformed entries', () => {
+    expect(parseFrontendOrigins('https://shlanu.com', ',not a url,')).toEqual([
+      'https://shlanu.com',
+    ]);
   });
 });

@@ -11,6 +11,7 @@ import { LoggingMiddleware } from './middleware/logging.middleware';
 import { SecurityHeadersMiddleware } from './middleware/security-headers.middleware';
 import { RateLimitMiddleware } from './middleware/rate-limit.middleware';
 import { CsrfMiddleware } from './middleware/csrf.middleware';
+import { frontendOriginsFromEnv } from './middleware/origin';
 import { AuthMiddleware } from './middleware/auth.middleware';
 import { PrismaService } from './database/prisma.service';
 import { bindPrismaClient } from './modules/auth/session.store';
@@ -50,7 +51,7 @@ export const configureApp = (app: NestExpressApplication): NestExpressApplicatio
   app.useGlobalFilters(new SentryExceptionFilter(app.get(HttpAdapterHost).httpAdapter));
 
   app.enableCors({
-    origin: process.env.FRONTEND_URL ?? 'http://localhost:5173',
+    origin: frontendOriginsFromEnv(),
     credentials: true,
   });
 
