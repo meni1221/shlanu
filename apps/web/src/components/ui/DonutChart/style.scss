@@ -1,0 +1,55 @@
+.donut-chart {
+  @apply flex items-center gap-4;
+
+  &__empty {
+    @apply text-sm text-ink-secondary;
+  }
+
+  &__visual {
+    @apply relative h-28 w-28 shrink-0;
+  }
+
+  &__svg {
+    @apply h-full w-full -rotate-90;
+  }
+
+  &__center {
+    @apply absolute inset-0 flex flex-col items-center justify-center text-center;
+  }
+
+  &__center-label {
+    @apply text-[11px] text-ink-secondary;
+  }
+
+  &__center-total {
+    @apply text-sm font-semibold text-ink;
+  }
+
+  &__legend {
+    @apply min-w-0 flex-1;
+  }
+
+  &__legend-list {
+    @apply space-y-1 text-sm;
+  }
+
+  &__legend-item {
+    @apply flex items-center gap-2;
+  }
+
+  &__swatch {
+    @apply h-2.5 w-2.5 shrink-0 rounded-full;
+  }
+
+  &__legend-label {
+    @apply min-w-0 flex-1 truncate text-ink;
+  }
+
+  &__legend-value {
+    @apply text-ink-secondary;
+  }
+
+  &__legend-share {
+    @apply w-10 text-left text-ink-secondary;
+  }
+}

@@ -1,0 +1,15 @@
+/*
+ * The region is always mounted so screen readers announce changes.
+ * It must also be *visible* on phones: it used to be `hidden md:flex`,
+ * so a tap on mobile produced no confirmation at all. Below `lg` the
+ * stack sits above the fixed bottom navigation (its height plus the
+ * safe-area inset the nav itself pads for) and leaves the inline-end
+ * corner free for the accessibility button, like the cookie notice;
+ * the container stays pointer-events-none, so the nav underneath the
+ * gap remains tappable. On desktop it returns to the corner card.
+ */
+.toast-provider {
+  &__stack {
+    @apply pointer-events-none fixed start-4 end-20 bottom-[calc(5rem_+_env(safe-area-inset-bottom))] z-[1100] mx-auto flex max-w-md flex-col gap-2 print:hidden lg:start-auto lg:end-6 lg:bottom-24 lg:mx-0 lg:w-80 lg:max-w-none;
+  }
+}
