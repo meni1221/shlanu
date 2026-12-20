@@ -12,12 +12,14 @@ import ExpenseList from './ExpenseList';
 import BudgetFormModal from './BudgetFormModal';
 import ExpenseFormModal from './ExpenseFormModal';
 import { useBudgetPage } from './useBudgetPage';
-import { t } from '../../lib/i18n';
+import { BUDGET_PAGE_TEXT } from './constants';
+import './style.scss';
 
 /**
  * The family budget: what was budgeted, what was spent this cycle, and the two
  * dialogs that add to either list. Data and mutations live in useBudgetPage;
- * the pieces live next to this file.
+ * the pieces, strings (constants.ts) and styling (style.scss) live next to
+ * this file.
  */
 const BudgetPage = () => {
   const {
@@ -30,9 +32,10 @@ const BudgetPage = () => {
     budgetFormOpen,
     setBudgetFormOpen,
     expenseFormOpen,
-    setExpenseFormOpen,
     editingExpense,
-    setEditingExpense,
+    openExpenseForm,
+    openEditExpense,
+    closeExpenseForm,
     updateExpense,
     budgets,
     expenses,
@@ -56,7 +59,7 @@ const BudgetPage = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-20">
+      <div className="budget-page__loading">
         <LoadingSpinner size="lg" />
       </div>
     );
@@ -65,10 +68,10 @@ const BudgetPage = () => {
   if (loadError) {
     return (
       <div>
-        <PageHeader title={t('תקציב משפחתי')} />
+        <PageHeader title={BUDGET_PAGE_TEXT.title} />
         <div className="card">
           <QueryError
-            title={t('שגיאה בטעינת התקציב')}
+            title={BUDGET_PAGE_TEXT.loadError}
             onRetry={retryLoad}
             retrying={retryingLoad}
             compact
@@ -80,26 +83,19 @@ const BudgetPage = () => {
 
   return (
     <div>
-      <PageHeader title={t('תקציב משפחתי')}>
-        <div className="flex gap-2">
+      <PageHeader title={BUDGET_PAGE_TEXT.title}>
+        <div className="budget-page__actions">
           <button
             type="button"
             className="btn-secondary btn-sm"
             onClick={() => setBudgetFormOpen(true)}
           >
-            <IconWallet className="h-4 w-4" />
-            {t('תקציב חדש')}
+            <IconWallet className="budget-page__icon" />
+            {BUDGET_PAGE_TEXT.newBudget}
           </button>
-          <button
-            type="button"
-            className="btn-primary btn-sm"
-            onClick={() => {
-              setEditingExpense(null);
-              setExpenseFormOpen(true);
-            }}
-          >
-            <IconPlus className="h-4 w-4" />
-            {t('הוצאה חדשה')}
+          <button type="button" className="btn-primary btn-sm" onClick={openExpenseForm}>
+            <IconPlus className="budget-page__icon" />
+            {BUDGET_PAGE_TEXT.newExpense}
           </button>
         </div>
       </PageHeader>
@@ -131,8 +127,8 @@ const BudgetPage = () => {
       )}
 
       {(deleteExpense.isError || deleteBudget.isError) && (
-        <p className="mb-3 text-sm text-error" role="alert">
-          {t('המחיקה נכשלה. נסו שוב.')}
+        <p className="budget-page__delete-error" role="alert">
+          {BUDGET_PAGE_TEXT.deleteFailed}
         </p>
       )}
 
@@ -148,10 +144,7 @@ const BudgetPage = () => {
         members={members}
         isDeleting={deleteExpense.isPending}
         isExporting={exportExpenses.isPending}
-        onEdit={(expense) => {
-          setEditingExpense(expense);
-          setExpenseFormOpen(true);
-        }}
+        onEdit={openEditExpense}
         onDelete={(id) => deleteExpense.mutate(id)}
         onExport={() => exportExpenses.mutate()}
       />
@@ -160,7 +153,7 @@ const BudgetPage = () => {
         hasMore={Boolean(hasNextPage)}
         isLoading={isFetchingNextPage}
         onClick={() => void fetchNextPage()}
-        label={t('עוד הוצאות')}
+        label={BUDGET_PAGE_TEXT.loadMore}
       />
 
       <BudgetFormModal
@@ -185,10 +178,7 @@ const BudgetPage = () => {
         members={members}
         isPending={createExpense.isPending || updateExpense.isPending}
         error={editingExpense ? updateExpense.error : createExpense.error}
-        onClose={() => {
-          setExpenseFormOpen(false);
-          setEditingExpense(null);
-        }}
+        onClose={closeExpenseForm}
         onSubmit={(values) => {
           // Empty means explicitly unassigned; the form defaults a new
           // expense to whoever is writing it.

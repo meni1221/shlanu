@@ -1,0 +1,33 @@
+.google-disconnected {
+  &__benefits {
+    @apply mt-4 space-y-2;
+  }
+
+  &__benefit {
+    @apply flex items-start gap-2 text-sm text-ink-secondary;
+  }
+
+  &__benefit-icon {
+    @apply mt-0.5 h-4 w-4 shrink-0 text-forest;
+  }
+
+  &__connect {
+    @apply mt-5 w-full sm:w-auto;
+  }
+
+  &__icon {
+    @apply h-4 w-4;
+
+    &--spinning {
+      @apply animate-spin;
+    }
+  }
+
+  &__note {
+    @apply mt-4 flex items-start gap-2 text-sm text-ink-secondary;
+  }
+
+  &__note-icon {
+    @apply mt-0.5 h-4 w-4 shrink-0;
+  }
+}

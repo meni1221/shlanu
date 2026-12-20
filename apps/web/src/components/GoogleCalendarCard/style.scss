@@ -1,0 +1,23 @@
+.google-calendar-card {
+  // On the calendar page the card sits above the grid; in settings the
+  // section spacing already separates it.
+  &--calendar {
+    @apply mb-6;
+  }
+
+  &__caption {
+    @apply mb-4 flex items-center gap-1.5 text-xs text-ink-secondary;
+  }
+
+  &__caption-icon {
+    @apply h-3.5 w-3.5 shrink-0;
+  }
+
+  &__note {
+    @apply mt-4 flex items-start gap-2 text-sm text-ink-secondary;
+  }
+
+  &__note-icon {
+    @apply mt-0.5 h-4 w-4 shrink-0;
+  }
+}

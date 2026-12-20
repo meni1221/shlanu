@@ -1,0 +1,26 @@
+.prompt-shell {
+  // No overlay colour on purpose: the old `bg-ink/50` utility generated no
+  // CSS (the ink colour is a CSS variable, so Tailwind cannot apply an
+  // opacity modifier to it), and this refactor keeps the look identical.
+  @apply fixed inset-0 z-[70] flex items-center justify-center p-4;
+
+  &__card {
+    @apply flex w-full max-w-md flex-col items-center justify-center gap-4 rounded-12 bg-surface px-6 py-10 text-center shadow-modal;
+  }
+
+  &__icon-badge {
+    @apply flex h-16 w-16 items-center justify-center rounded-full bg-sage-light text-forest;
+  }
+
+  &__title {
+    @apply text-xl font-bold text-ink;
+  }
+
+  &__body {
+    @apply max-w-sm text-sm leading-relaxed text-ink-secondary;
+  }
+
+  &__actions {
+    @apply mt-2 flex w-full max-w-sm flex-col gap-2;
+  }
+}

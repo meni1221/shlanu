@@ -1,42 +1,21 @@
-import { t } from '../../../lib/i18n';
-export type ConnectionState = 'connected' | 'syncing' | 'disconnected' | 'unavailable';
+import { STATUS_PILL_LABELS, type ConnectionState } from './constants';
+import './style.scss';
 
-const PILL_STYLES: Record<
-  ConnectionState,
-  { className: string; dotClassName: string; label: string }
-> = {
-  connected: {
-    className: 'badge-success',
-    dotClassName: 'bg-success',
-    label: t('מחובר'),
-  },
-  syncing: {
-    className: 'badge-warning',
-    dotClassName: 'bg-warning animate-pulse',
-    label: t('מסנכרן…'),
-  },
-  disconnected: {
-    className: 'badge-neutral',
-    dotClassName: 'bg-ink-secondary',
-    label: t('לא מחובר'),
-  },
-  unavailable: {
-    className: 'badge-neutral',
-    dotClassName: 'bg-ink-secondary',
-    label: t('לא זמין'),
-  },
+export type { ConnectionState };
+
+const BADGE_CLASS: Record<ConnectionState, string> = {
+  connected: 'badge-success',
+  syncing: 'badge-warning',
+  disconnected: 'badge-neutral',
+  unavailable: 'badge-neutral',
 };
 
 /** Small status pill with a colored dot, so the connection state reads at a glance. */
-const StatusPill = ({ state }: { state: ConnectionState }) => {
-  const { className, dotClassName, label } = PILL_STYLES[state];
-
-  return (
-    <span className={`${className} shrink-0 gap-1.5`} role="status">
-      <span className={`h-1.5 w-1.5 rounded-full ${dotClassName}`} aria-hidden="true" />
-      {label}
-    </span>
-  );
-};
+const StatusPill = ({ state }: { state: ConnectionState }) => (
+  <span className={`${BADGE_CLASS[state]} status-pill`} role="status">
+    <span className={`status-pill__dot status-pill__dot--${state}`} aria-hidden="true" />
+    {STATUS_PILL_LABELS[state]}
+  </span>
+);
 
 export default StatusPill;

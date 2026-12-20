@@ -1,0 +1,31 @@
+.google-card-header {
+  @apply flex items-center gap-3;
+
+  &__mark {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full;
+
+    &--connected {
+      @apply bg-forest text-white;
+    }
+
+    &--disconnected {
+      @apply bg-cream text-forest;
+    }
+  }
+
+  &__mark-icon {
+    @apply h-5 w-5;
+  }
+
+  &__titles {
+    @apply min-w-0 flex-1;
+  }
+
+  &__title {
+    @apply text-base font-semibold text-ink;
+  }
+
+  &__subtitle {
+    @apply text-xs text-ink-secondary;
+  }
+}

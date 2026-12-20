@@ -1,0 +1,7 @@
+.sync-warning {
+  @apply mt-4 flex items-start gap-2 rounded-8 bg-error-light p-3 text-sm text-ink;
+
+  &__icon {
+    @apply mt-0.5 h-4 w-4 shrink-0 text-error;
+  }
+}
