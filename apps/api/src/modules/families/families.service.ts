@@ -6,54 +6,51 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { randomBytes } from 'crypto';
 import { Prisma } from '@prisma/client';
 import type { CategoryKind, FamilyCategories } from './category.types';
 import { PrismaService } from '../../database/prisma.service';
-import { hashToken, sessionStore } from '../auth/session.store';
 import { MailService } from '../../mail/mail.service';
-import { invitationMessage } from '../../mail/messages';
 import { CreateInvitationDto, UpdateFamilyDto, UpdateMemberRoleDto } from './dto';
+import {
+  FAMILIES_MESSAGES,
+  MAX_CATEGORY_LENGTH,
+  MAX_CUSTOM_CATEGORIES_PER_KIND,
+} from './families.constants';
+import {
+  emptyCategories,
+  hasCategory,
+  normalizeCategoryName,
+  readCategories,
+  withCategory,
+} from './family-categories';
+import { FamilyInvitations } from './family-invitations';
+import { compareMembers, toMember } from './family-members';
+import { normalizeFamilyName, normalizeTimeZone } from './family-validation';
 
-const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-
-const CATEGORY_KINDS: CategoryKind[] = ['task', 'event', 'expense'];
-const MAX_CUSTOM_CATEGORIES_PER_KIND = 30;
-const MAX_CATEGORY_LENGTH = 30;
-
-const emptyCategories = (): FamilyCategories => ({ task: [], event: [], expense: [] });
-
-/** Turns whatever is stored in the JSON column into clean, deduplicated lists. */
-const readCategories = (value: unknown): FamilyCategories => {
-  const categories = emptyCategories();
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return categories;
-
-  const record = value as Record<string, unknown>;
-  for (const kind of CATEGORY_KINDS) {
-    const stored = record[kind];
-    if (!Array.isArray(stored)) continue;
-
-    const seen = new Set<string>();
-    for (const entry of stored) {
-      if (typeof entry !== 'string') continue;
-      const name = entry.replace(/\s+/g, ' ').trim();
-      const key = name.toLowerCase();
-      if (!name || seen.has(key)) continue;
-      seen.add(key);
-      categories[kind].push(name);
-    }
-  }
-  return categories;
-};
-
+/**
+ * Families, their members and custom categories.
+ *
+ * The pieces live beside this file: constants and texts in
+ * `families.constants.ts`, category lists in `family-categories.ts`,
+ * member shaping in `family-members.ts`, settings validation in
+ * `family-validation.ts` and invitations in `family-invitations.ts`.
+ * This class keeps the queries and the public API the controller and
+ * tests use.
+ */
 @Injectable()
 export class FamiliesService {
   private readonly logger = new Logger(FamiliesService.name);
 
+  private readonly invitations: FamilyInvitations;
+
   constructor(
     private readonly prisma: PrismaService,
-    private readonly mail: MailService,
-  ) {}
+    mail: MailService,
+  ) {
+    this.invitations = new FamilyInvitations(prisma, mail, this.logger, (familyId, userId, message) =>
+      this.assertOwner(familyId, userId, message)
+    );
+  }
 
   async getUserFamilies(userId: string) {
     const memberships = await this.prisma.familyMembership.findMany({
@@ -91,12 +88,12 @@ export class FamiliesService {
 
   async getCurrentFamily(familyId?: string) {
     if (!familyId) {
-      throw new NotFoundException('משפחה לא נמצאה');
+      throw new NotFoundException(FAMILIES_MESSAGES.familyNotFound);
     }
 
     const family = await this.prisma.family.findUnique({ where: { id: familyId } });
     if (!family) {
-      throw new NotFoundException('משפחה לא נמצאה');
+      throw new NotFoundException(FAMILIES_MESSAGES.familyNotFound);
     }
 
     const memberCount = await this.prisma.familyMembership.count({ where: { familyId } });
@@ -114,24 +111,22 @@ export class FamiliesService {
   }
 
   async updateCurrentFamily(familyId: string, userId: string, dto: UpdateFamilyDto) {
-    await this.assertOwner(familyId, userId, 'רק בעל/ת המשפחה יכול/ה לערוך את המשפחה');
+    await this.assertOwner(familyId, userId, FAMILIES_MESSAGES.ownerOnlyEdit);
 
     const data: Prisma.FamilyUpdateInput = {};
 
     if (dto.name !== undefined) {
-      const name = dto.name.replace(/\s+/g, ' ').trim();
-      if (name.length < 2 || name.length > 60) {
-        throw new BadRequestException('שם המשפחה חייב להכיל בין 2 ל-60 תווים');
+      const name = normalizeFamilyName(dto.name);
+      if (!name) {
+        throw new BadRequestException(FAMILIES_MESSAGES.familyNameLength);
       }
       data.name = name;
     }
 
     if (dto.timezone !== undefined) {
-      const timezone = dto.timezone.trim();
-      try {
-        new Intl.DateTimeFormat('en-US', { timeZone: timezone });
-      } catch {
-        throw new BadRequestException('אזור זמן לא תקין');
+      const timezone = normalizeTimeZone(dto.timezone);
+      if (!timezone) {
+        throw new BadRequestException(FAMILIES_MESSAGES.invalidTimeZone);
       }
       data.timezone = timezone;
     }
@@ -161,7 +156,7 @@ export class FamiliesService {
       select: { customCategories: true },
     });
     if (!family) {
-      throw new NotFoundException('משפחה לא נמצאה');
+      throw new NotFoundException(FAMILIES_MESSAGES.familyNotFound);
     }
 
     return { data: readCategories(family.customCategories) };
@@ -169,15 +164,15 @@ export class FamiliesService {
 
   async addCustomCategory(familyId: string | undefined, kind: CategoryKind, rawName: string) {
     if (!familyId) {
-      throw new NotFoundException('משפחה לא נמצאה');
+      throw new NotFoundException(FAMILIES_MESSAGES.familyNotFound);
     }
 
-    const name = rawName.replace(/\s+/g, ' ').trim();
+    const name = normalizeCategoryName(rawName);
     if (!name) {
-      throw new BadRequestException('נדרש שם לקטגוריה');
+      throw new BadRequestException(FAMILIES_MESSAGES.categoryNameRequired);
     }
     if (name.length > MAX_CATEGORY_LENGTH) {
-      throw new BadRequestException(`שם הקטגוריה יכול להכיל עד ${MAX_CATEGORY_LENGTH} תווים`);
+      throw new BadRequestException(FAMILIES_MESSAGES.categoryNameTooLong);
     }
 
     const family = await this.prisma.family.findUnique({
@@ -185,21 +180,18 @@ export class FamiliesService {
       select: { customCategories: true },
     });
     if (!family) {
-      throw new NotFoundException('משפחה לא נמצאה');
+      throw new NotFoundException(FAMILIES_MESSAGES.familyNotFound);
     }
 
     const categories = readCategories(family.customCategories);
-    const existing = categories[kind].find(
-      (category) => category.toLowerCase() === name.toLowerCase()
-    );
-    if (existing) {
+    if (hasCategory(categories, kind, name)) {
       return { data: categories };
     }
     if (categories[kind].length >= MAX_CUSTOM_CATEGORIES_PER_KIND) {
-      throw new BadRequestException('אין מקום לקטגוריות נוספות');
+      throw new BadRequestException(FAMILIES_MESSAGES.noRoomForCategories);
     }
 
-    const next: FamilyCategories = { ...categories, [kind]: [...categories[kind], name] };
+    const next: FamilyCategories = withCategory(categories, kind, name);
     await this.prisma.family.update({
       where: { id: familyId },
       data: { customCategories: next as unknown as Prisma.InputJsonValue },
@@ -219,19 +211,8 @@ export class FamiliesService {
     });
 
     const members = memberships
-      .map((membership) => ({
-        id: membership.userId,
-        displayName: membership.user.displayName,
-        email: membership.user.email,
-        role: membership.role,
-        joinedAt: membership.joinedAt,
-        isYou: membership.userId === currentUserId,
-      }))
-      .sort((a, b) => {
-        const ownerDiff = (a.role === 'OWNER' ? 0 : 1) - (b.role === 'OWNER' ? 0 : 1);
-        if (ownerDiff !== 0) return ownerDiff;
-        return a.joinedAt.getTime() - b.joinedAt.getTime();
-      });
+      .map((membership) => toMember(membership, currentUserId))
+      .sort(compareMembers);
 
     return { data: members };
   }
@@ -248,16 +229,16 @@ export class FamiliesService {
     dto: UpdateMemberRoleDto
   ) {
     if (!familyId) {
-      throw new NotFoundException('משפחה לא נמצאה');
+      throw new NotFoundException(FAMILIES_MESSAGES.familyNotFound);
     }
-    await this.assertOwner(familyId, currentUserId, 'רק בעל/ת המשפחה יכול/ה לשנות תפקידים');
+    await this.assertOwner(familyId, currentUserId, FAMILIES_MESSAGES.ownerOnlyRoles);
 
     const membership = await this.prisma.familyMembership.findFirst({
       where: { familyId, userId: targetUserId },
       include: { user: { select: { displayName: true, email: true } } },
     });
     if (!membership) {
-      throw new NotFoundException('החבר/ה לא נמצא/ה במשפחה');
+      throw new NotFoundException(FAMILIES_MESSAGES.memberNotFound);
     }
 
     if (membership.role !== dto.role) {
@@ -266,9 +247,7 @@ export class FamiliesService {
           where: { familyId, role: 'OWNER' },
         });
         if (ownerCount <= 1) {
-          throw new ConflictException(
-            'אי אפשר להוריד את בעל/ת המשפחה האחרון/ה — המשפחה חייבת בעלים אחד לפחות'
-          );
+          throw new ConflictException(FAMILIES_MESSAGES.lastOwnerDemote);
         }
       }
 
@@ -278,16 +257,7 @@ export class FamiliesService {
       });
     }
 
-    return {
-      data: {
-        id: membership.userId,
-        displayName: membership.user.displayName,
-        email: membership.user.email,
-        role: dto.role,
-        joinedAt: membership.joinedAt,
-        isYou: membership.userId === currentUserId,
-      },
-    };
+    return { data: toMember(membership, currentUserId, dto.role) };
   }
 
   /**
@@ -298,9 +268,9 @@ export class FamiliesService {
    */
   async removeMember(familyId: string, currentUserId: string, targetUserId: string) {
     if (!familyId) {
-      throw new NotFoundException('משפחה לא נמצאה');
+      throw new NotFoundException(FAMILIES_MESSAGES.familyNotFound);
     }
-    await this.assertOwner(familyId, currentUserId, 'רק בעל/ת המשפחה יכול/ה להסיר חברים');
+    await this.assertOwner(familyId, currentUserId, FAMILIES_MESSAGES.ownerOnlyRemove);
 
     await this.deleteMembership(familyId, targetUserId);
     return { success: true };
@@ -312,7 +282,7 @@ export class FamiliesService {
    */
   async leaveFamily(familyId: string, currentUserId: string) {
     if (!familyId) {
-      throw new NotFoundException('משפחה לא נמצאה');
+      throw new NotFoundException(FAMILIES_MESSAGES.familyNotFound);
     }
 
     await this.deleteMembership(familyId, currentUserId);
@@ -325,7 +295,7 @@ export class FamiliesService {
       select: { role: true },
     });
     if (!membership) {
-      throw new NotFoundException('החבר/ה לא נמצא/ה במשפחה');
+      throw new NotFoundException(FAMILIES_MESSAGES.memberNotFound);
     }
 
     if (membership.role === 'OWNER') {
@@ -333,9 +303,7 @@ export class FamiliesService {
         where: { familyId, role: 'OWNER' },
       });
       if (ownerCount <= 1) {
-        throw new ConflictException(
-          'אי אפשר להסיר את בעל/ת המשפחה האחרון/ה — קודם צריך למנות בעלים נוסף/ת'
-        );
+        throw new ConflictException(FAMILIES_MESSAGES.lastOwnerRemove);
       }
     }
 
@@ -354,106 +322,11 @@ export class FamiliesService {
   }
 
   async getInvitations(familyId: string) {
-    if (!familyId) {
-      return { data: [] };
-    }
-
-    const invitations = await this.prisma.familyInvitation.findMany({
-      where: { familyId, revokedAt: null },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    const now = Date.now();
-
-    return {
-      data: invitations.map((invitation) => ({
-        id: invitation.id,
-        email: invitation.email,
-        role: invitation.role,
-        status: invitation.acceptedAt
-          ? 'ACCEPTED'
-          : invitation.expiresAt.getTime() < now
-            ? 'EXPIRED'
-            : 'PENDING',
-        expiresAt: invitation.expiresAt,
-        createdAt: invitation.createdAt,
-      })),
-    };
+    return this.invitations.getInvitations(familyId);
   }
 
   async createInvitation(familyId: string, currentUserId: string, dto: CreateInvitationDto) {
-    await this.assertOwner(familyId, currentUserId, 'רק בעל/ת המשפחה יכול/ה להזמין');
-
-    const email = dto.email.toLowerCase().trim();
-
-    const existingUser = await this.prisma.user.findUnique({ where: { email } });
-    if (existingUser) {
-      const alreadyMember = await this.prisma.familyMembership.findFirst({
-        where: { familyId, userId: existingUser.id },
-        select: { id: true },
-      });
-      if (alreadyMember) {
-        throw new ConflictException('המשתמש/ת כבר חבר/ה במשפחה');
-      }
-    }
-
-    const pending = await this.prisma.familyInvitation.findFirst({
-      where: {
-        familyId,
-        email,
-        acceptedAt: null,
-        revokedAt: null,
-        expiresAt: { gt: new Date() },
-      },
-      select: { id: true },
-    });
-    if (pending) {
-      throw new ConflictException('כבר קיימת הזמנה ממתינה לכתובת זו');
-    }
-
-    const rawToken = randomBytes(32).toString('hex');
-
-    const invitation = await this.prisma.familyInvitation.create({
-      data: {
-        familyId,
-        email,
-        role: dto.role ?? 'MEMBER',
-        tokenHash: hashToken(rawToken),
-        expiresAt: new Date(Date.now() + INVITATION_TTL_MS),
-        createdByUserId: currentUserId,
-      },
-    });
-
-    const inviteUrl = `${this.frontendUrl()}/invite/${rawToken}`;
-
-    const [family, inviter] = await Promise.all([
-      this.prisma.family.findUnique({ where: { id: familyId }, select: { name: true } }),
-      this.prisma.user.findUnique({ where: { id: currentUserId }, select: { displayName: true } }),
-    ]);
-
-    const emailSent = await this.mail.send(
-      invitation.email,
-      invitationMessage({
-        familyName: family?.name ?? 'המשפחה',
-        inviterName: inviter?.displayName ?? 'בן/בת המשפחה',
-        link: inviteUrl,
-      })
-    );
-
-    if (!emailSent && process.env.NODE_ENV !== 'production') {
-      this.logger.warn(`Mail is not configured. Invitation link for ${email}: ${inviteUrl}`);
-    }
-
-    return {
-      data: {
-        id: invitation.id,
-        email: invitation.email,
-        role: invitation.role,
-        inviteUrl,
-        emailSent,
-        expiresAt: invitation.expiresAt,
-      },
-    };
+    return this.invitations.createInvitation(familyId, currentUserId, dto);
   }
 
   /**
@@ -461,116 +334,23 @@ export class FamiliesService {
    * without requiring a session. No token hash and no member data goes out.
    */
   async previewInvitation(token: string) {
-    if (!token) {
-      throw new BadRequestException('קישור ההזמנה חסר');
-    }
-
-    const invitation = await this.prisma.familyInvitation.findFirst({
-      where: { tokenHash: hashToken(token), revokedAt: null },
-    });
-
-    if (!invitation) {
-      throw new NotFoundException('ההזמנה אינה תקפה');
-    }
-
-    const family = await this.prisma.family.findUnique({
-      where: { id: invitation.familyId },
-      select: { name: true },
-    });
-    const now = Date.now();
-
-    return {
-      data: {
-        email: invitation.email,
-        familyName: family?.name ?? 'המשפחה',
-        role: invitation.role,
-        status: invitation.acceptedAt
-          ? 'ACCEPTED'
-          : invitation.expiresAt.getTime() < now
-            ? 'EXPIRED'
-            : 'PENDING',
-        expiresAt: invitation.expiresAt,
-      },
-    };
+    return this.invitations.previewInvitation(token);
   }
 
   async revokeInvitation(familyId: string, currentUserId: string, invitationId: string) {
-    await this.assertOwner(familyId, currentUserId, 'רק בעל/ת המשפחה יכול/ה לבטל הזמנה');
-
-    const { count } = await this.prisma.familyInvitation.updateMany({
-      where: { id: invitationId, familyId },
-      data: { revokedAt: new Date() },
-    });
-
-    if (count === 0) {
-      throw new NotFoundException('ההזמנה לא נמצאה');
-    }
-
-    return { success: true };
+    return this.invitations.revokeInvitation(familyId, currentUserId, invitationId);
   }
 
   async acceptInvitation(userId: string, token: string, sessionToken?: string) {
-    const invitation = await this.prisma.familyInvitation.findFirst({
-      where: {
-        tokenHash: hashToken(token),
-        acceptedAt: null,
-        revokedAt: null,
-        expiresAt: { gt: new Date() },
-      },
-    });
-
-    if (!invitation) {
-      throw new NotFoundException('ההזמנה אינה תקפה');
-    }
-
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user) {
-      throw new NotFoundException('משתמש לא נמצא');
-    }
-
-    if (user.email.toLowerCase() !== invitation.email.toLowerCase()) {
-      throw new ForbiddenException('ההזמנה נשלחה לכתובת אחרת');
-    }
-
-    const familyId = invitation.familyId;
-
-    const existingMembership = await this.prisma.familyMembership.findFirst({
-      where: { familyId, userId },
-      select: { id: true },
-    });
-    if (!existingMembership) {
-      await this.prisma.familyMembership.create({
-        data: { familyId, userId, role: invitation.role },
-      });
-    }
-
-    await this.prisma.familyInvitation.update({
-      where: { id: invitation.id },
-      data: { acceptedAt: new Date() },
-    });
-
-    // Switch the active family for the current session (best-effort).
-    if (sessionToken) {
-      const key = hashToken(sessionToken);
-      const session = await sessionStore.get(key);
-      if (session) {
-        await sessionStore.set(key, { ...session, familyId });
-      }
-    }
-
-    return { success: true, familyId };
+    return this.invitations.acceptInvitation(userId, token, sessionToken);
   }
 
   async getFamilyById(familyId: string) {
     const family = await this.prisma.family.findUnique({ where: { id: familyId } });
     if (!family) {
-      throw new NotFoundException('משפחה לא נמצאה');
+      throw new NotFoundException(FAMILIES_MESSAGES.familyNotFound);
     }
     return family;
-  }
-
-  private frontendUrl(): string {
-    return (process.env.FRONTEND_URL ?? 'http://localhost:5173').replace(/\/+$/, '');
   }
 
   private async assertOwner(familyId: string, userId: string, message: string) {
