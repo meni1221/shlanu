@@ -4,6 +4,16 @@ import { PrismaService } from '../../database/prisma.service';
 import { resolveBudgetCycle, type BudgetCycle } from './budget-cycle';
 import { buildBudgetInsights } from './budget-insights';
 import {
+  BUDGET_DEFAULT_CURRENCY,
+  BUDGET_DEFAULT_PERIOD,
+  BUDGET_DEFAULT_TIME_ZONE,
+  BUDGET_LIST_LIMIT,
+  BUDGET_MESSAGES,
+} from './budget.constants';
+import { BudgetExpenseNotifications } from './budget-expense-notifications';
+import { BudgetMonthlySummary } from './budget-monthly-summary';
+import { buildPersonalBudgets, familyBudgetTotal, serializeCycle } from './budget-summary';
+import {
   CreateBudgetDto,
   UpdateBudgetDto,
   CreateExpenseDto,
@@ -11,41 +21,37 @@ import {
 } from './dto';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { NotificationsService } from '../notifications/notifications.service';
-import { withNotificationDefaults } from '../../database/notification-prefs';
-import {
-  DEFAULT_TIME_ZONE,
-  zonedDayBounds,
-  zonedParts,
-} from '../../time/zoned-time';
-import {
-  MONTHLY_SUMMARY_TYPE,
-  buildMonthlySummaryMessage,
-  monthLabel,
-  previousMonthBounds,
-  summarizeCategories,
-} from './monthly-summary';
+import { previousMonthBounds, summarizeCategories } from './monthly-summary';
 import { PageQueryDto, resolvePage, toPage } from '../../pagination/pagination';
 
-const CURRENCY_SYMBOLS: Record<string, string> = {
-  ILS: '₪',
-  USD: '$',
-  EUR: '€',
-  GBP: '£',
-};
-
+/**
+ * Budgets, expenses and the cycle summary behind the budget page.
+ *
+ * The pieces live beside this file: constants and texts in
+ * `budget.constants.ts`, pure summary shaping in `budget-summary.ts`, the
+ * monthly-summary cron path in `budget-monthly-summary.ts` and the owner
+ * heads-up in `budget-expense-notifications.ts`. This class keeps the
+ * queries and the public API the controller and tests use.
+ */
 @Injectable()
 export class BudgetService {
+  private readonly monthlySummary: BudgetMonthlySummary;
+  private readonly expenseNotifications: BudgetExpenseNotifications;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
-    private readonly notifications: NotificationsService,
-  ) {}
+    notifications: NotificationsService,
+  ) {
+    this.monthlySummary = new BudgetMonthlySummary(prisma, notifications);
+    this.expenseNotifications = new BudgetExpenseNotifications(prisma, notifications);
+  }
 
   async getBudgets(familyId: string) {
     const budgets = await this.prisma.budget.findMany({
       where: { familyId },
       orderBy: { createdAt: 'desc' },
-      take: 200,
+      take: BUDGET_LIST_LIMIT,
     });
 
     return { data: budgets };
@@ -58,8 +64,8 @@ export class BudgetService {
         familyId,
         name: dto.name,
         amount: dto.amount,
-        currency: dto.currency ?? 'ILS',
-        period: dto.period ?? 'MONTHLY',
+        currency: dto.currency ?? BUDGET_DEFAULT_CURRENCY,
+        period: dto.period ?? BUDGET_DEFAULT_PERIOD,
         memberUserId,
       },
     });
@@ -85,7 +91,7 @@ export class BudgetService {
     });
 
     if (count === 0) {
-      throw new NotFoundException('תקציב לא נמצא');
+      throw new NotFoundException(BUDGET_MESSAGES.budgetNotFound);
     }
 
     const budget = await this.prisma.budget.findUniqueOrThrow({ where: { id: budgetId } });
@@ -97,7 +103,7 @@ export class BudgetService {
   async deleteBudget(familyId: string, budgetId: string) {
     const { count } = await this.prisma.budget.deleteMany({ where: { id: budgetId, familyId } });
     if (count === 0) {
-      throw new NotFoundException('תקציב לא נמצא');
+      throw new NotFoundException(BUDGET_MESSAGES.budgetNotFound);
     }
     return { success: true };
   }
@@ -127,10 +133,10 @@ export class BudgetService {
     });
 
     return {
-      familyName: family?.name ?? 'המשפחה',
-      currency: family?.defaultCurrency ?? 'ILS',
-      timeZone: family?.timezone ?? 'Asia/Jerusalem',
-      cycle: this.serializeCycle(cycle),
+      familyName: family?.name ?? BUDGET_MESSAGES.defaultFamilyName,
+      currency: family?.defaultCurrency ?? BUDGET_DEFAULT_CURRENCY,
+      timeZone: family?.timezone ?? BUDGET_DEFAULT_TIME_ZONE,
+      cycle: serializeCycle(cycle),
       expenses: expenses.map((expense) => ({
         id: expense.id,
         amount: expense.amount,
@@ -234,57 +240,17 @@ export class BudgetService {
       ]);
 
     const monthlyExpenses = totals._sum.amount ?? 0;
-    const budgetTotal = budgets
-      .filter((budget) => budget.period === 'MONTHLY' && !budget.memberUserId)
-      .reduce((total, budget) => total + budget.amount, 0);
-
-    const spentMap = new Map<string, number>();
-    for (const entry of spentByMember) {
-      if (entry.spentByUserId) {
-        spentMap.set(entry.spentByUserId, entry._sum.amount ?? 0);
-      }
-    }
-
-    const personalBudgets = [...memberships]
-      .sort((a, b) => {
-        const ownerDiff = (a.role === 'OWNER' ? 0 : 1) - (b.role === 'OWNER' ? 0 : 1);
-        if (ownerDiff !== 0) return ownerDiff;
-        return a.joinedAt.getTime() - b.joinedAt.getTime();
-      })
-      .map((membership) => {
-        const personalBudgetTotal = budgets
-          .filter(
-            (budget) =>
-              budget.period === 'MONTHLY' && budget.memberUserId === membership.userId
-          )
-          .reduce((total, budget) => total + budget.amount, 0);
-        const spent = spentMap.get(membership.userId) ?? 0;
-
-        return {
-          userId: membership.userId,
-          displayName: membership.user.displayName,
-          budgetTotal: personalBudgetTotal,
-          spent,
-          remaining: personalBudgetTotal - spent,
-          // What this person spent on this cycle, newest first, so their
-          // card can open into the actual expenses behind the total.
-          expenses: currentExpenses
-            .filter((expense) => expense.spentByUserId === membership.userId)
-            .slice(0, 50)
-            .map((expense) => ({
-              id: expense.id,
-              amount: expense.amount,
-              currency: expense.currency,
-              category: expense.category,
-              description: expense.description ?? undefined,
-              occurredAt: expense.occurredAt.toISOString(),
-            })),
-        };
-      });
+    const budgetTotal = familyBudgetTotal(budgets);
+    const personalBudgets = buildPersonalBudgets(
+      memberships,
+      budgets,
+      spentByMember,
+      currentExpenses
+    );
 
     const lastMonth = await this.lastMonthFor(
       familyId,
-      family?.timezone ?? 'Asia/Jerusalem',
+      family?.timezone ?? BUDGET_DEFAULT_TIME_ZONE,
       now
     );
 
@@ -293,7 +259,7 @@ export class BudgetService {
       budgetTotal,
       remaining: budgetTotal - monthlyExpenses,
       personalBudgets,
-      cycle: this.serializeCycle(cycle),
+      cycle: serializeCycle(cycle),
       insights: buildBudgetInsights({
         current: currentExpenses,
         previous: previousExpenses,
@@ -301,8 +267,8 @@ export class BudgetService {
         cycleStart: cycle.start,
         cycleEnd: cycle.end,
         now,
-        currency: family?.defaultCurrency ?? 'ILS',
-        timeZone: family?.timezone ?? 'Asia/Jerusalem',
+        currency: family?.defaultCurrency ?? BUDGET_DEFAULT_CURRENCY,
+        timeZone: family?.timezone ?? BUDGET_DEFAULT_TIME_ZONE,
       }),
       lastMonth,
     };
@@ -325,110 +291,9 @@ export class BudgetService {
     };
   }
 
-  /**
-   * Sends last month's expense summary to everyone whose local clock just
-   * crossed into a new month.
-   *
-   * Called hourly by the Worker cron, like the digest: it only acts on the
-   * 1st of the month at the digest hour (default 07:00 local), at most once
-   * per person, and a month with no expenses sends nothing. The message
-   * carries each category's share in percent; the budget page draws the
-   * same numbers as a donut.
-   */
+  /** Sends last month's summary to everyone crossing into a new month. */
   async runMonthlySummary(now: Date = new Date()) {
-    const stats = {
-      sent: 0,
-      failed: 0,
-      skipped: { outsideWindow: 0, disabled: 0, alreadySent: 0, noExpenses: 0 },
-      checkedAt: now.toISOString(),
-    };
-    const hour = monthlySummaryHour();
-
-    const memberships = await this.prisma.familyMembership.findMany({
-      select: {
-        familyId: true,
-        user: {
-          select: { id: true, timezone: true, notificationPreferences: true },
-        },
-        family: { select: { timezone: true, defaultCurrency: true } },
-      },
-    });
-
-    // One computation per family, however many members it has.
-    const byFamily = new Map<string, { title: string; message: string } | null>();
-
-    for (const membership of memberships) {
-      const { user, familyId } = membership;
-
-      try {
-        const timeZone = timeZoneOf(
-          user.timezone,
-          timeZoneOf(membership.family.timezone, DEFAULT_TIME_ZONE)
-        );
-        const local = zonedParts(now, timeZone);
-
-        if (local.day !== 1 || local.hour !== hour) {
-          stats.skipped.outsideWindow += 1;
-          continue;
-        }
-
-        if (!withNotificationDefaults(user.notificationPreferences).monthlySummary) {
-          stats.skipped.disabled += 1;
-          continue;
-        }
-
-        const { start } = zonedDayBounds(now, timeZone);
-        const alreadySent = await this.prisma.notification.count({
-          where: {
-            recipientUserId: user.id,
-            type: MONTHLY_SUMMARY_TYPE,
-            createdAt: { gte: start },
-          },
-        });
-        if (alreadySent > 0) {
-          stats.skipped.alreadySent += 1;
-          continue;
-        }
-
-        if (!byFamily.has(familyId)) {
-          const bounds = previousMonthBounds(now, timeZone);
-          const expenses = await this.prisma.expense.findMany({
-            where: { familyId, occurredAt: { gte: bounds.start, lt: bounds.end } },
-            select: { amount: true, category: true },
-          });
-          const summary = summarizeCategories(expenses);
-          byFamily.set(
-            familyId,
-            summary.total > 0
-              ? buildMonthlySummaryMessage({
-                  label: monthLabel(bounds.start, timeZone),
-                  total: summary.total,
-                  categories: summary.categories,
-                  currency: membership.family.defaultCurrency ?? 'ILS',
-                })
-              : null
-          );
-        }
-
-        const message = byFamily.get(familyId);
-        if (!message) {
-          stats.skipped.noExpenses += 1;
-          continue;
-        }
-
-        await this.notifications.create(familyId, user.id, {
-          type: MONTHLY_SUMMARY_TYPE,
-          title: message.title,
-          message: message.message,
-        });
-        stats.sent += 1;
-      } catch {
-        // One person's failed push must not stop the rest of the families.
-        stats.failed += 1;
-      }
-    }
-
-    return stats;
+    return this.monthlySummary.run(now);
   }
 
   /** A budget or expense may belong to one member of this family, or to nobody. */
@@ -446,7 +311,7 @@ export class BudgetService {
     });
 
     if (!membership) {
-      throw new BadRequestException('בן/בת המשפחה שנבחרו אינם חברים במשפחה');
+      throw new BadRequestException(BUDGET_MESSAGES.memberNotInFamily);
     }
 
     return memberUserId;
@@ -466,20 +331,10 @@ export class BudgetService {
     });
   }
 
-  private serializeCycle(cycle: BudgetCycle) {
-    return {
-      start: cycle.start.toISOString(),
-      end: cycle.end.toISOString(),
-      configuredStart: cycle.configuredStart.toISOString(),
-      startDay: cycle.startDay,
-      isManuallyReset: cycle.isManuallyReset,
-    };
-  }
-
   private async requireFamily(familyId: string): Promise<Family> {
     const family = await this.prisma.family.findUnique({ where: { id: familyId } });
     if (!family) {
-      throw new NotFoundException('משפחה לא נמצאה');
+      throw new NotFoundException(BUDGET_MESSAGES.familyNotFound);
     }
 
     return family;
@@ -492,7 +347,7 @@ export class BudgetService {
     });
 
     if (!membership || membership.role !== 'OWNER') {
-      throw new ForbiddenException('רק בעל/ת המשפחה יכולים לשנות את מחזור התקציב');
+      throw new ForbiddenException(BUDGET_MESSAGES.ownerOnlyCycle);
     }
   }
 
@@ -520,7 +375,7 @@ export class BudgetService {
       data: {
         familyId,
         amount: dto.amount,
-        currency: dto.currency ?? 'ILS',
+        currency: dto.currency ?? BUDGET_DEFAULT_CURRENCY,
         category: dto.category,
         description: dto.description ?? null,
         occurredAt: new Date(dto.occurredAt),
@@ -530,51 +385,9 @@ export class BudgetService {
     });
 
     this.realtime.emitExpenseCreated(familyId, expense);
-    await this.notifyOwners(familyId, userId, expense);
+    await this.expenseNotifications.notifyOwners(familyId, userId, expense);
 
     return { data: expense };
-  }
-
-  /**
-   * A new expense pops up for the family owner(s) — whoever holds the
-   * budget — unless they are the one who added it. A failed notification
-   * must not undo the expense that caused it.
-   */
-  private async notifyOwners(
-    familyId: string,
-    actingUserId: string,
-    expense: { id: string; amount: number; currency: string; category: string; description: string | null },
-  ) {
-    try {
-      const [actor, owners] = await Promise.all([
-        this.prisma.user.findUnique({
-          where: { id: actingUserId },
-          select: { displayName: true },
-        }),
-        this.prisma.familyMembership.findMany({
-          where: { familyId, role: 'OWNER', userId: { not: actingUserId } },
-          select: { userId: true },
-        }),
-      ]);
-
-      const reporter = actor?.displayName ?? 'בן/בת משפחה';
-      const symbol = CURRENCY_SYMBOLS[expense.currency] ?? expense.currency;
-      const what = expense.description?.trim() || expense.category;
-
-      await Promise.all(
-        owners.map((owner) =>
-          this.notifications.create(familyId, owner.userId, {
-            type: 'EXPENSE_ADDED',
-            title: 'הוצאה חדשה',
-            message: `${reporter}: ${what} · ${expense.amount} ${symbol}`,
-            relatedEntityType: 'Expense',
-            relatedEntityId: expense.id,
-          }),
-        ),
-      );
-    } catch {
-      // The expense is saved; a notification failure is not the adder's error.
-    }
   }
 
   async updateExpense(familyId: string, expenseId: string, dto: UpdateExpenseDto) {
@@ -594,7 +407,7 @@ export class BudgetService {
     });
 
     if (count === 0) {
-      throw new NotFoundException('הוצאה לא נמצאה');
+      throw new NotFoundException(BUDGET_MESSAGES.expenseNotFound);
     }
 
     const expense = await this.prisma.expense.findUniqueOrThrow({ where: { id: expenseId } });
@@ -609,7 +422,7 @@ export class BudgetService {
     });
 
     if (count === 0) {
-      throw new NotFoundException('הוצאה לא נמצאה');
+      throw new NotFoundException(BUDGET_MESSAGES.expenseNotFound);
     }
 
     this.realtime.emitExpenseDeleted(familyId, expenseId);
@@ -618,20 +431,3 @@ export class BudgetService {
   }
 }
 
-/** The local hour the monthly summary goes out, shared with the digest. */
-const monthlySummaryHour = (): number => {
-  const parsed = Number(process.env.DIGEST_HOUR?.trim());
-  return Number.isInteger(parsed) && parsed >= 0 && parsed <= 23 ? parsed : 7;
-};
-
-/** A stored timezone somebody typed once; unknown ones fall back. */
-const timeZoneOf = (candidate: string | null | undefined, fallback: string): string => {
-  if (!candidate) return fallback;
-
-  try {
-    new Intl.DateTimeFormat('en-CA', { timeZone: candidate });
-    return candidate;
-  } catch {
-    return fallback;
-  }
-};
