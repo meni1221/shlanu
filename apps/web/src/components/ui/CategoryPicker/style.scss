@@ -1,0 +1,17 @@
+.category-picker {
+  &__options {
+    @apply flex flex-wrap gap-2;
+  }
+
+  &__new-button {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-1.5 text-sm text-ink-secondary transition-colors hover:bg-cream hover:text-ink;
+  }
+
+  &__new-icon {
+    @apply h-3.5 w-3.5;
+  }
+
+  &__error {
+    @apply mt-1 text-xs text-error;
+  }
+}

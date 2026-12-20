@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { donutSegments } from './index';
+import { donutSegments } from './donutSegments';
 
 describe('donutSegments', () => {
   it('sorts largest first and computes shares and offsets', () => {

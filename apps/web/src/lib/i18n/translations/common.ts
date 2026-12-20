@@ -41,8 +41,8 @@ export const EN_COMMON: Record<string, string> = {
   'התעברת על מגבלת הבקשות. נסו שוב מאוחר יותר.': 'Too many requests. Try again later.',
   התקנה: 'Install',
   'התקנת האפליקציה': 'Install the app',
-  'ואז\\n            בוחרים «הוספה למסך הבית». האפליקציה תיפתח במסך מלא, כמו כל אפליקציה אחרת.':
-    'and then\n            choose “Add to Home Screen”. The app will open full-screen, like any other app.',
+  'ואז בוחרים «הוספה למסך הבית». האפליקציה תיפתח במסך מלא, כמו כל אפליקציה אחרת.':
+    'and then choose “Add to Home Screen”. The app will open full-screen, like any other app.',
   'חג שמח — {0}': 'Chag sameach — {0}',
   'חזרה לאפליקציה': 'Back to the app',
   'חזרה לדף הבית': 'Back to home page',

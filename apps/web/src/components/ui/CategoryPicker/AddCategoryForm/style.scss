@@ -1,0 +1,15 @@
+.add-category-form {
+  @apply mt-2;
+
+  &__row {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  &__input {
+    @apply h-9 min-w-0 flex-1;
+  }
+
+  &__error {
+    @apply mt-1 text-xs text-error;
+  }
+}
