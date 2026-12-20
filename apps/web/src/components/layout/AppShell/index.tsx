@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../Sidebar';
 import Header from '../Header';
 import Greeting from '../Greeting';
+import JewishDayBanner from '../JewishDayBanner';
 import MobileNav from '../MobileNav';
 import PageTransition from '../PageTransition';
 import PostLoginPrompts from '../../onboarding/PostLoginPrompts';
@@ -68,6 +69,9 @@ const AppShell = () => {
             {/* Bottom padding clears the fixed mobile nav; desktop has none. */}
             <main className="min-w-0 flex-1 p-4 pb-24 md:p-6 md:pb-24 lg:p-8" id="main-content">
               <div className="mx-auto w-full min-w-0 max-w-content">
+                {/* Fast, holiday, Shabbat and special-day greeting, when
+                    today is one; renders nothing on an ordinary day. */}
+                <JewishDayBanner />
                 {/* Time-of-day greeting, on every signed-in screen. */}
                 <Greeting />
                 {/* Only the page content transitions. Animating a wrapper
