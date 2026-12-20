@@ -93,4 +93,31 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://shlanu.com/family-shopping</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/family-shopping" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/family-shopping" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/family-shopping" />
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shlanu.com/roommates</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/roommates" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/roommates" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/roommates" />
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shlanu.com/choose-family-app</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/choose-family-app" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/choose-family-app" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/choose-family-app" />
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

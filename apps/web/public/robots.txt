@@ -1,12 +1,155 @@
 # https://shlanu.com
-# The public pages are meant to be found. Everything under /app sits behind a
-# login and is marked noindex by the app itself.
+# Public pages are meant to be found and cited, including by AI assistants
+# (ChatGPT, Claude, Perplexity, Gemini and others). Everything under /app
+# sits behind a login and is marked noindex by the app itself.
+# Machine-readable summary for AI tools: https://shlanu.com/llms.txt
 
 User-agent: *
 Allow: /
-# Behind a login / one-time tokens; also marked noindex by the app itself.
-# https://shlanu.com/app is the shareable entry link for people, not a page
-# for the index, so it stays out of the sitemap too.
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: GPTBot
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Claude-User
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: CCBot
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: YouBot
+Allow: /
+Disallow: /app
+Disallow: /invite/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: DuckAssistBot
+Allow: /
 Disallow: /app
 Disallow: /invite/
 Disallow: /login
