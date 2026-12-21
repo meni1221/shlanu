@@ -1,6 +1,6 @@
 # שלנו (Shlanu) — docs index for AI agents
 
-> Public documentation only. No public API, MCP server, or agent access to family data; human sign-in is at https://shlanu.com/app.
+> Public documentation index. Family data is reachable only through the MCP server (POST https://shlanu.com/v1/mcp) with OAuth 2.1 consent or a scoped personal API token; a read-only sandbox covers synthetic demo data. Human sign-in is at https://shlanu.com/app.
 
 - [Product summary](https://shlanu.com/llms.txt)
 - [Full details](https://shlanu.com/llms-full.txt)
