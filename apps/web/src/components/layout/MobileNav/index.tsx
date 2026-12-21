@@ -9,6 +9,7 @@ import {
 } from '@tabler/icons-react';
 import { useBabyProfiles } from '../../../hooks/useBabyProfiles';
 import { t } from '../../../lib/i18n';
+import './style.scss';
 
 /**
  * The five main screens in the app, in one row. Everything else lives in
@@ -41,7 +42,7 @@ const MobileNav = () => {
   ];
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 flex w-full max-w-full border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav className="mobile-nav fixed inset-x-0 bottom-0 z-30 flex w-full max-w-full border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       {navItems.map((item) => (
         <NavLink
           key={item.to}

@@ -1,0 +1,12 @@
+/*
+ * iOS Safari repaints position:fixed elements late during momentum
+ * scrolling, so the bottom bar visibly lagged behind the viewport and
+ * then jumped back into place. Promoting the bar to its own compositing
+ * layer keeps it glued to the bottom edge while the page scrolls.
+ */
+.mobile-nav {
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform;
+}

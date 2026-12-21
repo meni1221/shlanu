@@ -55,7 +55,10 @@ const AppShell = () => {
       {/* Above everything, including the offline banner: a locked app shows nothing. */}
       {locked && <LockScreen onUnlocked={unlock} />}
 
-      <div className="flex min-h-dvh flex-col bg-canvas">
+      {/* min-h-svh, not dvh: dvh grows when the iPhone Safari toolbar
+          collapses mid-scroll, reflowing the shell and making the fixed
+          bottom nav jump. svh is the stable small-viewport height. */}
+      <div className="flex min-h-svh flex-col bg-canvas">
         <SkipLink />
         <Header />
 
