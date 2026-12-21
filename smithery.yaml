@@ -1,0 +1,17 @@
+# Smithery listing prep for the Shlanu MCP server (remote, Streamable HTTP).
+# Publish/claim at https://smithery.ai — requires the owner's Smithery account.
+name: shlanu
+displayName: Shlanu
+description: Family management tools for AI agents — tasks, calendar, shopping and budget, with personal-token auth and family isolation.
+homepage: https://shlanu.com/developers
+repository: https://github.com/meni1221/shlanu
+remote:
+  type: streamable-http
+  url: https://shlanu.com/v1/mcp
+configSchema:
+  type: object
+  required: [apiToken]
+  properties:
+    apiToken:
+      type: string
+      description: Personal Shlanu API token created by the account owner in Settings (shown once, revocable). Sandbox demo token shlanu_sandbox_demo works read-only.

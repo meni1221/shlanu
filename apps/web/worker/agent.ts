@@ -363,7 +363,7 @@ The Shlanu API follows URL versioning: the current version is v1
 Backward-compatible additions (new tools, new optional arguments, new
 response fields) may ship within v1 at any time. Breaking changes ship
 only under a new version path (/v2/mcp and so on). When a version is
-deprecated, responses from that version carry Deprecation and Sunset
+deprecated (full policy: https://shlanu.com/developers/api-versioning), responses from that version carry Deprecation and Sunset
 headers naming the removal date, the deprecation is announced on this
 page and in llms.txt, and the deprecated version keeps working for at
 least 6 months after the announcement before it is removed. Clients
@@ -497,7 +497,7 @@ ${FAQ_SECTION}
 - MCP server page (Markdown): https://shlanu.com/mcp.md
 - SDK page: https://shlanu.com/sdk · CLI page: https://shlanu.com/cli
 - npm package (SDK + CLI): https://www.npmjs.com/package/shlanu-mcp — install with \`npm install shlanu-mcp\` or run \`npx shlanu-mcp\`
-- Official MCP Registry: io.github.meni1221/shlanu — https://registry.modelcontextprotocol.io/v0/servers?search=shlanu
+- Official MCP Registry: com.shlanu/mcp — https://registry.modelcontextprotocol.io/v0/servers?search=shlanu
 - Agent skills: https://skills.sh — install with \`npx skills add meni1221/shlanu\`
 - Source repository: https://github.com/meni1221/shlanu
 - Server cards: https://shlanu.com/.well-known/mcp/server-card.json and
@@ -562,6 +562,59 @@ https://shlanu.com/api · OpenAPI: https://shlanu.com/openapi.json ·
 Support: support@shlanu.com`;
 
 /** Public pages that also have a Markdown twin (`/index.md`, `/family-tasks.md`, …). */
+
+const VERSIONING_DOC = `# Shlanu API versioning and deprecation policy
+
+The Shlanu API (MCP over Streamable HTTP) uses URL versioning.
+
+## Current version
+
+- Canonical endpoint: POST https://shlanu.com/v1/mcp
+- Compatible alias: POST https://shlanu.com/mcp (same v1 behavior)
+- Documentation MCP: POST https://shlanu.com/docs-mcp (public, no token)
+- Public content endpoint: POST https://shlanu.com/ask
+- OpenAPI: https://shlanu.com/openapi.json
+
+## Compatibility within a version
+
+Backward-compatible additions may ship within v1 at any time: new tools,
+new optional arguments, new response fields, and new documentation
+sections. Clients must ignore unknown response fields and must not depend
+on argument order or on error message wording (depend on HTTP status and
+JSON-RPC error code instead).
+
+## Breaking changes
+
+Breaking changes ship only under a new version path (/v2/mcp and so on).
+Examples: removing or renaming a tool, removing a response field, making
+an optional argument required, or changing authentication requirements.
+
+## Deprecation and sunset timeline
+
+When a version is deprecated:
+
+1. The deprecation is announced on this page
+   (https://shlanu.com/developers/api-versioning), in
+   https://shlanu.com/developers and in https://shlanu.com/llms.txt.
+2. Responses from the deprecated version carry Deprecation and Sunset
+   headers naming the removal date.
+3. The deprecated version keeps working for at least 6 months after the
+   announcement before it is removed.
+4. Migration instructions are published on this page before removal.
+
+No version is currently deprecated. v1 is the current, supported version.
+
+## Client guidance
+
+- Pin the versioned URL https://shlanu.com/v1/mcp.
+- Send Authorization: Bearer <personal API token>; sandbox demo token
+  works read-only for testing (see https://shlanu.com/sandbox).
+- Honor Retry-After on HTTP 429 (limit: 120 requests/minute per token).
+- Use idempotencyKey on write tools so retries never duplicate.
+- Follow cursor pagination: limit 1-100, opaque cursor, nextCursor null
+  on the last page, hasMore mirrors nextCursor.
+`;
+
 const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
   '/': {
     title: 'שלנו | Shlanu — ניהול משפחה חכם במקום אחד',
@@ -576,18 +629,19 @@ const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
     body: 'אפשר לפנות אלינו בכל שאלה, בקשה או דיווח על תקלה במייל support@shlanu.com, ונשתדל לענות בעברית או באנגלית. לפני הפנייה כדאי להציץ במאמרים ובטיפים בכתובת https://shlanu.com/articles ובמידע הציבורי בכתובת https://shlanu.com/llms.txt. גישת סוכני AI לנתוני משפחה היא רק דרך שרת ה-MCP עם טוקן אישי שהבעלים יוצר בהגדרות; פרטים ב-https://shlanu.com/developers. ההתחברות בכתובת https://shlanu.com/app מיועדת לאנשים בלבד. אם מדובר בחשבון שלכם, כתבו מהמייל שאיתו נרשמתם כדי שנוכל לעזור מהר יותר, אבל אל תשלחו סיסמה לעולם — לא נבקש אותה.\n',
   },
   '/developers': { title: 'Shlanu API docs for agents and developers', body: DEVELOPERS_DOC },
+  '/developers/api-versioning': { title: 'Shlanu API versioning and deprecation policy', body: VERSIONING_DOC },
   '/docs': { title: 'Shlanu API docs for agents and developers', body: DEVELOPERS_DOC },
   '/sandbox': { title: 'Shlanu API sandbox — test environment', body: `The Shlanu sandbox is a public test environment for the Shlanu MCP API. It lets any agent or developer exercise the real MCP server — tools/list, tool schemas, cursor pagination and error shapes — against synthetic demo data, without an account and without touching production data.\n\n${SANDBOX_SECTION}\n\n${EXAMPLES_SECTION}\n\nWhen your client works against the sandbox, switch the credential to a personal API token created by the account owner in Settings; the endpoint and every request shape stay identical. Full guide: https://shlanu.com/developers · API page: https://shlanu.com/api · OpenAPI: https://shlanu.com/openapi.json` },
   '/api': { title: 'Shlanu API — family management API', body: API_DOC },
   '/mcp': { title: 'Shlanu MCP server', body: MCP_DOC },
   '/sdk': { title: 'Shlanu SDK',
-    body: 'The official Shlanu SDK is published on npm as shlanu-mcp: https://www.npmjs.com/package/shlanu-mcp (install: npm install shlanu-mcp). It is a TypeScript MCP client for https://shlanu.com/v1/mcp with a personal API token, plus the public POST /ask endpoint. The MCP server is also listed in the official MCP Registry as io.github.meni1221/shlanu (https://registry.modelcontextprotocol.io/v0/servers?search=shlanu), and agent skills are on skills.sh (npx skills add meni1221/shlanu). Source: https://github.com/meni1221/shlanu. Docs: https://shlanu.com/developers\n' },
+    body: 'The official Shlanu SDK is published on npm as shlanu-mcp: https://www.npmjs.com/package/shlanu-mcp (install: npm install shlanu-mcp). It is a TypeScript MCP client for https://shlanu.com/v1/mcp with a personal API token, plus the public POST /ask endpoint. The MCP server is also listed in the official MCP Registry as com.shlanu/mcp (https://registry.modelcontextprotocol.io/v0/servers?search=shlanu), and agent skills are on skills.sh (npx skills add meni1221/shlanu). Source: https://github.com/meni1221/shlanu. Docs: https://shlanu.com/developers\n' },
   '/features': { title: 'שלנו | Shlanu — יכולות האפליקציה לניהול משפחה',
     body: 'שלנו (Shlanu) מרכזת את ניהול חיי המשפחה במקום אחד, בעברית ובאנגלית ובחינם: משימות משותפות עם חלוקה בין בני הבית ותזכורות, יומן משפחתי משותף עם סנכרון Google Calendar כל רבע שעה, מעקב תינוק (האכלה, שינה וחיתולים) לשני ההורים, תקציב משפחתי עם סיכום חודשי לפי קטגוריות ובני משפחה, ורשימת קניות משותפת שמתעדכנת בזמן אמת. מתאים למשפחות, להורים טריים, ליחידים ולדירות שותפים — בלי לבחור סוג בית בהרשמה. עובד מהטלפון כ-PWA בלי התקנה מחנות. לסוכני AI: שרת MCP עם טוקן אישי ב-https://shlanu.com/developers. פתיחה: https://shlanu.com/app\n' },
   '/faq': { title: 'שלנו | Shlanu — שאלות נפוצות',
     body: 'האם שלנו בחינם? כן, האפליקציה חינמית וללא כרטיס אשראי. האם צריך להתקין? לא, היא עובדת מהדפדפן בטלפון כ-PWA ואפשר להוסיף למסך הבית. למי היא מתאימה? למשפחות, הורים טריים, יחידים ודירות שותפים. האם היומן מסתנכרן עם Google Calendar? כן, סנכרון דו-כיווני שמתעדכן כל רבע שעה. מה עם פרטיות? נתוני המשפחה אינם נמכרים, אינם משמשים לפרסום, ונתוני הוצאות אינם נשלחים ל-AI חיצוני; אפשר לייצא JSON ולמחוק חשבון. האם סוכן AI יכול לגשת? רק עם טוקן אישי שהבעלים יוצר בהגדרות, עם הרשאות מצומצמות ובידוד משפחה — https://shlanu.com/developers. תמיכה: support@shlanu.com\n' },
   '/cli': { title: 'Shlanu CLI',
-    body: 'The official Shlanu CLI ships in the npm package shlanu-mcp: https://www.npmjs.com/package/shlanu-mcp — run it with npx shlanu-mcp (bin entry included). It talks to POST https://shlanu.com/v1/mcp with a personal API token; the sandbox demo token works read-only. MCP Registry: io.github.meni1221/shlanu. Skills: npx skills add meni1221/shlanu (skills.sh). Docs: https://shlanu.com/developers\n' },
+    body: 'The official Shlanu CLI ships in the npm package shlanu-mcp: https://www.npmjs.com/package/shlanu-mcp — run it with npx shlanu-mcp (bin entry included). It talks to POST https://shlanu.com/v1/mcp with a personal API token; the sandbox demo token works read-only. MCP Registry: com.shlanu/mcp. Skills: npx skills add meni1221/shlanu (skills.sh). Docs: https://shlanu.com/developers\n' },
 };
 for (const page of PUBLIC_PAGES) {
   MARKDOWN_PAGES[page.path] = {
@@ -743,7 +797,7 @@ export const markdownToHtml = (markdown: string): string => {
   return out.join('\n');
 };
 
-const ENGLISH_PAGES = new Set(['/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli']);
+const ENGLISH_PAGES = new Set(['/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli', '/developers/api-versioning']);
 
 /**
  * Real static pages: trust anchors (/about, /contact, /features, /faq) and
@@ -752,7 +806,7 @@ const ENGLISH_PAGES = new Set(['/developers', '/docs', '/api', '/sandbox', '/sdk
  * lives at /mcp.md, /developers and /docs.
  */
 export const trustPageResponse = (pathname: string): Response | null => {
-  if (!['/about', '/contact', '/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli', '/features', '/faq'].includes(pathname)) return null;
+  if (!['/about', '/contact', '/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli', '/features', '/faq', '/developers/api-versioning'].includes(pathname)) return null;
   const page = MARKDOWN_PAGES[pathname];
   const english = ENGLISH_PAGES.has(pathname);
   const description = english
