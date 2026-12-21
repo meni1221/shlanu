@@ -140,6 +140,26 @@
             "url": "https://shlanu.com/auth.md"
           }
         ]
+      },
+      "card": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+        "name": "com.shlanu/mcp",
+        "title": "Shlanu",
+        "version": "1.1.0",
+        "description": "Shlanu family tools: tasks, calendar, shopping, budget. Personal token auth.",
+        "websiteUrl": "https://shlanu.com/developers",
+        "icons": [
+          {
+            "src": "https://shlanu.com/logo.png",
+            "mimeType": "image/png"
+          }
+        ],
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://shlanu.com/mcp"
+          }
+        ]
       }
     },
     {
@@ -166,6 +186,26 @@
           {
             "type": "authentication-policy",
             "url": "https://shlanu.com/auth.md"
+          }
+        ]
+      },
+      "card": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+        "name": "com.shlanu/docs",
+        "title": "Shlanu Documentation",
+        "version": "1.1.0",
+        "description": "Public Shlanu developer documentation search. No token, no family data.",
+        "websiteUrl": "https://shlanu.com/developers",
+        "icons": [
+          {
+            "src": "https://shlanu.com/logo.png",
+            "mimeType": "image/png"
+          }
+        ],
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://shlanu.com/docs-mcp"
           }
         ]
       }

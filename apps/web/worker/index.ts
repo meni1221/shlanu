@@ -25,6 +25,8 @@ import {
   handleAsk,
   handleMarkdownTwin,
   isSpaRoute,
+  mcpUnauthorizedResponse,
+  serverCardResponse,
   negotiatedMarkdown,
   notFoundResponse,
   trustPageResponse,
@@ -46,6 +48,19 @@ export default {
     }
     const markdownTwin = handleMarkdownTwin(url.pathname);
     if (markdownTwin) return markdownTwin;
+    // MCP server cards at <server>/server-card (also in the ai-catalog).
+    const serverCard = serverCardResponse(url.pathname);
+    if (serverCard) return serverCard;
+    // Unauthenticated GET/HEAD on the MCP endpoints: 401 + RFC 9728 hint.
+    // (Authenticated GETs fall through to the API, which answers 405:
+    // stateless Streamable HTTP has no SSE stream to open.)
+    if (
+      (url.pathname === '/mcp' || url.pathname === '/v1/mcp') &&
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      !request.headers.get('Authorization')
+    ) {
+      return mcpUnauthorizedResponse(url.pathname);
+    }
     const negotiated = negotiatedMarkdown(request, url.pathname);
     if (negotiated) return negotiated;
     const trustPage = request.method === 'GET' ? trustPageResponse(url.pathname) : null;
@@ -67,7 +82,8 @@ export default {
           url.pathname === '/.well-known/agent-card.json' ||
           url.pathname === '/.well-known/agent-skills/index.json' ||
           url.pathname === '/.well-known/oauth-protected-resource' ||
-          url.pathname === '/.well-known/mcp/server-card.json'
+          url.pathname === '/.well-known/mcp/server-card.json' ||
+          url.pathname === '/.well-known/mcp/docs-server-card.json'
         ) {
           const headers = new Headers(asset.headers);
           headers.set('Content-Type', 'application/json; charset=utf-8');

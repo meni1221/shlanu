@@ -9,6 +9,12 @@ type Entry = {
   data?: unknown;
   representativeQueries?: string[];
   trustManifest?: { identity?: string };
+  card?: {
+    $schema: string;
+    name: string;
+    description: string;
+    remotes: Array<{ type: string; url: string }>;
+  };
 };
 
 const load = (name: string) =>
@@ -31,5 +37,19 @@ describe('agent catalogs (ard.json / ai-catalog.json)', () => {
       expect(entry.representativeQueries?.length).toBeLessThanOrEqual(5);
       expect(entry.trustManifest?.identity).toBe('https://shlanu.com/');
     }
+  });
+});
+
+describe('orank 80: inline MCP server cards in the catalogs', () => {
+  it.each(['ard.json', 'ai-catalog.json'])('%s cards match their servers', (name) => {
+    const { entries } = load(name);
+    const byId = new Map(entries.map((e) => [e.identifier, e]));
+    const docs = byId.get('urn:air:shlanu.com:mcp:docs')?.card;
+    expect(docs?.$schema).toBe('https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json');
+    expect(docs?.remotes[0].url).toBe('https://shlanu.com/docs-mcp');
+    expect(docs?.description.length).toBeLessThanOrEqual(100);
+    const main = byId.get('urn:air:shlanu.com:mcp:server')?.card;
+    expect(main?.remotes[0].url).toBe('https://shlanu.com/mcp');
+    expect(main?.description.length).toBeLessThanOrEqual(100);
   });
 });

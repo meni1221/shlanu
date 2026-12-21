@@ -45,6 +45,17 @@
               "text"
             ],
             "type": "object"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque pagination cursor from a previous nextCursor; omit for the first page."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "Maximum results per page (1-100, default 50)."
           }
         },
         "required": [
@@ -75,12 +86,25 @@
               "$ref": "#/components/schemas/AskResult"
             },
             "type": "array"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Opaque cursor for the next page of results; null on the last page."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True exactly when nextCursor is not null."
           }
         },
         "required": [
           "_meta",
           "answer",
-          "results"
+          "results",
+          "nextCursor",
+          "hasMore"
         ],
         "type": "object"
       },
@@ -159,7 +183,20 @@
           },
           "result": {
             "type": "object",
-            "description": "Tool result: content[] plus structuredContent matching the tool outputSchema. List tools return structuredContent {items, nextCursor} for cursor pagination (limit 1-100, opaque cursor)."
+            "description": "Tool result: content[] plus structuredContent matching the tool outputSchema. List tools return structuredContent {items, nextCursor, hasMore} (PaginatedItems) for cursor pagination with limit/cursor arguments (CursorPaginationParams).",
+            "properties": {
+              "structuredContent": {
+                "description": "For list tools: the PaginatedItems shape {items, nextCursor, hasMore}.",
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PaginatedItems"
+                  },
+                  {
+                    "type": "object"
+                  }
+                ]
+              }
+            }
           },
           "error": {
             "type": "object",
@@ -176,13 +213,17 @@
       },
       "PaginatedItems": {
         "type": "object",
+        "additionalProperties": false,
+        "description": "Cursor pagination response pattern returned by every list operation (MCP list tools as structuredContent, /ask next to results).",
         "required": [
           "items",
-          "nextCursor"
+          "nextCursor",
+          "hasMore"
         ],
         "properties": {
           "items": {
             "type": "array",
+            "description": "Page of items, newest first where applicable.",
             "items": {
               "type": "object"
             }
@@ -192,7 +233,29 @@
               "string",
               "null"
             ],
-            "description": "Opaque cursor for the next page; null on last page. Pass as cursor argument with limit."
+            "description": "Opaque cursor for the next page; pass it back as the cursor parameter/argument with limit. Null on the last page."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True exactly when nextCursor is not null, i.e. another page exists."
+          }
+        }
+      },
+      "CursorPaginationParams": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Cursor pagination request pattern used by every list operation: MCP list tools take these as tool arguments, GET /ask takes them as query parameters (components.parameters Cursor/Limit).",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "Opaque cursor from a previous response nextCursor; omit for the first page."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "Maximum items per page (1-100, default 50)."
           }
         }
       }
@@ -203,6 +266,29 @@
         "scheme": "bearer",
         "description": "Personal API token created in Shlanu Settings (not OAuth)"
       }
+    },
+    "parameters": {
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "description": "Opaque pagination cursor from a previous response nextCursor; omit for the first page. Never parse or construct cursors.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "description": "Maximum items to return in one page (1-100, default 50).",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        }
+      }
     }
   },
   "info": {
@@ -211,7 +297,7 @@
       "name": "Shlanu support",
       "url": "https://shlanu.com/contact"
     },
-    "description": "Shlanu API: public POST /ask (no auth), MCP Streamable HTTP POST /v1/mcp with a personal API token (scoped, family-isolated; sandbox demo token read-only), public documentation MCP POST /docs-mcp. No OAuth server. Auth policy https://shlanu.com/auth.md",
+    "description": "Shlanu API — שלנו | Shlanu, ניהול משפחה חכם במקום אחד (smart family management in one place): public POST /ask (no auth), MCP Streamable HTTP POST /v1/mcp with a personal API token (scoped, family-isolated; sandbox demo token read-only), public documentation MCP POST /docs-mcp. Cursor pagination (limit/cursor -> items/nextCursor/hasMore) on every list operation. No OAuth server. Auth policy https://shlanu.com/auth.md. Docs https://shlanu.com/developers",
     "title": "Shlanu public agent API",
     "version": "1.0.0"
   },
@@ -238,6 +324,12 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
           }
         ],
         "responses": {
@@ -252,10 +344,11 @@
             "description": "Answer with matching public pages"
           }
         },
-        "summary": "Ask a question about Shlanu via query parameter"
+        "summary": "Ask a question about Shlanu via query parameter",
+        "description": "Public product answers with cursor pagination over results: limit (1-100, default 50) and opaque cursor query parameters; the response carries nextCursor and hasMore."
       },
       "post": {
-        "description": "NLWeb-style endpoint. Answers in Hebrew from public product facts and returns matching public pages. Set prefer.streaming=true or Accept: text/event-stream for SSE events (start, result, complete).",
+        "description": "NLWeb-style endpoint. Answers in Hebrew from public product facts and returns matching public pages. Set prefer.streaming=true or Accept: text/event-stream for SSE events (start, result, complete). Cursor pagination over results: body cursor/limit, response nextCursor/hasMore.",
         "operationId": "askShlanu",
         "requestBody": {
           "content": {
@@ -302,7 +395,7 @@
       "post": {
         "operationId": "mcpCall",
         "summary": "Shlanu MCP server (Streamable HTTP JSON-RPC)",
-        "description": "Family tools with personal API token. Rate limit 120/min, X-RateLimit headers, Retry-After on 429. Sandbox: Bearer <redacted> is a read-only test environment with synthetic demo data (no production data, writes rejected 403). Write tools accept idempotencyKey argument / Idempotency-Key header. List tools paginate with limit+cursor returning {items,nextCursor}. MCP Apps ui:// resources: ui://shlanu/tasks.html, ui://shlanu/calendar.html.",
+        "description": "Family tools with personal API token. Rate limit 120/min, X-RateLimit headers, Retry-After on 429. Sandbox: Bearer <redacted> is a read-only test environment with synthetic demo data (no production data, writes rejected 403). Write tools accept idempotencyKey argument / Idempotency-Key header. List tools (list_tasks, list_events, list_shopping) paginate with limit (1-100, default 50) and opaque cursor arguments (CursorPaginationParams), returning {items, nextCursor, hasMore} (PaginatedItems); hasMore is true exactly when nextCursor is not null. MCP Apps ui:// resources: ui://shlanu/tasks.html, ui://shlanu/calendar.html.",
         "security": [
           {
             "bearerAuth": []
@@ -338,11 +431,32 @@
                       "initialize",
                       "tools/list",
                       "tools/call",
+                      "resources/list",
+                      "resources/read",
                       "ping"
                     ]
                   },
                   "params": {
-                    "type": "object"
+                    "type": "object",
+                    "description": "For tools/call list tools, params.arguments accepts cursor and limit (CursorPaginationParams).",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "arguments": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/CursorPaginationParams"
+                          },
+                          {
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "uri": {
+                        "type": "string"
+                      }
+                    }
                   }
                 }
               }
@@ -402,19 +516,110 @@
             }
           }
         ]
+      },
+      "get": {
+        "operationId": "mcpGetUnauthorized",
+        "summary": "MCP endpoint is POST-only; unauthenticated GET returns 401 with WWW-Authenticate hint",
+        "description": "A GET without a Bearer token returns 401 carrying WWW-Authenticate: Bearer resource_metadata=\"https://shlanu.com/.well-known/oauth-protected-resource\". With a valid token it returns 405 (stateless Streamable HTTP, no SSE stream). Use POST for MCP calls.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Missing/invalid token; WWW-Authenticate points to protected-resource metadata",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer resource_metadata=\"https://shlanu.com/.well-known/oauth-protected-resource\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Authenticated, but MCP is POST-only on this stateless server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/docs-mcp": {
       "post": {
         "operationId": "docsMcpCall",
         "summary": "Shlanu documentation MCP (public)",
-        "description": "Search/get public documentation. No auth, no family data.",
+        "description": "Search/get public documentation. No auth, no family data. search_documentation paginates with limit/cursor arguments returning {items, nextCursor, hasMore} (PaginatedItems). resources/list returns the MCP Apps ui:// resources.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "type": "object",
+                "required": [
+                  "jsonrpc",
+                  "method"
+                ],
+                "properties": {
+                  "jsonrpc": {
+                    "type": "string",
+                    "enum": [
+                      "2.0"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "integer",
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "initialize",
+                      "tools/list",
+                      "tools/call",
+                      "resources/list",
+                      "resources/read",
+                      "ping"
+                    ]
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "arguments": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/CursorPaginationParams"
+                          },
+                          {
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "uri": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
               }
             }
           }

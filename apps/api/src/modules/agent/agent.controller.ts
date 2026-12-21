@@ -5,6 +5,7 @@ import type { Response } from 'express';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
 import { ApiTokensService } from './api-tokens.service';
 import { McpService } from './mcp.service';
+import { SANDBOX_TOKEN } from './agent.constants';
 import { createHash } from 'node:crypto';
 
 /**
@@ -70,6 +71,33 @@ export class AgentController {
       );
     }
     res.status(status).json(payload);
+  }
+
+  /**
+   * GET on the MCP endpoint: unauthenticated callers get 401 with the
+   * RFC 9728 WWW-Authenticate hint; authenticated ones get 405 (stateless
+   * Streamable HTTP — there is no SSE stream to open, use POST).
+   */
+  @Get('mcp')
+  async mcpGet(@Headers('authorization') authorization: string | undefined, @Res() res: Response) {
+    const bearer = authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
+    const principal = bearer && bearer !== SANDBOX_TOKEN ? await this.tokens.authenticate(bearer) : null;
+    if (!bearer || (bearer !== SANDBOX_TOKEN && !principal)) {
+      res.setHeader(
+        'WWW-Authenticate',
+        'Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource"',
+      );
+      res.status(401).json({
+        jsonrpc: '2.0', id: null,
+        error: { code: -32001, message: 'Unauthorized: POST JSON-RPC with Authorization: Bearer <personal API token>. Docs: https://shlanu.com/developers' },
+      });
+      return;
+    }
+    res.setHeader('Allow', 'POST');
+    res.status(405).json({
+      jsonrpc: '2.0', id: null,
+      error: { code: -32000, message: 'Method not allowed: this stateless MCP server accepts POST only.' },
+    });
   }
 
   /** Documentation MCP: public docs only, no token, no family data. */

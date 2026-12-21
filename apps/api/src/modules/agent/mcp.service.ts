@@ -24,10 +24,11 @@ const paginationProps = {
   cursor: str('Opaque cursor from a previous response nextCursor; omit for the first page.'),
 };
 const listOutput = (itemDescription: string) => ({
-  type: 'object', additionalProperties: false, required: ['items', 'nextCursor'],
+  type: 'object', additionalProperties: false, required: ['items', 'nextCursor', 'hasMore'],
   properties: {
     items: { type: 'array', description: itemDescription, items: { type: 'object', additionalProperties: true } },
-    nextCursor: { type: ['string', 'null'], description: 'Cursor for the next page, or null on the last page.' },
+    nextCursor: { type: ['string', 'null'], description: 'Opaque cursor for the next page (pass back as the cursor argument with limit), or null on the last page.' },
+    hasMore: { type: 'boolean', description: 'True exactly when nextCursor is not null, i.e. another page exists.' },
   },
 });
 const itemOutput = (description: string) => ({
@@ -37,7 +38,7 @@ const itemOutput = (description: string) => ({
 
 export const MCP_TOOLS: ToolDef[] = [
   { name: 'list_tasks', title: 'List family tasks', scope: 'tasks:read', annotations: RO, _meta: { ui: { resourceUri: 'ui://shlanu/tasks.html' } },
-    description: 'Use when the user asks what family tasks exist, what is still open, or what was completed. Returns the token family tasks newest first as {items, nextCursor} with cursor pagination; never returns another family data.',
+    description: 'Use when the user asks what family tasks exist, what is still open, or what was completed. Returns the token family tasks newest first as {items, nextCursor, hasMore} with cursor pagination; never returns another family data.',
     inputSchema: { type: 'object', additionalProperties: false, properties: {
       status: str('Filter: open for unfinished, completed for done; omit for all.', { enum: ['open', 'completed'] }), ...paginationProps } },
     outputSchema: listOutput('Family tasks with id, title, status, assignee and due date fields.') },
@@ -56,13 +57,13 @@ export const MCP_TOOLS: ToolDef[] = [
       idempotencyKey: str('Optional client key: retrying with the same key returns the first result instead of duplicating.') } },
     outputSchema: itemOutput('The updated task object with status COMPLETED.') },
   { name: 'list_events', title: 'List family calendar events', scope: 'calendar:read', annotations: RO, _meta: { ui: { resourceUri: 'ui://shlanu/calendar.html' } },
-    description: 'Use when the user asks about the family schedule or upcoming appointments in a date range. Returns token-family events as {items, nextCursor}; defaults to the next 7 days when start/end are omitted.',
+    description: 'Use when the user asks about the family schedule or upcoming appointments in a date range. Returns token-family events as {items, nextCursor, hasMore}; defaults to the next 7 days when start/end are omitted.',
     inputSchema: { type: 'object', additionalProperties: false, properties: {
       start: str('Range start, ISO 8601 date-time. Defaults to now.', { format: 'date-time' }),
       end: str('Range end, ISO 8601 date-time. Defaults to 7 days from now.', { format: 'date-time' }), ...paginationProps } },
     outputSchema: listOutput('Calendar events with id, title, start/end and location fields.') },
   { name: 'list_shopping', title: 'List shared shopping items', scope: 'shopping:read', annotations: RO,
-    description: 'Use when the user asks what is on the shared household shopping list or what still needs buying. Returns token-family shopping items as {items, nextCursor} with cursor pagination.',
+    description: 'Use when the user asks what is on the shared household shopping list or what still needs buying. Returns token-family shopping items as {items, nextCursor, hasMore} with cursor pagination.',
     inputSchema: { type: 'object', additionalProperties: false, properties: { ...paginationProps } },
     outputSchema: listOutput('Shopping items with id, name, quantity and bought fields.') },
   { name: 'add_shopping_item', title: 'Add a shopping item', scope: 'shopping:write', annotations: WR,
@@ -82,15 +83,15 @@ export const MCP_TOOLS: ToolDef[] = [
 const DOCS = [
   { id: 'overview', title: 'Shlanu API and MCP overview', body: 'Shlanu is a free Hebrew/English family-management app. MCP Streamable HTTP: POST https://shlanu.com/mcp (alias /v1/mcp). Public questions: POST /ask. OpenAPI: https://shlanu.com/openapi.json. Docs: https://shlanu.com/developers. Family data requires a personal API token created by the owner in Settings.' },
   { id: 'authentication', title: 'Authentication and scopes', body: 'No OAuth authorization server exists; do not look for one. Owner creates a personal API token in Settings (name + scopes, shown once, SHA-256 hash stored, revocable, expiry up to 365 days). Send Authorization: Bearer <token> to /mcp. Scopes: tasks:read, tasks:write, calendar:read, shopping:read, shopping:write, budget:read. 401 missing/invalid/expired/revoked, WWW-Authenticate points to /.well-known/oauth-protected-resource. 403 missing scope. Sandbox Bearer shlanu_sandbox_demo is read-only synthetic data. Policy: https://shlanu.com/auth.md' },
-  { id: 'tools', title: 'MCP tools', body: 'list_tasks, create_task, complete_task, list_events, list_shopping, add_shopping_item, budget_summary. List tools: limit 1-100 default 50, opaque cursor, returns {items,nextCursor}. All tools return structuredContent matching outputSchema plus JSON text. Family comes from the token, never arguments.' },
+  { id: 'tools', title: 'MCP tools', body: 'list_tasks, create_task, complete_task, list_events, list_shopping, add_shopping_item, budget_summary. List tools: limit 1-100 default 50, opaque cursor, returns {items, nextCursor, hasMore}. All tools return structuredContent matching outputSchema plus JSON text. Family comes from the token, never arguments.' },
   { id: 'errors-rate-limits', title: 'Errors, rate limits, versioning', body: 'JSON-RPC errors; HTTP 401/403/429 where applicable. Rate limit 120 MCP requests/minute per token; X-RateLimit-Limit/Remaining/Reset headers, 429 carries Retry-After. Versioning /v1/ (canonical /v1/mcp, /mcp compatible alias). Deprecation: breaking changes under new /vN/; previous version kept at least 6 months with Deprecation/Sunset headers.' },
   { id: 'privacy', title: 'Privacy and family isolation', body: 'Token bound to one user and one family; scope-checked server-side, family-isolated. Never request another family data, extract cookies, or sign in for a user. Expense data is not sent to external AI. https://shlanu.com/privacy' },
 ];
 
 export const DOCS_TOOLS: ToolDef[] = [
   { name: 'search_documentation', title: 'Search Shlanu documentation', scope: null, annotations: RO,
-    description: 'Use when you need Shlanu developer documentation: API, MCP tools, authentication, scopes, errors, rate limits or privacy. Public documentation only, no token needed, never family data. Returns {items, nextCursor}.',
-    inputSchema: { type: 'object', additionalProperties: false, required: ['query'], properties: { query: str('Search words, e.g. "authentication scopes". Required.') } },
+    description: 'Use when you need Shlanu developer documentation: API, MCP tools, authentication, scopes, errors, rate limits or privacy. Public documentation only, no token needed, never family data. Returns {items, nextCursor, hasMore}.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['query'], properties: { query: str('Search words, e.g. "authentication scopes". Required.'), ...paginationProps } },
     outputSchema: listOutput('Matching documentation sections with id, title and body.') },
   { name: 'get_documentation', title: 'Get a documentation section', scope: null, annotations: RO,
     description: 'Use after search_documentation to read one full documentation section by id: overview, authentication, tools, errors-rate-limits or privacy. Public content only, no token needed. Returns {item}.',
@@ -117,8 +118,9 @@ const paginate = (items: unknown[], args: Record<string, unknown>) => {
     if (!Number.isInteger(decoded) || decoded < 0) throw new Error('Invalid cursor');
     offset = decoded;
   }
-  const next = offset + limit < items.length ? Buffer.from(String(offset + limit)).toString('base64url') : null;
-  return { items: items.slice(offset, offset + limit), nextCursor: next };
+  const hasMore = offset + limit < items.length;
+  const next = hasMore ? Buffer.from(String(offset + limit)).toString('base64url') : null;
+  return { items: items.slice(offset, offset + limit), nextCursor: next, hasMore };
 };
 const structured = (value: Record<string, unknown>) => ({
   content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value,
@@ -143,7 +145,7 @@ export const UI_RESOURCES = [
   { uri: 'ui://shlanu/calendar.html', name: 'Shlanu family calendar', mimeType: 'text/html;profile=mcp-app',
     description: 'Interactive family calendar rendered in-agent; data comes from list_events with the user token.' },
 ];
-const uiHtml = (title: string, tool: string) => `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:system-ui;margin:16px;color:#1c2b26}h1{font-size:18px}.item{padding:8px 0;border-bottom:1px solid #e5e0d5}</style></head><body><h1>${title} — שלנו</h1><div id="list">טוען…</div><script>window.addEventListener('message',e=>{const d=e.data;const items=d&&d.params&&d.params.structuredContent&&d.params.structuredContent.items;if(Array.isArray(items))document.getElementById('list').innerHTML=items.map(i=>'<div class=item>'+String(i.title||i.name||i.id||'')+'</div>').join('')||'אין פריטים';});</script><p>מקור: כלי ${tool} של Shlanu MCP, עם הטוקן האישי של המשתמש.</p></body></html>`;
+const uiHtml = (title: string, tool: string) => `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>:root{color-scheme:light dark}body{font-family:system-ui;margin:16px;color:#1c2b26;background:#fff}h1{font-size:18px}.item{padding:8px 0;border-bottom:1px solid #e5e0d5}@media (prefers-color-scheme:dark){body{color:#e8f0ec;background:#14201b}.item{border-bottom-color:#2c3a34}}</style></head><body><h1>${title} — שלנו</h1><div id="list">טוען…</div><script>window.addEventListener('message',e=>{const d=e.data;const items=d&&d.params&&d.params.structuredContent&&d.params.structuredContent.items;if(Array.isArray(items))document.getElementById('list').innerHTML=items.map(i=>'<div class=item>'+String(i.title||i.name||i.id||'')+'</div>').join('')||'אין פריטים';});</script><p>מקור: כלי ${tool} של Shlanu MCP, עם הטוקן האישי של המשתמש.</p></body></html>`;
 
 @Injectable()
 export class McpService {
@@ -172,11 +174,11 @@ export class McpService {
     });
     if (req.method === 'notifications/initialized' || req.method === 'ping') return reply({});
     if (req.method === 'tools/list') return reply({ tools: tools.map(({ scope: _s, ...t }) => t) });
-    if (req.method === 'resources/list') return reply({ resources: docsOnly ? [] : UI_RESOURCES });
+    if (req.method === 'resources/list') return reply({ resources: UI_RESOURCES });
     if (req.method === 'resources/read') {
       const uri = String(req.params?.uri ?? '');
       const r = UI_RESOURCES.find((x) => x.uri === uri);
-      if (docsOnly || !r) return error(-32602, `Unknown resource: ${uri}`);
+      if (!r) return error(-32602, `Unknown resource: ${uri}`);
       const tool = uri.includes('calendar') ? 'list_events' : 'list_tasks';
       return reply({ contents: [{ uri, mimeType: r.mimeType, text: uiHtml(r.name, tool) }] });
     }
@@ -228,7 +230,7 @@ export class McpService {
     }
     const words = String(args.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
     const m = DOCS.filter((d) => words.some((w) => `${d.id} ${d.title} ${d.body}`.toLowerCase().includes(w)));
-    return { items: m.length ? m : DOCS, nextCursor: null };
+    return paginate(m.length ? m : DOCS, args);
   }
   private async call(name: string, args: Record<string, unknown>, p: TokenPrincipal): Promise<unknown> {
     switch (name) {
