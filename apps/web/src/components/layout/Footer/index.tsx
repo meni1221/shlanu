@@ -46,6 +46,12 @@ const Footer = () => {
           <a href="/developers" className="transition-colors hover:text-ink">
             API
           </a>
+          <a href="/docs" className="transition-colors hover:text-ink">
+            Docs
+          </a>
+          <a href="/api" className="transition-colors hover:text-ink">
+            Developers API
+          </a>
         </nav>
 
         <nav

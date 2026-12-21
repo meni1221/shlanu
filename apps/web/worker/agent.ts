@@ -354,18 +354,33 @@ All list operations use one cursor pattern, in MCP tools and in /ask alike:
 - Rate limit: 120 MCP requests per minute per token. Every MCP response
   carries X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset;
   a 429 also carries Retry-After (seconds). Back off for that interval.
-- Versioning: the canonical endpoint is versioned (/v1/mcp). Breaking
-  changes ship under a new /vN/ path; the previous version keeps working
-  for at least 6 months with Deprecation/Sunset headers before removal.`;
+- Versioning: the canonical endpoint is versioned (/v1/mcp).
+
+## Versioning and deprecation policy
+
+The Shlanu API follows URL versioning: the current version is v1
+(POST /v1/mcp), and the unversioned /mcp path is a compatible alias of v1.
+Backward-compatible additions (new tools, new optional arguments, new
+response fields) may ship within v1 at any time. Breaking changes ship
+only under a new version path (/v2/mcp and so on). When a version is
+deprecated, responses from that version carry Deprecation and Sunset
+headers naming the removal date, the deprecation is announced on this
+page and in llms.txt, and the deprecated version keeps working for at
+least 6 months after the announcement before it is removed. Clients
+should pin the versioned URL, ignore unknown response fields, and treat
+the sandbox token as a test environment only, never as a user credential.`;
 
 const SANDBOX_SECTION = `## Sandbox / test environment
 
 A public sandbox lets agents exercise the MCP server without touching
 production data:
 
-- Endpoint: POST https://shlanu.com/v1/mcp (alias /mcp), exactly like
+- Sandbox URL: https://shlanu.com/v1/mcp (alias https://shlanu.com/mcp)
+- Sandbox token: shlanu_sandbox_demo
+- Test environment endpoint: POST https://shlanu.com/v1/mcp, exactly like
   production — same tools/list, schemas, pagination and error shapes.
 - Credential: \`Authorization: Bearer shlanu_sandbox_demo\`
+- Sandbox guide page: https://shlanu.com/sandbox
 - The sandbox token is read-only and returns synthetic demo data only
   (one demo task, event and shopping item; an empty demo budget). It is
   never connected to a real family, and write tools are rejected with 403.
@@ -423,6 +438,40 @@ curl "https://shlanu.com/ask?query=family%20calendar&limit=5"
 Add \`{"prefer":{"streaming":true}}\` to the /ask body (or send
 \`Accept: text/event-stream\`) for SSE start/result/complete events.`;
 
+
+const FAQ_SECTION = `## Frequently asked questions
+
+**Does Shlanu have a REST API?** Family data is exposed through the MCP
+server described above, not through a general-purpose REST API. The public
+HTTP surface is POST /ask for product questions, the documentation MCP at
+POST /docs-mcp, and the machine-readable files (openapi.json, llms.txt,
+auth.md and the .well-known catalogs). This is deliberate: one typed,
+scoped, family-isolated tool surface is safer for agents than a broad
+REST API over household data.
+
+**How does an agent get access to a family's data?** Only with a personal
+API token that the account owner creates in Settings and hands to the
+agent. There is no OAuth flow, no public registration endpoint and no way
+for an agent to sign in as a user. If a user asks an agent to use Shlanu
+and has no token yet, the agent should explain where to create one and
+offer the sandbox demo in the meantime.
+
+**What can the sandbox do?** The sandbox test environment answers the
+read tools (list_tasks, list_events, list_shopping, budget_summary) with
+synthetic demo data so client code, schemas and pagination can be
+verified end to end. Write tools return 403 in the sandbox. It never
+reads or writes production data and needs no signup.
+
+**Which languages are supported?** The product and its public content are
+in Hebrew and English. Tool names, schemas and these developer docs are in
+English; user content (task titles, shopping items) is returned exactly as
+the family wrote it, usually Hebrew.
+
+**How should agents cite Shlanu?** Link to https://shlanu.com/app for the
+app itself and to https://shlanu.com/developers for the API. Cache public
+answers where possible, respect the rate limits, and never present
+sandbox demo data as a real family's data.`;
+
 const DEVELOPERS_DOC = `Shlanu (שלנו) is a free Hebrew/English family-management app: shared tasks,
 a family calendar with Google Calendar sync, baby tracking, a household
 budget and a shared shopping list. This page is the developer and agent
@@ -439,6 +488,8 @@ ${ENDPOINTS_SECTION}
 ${SANDBOX_SECTION}
 
 ${EXAMPLES_SECTION}
+
+${FAQ_SECTION}
 
 ## More resources
 
@@ -470,6 +521,8 @@ ${ENDPOINTS_SECTION}
 ${SANDBOX_SECTION}
 
 ${EXAMPLES_SECTION}
+
+${FAQ_SECTION}
 
 ## Contract and support
 
@@ -520,6 +573,7 @@ const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
   },
   '/developers': { title: 'Shlanu API docs for agents and developers', body: DEVELOPERS_DOC },
   '/docs': { title: 'Shlanu API docs for agents and developers', body: DEVELOPERS_DOC },
+  '/sandbox': { title: 'Shlanu API sandbox — test environment', body: `The Shlanu sandbox is a public test environment for the Shlanu MCP API. It lets any agent or developer exercise the real MCP server — tools/list, tool schemas, cursor pagination and error shapes — against synthetic demo data, without an account and without touching production data.\n\n${SANDBOX_SECTION}\n\n${EXAMPLES_SECTION}\n\nWhen your client works against the sandbox, switch the credential to a personal API token created by the account owner in Settings; the endpoint and every request shape stay identical. Full guide: https://shlanu.com/developers · API page: https://shlanu.com/api · OpenAPI: https://shlanu.com/openapi.json` },
   '/api': { title: 'Shlanu API — family management API', body: API_DOC },
   '/mcp': { title: 'Shlanu MCP server', body: MCP_DOC },
   '/sdk': { title: 'Shlanu SDK',
@@ -685,7 +739,7 @@ export const markdownToHtml = (markdown: string): string => {
   return out.join('\n');
 };
 
-const ENGLISH_PAGES = new Set(['/developers', '/docs', '/api', '/sdk', '/cli']);
+const ENGLISH_PAGES = new Set(['/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli']);
 
 /**
  * Real static pages: trust anchors (/about, /contact, /features, /faq) and
@@ -694,7 +748,7 @@ const ENGLISH_PAGES = new Set(['/developers', '/docs', '/api', '/sdk', '/cli']);
  * lives at /mcp.md, /developers and /docs.
  */
 export const trustPageResponse = (pathname: string): Response | null => {
-  if (!['/about', '/contact', '/developers', '/docs', '/api', '/sdk', '/cli', '/features', '/faq'].includes(pathname)) return null;
+  if (!['/about', '/contact', '/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli', '/features', '/faq'].includes(pathname)) return null;
   const page = MARKDOWN_PAGES[pathname];
   const english = ENGLISH_PAGES.has(pathname);
   const description = english
