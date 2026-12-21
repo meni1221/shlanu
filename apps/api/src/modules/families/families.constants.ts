@@ -3,6 +3,7 @@ import type { CategoryKind } from './category.types';
 /** Limits and user-facing texts for families, members and invitations. */
 
 export const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+export const QR_INVITATION_TTL_MS = 15 * 60 * 1000; // 15 minutes, single use
 export const INVITATION_TOKEN_BYTES = 32;
 
 export const CATEGORY_KINDS: CategoryKind[] = ['task', 'event', 'expense'];

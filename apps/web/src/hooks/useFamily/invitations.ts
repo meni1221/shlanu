@@ -20,13 +20,36 @@ export const useCreateInvitation = () => {
       api.post<{
         data: {
           id: string;
-          email: string;
+          email: string | null;
           role: UserRole;
           inviteUrl: string;
           emailSent: boolean;
           expiresAt: string;
         };
       }>('/api/v1/families/invitations', payload),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: invitationsKey });
+    },
+  });
+};
+
+/** Creates a single-use scan-to-join QR invitation (15 minutes, no email). */
+export const useCreateQrInvitation = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: () =>
+      api.post<{
+        data: {
+          id: string;
+          email: null;
+          channel: 'QR';
+          role: UserRole;
+          inviteUrl: string;
+          emailSent: boolean;
+          expiresAt: string;
+        };
+      }>('/api/v1/families/invitations/qr', {}),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: invitationsKey });
     },

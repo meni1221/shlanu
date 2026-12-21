@@ -224,6 +224,23 @@ export class FamiliesController {
     return this.familiesService.createInvitation(user.familyId, user.id, body);
   }
 
+  @Post('invitations/qr')
+  @ApiOperation({
+    summary: 'Create a scan-to-join QR invitation (owner only)',
+    description:
+      'No email address: whoever scans the code may join as MEMBER with any address. Single use, expires in 15 minutes, and creating a new code revokes the previous one.',
+  })
+  @ApiCreatedData(InvitationCreatedDto)
+  @ApiResponse({
+    status: StatusCodes.FORBIDDEN,
+    description: 'Only the family owner can invite.',
+  })
+  async createQrInvitation(@Req() req: AuthenticatedRequest) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    return this.familiesService.createQrInvitation(user.familyId, user.id);
+  }
+
   @Delete('invitations/:id')
   @ApiOperation({ summary: 'Revoke a pending invitation' })
   @ApiParam({ name: 'id', type: String })

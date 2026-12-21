@@ -10,6 +10,7 @@ export { useAddCategory, useFamilyCategories } from './categories';
 export {
   useAcceptInvitation,
   useCreateInvitation,
+  useCreateQrInvitation,
   useFamilyInvitations,
   useRevokeInvitation,
 } from './invitations';

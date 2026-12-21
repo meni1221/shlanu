@@ -34,9 +34,13 @@ export interface FamilyMember {
 export type InvitationStatus = 'PENDING' | 'ACCEPTED' | 'EXPIRED';
 
 /** A pending/accepted/expired invitation for the active family. */
+export type InvitationChannel = 'EMAIL' | 'QR';
+
 export interface FamilyInvitation {
   id: string;
-  email: string;
+  /** Null for QR invitations, which carry no address. */
+  email: string | null;
+  channel: InvitationChannel;
   role: UserRole;
   status: InvitationStatus;
   expiresAt: string;
@@ -55,7 +59,9 @@ export interface CurrentFamily {
 
 /** `GET /api/v1/families/invitations/preview` — what an invite link opens. */
 export interface InvitationPreview {
-  email: string;
+  /** Null for QR invitations: join with any address. */
+  email: string | null;
+  channel: InvitationChannel;
   familyName: string;
   role: UserRole;
   status: InvitationStatus;
