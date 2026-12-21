@@ -1,6 +1,108 @@
 .agent-tokens {
-  &__row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-  &__scopes { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0; }
-  &__token { direction: ltr; word-break: break-all; background: var(--color-surface-muted, #f3f4f6); padding: 0.5rem; border-radius: 0.5rem; }
-  &__list { margin-top: 0.75rem; display: grid; gap: 0.5rem; }
+  &__form {
+    @apply space-y-3;
+  }
+
+  &__create-row {
+    @apply grid items-end gap-3 sm:grid-cols-[1fr_auto];
+  }
+
+  &__scopes {
+    @apply flex flex-wrap gap-2;
+  }
+
+  &__scope {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-ink transition-colors hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest;
+
+    &--selected {
+      @apply border-forest bg-sage-light font-medium text-forest hover:bg-sage-light;
+    }
+  }
+
+  &__scope-icon {
+    @apply h-3.5 w-3.5;
+  }
+
+  &__hint {
+    @apply mt-1.5 text-xs text-ink-secondary;
+  }
+
+  &__created {
+    @apply mt-3 rounded-4 border bg-sage-light px-3 py-2;
+    border-color: rgb(47 93 80 / 0.3);
+  }
+
+  &__created-title {
+    @apply text-xs font-medium text-forest;
+  }
+
+  &__created-hint {
+    @apply mb-2 text-xs text-ink-secondary;
+  }
+
+  &__copy-row {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  &__copy-input {
+    @apply min-w-0 flex-1 text-xs;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  &__mcp {
+    @apply mt-3 rounded-4 bg-cream px-3 py-2;
+  }
+
+  &__mcp-label {
+    @apply mb-1.5 block text-xs font-medium text-ink-secondary;
+  }
+
+  &__list-title {
+    @apply mb-2 mt-4 text-sm font-semibold text-ink;
+  }
+
+  &__list {
+    @apply space-y-2;
+  }
+
+  &__item {
+    @apply flex items-start gap-3 rounded-4 border border-border px-3 py-2;
+
+    &--inactive {
+      @apply opacity-60;
+    }
+  }
+
+  &__item-icon {
+    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage-light text-forest;
+  }
+
+  &__item-main {
+    @apply min-w-0 flex-1;
+  }
+
+  &__item-head {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  &__item-name {
+    @apply truncate text-sm font-medium text-ink;
+  }
+
+  &__item-prefix {
+    @apply text-xs text-ink-secondary;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  &__item-meta {
+    @apply mt-0.5 block text-xs text-ink-secondary;
+  }
+
+  &__item-scopes {
+    @apply mt-1.5 flex flex-wrap gap-1;
+  }
+
+  &__empty {
+    @apply rounded-4 bg-cream px-3 py-2 text-sm text-ink-secondary;
+  }
 }
