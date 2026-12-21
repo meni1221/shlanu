@@ -1,0 +1,9 @@
+.help-feedback {
+  &__actions {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  &__icon {
+    @apply h-4 w-4;
+  }
+}
