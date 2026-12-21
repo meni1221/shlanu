@@ -1,0 +1,23 @@
+.event-details {
+  @apply space-y-3;
+
+  &__row {
+    @apply flex items-start gap-3 text-sm text-ink;
+  }
+
+  &__icon {
+    @apply mt-0.5 h-4 w-4 shrink-0 text-forest;
+  }
+
+  &__label {
+    @apply block text-xs text-ink-secondary;
+  }
+
+  &__value {
+    @apply block whitespace-pre-line break-words;
+  }
+
+  &__edit-icon {
+    @apply h-4 w-4;
+  }
+}

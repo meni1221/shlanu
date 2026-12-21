@@ -3,6 +3,7 @@ import { toDateInputValue } from '../../lib/format';
 import CalendarGrid from './CalendarGrid';
 import EventList from './EventList';
 import EventFormModal from './EventFormModal';
+import EventDetailsModal from './EventDetailsModal';
 import GoogleCalendarCard from '../../components/GoogleCalendarCard';
 import PageHeader from '../../components/ui/PageHeader';
 import QueryError from '../../components/ui/QueryError';
@@ -30,6 +31,10 @@ const CalendarPage = () => {
     editingEvent,
     openForm,
     openEditForm,
+    detailsEvent,
+    openEventDetails,
+    closeEventDetails,
+    editDetailsEvent,
     closeForm,
     onSubmit,
     isFormPending,
@@ -70,6 +75,7 @@ const CalendarPage = () => {
             hasError={Boolean(error)}
             onMonthChange={setCurrentDate}
             onSelectDay={openForm}
+            onSelectEvent={openEventDetails}
           />
 
           <EventList
@@ -78,9 +84,16 @@ const CalendarPage = () => {
             deleteError={deleteEvent.error}
             onEdit={openEditForm}
             onDelete={(id) => deleteEvent.mutate(id)}
+            onSelect={openEventDetails}
           />
         </>
       )}
+
+      <EventDetailsModal
+        event={detailsEvent}
+        onClose={closeEventDetails}
+        onEdit={editDetailsEvent}
+      />
 
       <EventFormModal
         open={formDate !== null}
