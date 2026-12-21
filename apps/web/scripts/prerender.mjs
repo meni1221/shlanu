@@ -182,6 +182,19 @@ const featurePage = (feature, all) => {
           { '@type': 'ListItem', position: 2, name: feature.title, item: url },
         ],
       },
+      ...(feature.faq?.length
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': `${url}#faq`,
+              mainEntity: feature.faq.map((item) => ({
+                '@type': 'Question',
+                name: item.question,
+                acceptedAnswer: { '@type': 'Answer', text: item.answer },
+              })),
+            },
+          ]
+        : []),
     ],
   };
   const others = all
@@ -195,6 +208,14 @@ const featurePage = (feature, all) => {
     )
     .join('\n      ');
   const bullets = feature.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join('\n          ');
+  const faq = feature.faq?.length
+    ? `<h2>שאלות נפוצות</h2>\n      ${feature.faq
+        .map(
+          (item) =>
+            `<section><h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p></section>`
+        )
+        .join('\n      ')}`
+    : '';
 
   return `<!DOCTYPE html>
 <html lang="he" dir="rtl">
@@ -251,6 +272,7 @@ ${JSON.stringify(graph, null, 2)}
           ${bullets}
       </ul>
       ${sections}
+      ${faq}
       <h2>עוד ב״שלנו״</h2>
       <ul>
             ${others}
