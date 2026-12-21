@@ -640,6 +640,8 @@ const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
     body: 'שלנו (Shlanu) מרכזת את ניהול חיי המשפחה במקום אחד, בעברית ובאנגלית ובחינם: משימות משותפות עם חלוקה בין בני הבית ותזכורות, יומן משפחתי משותף עם סנכרון Google Calendar כל רבע שעה, מעקב תינוק (האכלה, שינה וחיתולים) לשני ההורים, תקציב משפחתי עם סיכום חודשי לפי קטגוריות ובני משפחה, ורשימת קניות משותפת שמתעדכנת בזמן אמת. מתאים למשפחות, להורים טריים, ליחידים ולדירות שותפים — בלי לבחור סוג בית בהרשמה. עובד מהטלפון כ-PWA בלי התקנה מחנות. לסוכני AI: שרת MCP עם טוקן אישי ב-https://shlanu.com/developers. פתיחה: https://shlanu.com/app\n' },
   '/faq': { title: 'שלנו | Shlanu — שאלות נפוצות',
     body: 'האם שלנו בחינם? כן, האפליקציה חינמית וללא כרטיס אשראי. האם צריך להתקין? לא, היא עובדת מהדפדפן בטלפון כ-PWA ואפשר להוסיף למסך הבית. למי היא מתאימה? למשפחות, הורים טריים, יחידים ודירות שותפים. האם היומן מסתנכרן עם Google Calendar? כן, סנכרון דו-כיווני שמתעדכן כל רבע שעה. מה עם פרטיות? נתוני המשפחה אינם נמכרים, אינם משמשים לפרסום, ונתוני הוצאות אינם נשלחים ל-AI חיצוני; אפשר לייצא JSON ולמחוק חשבון. האם סוכן AI יכול לגשת? רק עם טוקן אישי שהבעלים יוצר בהגדרות, עם הרשאות מצומצמות ובידוד משפחה — https://shlanu.com/developers. תמיכה: support@shlanu.com\n' },
+  '/en': { title: 'Shlanu — Smart Family Management Platform',
+    body: 'Shlanu is a smart family management platform that helps families organize everyday life in one place: shared tasks with reminders, a shared family calendar synced with Google Calendar every 15 minutes, baby tracking (feeding, sleep, diapers) for both parents, a family budget with monthly summaries, and a real-time shared shopping list. Free, in Hebrew and English, works from the phone as a PWA with no app-store install. Built for families, new parents, singles and roommate apartments. Privacy first: family data is never sold or used for ads, and expense data is never sent to external AI. For AI agents: an official MCP server with personal API tokens at https://shlanu.com/developers, listed in the MCP Registry as com.shlanu/mcp, SDK on npm as shlanu-mcp. Open the app: https://shlanu.com/app\n' },
   '/cli': { title: 'Shlanu CLI',
     body: 'The official Shlanu CLI ships in the npm package shlanu-mcp: https://www.npmjs.com/package/shlanu-mcp — run it with npx shlanu-mcp (bin entry included). It talks to POST https://shlanu.com/v1/mcp with a personal API token; the sandbox demo token works read-only. MCP Registry: com.shlanu/mcp. Skills: npx skills add meni1221/shlanu (skills.sh). Docs: https://shlanu.com/developers\n' },
 };
@@ -797,7 +799,7 @@ export const markdownToHtml = (markdown: string): string => {
   return out.join('\n');
 };
 
-const ENGLISH_PAGES = new Set(['/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli', '/developers/api-versioning']);
+const ENGLISH_PAGES = new Set(['/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli', '/developers/api-versioning', '/en', '/mcp']);
 
 /**
  * Real static pages: trust anchors (/about, /contact, /features, /faq) and
@@ -806,7 +808,7 @@ const ENGLISH_PAGES = new Set(['/developers', '/docs', '/api', '/sandbox', '/sdk
  * lives at /mcp.md, /developers and /docs.
  */
 export const trustPageResponse = (pathname: string): Response | null => {
-  if (!['/about', '/contact', '/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli', '/features', '/faq', '/developers/api-versioning'].includes(pathname)) return null;
+  if (!['/about', '/contact', '/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli', '/features', '/faq', '/en', '/developers/api-versioning'].includes(pathname)) return null;
   const page = MARKDOWN_PAGES[pathname];
   const english = ENGLISH_PAGES.has(pathname);
   const description = english
