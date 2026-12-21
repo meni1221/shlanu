@@ -1,0 +1,66 @@
+name: Publish shlanu (npm + MCP Registry + skills.sh)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  npm:
+    name: Publish shlanu-mcp to npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Build and test SDK
+        working-directory: packages/sdk
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npm test
+      - name: Publish to npm (skip if version already published)
+        working-directory: packages/sdk
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "shlanu-mcp@$VERSION" version >/dev/null 2>&1; then
+            echo "shlanu-mcp@$VERSION already published, skipping"
+          else
+            npm publish --access public
+          fi
+
+  mcp-registry:
+    name: Publish to MCP Registry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3.9.2
+      - name: Install mcp-publisher
+        run: |
+          curl -L "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.1/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          sudo mv mcp-publisher /usr/local/bin/
+      - name: Publish server.json as io.github.meni1221/shlanu
+        run: |
+          jq '.name = "io.github.meni1221/shlanu"' server.json > server.publish.json
+          mv server.publish.json server.json
+          mcp-publisher login github-oidc
+          mcp-publisher publish
+
+  skills:
+    name: Register skills on skills.sh
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install skills via CLI (registers on skills.sh)
+        run: |
+          mkdir -p /tmp/skills-install && cd /tmp/skills-install
+          npx -y skills add meni1221/shlanu --all -y
