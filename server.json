@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.shlanu/mcp",
   "title": "Shlanu",
-  "description": "Shlanu family tools: tasks, calendar, shopping, budget. Personal token auth.",
-  "version": "1.1.0",
+  "description": "Shlanu family tools (52): tasks, calendar, shopping, budget, baby, family, notifications, profile. Personal token or OAuth auth.",
+  "version": "1.2.0",
   "websiteUrl": "https://shlanu.com/developers",
   "repository": {
     "url": "https://github.com/meni1221/shlanu",

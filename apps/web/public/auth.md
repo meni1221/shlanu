@@ -50,9 +50,10 @@ http loopback for native clients), `client_name`, and
 also supported: use the HTTPS URL of your metadata document as
 `client_id` (`client_id_metadata_document_supported: true`).
 
-Scopes: `tasks:read`, `tasks:write`, `calendar:read`, `shopping:read`,
-`shopping:write`, `budget:read`, plus `openid`, `profile`,
-`offline_access` on the OAuth flow. Ask for the least privilege you need.
+Scopes are read/write per domain: `tasks`, `calendar`, `shopping`,
+`budget`, `baby`, `family`, `notifications`, `profile` (e.g. `tasks:read`,
+`baby:write`), plus `openid`, `profile`, `offline_access` on the OAuth
+flow. Ask for the least privilege you need.
 
 ## Claim
 

@@ -6,6 +6,16 @@ export const AGENT_SCOPES = [
   'shopping:read',
   'shopping:write',
   'budget:read',
+  'calendar:write',
+  'budget:write',
+  'baby:read',
+  'baby:write',
+  'family:read',
+  'family:write',
+  'notifications:read',
+  'notifications:write',
+  'profile:read',
+  'profile:write',
 ] as const;
 
 export type AgentScope = (typeof AGENT_SCOPES)[number];
@@ -15,4 +25,7 @@ export const isAgentScope = (value: unknown): value is AgentScope =>
 
 /** Demo sandbox token: read-only, synthetic data, never touches a real family. */
 export const SANDBOX_TOKEN = 'shlanu_sandbox_demo';
-export const SANDBOX_SCOPES: AgentScope[] = ['tasks:read', 'calendar:read', 'shopping:read'];
+export const SANDBOX_SCOPES: AgentScope[] = [
+  'tasks:read', 'calendar:read', 'shopping:read', 'budget:read',
+  'baby:read', 'family:read', 'notifications:read', 'profile:read',
+];
