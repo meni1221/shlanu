@@ -59,6 +59,13 @@ export default {
       (request.method === 'GET' || request.method === 'HEAD') &&
       !request.headers.get('Authorization')
     ) {
+      // Browsers and search crawlers ask for text/html: serve the indexable
+      // MCP documentation page. Agents (no text/html) keep the 401 hint.
+      const accept = request.headers.get('Accept') ?? '';
+      if (url.pathname === '/mcp' && request.method === 'GET' && accept.includes('text/html')) {
+        const page = trustPageResponse('/mcp');
+        if (page) return withLinkHeaders(page, url.pathname);
+      }
       return mcpUnauthorizedResponse(url.pathname);
     }
     const negotiated = negotiatedMarkdown(request, url.pathname);
