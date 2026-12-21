@@ -41,7 +41,10 @@ describe('MCP auth, scopes and family isolation', () => {
 
   it('family always comes from the token, never from arguments', async () => {
     const { svc, tasks } = makeService({ userId: 'u1', familyId: 'family-A', scopes: ['tasks:read'], tokenId: 'x' });
-    await svc.handle(call('list_tasks', { familyId: 'family-B' }), 'shlanu_ok');
+    const rejected = await svc.handle(call('list_tasks', { familyId: 'family-B' }), 'shlanu_ok');
+    expect(JSON.stringify(rejected.payload)).toContain('Unknown argument');
+    expect(tasks.getFamilyTasks).not.toHaveBeenCalled();
+    await svc.handle(call('list_tasks'), 'shlanu_ok');
     expect(tasks.getFamilyTasks).toHaveBeenCalledWith('family-A', expect.anything());
   });
 
@@ -52,5 +55,50 @@ describe('MCP auth, scopes and family isolation', () => {
     expect(JSON.stringify(read.payload)).toContain('דמו');
     expect(tasks.getFamilyTasks).not.toHaveBeenCalled();
     expect((await svc.handle(call('create_task', { title: 'x' }), SANDBOX_TOKEN)).status).toBe(403);
+  });
+});
+
+describe('Phase 2: tool quality, pagination, docs MCP, rate limit', () => {
+  it('every tool has 80+ char description, outputSchema and described params', async () => {
+    const { svc } = makeService(null);
+    const list = await svc.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, undefined);
+    const tools = (list.payload as { result: { tools: Array<Record<string, never>> } }).result.tools;
+    expect(tools).toHaveLength(7);
+    for (const t of tools) {
+      expect(String(t.description).length).toBeGreaterThanOrEqual(80);
+      expect((t.outputSchema as {type:string}).type).toBe('object');
+      for (const prop of Object.values((t.inputSchema as {properties:Record<string,unknown>}).properties) as Array<Record<string, unknown>>)
+        expect(prop.description).toBeTruthy();
+    }
+  });
+  it('structuredContent matches output shape and paginates with cursor', async () => {
+    const { svc, tasks } = makeService({ userId: 'u1', familyId: 'f1', scopes: ['tasks:read'], tokenId: 'x' });
+    tasks.getFamilyTasks.mockResolvedValue([{ id: '1' }, { id: '2' }, { id: '3' }] as never);
+    const page1 = await svc.handle(call('list_tasks', { limit: 2 }), 'shlanu_ok');
+    const sc1 = (page1.payload as {result:{structuredContent:{items:unknown[];nextCursor:string}}}).result.structuredContent;
+    expect(sc1.items).toHaveLength(2); expect(sc1.nextCursor).toBeTruthy();
+    const page2 = await svc.handle(call('list_tasks', { limit: 2, cursor: sc1.nextCursor }), 'shlanu_ok');
+    const sc2 = (page2.payload as {result:{structuredContent:{items:unknown[];nextCursor:null}}}).result.structuredContent;
+    expect(sc2.items).toHaveLength(1); expect(sc2.nextCursor).toBeNull();
+  });
+  it('rejects unknown arguments and missing required fields', async () => {
+    const { svc } = makeService({ userId: 'u1', familyId: 'f1', scopes: ['tasks:write'], tokenId: 'x' });
+    expect(JSON.stringify((await svc.handle(call('create_task', { familyId: 'x' }), 'shlanu_ok')).payload)).toContain('Unknown argument');
+    expect(JSON.stringify((await svc.handle(call('create_task', {}), 'shlanu_ok')).payload)).toContain('Missing required');
+  });
+  it('docs MCP is public and never touches family services', async () => {
+    const { svc, tasks } = makeService(null);
+    const res = await svc.handle(call('search_documentation', { query: 'authentication' }), undefined, true);
+    expect(res.status).toBe(200);
+    expect(JSON.stringify(res.payload)).toContain('authentication');
+    expect(tasks.getFamilyTasks).not.toHaveBeenCalled();
+  });
+  it('rate limiter blocks after limit with retryAfter', async () => {
+    const { RateLimiter } = await import('./mcp.service');
+    const rl = new RateLimiter(2, 60_000);
+    expect(rl.check('k', 1000).allowed).toBe(true);
+    expect(rl.check('k', 1000).allowed).toBe(true);
+    const third = rl.check('k', 1000);
+    expect(third.allowed).toBe(false); expect(third.retryAfter).toBeGreaterThan(0);
   });
 });

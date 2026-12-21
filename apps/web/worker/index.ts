@@ -48,7 +48,7 @@ export default {
     if (markdownTwin) return markdownTwin;
     const negotiated = negotiatedMarkdown(request, url.pathname);
     if (negotiated) return negotiated;
-    const trustPage = trustPageResponse(url.pathname);
+    const trustPage = request.method === 'GET' ? trustPageResponse(url.pathname) : null;
     if (trustPage) return withLinkHeaders(trustPage, url.pathname);
 
     if (!isBackendPath(url.pathname)) {

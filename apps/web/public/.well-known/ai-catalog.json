@@ -112,6 +112,35 @@
           }
         ]
       }
+    },
+    {
+      "capabilities": [
+        "mcp",
+        "family-management"
+      ],
+      "description": "Shlanu MCP server (Streamable HTTP): family tasks, calendar, shopping and budget tools with personal-token auth and family isolation. Sandbox demo token is read-only.",
+      "displayName": "Shlanu MCP server",
+      "identifier": "urn:air:shlanu.com:mcp:server",
+      "type": "application/json",
+      "url": "https://shlanu.com/.well-known/mcp/server-card.json",
+      "representativeQueries": [
+        "Shlanu MCP",
+        "family management MCP server",
+        "manage family tasks with AI"
+      ],
+      "trustManifest": {
+        "identity": "https://shlanu.com/",
+        "attestations": [
+          {
+            "type": "privacy-policy",
+            "url": "https://shlanu.com/privacy"
+          },
+          {
+            "type": "authentication-policy",
+            "url": "https://shlanu.com/auth.md"
+          }
+        ]
+      }
     }
   ],
   "host": {

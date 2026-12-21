@@ -5,6 +5,7 @@ import type { Response } from 'express';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
 import { ApiTokensService } from './api-tokens.service';
 import { McpService } from './mcp.service';
+import { createHash } from 'node:crypto';
 
 /**
  * Agent access: personal API tokens (managed with the session cookie) and
@@ -47,6 +48,16 @@ export class AgentController {
     @Res() res: Response,
   ) {
     const bearer = authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
+    const key = bearer ? createHash('sha256').update(bearer).digest('hex') : 'anonymous';
+    const rl = this.mcp.rateLimiter.check(key);
+    res.setHeader('X-RateLimit-Limit', String(rl.limit));
+    res.setHeader('X-RateLimit-Remaining', String(rl.remaining));
+    res.setHeader('X-RateLimit-Reset', String(Math.ceil(rl.resetAt / 1000)));
+    if (!rl.allowed) {
+      res.setHeader('Retry-After', String(rl.retryAfter));
+      res.status(429).json({ jsonrpc: '2.0', id: null, error: { code: -32029, message: 'Rate limit exceeded. Retry after the Retry-After interval.' } });
+      return;
+    }
     const { status, payload } = await this.mcp.handle(body, bearer);
     if (status === 401) {
       res.setHeader(
@@ -54,6 +65,14 @@ export class AgentController {
         'Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource"',
       );
     }
+    res.status(status).json(payload);
+  }
+
+  /** Documentation MCP: public docs only, no token, no family data. */
+  @Post('docs-mcp')
+  @HttpCode(200)
+  async docsMcpEndpoint(@Body() body: unknown, @Res() res: Response) {
+    const { status, payload } = await this.mcp.handle(body, undefined, true);
     res.status(status).json(payload);
   }
 }

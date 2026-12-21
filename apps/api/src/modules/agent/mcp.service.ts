@@ -8,49 +8,134 @@ import { ApiTokensService, TokenPrincipal } from './api-tokens.service';
 
 interface ToolDef {
   name: string;
+  title: string;
   description: string;
-  scope: AgentScope;
+  scope: AgentScope | null;
   inputSchema: Record<string, unknown>;
+  outputSchema: Record<string, unknown>;
   annotations: { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean };
 }
-
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
 const WR = { readOnlyHint: false, destructiveHint: false, idempotentHint: false };
+const str = (description: string, extra: Record<string, unknown> = {}) => ({ type: 'string', description, ...extra });
+const paginationProps = {
+  limit: { type: 'integer', minimum: 1, maximum: 100, default: 50, description: 'Maximum items to return (1-100, default 50).' },
+  cursor: str('Opaque cursor from a previous response nextCursor; omit for the first page.'),
+};
+const listOutput = (itemDescription: string) => ({
+  type: 'object', additionalProperties: false, required: ['items', 'nextCursor'],
+  properties: {
+    items: { type: 'array', description: itemDescription, items: { type: 'object', additionalProperties: true } },
+    nextCursor: { type: ['string', 'null'], description: 'Cursor for the next page, or null on the last page.' },
+  },
+});
+const itemOutput = (description: string) => ({
+  type: 'object', additionalProperties: false, required: ['item'],
+  properties: { item: { type: 'object', description, additionalProperties: true } },
+});
 
 export const MCP_TOOLS: ToolDef[] = [
-  { name: 'list_tasks', description: 'List the family tasks (newest first). Optional status: open|completed.', scope: 'tasks:read', annotations: RO,
-    inputSchema: { type: 'object', properties: { status: { type: 'string', enum: ['open', 'completed'] } } } },
-  { name: 'create_task', description: 'Create a family task. Requires title.', scope: 'tasks:write', annotations: WR,
-    inputSchema: { type: 'object', properties: { title: { type: 'string' }, description: { type: 'string' }, dueAt: { type: 'string', format: 'date-time' } }, required: ['title'] } },
-  { name: 'complete_task', description: 'Mark a family task as completed by id.', scope: 'tasks:write', annotations: WR,
-    inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
-  { name: 'list_events', description: 'List family calendar events in a range (ISO start/end; default next 7 days).', scope: 'calendar:read', annotations: RO,
-    inputSchema: { type: 'object', properties: { start: { type: 'string', format: 'date-time' }, end: { type: 'string', format: 'date-time' } } } },
-  { name: 'list_shopping', description: 'List the shared shopping list items.', scope: 'shopping:read', annotations: RO,
-    inputSchema: { type: 'object', properties: {} } },
-  { name: 'add_shopping_item', description: 'Add an item to the shared shopping list. Requires name.', scope: 'shopping:write', annotations: WR,
-    inputSchema: { type: 'object', properties: { name: { type: 'string' }, quantity: { type: 'string' } }, required: ['name'] } },
-  { name: 'budget_summary', description: 'Current household budget cycle summary by category and member.', scope: 'budget:read', annotations: RO,
-    inputSchema: { type: 'object', properties: {} } },
+  { name: 'list_tasks', title: 'List family tasks', scope: 'tasks:read', annotations: RO,
+    description: 'Use when the user asks what family tasks exist, what is still open, or what was completed. Returns the token family tasks newest first as {items, nextCursor} with cursor pagination; never returns another family data.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: {
+      status: str('Filter: open for unfinished, completed for done; omit for all.', { enum: ['open', 'completed'] }), ...paginationProps } },
+    outputSchema: listOutput('Family tasks with id, title, status, assignee and due date fields.') },
+  { name: 'create_task', title: 'Create a family task', scope: 'tasks:write', annotations: WR,
+    description: 'Use when the user asks to add a household or family task. Creates it in the token family only and returns {item} with the created task including its id. Confirm the title with the user before calling.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['title'], properties: {
+      title: str('Task title in plain language. Required, non-empty.'),
+      description: str('Optional longer details for the task.'),
+      dueAt: str('Optional due date-time, ISO 8601.', { format: 'date-time' }) } },
+    outputSchema: itemOutput('The created task object including its id and status.') },
+  { name: 'complete_task', title: 'Complete a family task', scope: 'tasks:write', annotations: WR,
+    description: 'Use when the user says a specific family task is done. Marks it completed by id within the token family only and returns {item} updated. Get the id from list_tasks first; never guess ids.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['id'], properties: {
+      id: str('Task id exactly as returned by list_tasks. Required.') } },
+    outputSchema: itemOutput('The updated task object with status COMPLETED.') },
+  { name: 'list_events', title: 'List family calendar events', scope: 'calendar:read', annotations: RO,
+    description: 'Use when the user asks about the family schedule or upcoming appointments in a date range. Returns token-family events as {items, nextCursor}; defaults to the next 7 days when start/end are omitted.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: {
+      start: str('Range start, ISO 8601 date-time. Defaults to now.', { format: 'date-time' }),
+      end: str('Range end, ISO 8601 date-time. Defaults to 7 days from now.', { format: 'date-time' }), ...paginationProps } },
+    outputSchema: listOutput('Calendar events with id, title, start/end and location fields.') },
+  { name: 'list_shopping', title: 'List shared shopping items', scope: 'shopping:read', annotations: RO,
+    description: 'Use when the user asks what is on the shared household shopping list or what still needs buying. Returns token-family shopping items as {items, nextCursor} with cursor pagination.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: { ...paginationProps } },
+    outputSchema: listOutput('Shopping items with id, name, quantity and bought fields.') },
+  { name: 'add_shopping_item', title: 'Add a shopping item', scope: 'shopping:write', annotations: WR,
+    description: 'Use when the user asks to add something to the shared shopping list. Adds it to the token family list only and returns {item} created. Confirm the item name with the user before calling.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['name'], properties: {
+      name: str('Item name, e.g. milk. Required, non-empty.'),
+      quantity: str('Optional quantity as free text, e.g. "2".') } },
+    outputSchema: itemOutput('The created shopping item object including its id.') },
+  { name: 'budget_summary', title: 'Household budget summary', scope: 'budget:read', annotations: RO,
+    description: 'Use when the user asks how much the household spent this cycle or wants a budget overview. Returns {summary} with current-cycle totals by category and member for the token family only.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: {} },
+    outputSchema: { type: 'object', additionalProperties: false, required: ['summary'],
+      properties: { summary: { type: 'object', additionalProperties: true, description: 'Cycle range, total, per-category and per-member breakdowns.' } } } },
+];
+
+const DOCS = [
+  { id: 'overview', title: 'Shlanu API and MCP overview', body: 'Shlanu is a free Hebrew/English family-management app. MCP Streamable HTTP: POST https://shlanu.com/mcp (alias /v1/mcp). Public questions: POST /ask. OpenAPI: https://shlanu.com/openapi.json. Docs: https://shlanu.com/developers. Family data requires a personal API token created by the owner in Settings.' },
+  { id: 'authentication', title: 'Authentication and scopes', body: 'No OAuth authorization server exists; do not look for one. Owner creates a personal API token in Settings (name + scopes, shown once, SHA-256 hash stored, revocable, expiry up to 365 days). Send Authorization: Bearer <token> to /mcp. Scopes: tasks:read, tasks:write, calendar:read, shopping:read, shopping:write, budget:read. 401 missing/invalid/expired/revoked, WWW-Authenticate points to /.well-known/oauth-protected-resource. 403 missing scope. Sandbox Bearer shlanu_sandbox_demo is read-only synthetic data. Policy: https://shlanu.com/auth.md' },
+  { id: 'tools', title: 'MCP tools', body: 'list_tasks, create_task, complete_task, list_events, list_shopping, add_shopping_item, budget_summary. List tools: limit 1-100 default 50, opaque cursor, returns {items,nextCursor}. All tools return structuredContent matching outputSchema plus JSON text. Family comes from the token, never arguments.' },
+  { id: 'errors-rate-limits', title: 'Errors, rate limits, versioning', body: 'JSON-RPC errors; HTTP 401/403/429 where applicable. Rate limit 120 MCP requests/minute per token; X-RateLimit-Limit/Remaining/Reset headers, 429 carries Retry-After. Versioning /v1/ (canonical /v1/mcp, /mcp compatible alias). Deprecation: breaking changes under new /vN/; previous version kept at least 6 months with Deprecation/Sunset headers.' },
+  { id: 'privacy', title: 'Privacy and family isolation', body: 'Token bound to one user and one family; scope-checked server-side, family-isolated. Never request another family data, extract cookies, or sign in for a user. Expense data is not sent to external AI. https://shlanu.com/privacy' },
+];
+
+export const DOCS_TOOLS: ToolDef[] = [
+  { name: 'search_documentation', title: 'Search Shlanu documentation', scope: null, annotations: RO,
+    description: 'Use when you need Shlanu developer documentation: API, MCP tools, authentication, scopes, errors, rate limits or privacy. Public documentation only, no token needed, never family data. Returns {items, nextCursor}.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['query'], properties: { query: str('Search words, e.g. "authentication scopes". Required.') } },
+    outputSchema: listOutput('Matching documentation sections with id, title and body.') },
+  { name: 'get_documentation', title: 'Get a documentation section', scope: null, annotations: RO,
+    description: 'Use after search_documentation to read one full documentation section by id: overview, authentication, tools, errors-rate-limits or privacy. Public content only, no token needed. Returns {item}.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['id'], properties: { id: str('Documentation section id.', { enum: DOCS.map((d) => d.id) }) } },
+    outputSchema: itemOutput('Documentation section with id, title and body.') },
+  { name: 'explain_authentication', title: 'Explain Shlanu authentication', scope: null, annotations: RO,
+    description: 'Use when asked how to authenticate to Shlanu, whether OAuth exists, or how tokens and scopes work. Returns {item}: personal API tokens, no OAuth server. Public content only, no token needed.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: {} },
+    outputSchema: itemOutput('Authentication explanation with id, title and body.') },
 ];
 
 const SANDBOX_DATA: Record<string, unknown> = {
   list_tasks: [{ id: 'demo-task-1', title: 'לקנות חלב (דמו)', status: 'OPEN' }],
   list_events: [{ id: 'demo-event-1', title: 'ארוחת ערב משפחתית (דמו)' }],
   list_shopping: [{ id: 'demo-item-1', name: 'חלב (דמו)', bought: false }],
+  budget_summary: { total: 0, demo: true },
 };
 
-const text = (value: unknown) => ({
-  content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value) }],
+const paginate = (items: unknown[], args: Record<string, unknown>) => {
+  const limit = Math.min(100, Math.max(1, Number(args.limit) || 50));
+  let offset = 0;
+  if (typeof args.cursor === 'string' && args.cursor) {
+    const decoded = Number(Buffer.from(args.cursor, 'base64url').toString('utf8'));
+    if (!Number.isInteger(decoded) || decoded < 0) throw new Error('Invalid cursor');
+    offset = decoded;
+  }
+  const next = offset + limit < items.length ? Buffer.from(String(offset + limit)).toString('base64url') : null;
+  return { items: items.slice(offset, offset + limit), nextCursor: next };
+};
+const structured = (value: Record<string, unknown>) => ({
+  content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value,
 });
 
-/**
- * Minimal MCP server (Streamable HTTP, JSON-RPC 2.0) over the existing
- * business services. Every tool is scope-checked and family-isolated: the
- * family always comes from the token, never from tool arguments.
- */
+export class RateLimiter {
+  private readonly hits = new Map<string, { count: number; resetAt: number }>();
+  constructor(private readonly limit = 120, private readonly windowMs = 60_000) {}
+  check(key: string, now = Date.now()) {
+    let entry = this.hits.get(key);
+    if (!entry || entry.resetAt <= now) { entry = { count: 0, resetAt: now + this.windowMs }; this.hits.set(key, entry); }
+    entry.count += 1;
+    return { allowed: entry.count <= this.limit, limit: this.limit,
+      remaining: Math.max(0, this.limit - entry.count), resetAt: entry.resetAt,
+      retryAfter: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
+  }
+}
+
 @Injectable()
 export class McpService {
+  readonly rateLimiter = new RateLimiter();
   constructor(
     private readonly tokens: ApiTokensService,
     private readonly tasks: TasksService,
@@ -59,87 +144,80 @@ export class McpService {
     private readonly budget: BudgetService,
   ) {}
 
-  async handle(body: unknown, bearer: string | undefined): Promise<{ status: number; payload: unknown }> {
-    const req = (body ?? {}) as { jsonrpc?: string; id?: unknown; method?: string; params?: Record<string, unknown> };
+  async handle(body: unknown, bearer: string | undefined, docsOnly = false): Promise<{ status: number; payload: unknown }> {
+    const req = (body ?? {}) as { id?: unknown; method?: string; params?: Record<string, unknown> };
     const id = req.id ?? null;
     const reply = (result: unknown) => ({ status: 200, payload: { jsonrpc: '2.0', id, result } });
-    const error = (code: number, message: string, status = 200) => ({
-      status, payload: { jsonrpc: '2.0', id, error: { code, message } },
+    const error = (code: number, message: string, status = 200) => ({ status, payload: { jsonrpc: '2.0', id, error: { code, message } } });
+    const tools = docsOnly ? DOCS_TOOLS : MCP_TOOLS;
+    if (req.method === 'initialize') return reply({
+      protocolVersion: '2025-03-26', capabilities: { tools: {} },
+      serverInfo: { name: docsOnly ? 'shlanu-docs' : 'shlanu', title: docsOnly ? 'Shlanu Documentation' : 'Shlanu', version: '1.1.0' },
+      instructions: docsOnly
+        ? 'Public Shlanu documentation only. No token, no family data. Product MCP: https://shlanu.com/mcp'
+        : `Shlanu family tools. Personal API token Bearer auth. Sandbox Bearer ${SANDBOX_TOKEN} read-only demo. Docs https://shlanu.com/developers`,
     });
-
-    if (req.method === 'initialize') {
-      return reply({
-        protocolVersion: '2025-03-26',
-        capabilities: { tools: {} },
-        serverInfo: { name: 'shlanu', version: '1.0.0' },
-        instructions:
-          'Shlanu family tools. Authenticate with a personal API token (Bearer). ' +
-          `Sandbox: use Bearer ${SANDBOX_TOKEN} for read-only demo data. ` +
-          'Create a real token in Shlanu Settings. Docs: https://shlanu.com/developers',
-      });
-    }
     if (req.method === 'notifications/initialized' || req.method === 'ping') return reply({});
-    if (req.method === 'tools/list') {
-      return reply({ tools: MCP_TOOLS.map(({ scope: _scope, ...tool }) => tool) });
-    }
+    if (req.method === 'tools/list') return reply({ tools: tools.map(({ scope: _s, ...t }) => t) });
     if (req.method !== 'tools/call') return error(-32601, `Method not found: ${req.method ?? ''}`);
-
     const name = String(req.params?.name ?? '');
     const args = (req.params?.arguments ?? {}) as Record<string, unknown>;
-    const tool = MCP_TOOLS.find((t) => t.name === name);
+    const tool = tools.find((t) => t.name === name);
     if (!tool) return error(-32602, `Unknown tool: ${name}`);
-
+    const props = (tool.inputSchema.properties ?? {}) as Record<string, unknown>;
+    for (const k of Object.keys(args)) if (!(k in props)) return error(-32602, `Unknown argument: ${k}`);
+    for (const r of (tool.inputSchema.required as string[] | undefined) ?? [])
+      if (args[r] === undefined || args[r] === '') return error(-32602, `Missing required argument: ${r}`);
+    const fail = (e: unknown) => reply({ content: [{ type: 'text', text: e instanceof Error ? e.message : 'Failed' }], isError: true });
+    if (docsOnly) { try { return reply(structured(this.callDocs(name, args))); } catch (e) { return fail(e); } }
     if (bearer === SANDBOX_TOKEN) {
-      if (!SANDBOX_SCOPES.includes(tool.scope)) {
+      if (!tool.scope || !SANDBOX_SCOPES.includes(tool.scope))
         return error(-32001, 'Sandbox token is read-only demo data. Create a personal token for write access.', 403);
-      }
-      return reply(text(SANDBOX_DATA[name] ?? []));
+      return reply(structured(this.wrap(name, SANDBOX_DATA[name] ?? [], args)));
     }
-
     const principal = await this.tokens.authenticate(bearer);
     if (!principal) return error(-32001, 'Unauthorized: a valid personal API token is required (Bearer).', 401);
-    if (!principal.scopes.includes(tool.scope)) {
+    if (!tool.scope || !principal.scopes.includes(tool.scope))
       return error(-32001, `Forbidden: token is missing scope ${tool.scope}.`, 403);
-    }
-
-    try {
-      return reply(text(await this.call(tool.name, args, principal)));
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Tool call failed';
-      return reply({ ...text(message), isError: true });
-    }
+    try { return reply(structured(this.wrap(name, await this.call(name, args, principal), args))); }
+    catch (e) { return fail(e); }
   }
 
+  private wrap(name: string, raw: unknown, args: Record<string, unknown>): Record<string, unknown> {
+    if (name === 'budget_summary') return { summary: (raw ?? {}) as Record<string, unknown> };
+    if (name.startsWith('list_')) return paginate(Array.isArray(raw) ? raw : [], args);
+    return { item: (raw ?? {}) as Record<string, unknown> };
+  }
+  private callDocs(name: string, args: Record<string, unknown>): Record<string, unknown> {
+    if (name === 'explain_authentication') return { item: DOCS[1] };
+    if (name === 'get_documentation') {
+      const doc = DOCS.find((d) => d.id === String(args.id));
+      if (!doc) throw new Error(`Unknown documentation id: ${String(args.id)}`);
+      return { item: doc };
+    }
+    const words = String(args.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+    const m = DOCS.filter((d) => words.some((w) => `${d.id} ${d.title} ${d.body}`.toLowerCase().includes(w)));
+    return { items: m.length ? m : DOCS, nextCursor: null };
+  }
   private async call(name: string, args: Record<string, unknown>, p: TokenPrincipal): Promise<unknown> {
     switch (name) {
-      case 'list_tasks':
-        return this.tasks.getFamilyTasks(p.familyId, {
-          status: args.status === 'completed' ? 'completed' : args.status === 'open' ? 'open' : undefined,
-        } as never);
-      case 'create_task':
-        return this.tasks.createTask(p.familyId, p.userId, {
-          title: String(args.title ?? ''),
-          description: args.description ? String(args.description) : undefined,
-          dueAt: args.dueAt ? String(args.dueAt) : undefined,
-        } as never);
-      case 'complete_task':
-        return this.tasks.updateTask(p.familyId, p.userId, String(args.id ?? ''), { status: 'COMPLETED' } as never);
+      case 'list_tasks': return this.tasks.getFamilyTasks(p.familyId, {
+        status: args.status === 'completed' ? 'completed' : args.status === 'open' ? 'open' : undefined } as never);
+      case 'create_task': return this.tasks.createTask(p.familyId, p.userId, {
+        title: String(args.title ?? ''), description: args.description ? String(args.description) : undefined,
+        dueAt: args.dueAt ? String(args.dueAt) : undefined } as never);
+      case 'complete_task': return this.tasks.updateTask(p.familyId, p.userId, String(args.id ?? ''), { status: 'COMPLETED' } as never);
       case 'list_events': {
         const start = args.start ? new Date(String(args.start)) : new Date();
-        const end = args.end ? new Date(String(args.end)) : new Date(Date.now() + 7 * 24 * 3600 * 1000);
+        const end = args.end ? new Date(String(args.end)) : new Date(Date.now() + 7 * 864e5);
+        if (isNaN(start.getTime()) || isNaN(end.getTime())) throw new Error('Invalid start/end date-time');
         return this.calendar.getEvents(p.familyId, start, end);
       }
-      case 'list_shopping':
-        return this.shopping.getFamilyItems(p.familyId);
-      case 'add_shopping_item':
-        return this.shopping.createItem(p.familyId, p.userId, {
-          name: String(args.name ?? ''),
-          quantity: args.quantity ? String(args.quantity) : undefined,
-        } as never);
-      case 'budget_summary':
-        return this.budget.getSummary(p.familyId);
-      default:
-        throw new Error(`Unknown tool: ${name}`);
+      case 'list_shopping': return this.shopping.getFamilyItems(p.familyId);
+      case 'add_shopping_item': return this.shopping.createItem(p.familyId, p.userId, {
+        name: String(args.name ?? ''), quantity: args.quantity ? String(args.quantity) : undefined } as never);
+      case 'budget_summary': return this.budget.getSummary(p.familyId);
+      default: throw new Error(`Unknown tool: ${name}`);
     }
   }
 }

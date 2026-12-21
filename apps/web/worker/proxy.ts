@@ -1,6 +1,8 @@
 export const isBackendPath = (pathname: string): boolean =>
   pathname === '/health' ||
   pathname === '/mcp' ||
+  pathname === '/v1/mcp' ||
+  pathname === '/docs-mcp' ||
   pathname === '/api' ||
   pathname.startsWith('/api/') ||
   pathname === '/socket.io' ||
@@ -13,7 +15,8 @@ export const errorResponse = (status: number, code: string, message: string): Re
   });
 
 export const proxy = (request: Request, apiOrigin: string, requestUrl: URL): Promise<Response> => {
-  const path = requestUrl.pathname === '/mcp' ? '/api/v1/mcp' : requestUrl.pathname;
+  const path = requestUrl.pathname === '/mcp' || requestUrl.pathname === '/v1/mcp' ? '/api/v1/mcp'
+    : requestUrl.pathname === '/docs-mcp' ? '/api/v1/docs-mcp' : requestUrl.pathname;
   const target = new URL(path + requestUrl.search, apiOrigin);
 
   // `new Request(target, request)` carries the method, headers and body over,

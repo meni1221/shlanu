@@ -1,8 +1,16 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "com.shlanu/mcp",
-  "version": "1.0.0",
+  "title": "Shlanu",
+  "version": "1.1.0",
   "description": "Shlanu family tools: tasks, calendar, shopping, budget. Personal token auth.",
+  "websiteUrl": "https://shlanu.com/developers",
+  "icons": [
+    {
+      "src": "https://shlanu.com/logo.png",
+      "mimeType": "image/png"
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",
