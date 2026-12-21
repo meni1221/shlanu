@@ -10,6 +10,7 @@ import {
 import { queryClient } from './lib/queryClient';
 import { registerServiceWorker } from './lib/push';
 import { initSentry } from './lib/sentry';
+import { registerWebMcpTools } from './lib/webmcp';
 import './index.scss';
 
 // Opt in early to the two v7 behaviours we already rely on, so the router stops
@@ -41,3 +42,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 // Registered on every load: it makes the app installable, and the worker is
 // what can show a notification while every tab is closed.
 void registerServiceWorker();
+
+// Read-only WebMCP navigation tools for browser agents, public pages only.
+registerWebMcpTools();

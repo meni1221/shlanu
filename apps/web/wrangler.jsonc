@@ -6,8 +6,11 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/health", "/api/*", "/socket.io/*"]
+    // The Worker decides: static asset, SPA shell for app routes, or a real
+    // 404 for unknown paths (see worker/agent.ts). "none" makes the asset
+    // layer answer 404 instead of masking unknowns with the SPA shell.
+    "not_found_handling": "none",
+    "run_worker_first": true
   },
   "observability": {
     "enabled": true

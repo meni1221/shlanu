@@ -227,36 +227,47 @@
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
-
     <!--
-      The app is a single-page React application. This is what a crawler that
-      does not execute JavaScript, and a visitor whose script failed, still get.
+      Static fallback inside the mount node: crawlers and AI agents that run
+      no JavaScript read real homepage content from the raw HTML, and React
+      replaces it on mount. Keep the copy in sync with the landing page and
+      src/seo/content.json.
     -->
-    <noscript>
-      <div dir="rtl">
+    <div id="root">
+      <main dir="rtl" style="font-family:Heebo,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.7;color:#26352F">
         <h1>שלנו — כל מה שהמשפחה צריכה, במקום אחד</h1>
         <p>
-          שלנו היא אפליקציה לניהול משפחה בעברית ובאנגלית למשפחה חכמה שמנהלת את הבית יחד: משימות משותפות, יומן משפחתי,
-          מעקב תינוק, תקציב משפחתי והתראות — הכול במקום אחד ובחינם.
+          שלנו (Shlanu) היא אפליקציה חינמית לניהול משפחה בעברית ובאנגלית — הבית הדיגיטלי של משפחה חכמה שמנהלת את
+          הבית יחד. במקום לרדוף אחרי פתקים, הודעות וזיכרון, כל בני הבית רואים את אותה תמונה: משימות משותפות עם
+          תאריכי יעד ותזכורות, יומן משפחתי משותף עם סנכרון Google Calendar שמתעדכן כל רבע שעה, מעקב תינוק של
+          האכלות, שינה וחיתולים ששני ההורים רואים בזמן אמת, תקציב משפחתי לפי קטגוריות ובני משפחה, ורשימת קניות
+          אחת חיה לכל הבית.
         </p>
-        <p>כדי להשתמש באפליקציה יש להפעיל JavaScript בדפדפן.</p>
+        <p>
+          שלנו מתאימה למשפחות, להורים טריים, לזוגות שמחלקים את עומס הבית, ליחידים ולדירות שותפים. היא עובדת
+          מהטלפון בדפדפן בלי התקנה מחנות אפליקציות, שולחת התראות push, וההרשמה חינם בלי כרטיס אשראי. מזמינים את
+          בן או בת הזוג בקישור אחד, ומאותו רגע כולם מסונכרנים. הנתונים של המשפחה שייכים לכם: הם משמשים רק כדי
+          שהאפליקציה תעבוד, אינם נמכרים ואינם משמשים לפרסום, ואפשר לייצא אותם כקובץ JSON או למחוק את החשבון בכל עת.
+        </p>
+        <h2>מה יש ב״שלנו״</h2>
         <ul>
-          <li><a href="https://shlanu.com/app">פתיחת האפליקציה</a></li>
-          <li><a href="/terms">תנאי שימוש</a></li>
-          <li><a href="/privacy">מדיניות פרטיות</a></li>
-          <li><a href="/family-organizer">אפליקציה לניהול משפחה</a></li>
-          <li><a href="/family-tasks">משימות משותפות למשפחה</a></li>
-          <li><a href="/family-calendar">יומן משפחתי משותף</a></li>
-          <li><a href="/family-budget">תקציב משפחתי</a></li>
-          <li><a href="/baby-tracking">מעקב תינוק</a></li>
-          <li><a href="/family-shopping">רשימת קניות משותפת</a></li>
-          <li><a href="/roommates">ניהול דירת שותפים</a></li>
-          <li><a href="/choose-family-app">איך בוחרים אפליקציה לניהול משפחה</a></li>
-          <li><a href="/accessibility">הצהרת נגישות</a></li>
+          <li><a href="/family-tasks">משימות משותפות למשפחה</a> — חלוקת משימות הבית בין בני המשפחה</li>
+          <li><a href="/family-calendar">יומן משפחתי משותף</a> — לוח שנה משפחתי עם סנכרון Google Calendar</li>
+          <li><a href="/baby-tracking">מעקב תינוק</a> — האכלות, שינה וחיתולים לשני ההורים</li>
+          <li><a href="/family-budget">תקציב משפחתי</a> — מעקב הוצאות הבית לפי קטגוריות ובני משפחה</li>
+          <li><a href="/family-shopping">רשימת קניות משותפת</a> — רשימת קניות אחת לכל הבית</li>
+          <li><a href="/roommates">ניהול דירת שותפים</a> — משימות, הוצאות וקניות לשותפים</li>
+          <li><a href="/family-organizer">אפליקציה לניהול משפחה</a> — סקירת ניהול חיי המשפחה במקום אחד</li>
+          <li><a href="/choose-family-app">איך בוחרים אפליקציה לניהול משפחה</a> — קריטריונים להשוואה</li>
+          <li><a href="/articles">מאמרים על ניהול משפחה ובית</a></li>
         </ul>
-      </div>
-    </noscript>
+        <p><a href="https://shlanu.com/app">פתיחת האפליקציה — להתחיל בחינם</a></p>
+        <p>
+          <a href="/privacy">מדיניות פרטיות</a> · <a href="/terms">תנאי שימוש</a> ·
+          <a href="/accessibility">הצהרת נגישות</a> · <a href="/llms.txt">מידע למנועי AI</a>
+        </p>
+      </main>
+    </div>
 
     <script type="module" src="/src/main.tsx"></script>
   </body>

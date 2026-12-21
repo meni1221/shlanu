@@ -99,8 +99,27 @@ const structuredData = (path, title, description) => {
   return `<script type="application/ld+json">\n${JSON.stringify(graph, null, 2)}\n    </script>`;
 };
 
-const noscriptFor = (title, description) =>
-  `<noscript>\n      <div dir="rtl">\n        <h1>${escapeHtml(title)}</h1>\n        <p>${escapeHtml(description)}</p>\n        <p><a href="/">חזרה לדף הבית של שלנו</a></p>\n      </div>\n    </noscript>`;
+/*
+ * Static body inside the mount node, so crawlers and AI agents that run no
+ * JavaScript read the page's real text from the raw HTML. React replaces it
+ * on mount. Copy comes from `staticBody` in src/seo/content.json.
+ */
+const staticBodyFor = (page) => {
+  const paragraphs = (page.staticBody ?? [page.description])
+    .map((text) => `        <p>${escapeHtml(text)}</p>`)
+    .join('\n');
+  return `<div id="root">
+      <main dir="rtl" style="font-family:Heebo,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.7;color:#26352F">
+        <h1>${escapeHtml(page.title)}</h1>
+${paragraphs}
+        <p>
+          <a href="/">דף הבית של שלנו</a> · <a href="/privacy">מדיניות פרטיות</a> ·
+          <a href="/terms">תנאי שימוש</a> · <a href="/accessibility">הצהרת נגישות</a> ·
+          <a href="https://shlanu.com/app">פתיחת האפליקציה</a>
+        </p>
+      </main>
+    </div>`;
+};
 
 for (const [path, page] of Object.entries(content.pages)) {
   // The home page is already the built `index.html`; only the deeper routes
@@ -153,9 +172,9 @@ for (const [path, page] of Object.entries(content.pages)) {
   );
   html = replaceOnce(
     html,
-    /<noscript>[\s\S]*?<\/noscript>/,
-    noscriptFor(page.title, page.description),
-    'noscript fallback'
+    /<div id="root">[\s\S]*?<\/main>\s*<\/div>/,
+    staticBodyFor(page),
+    'static body'
   );
 
   const directory = join(distDir, path.replace(/^\//, ''));

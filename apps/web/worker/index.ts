@@ -20,6 +20,7 @@
  * forwarding) and `scheduled` (the cron clock). This entry only routes.
  */
 
+import { handleAsk, isSpaRoute, notFoundResponse } from './agent';
 import { errorResponse, isBackendPath, proxy } from './proxy';
 import { scheduled } from './scheduled';
 import type { Env } from './types';
@@ -28,8 +29,27 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    if (url.pathname === '/ask') {
+      return handleAsk(request, url);
+    }
+
     if (!isBackendPath(url.pathname)) {
-      return env.ASSETS.fetch(request);
+      const asset = await env.ASSETS.fetch(request);
+      if (asset.status !== 404) {
+        // auth.md must be Markdown, whatever the asset layer guessed.
+        if (url.pathname === '/auth.md') {
+          const headers = new Headers(asset.headers);
+          headers.set('Content-Type', 'text/markdown; charset=utf-8');
+          return new Response(asset.body, { status: asset.status, headers });
+        }
+        return asset;
+      }
+      // Unknown to the static build: SPA-owned routes get the shell,
+      // everything else is a real 404 (no soft-404 for agents/crawlers).
+      if (isSpaRoute(url.pathname)) {
+        return env.ASSETS.fetch(new Request(new URL('/index.html', url), request));
+      }
+      return notFoundResponse(request, url.pathname);
     }
 
     if (!env.API_ORIGIN) {
