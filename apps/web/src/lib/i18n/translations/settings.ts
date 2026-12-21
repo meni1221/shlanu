@@ -47,8 +47,8 @@ export const EN_SETTINGS: Record<string, string> = {
   'עזרה ופידבק — שלנו': 'Help & feedback — shlanu',
   'מאמרים וטיפים': 'Articles & tips',
   'גישת סוכני AI': 'AI agent access',
-  'טוקן אישי מאפשר לסוכן AI (כמו Claude או ChatGPT) לעבוד עם כל המערכת — משימות, יומן, קניות, תקציב, תינוק, משפחה והתראות — דרך MCP, רק עם ההרשאות שתבחרו, ואפשר לבטל בכל רגע.':
-    'A personal token lets an AI agent (like Claude or ChatGPT) work with the whole system — tasks, calendar, shopping, budget, baby, family and notifications — over MCP, only with the permissions you choose, and you can revoke it at any time.',
+  'טוקן אישי מאפשר לסוכן AI (כמו Claude) לעבוד עם כל המערכת — משימות, יומן, קניות, תקציב, תינוק, משפחה והתראות — דרך MCP, רק עם ההרשאות שתבחרו, ואפשר לבטל בכל רגע.':
+    'A personal token lets an AI agent (like Claude) work with the whole system — tasks, calendar, shopping, budget, baby, family and notifications — over MCP, only with the permissions you choose, and you can revoke it at any time.',
   'שם הטוקן': 'Token name',
   'למשל: Claude': 'For example: Claude',
   'מה הסוכן יכול לעשות?': 'What can the agent do?',
@@ -109,8 +109,6 @@ export const EN_SETTINGS: Record<string, string> = {
   'Cursor וכלים עם קובץ mcp.json:': 'Cursor and tools with an mcp.json file:',
   '{\n  "mcpServers": {\n    "shlanu": {\n      "url": "https://shlanu.com/mcp",\n      "headers": { "Authorization": "Bearer <הטוקן שלכם>" }\n    }\n  }\n}':
     '{\n  "mcpServers": {\n    "shlanu": {\n      "url": "https://shlanu.com/mcp",\n      "headers": { "Authorization": "Bearer <your token>" }\n    }\n  }\n}',
-  'ב-ChatGPT אפשר להתחבר גם בלי טוקן: מוסיפים Connector עם אותה כתובת ומתחברים עם חשבון שלנו (OAuth).':
-    'In ChatGPT you can also connect without a token: add a Connector with the same address and sign in with your shlanu account (OAuth).',
   'הטוקן הוא כמו סיסמה — לא משתפים אותו. אם הוא דלף, בטלו אותו כאן מיד וצרו חדש. הסוכן רואה רק את המשפחה שלכם ורק את ההרשאות שבחרתם.':
     'The token is like a password — do not share it. If it leaks, revoke it here immediately and create a new one. The agent sees only your family and only the permissions you chose.',
 };
