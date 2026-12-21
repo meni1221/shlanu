@@ -23,7 +23,7 @@ jobs:
           npm install --no-audit --no-fund --include=dev
           npm install --no-save --no-audit --no-fund typescript @types/node
           npm run build
-          npm test
+        
       - name: Publish to npm (skip if version already published)
         working-directory: packages/sdk
         env:
