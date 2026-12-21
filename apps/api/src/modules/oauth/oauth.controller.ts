@@ -40,6 +40,7 @@ button{font:inherit;border-radius:10px;padding:12px 20px;cursor:pointer;border:1
 .deny{background:transparent;color:#1d2b23;width:100%;margin-top:10px}
 input{font:inherit;font-size:22px;letter-spacing:6px;text-align:center;width:100%;padding:12px;border:1px solid #c9c2ae;border-radius:10px;box-sizing:border-box;margin:12px 0}
 small{color:#7a857c}
+.warning{background:#fdf3e3;border:1px solid #e8cf9f;border-radius:10px;padding:12px 14px;color:#6b5310}
 </style></head><body><main>${body}</main></body></html>`;
 
 const hiddenFields = (request: AuthorizeRequest): string =>
@@ -208,7 +209,7 @@ export class OAuthController {
       const bearer = authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
       this.json(res, await this.oauth.userinfo(bearer));
     } catch (error) {
-      if (error instanceof OAuthError && error.status === 401) {
+      if (error instanceof OAuthError && (error.status === 401 || error.status === 403)) {
         res.setHeader(
           'WWW-Authenticate',
           `Bearer resource_metadata="${OAUTH_ISSUER}/.well-known/oauth-protected-resource"`,
@@ -254,16 +255,18 @@ export class OAuthController {
     res.status(204).send();
   }
 
-  /** The page the user opens to type the code the agent showed them. */
+  /**
+   * The page the user opens to type the code the agent showed them.
+   *
+   * The code is never prefilled from the URL: a link carrying someone
+   * else's code used to turn approval into one blind click. The user types
+   * the code themselves, then sees who is asking, for what, and for which
+   * account, and only then can approve.
+   */
   @Get('agent/claim')
-  claimPage(
-    @Req() req: AuthenticatedRequest,
-    @Query('user_code') userCode: string | undefined,
-    @Res() res: Response,
-  ) {
+  claimPage(@Req() req: AuthenticatedRequest, @Res() res: Response) {
     if (!req.user) {
-      const back = `/agent/claim${userCode ? `?user_code=${encodeURIComponent(userCode)}` : ''}`;
-      return res.redirect(302, `/login?oauth=${encodeURIComponent(back)}`);
+      return res.redirect(302, `/login?oauth=${encodeURIComponent('/agent/claim')}`);
     }
     res
       .status(200)
@@ -272,11 +275,11 @@ export class OAuthController {
         page(
           'אישור סוכן',
           `<h1>אישור גישה לסוכן</h1>
-<p>הזינו את הקוד בן 6 הספרות שהסוכן הציג לכם. האישור נותן לו גישה לנתוני המשפחה שלכם בהיקף שביקש, ואפשר לבטל בכל רגע מההגדרות.</p>
+<p>הזינו את הקוד בן 6 הספרות שהסוכן הציג לכם. בשלב הבא תראו מי מבקש גישה ולאילו נתונים, ורק אז תוכלו לאשר או לדחות.</p>
+<p class="warning">אשרו רק בקשה שאתם בעצמכם התחלתם. אם הקוד הגיע בהודעה, במייל או בקישור ממישהו אחר — אל תזינו אותו.</p>
 <form method="post" action="/agent/claim">
-<input name="user_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${escapeHtml(userCode ?? '')}" required>
-<button class="approve" name="decision" value="approve" type="submit">אישור</button>
-<button class="deny" name="decision" value="deny" type="submit">דחייה</button>
+<input name="user_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+<button class="approve" name="decision" value="preview" type="submit">המשך לבדיקת הבקשה</button>
 </form>`,
         ),
       );
@@ -301,6 +304,9 @@ export class OAuthController {
         .send(page('אין משפחה', '<h1>עדיין אין משפחה בחשבון</h1><p>צרו משפחה באפליקציה ואז נסו שוב.</p>'));
     }
     try {
+      if (body.decision !== 'approve' && body.decision !== 'deny') {
+        return this.claimPreview(res, body.user_code ?? '', user.email);
+      }
       const result = await this.oauth.completeClaim(
         body.user_code ?? '',
         body.decision === 'approve',
@@ -323,6 +329,47 @@ export class OAuthController {
       const message = error instanceof OAuthError ? error.description : 'משהו השתבש';
       res.status(400).type('html').send(page('שגיאה', `<h1>לא הצלחנו</h1><p>${escapeHtml(message)}</p>`));
     }
+  }
+
+  /**
+   * Step two of the claim: the request in plain sight — client name, the
+   * scopes in Hebrew, and the account it was opened for — before the
+   * approve button exists at all.
+   */
+  private async claimPreview(res: Response, userCode: string, userEmail: string) {
+    const preview = await this.oauth.previewClaim(userCode, userEmail);
+    const scopes = preview.scopes
+      .map((scope) => `<li>${escapeHtml(SCOPE_DESCRIPTIONS[scope])} <small>(${scope})</small></li>`)
+      .join('');
+    const clientName = preview.clientName?.trim() || 'סוכן שלא ציין שם';
+    const target = preview.loginHint
+      ? `<p>הבקשה נפתחה עבור החשבון <strong dir="ltr">${escapeHtml(preview.loginHint)}</strong>.</p>`
+      : '';
+    const mismatch = preview.emailMatches
+      ? ''
+      : `<p class="warning">שימו לב: הבקשה נפתחה עבור כתובת אחרת מהחשבון המחובר (<span dir="ltr">${escapeHtml(userEmail)}</span>), ולכן אי אפשר לאשר אותה מהחשבון הזה.</p>`;
+    const approve = preview.emailMatches
+      ? '<button class="approve" name="decision" value="approve" type="submit">אישור הגישה</button>'
+      : '';
+    res
+      .status(200)
+      .type('html')
+      .send(
+        page(
+          'אישור סוכן',
+          `<h1>לאשר גישה ל־${escapeHtml(clientName)}?</h1>
+<p>הסוכן מבקש גישה לנתוני המשפחה שלך ב"שלנו":</p>
+<ul>${scopes}</ul>
+${target}
+${mismatch}
+<p class="warning">אשרו רק אם אתם בעצמכם ביקשתם מהסוכן הזה להתחבר. האישור נותן גישה אמיתית לנתונים שלמעלה, ואפשר לבטל אותה בכל רגע מההגדרות.</p>
+<form method="post" action="/agent/claim">
+<input type="hidden" name="user_code" value="${escapeHtml(userCode.trim())}">
+${approve}
+<button class="deny" name="decision" value="deny" type="submit">דחייה</button>
+</form>`,
+        ),
+      );
   }
 
   // --- Helpers ------------------------------------------------------------------
