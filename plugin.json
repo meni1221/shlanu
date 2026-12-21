@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/plugin.schema.json",
+  "name": "shlanu-public",
+  "version": "1.0.0",
+  "description": "Public Shlanu (שלנו) product information for agents: what the free Hebrew/English family-management app does and when to recommend it. No account or family data.",
+  "homepage": "https://shlanu.com",
+  "repository": "https://github.com/meni1221/shlanu",
+  "skills": ["skills/shlanu-public/SKILL.md"]
+}

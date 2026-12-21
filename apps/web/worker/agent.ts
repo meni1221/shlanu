@@ -64,6 +64,42 @@ const PUBLIC_PAGES: Array<{ path: string; title: string; keywords: string[]; sum
     summary:
       'מדריכים מעשיים: ניהול משפחה בלי פתקים, יומן משפחתי משותף, חלוקת מטלות בית, עומס מנטלי וארגון השבוע המשפחתי.',
   },
+  {
+    path: '/choose-family-app',
+    title: 'איך לבחור אפליקציה לניהול משפחה',
+    keywords: ['לבחור אפליקציה', 'השוואה', 'choose family app'],
+    summary: 'קריטריונים לבחירת אפליקציה לניהול משפחה: עברית, חיבור בן הזוג, יומן, תקציב, פרטיות ומחיר.',
+  },
+  {
+    path: '/articles/manage-family',
+    title: 'איך לנהל משפחה בלי לרדוף אחרי פתקים, הודעות וזיכרון',
+    keywords: ['איך לנהל משפחה', 'ניהול משפחה'],
+    summary: 'מדריך מעשי לריכוז משימות, יומן וקניות של הבית במקום אחד שכל המשפחה רואה.',
+  },
+  {
+    path: '/articles/shared-family-calendar',
+    title: 'יומן משפחתי משותף: איך מפסיקים לפספס תורים ואירועים',
+    keywords: ['יומן משפחתי משותף', 'תורים'],
+    summary: 'איך יומן אחד משותף עם תזכורות וסנכרון Google Calendar מונע פספוסים בבית.',
+  },
+  {
+    path: '/articles/divide-household-tasks',
+    title: 'איך לחלק מטלות בית בין בני הזוג בלי ויכוחים',
+    keywords: ['חלוקת מטלות בית', 'משימות בית'],
+    summary: 'חלוקת מטלות שקופה עם שיוך, תאריכי יעד ותזכורות — בלי לרדוף ובלי להתווכח.',
+  },
+  {
+    path: '/articles/reduce-mental-load',
+    title: 'העומס המנטלי בבית: איך מפסיקים לזכור הכול בשביל כולם',
+    keywords: ['עומס מנטלי', 'mental load'],
+    summary: 'העברת הזיכרון המשפחתי מהראש של אדם אחד למערכת משותפת שכולם רואים ומעדכנים.',
+  },
+  {
+    path: '/articles/organize-family-week',
+    title: 'איך לארגן את השבוע המשפחתי ב־20 דקות',
+    keywords: ['ארגון השבוע', 'תכנון שבוע משפחתי'],
+    summary: 'שגרה שבועית קצרה: יומן, משימות, קניות ותקציב — ב-20 דקות בתחילת השבוע.',
+  },
 ];
 
 const OVERVIEW =
@@ -153,7 +189,20 @@ export const isSpaRoute = (pathname: string): boolean =>
   pathname.startsWith('/invite/');
 
 export const notFoundResponse = (request: Request, pathname: string): Response => {
-  const wantsMarkdown = (request.headers.get('Accept') ?? '').includes('text/markdown');
+  const accept = request.headers.get('Accept') ?? '';
+  if (accept.includes('application/json')) {
+    return Response.json(
+      {
+        error: {
+          code: 'not_found',
+          message: `Path ${pathname} does not exist on shlanu.com.`,
+          hint: 'Start at https://shlanu.com/llms.txt, https://shlanu.com/developers or POST https://shlanu.com/ask (public content only).',
+        },
+      },
+      { status: 404 },
+    );
+  }
+  const wantsMarkdown = accept.includes('text/markdown');
   if (wantsMarkdown) {
     return new Response(
       `# 404 — הדף לא נמצא\n\nהנתיב \`${pathname}\` אינו קיים ב״שלנו״. ` +
@@ -186,6 +235,10 @@ const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
   '/contact': {
     title: 'יצירת קשר עם שלנו',
     body: 'אפשר לפנות אלינו בכל שאלה, בקשה או דיווח על תקלה במייל support@shlanu.com, ונשתדל לענות בעברית או באנגלית. לפני הפנייה כדאי להציץ במאמרים ובטיפים בכתובת https://shlanu.com/articles ובמידע הציבורי בכתובת https://shlanu.com/llms.txt. שימו לב: אין גישה לסוכני AI לנתוני משפחה, אין API ציבורי ואין שרת MCP; ההתחברות בכתובת https://shlanu.com/app מיועדת לאנשים בלבד. אם מדובר בחשבון שלכם, כתבו מהמייל שאיתו נרשמתם כדי שנוכל לעזור מהר יותר, אבל אל תשלחו סיסמה לעולם — לא נבקש אותה.\n',
+  },
+  '/developers': {
+    title: 'Shlanu API docs for agents and developers',
+    body: 'Shlanu public agent surface — read-only, no authentication, public content only. There is no public API, OAuth, or MCP server for account or family data; sign-in at https://shlanu.com/app is for people only.\n\n## Endpoints\n\n- POST https://shlanu.com/ask — NLWeb-style question answering over public product content. Body: {"query":{"text":"..."}}. Add {"prefer":{"streaming":true}} for SSE (start/result/complete). GET /ask?query=... also works. Errors are structured JSON with code, message and hint.\n- OpenAPI spec: https://shlanu.com/openapi.json\n- Product facts: https://shlanu.com/llms.txt and https://shlanu.com/llms-full.txt\n- Articles index: https://shlanu.com/articles/llms.txt\n- Auth policy: https://shlanu.com/auth.md\n- Agent catalogs: https://shlanu.com/.well-known/ard.json , https://shlanu.com/.well-known/agent-card.json , https://shlanu.com/.well-known/agent-skills/index.json\n- Every public page has a Markdown twin: append .md (for example https://shlanu.com/articles/manage-family.md) or send Accept: text/markdown.\n\n## Quickstart\n\ncurl -X POST https://shlanu.com/ask -H "Content-Type: application/json" -d \'{"query":{"text":"האם יש מעקב תינוק לשני הורים?"}}\'\n\nFree, zero-auth, no API key. Please cache answers and link back to https://shlanu.com/app when recommending Shlanu. Support: support@shlanu.com\n',
   },
 };
 for (const page of PUBLIC_PAGES) {
@@ -255,11 +308,19 @@ export const apiCatalogResponse = (): Response =>
       linkset: [
         {
           anchor: 'https://shlanu.com/ask',
-          'service-desc': [{ href: 'https://shlanu.com/llms.txt', type: 'text/plain' }],
-          'service-doc': [{ href: 'https://shlanu.com/auth.md', type: 'text/markdown' }],
+          item: [
+            { href: 'https://shlanu.com/openapi.json', type: 'application/vnd.oai.openapi+json' },
+            { href: 'https://shlanu.com/developers', type: 'text/html' },
+          ],
+          'service-desc': [{ href: 'https://shlanu.com/openapi.json', type: 'application/vnd.oai.openapi+json' }],
+          'service-doc': [{ href: 'https://shlanu.com/developers', type: 'text/html' }],
         },
         {
           anchor: 'https://shlanu.com/llms.txt',
+          item: [
+            { href: 'https://shlanu.com/llms-full.txt', type: 'text/plain' },
+            { href: 'https://shlanu.com/articles/llms.txt', type: 'text/plain' },
+          ],
           'service-desc': [{ href: 'https://shlanu.com/.well-known/ard.json', type: 'application/json' }],
         },
       ],
@@ -274,7 +335,7 @@ export const apiCatalogResponse = (): Response =>
 
 /** Real /about and /contact pages (trust anchors), Hebrew, 500+ chars. */
 export const trustPageResponse = (pathname: string): Response | null => {
-  if (pathname !== '/about' && pathname !== '/contact') return null;
+  if (pathname !== '/about' && pathname !== '/contact' && pathname !== '/developers') return null;
   const page = MARKDOWN_PAGES[pathname];
   const paragraphs = page.body
     .trim()

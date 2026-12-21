@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   apiCatalogResponse,
@@ -5,6 +7,7 @@ import {
   handleMarkdownTwin,
   markdownFor,
   negotiatedMarkdown,
+  notFoundResponse,
   trustPageResponse,
   wantsMarkdown,
   withLinkHeaders,
@@ -87,5 +90,57 @@ describe('/ask streaming and errors', () => {
     const body = (await res.json()) as { error: { code: string; hint: string } };
     expect(body.error.code).toBe('method_not_allowed');
     expect(body.error.hint.length).toBeGreaterThan(0);
+  });
+});
+
+describe('round 3: articles twins, developers, openapi, skills index', () => {
+  it('serves markdown twins for article pages', () => {
+    expect(handleMarkdownTwin('/articles/divide-household-tasks.md')).not.toBeNull();
+    expect(handleMarkdownTwin('/articles/shared-family-calendar.md')).not.toBeNull();
+    expect(handleMarkdownTwin('/developers.md')).not.toBeNull();
+  });
+
+  it('developers page documents only the public /ask surface', async () => {
+    const res = trustPageResponse('/developers');
+    const body = (await res?.text()) ?? '';
+    expect(body).toContain('Shlanu API docs');
+    expect(body).toContain('no public API');
+  });
+
+  it('api catalog has item entries to the openapi spec', async () => {
+    const body = (await apiCatalogResponse().json()) as {
+      linkset: Array<{ item?: Array<{ href: string }> }>;
+    };
+    expect(body.linkset[0].item?.map((i) => i.href)).toContain('https://shlanu.com/openapi.json');
+  });
+
+  it('404 is structured JSON when asked', async () => {
+    const req = new Request('https://shlanu.com/nope', { headers: { Accept: 'application/json' } });
+    const res = notFoundResponse(req, '/nope');
+    expect(res.status).toBe(404);
+    const body = (await res.json()) as { error: { code: string } };
+    expect(body.error.code).toBe('not_found');
+  });
+
+  it('openapi spec describes only /ask with operationIds', () => {
+    const spec = JSON.parse(
+      readFileSync(new URL('../../public/openapi.json', import.meta.url), 'utf8'),
+    ) as { paths: Record<string, Record<string, { operationId?: string }>> };
+    expect(Object.keys(spec.paths)).toEqual(['/ask']);
+    expect(spec.paths['/ask'].post.operationId).toBe('askShlanu');
+  });
+
+  it('agent-skills index is v0.2.0 with matching digests', () => {
+    const index = JSON.parse(
+      readFileSync(new URL('../../public/.well-known/agent-skills/index.json', import.meta.url), 'utf8'),
+    ) as { $schema: string; skills: Array<{ name: string; type: string; url: string; digest: string }> };
+    expect(index.$schema).toContain('0.2.0');
+    for (const skill of index.skills) {
+      expect(skill.type).toBe('skill-md');
+      const raw = readFileSync(
+        new URL(`../../public/.well-known/agent-skills/${skill.name}/SKILL.md`, import.meta.url),
+      );
+      expect(skill.digest).toBe(`sha256:${createHash('sha256').update(raw).digest('hex')}`);
+    }
   });
 });
