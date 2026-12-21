@@ -33,6 +33,23 @@ export const AGENT_TOKENS_TEXT = {
   lastUsed: 'שימוש אחרון: {0}',
   neverUsed: 'עוד לא היה בשימוש',
   expires: 'בתוקף עד {0}',
+  guideTitle: 'מדריך חיבור',
+  guideSteps: [
+    'צרו טוקן למעלה ובחרו רק את ההרשאות שהסוכן צריך. קריאה בלבד היא ברירת מחדל בטוחה.',
+    'העתיקו את הטוקן מיד — הוא מוצג פעם אחת בלבד. העתיקו גם את כתובת ה-MCP.',
+    'בכלי ה-AI שלכם הוסיפו שרת MCP מרוחק עם הכתובת, ושלחו את הטוקן בכותרת Authorization: Bearer. דוגמאות למטה.',
+    'נסו לשאול את הסוכן: ״מה המשימות שלי היום?״ — אם הוא עונה מהמשימות של המשפחה, החיבור עובד.',
+  ],
+  guideClaudeCodeLabel: 'Claude Code (טרמינל):',
+  guideClaudeCode:
+    'claude mcp add --transport http shlanu https://shlanu.com/mcp --header "Authorization: Bearer <הטוקן שלכם>"',
+  guideCursorLabel: 'Cursor וכלים עם קובץ mcp.json:',
+  guideCursor:
+    '{\n  "mcpServers": {\n    "shlanu": {\n      "url": "https://shlanu.com/mcp",\n      "headers": { "Authorization": "Bearer <הטוקן שלכם>" }\n    }\n  }\n}',
+  guideChatgpt:
+    'ב-ChatGPT אפשר להתחבר גם בלי טוקן: מוסיפים Connector עם אותה כתובת ומתחברים עם חשבון שלנו (OAuth).',
+  guideSecurity:
+    'הטוקן הוא כמו סיסמה — לא משתפים אותו. אם הוא דלף, בטלו אותו כאן מיד וצרו חדש. הסוכן רואה רק את המשפחה שלכם ורק את ההרשאות שבחרתם.',
   scopes: [
     { value: 'tasks:read', label: 'קריאת משימות' },
     { value: 'tasks:write', label: 'יצירת משימות' },
