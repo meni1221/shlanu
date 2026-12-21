@@ -270,26 +270,51 @@ export const notFoundResponse = (request: Request, pathname: string): Response =
  */
 const AUTH_SECTION = `## Authentication
 
-Shlanu has **no OAuth authorization server** — do not look for one, and never
-ask a user for their password or session cookie. Agent access uses a
-**personal API token** that the account owner creates in the app under
-Settings → Agent access:
+Shlanu runs a real **OAuth 2.1 authorization server** for MCP hosts
+(ChatGPT, Claude and other MCP clients), and also accepts **personal API
+tokens** created by the account owner in Settings → Agent access. Never ask
+a user for their password or session cookie.
 
-- The owner picks a name, scopes and an expiry (up to 365 days); the token is
-  shown once and only its SHA-256 hash is stored server-side.
-- Send it as \`Authorization: Bearer <token>\` on every MCP request. The token
-  is bound to one user and one family; the family always comes from the
-  token, never from tool arguments, so one family's data can never be read
-  with another family's token.
-- Scopes (least privilege): \`tasks:read\`, \`tasks:write\`, \`calendar:read\`,
-  \`shopping:read\`, \`shopping:write\`, \`budget:read\`.
-- Errors: \`401\` for a missing, invalid, expired or revoked token — the
-  response carries \`WWW-Authenticate: Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource"\`
-  so an agent can discover the auth requirements from a single request.
-  \`403\` when the token lacks the scope a tool needs. Tokens are revocable
-  at any time in Settings; revocation takes effect immediately.
+OAuth 2.1 (authorization code + PKCE S256, public clients):
+
 - Protected-resource metadata (RFC 9728):
   https://shlanu.com/.well-known/oauth-protected-resource
+  (resource https://shlanu.com/mcp, authorization server https://shlanu.com)
+- Authorization-server metadata (RFC 8414):
+  https://shlanu.com/.well-known/oauth-authorization-server
+- Authorization endpoint: https://shlanu.com/oauth/authorize — the user
+  signs in and approves the requested scopes on a consent screen.
+- Token endpoint: https://shlanu.com/oauth/token — authorization_code and
+  rotating refresh_token grants; send the RFC 8707 \`resource\` parameter
+  (https://shlanu.com/mcp) on both authorize and token requests.
+- Client registration: dynamic registration (RFC 7591) at
+  https://shlanu.com/oauth/register, and Client ID Metadata Documents
+  (an HTTPS metadata URL as client_id) are both supported.
+- Revocation: https://shlanu.com/oauth/revoke · Introspection:
+  https://shlanu.com/oauth/introspect · Userinfo:
+  https://shlanu.com/oauth/userinfo
+- Access tokens live one hour; refresh tokens rotate on every use and
+  reuse revokes the whole chain. The owner can revoke an OAuth grant at
+  any time in Settings; revocation takes effect immediately.
+- Agent registration (auth.md, service_auth): POST
+  https://shlanu.com/agent/identity with the user email as login_hint, the
+  user approves a 6-digit code at https://shlanu.com/agent/claim, then poll
+  the token endpoint with the claim grant. See https://shlanu.com/auth.md
+
+Personal API tokens (for scripts and the SDK/CLI):
+
+- The owner picks a name, scopes and an expiry (up to 365 days); the token
+  is shown once and only its SHA-256 hash is stored server-side.
+- Send either credential as \`Authorization: Bearer <token>\` on every MCP
+  request. The credential is bound to one user and one family; the family
+  always comes from the token, never from tool arguments.
+- Scopes (least privilege): \`tasks:read\`, \`tasks:write\`,
+  \`calendar:read\`, \`shopping:read\`, \`shopping:write\`, \`budget:read\`
+  (plus \`openid\`, \`profile\`, \`offline_access\` on the OAuth flow).
+- Errors: \`401\` for a missing, invalid, expired or revoked token — the
+  response carries \`WWW-Authenticate: Bearer <redacted>"https://shlanu.com/.well-known/oauth-protected-resource"\`
+  so an agent can discover the auth requirements from a single request.
+  \`403\` when the token lacks the scope a tool needs.
 - Full auth policy for agents: https://shlanu.com/auth.md
 - Sign-in at https://shlanu.com/app is for people only.`;
 
@@ -449,12 +474,12 @@ auth.md and the .well-known catalogs). This is deliberate: one typed,
 scoped, family-isolated tool surface is safer for agents than a broad
 REST API over household data.
 
-**How does an agent get access to a family's data?** Only with a personal
-API token that the account owner creates in Settings and hands to the
-agent. There is no OAuth flow, no public registration endpoint and no way
-for an agent to sign in as a user. If a user asks an agent to use Shlanu
-and has no token yet, the agent should explain where to create one and
-offer the sandbox demo in the meantime.
+**How does an agent get access to a family's data?** Through the OAuth 2.1
+flow above (the user signs in and consents; dynamic client registration and
+Client ID Metadata Documents are supported), through the auth.md
+service_auth claim ceremony, or with a personal API token the owner creates
+in Settings. There is no way for an agent to sign in as a user or to see
+another family's data.
 
 **What can the sandbox do?** The sandbox test environment answers the
 read tools (list_tasks, list_events, list_shopping, budget_summary) with
@@ -512,10 +537,10 @@ ${FAQ_SECTION}
 const API_DOC = `The Shlanu API is the agent-facing surface of Shlanu (שלנו), the free
 Hebrew/English family-management app. Family data (tasks, calendar,
 shopping, budget) is exposed through a Model Context Protocol (MCP) server
-over Streamable HTTP with personal-token authentication; public product
-content is available with no authentication through /ask, llms.txt and the
-documentation MCP. There is no general-purpose REST API for family data
-and no OAuth server — this page documents the real surface, exactly as
+over Streamable HTTP with OAuth 2.1 or personal-token authentication;
+public product content is available with no authentication through /ask,
+llms.txt and the documentation MCP. There is no general-purpose REST API
+for family data — this page documents the real surface, exactly as
 deployed, with authentication, endpoints and example requests.
 
 ${AUTH_SECTION}

@@ -19,6 +19,7 @@ import { ShoppingModule } from './modules/shopping/shopping.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { ErrorsModule } from './modules/errors/errors.module';
 import { AgentModule } from './modules/agent/agent.module';
+import { OAuthModule } from './modules/oauth/oauth.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { AgentModule } from './modules/agent/agent.module';
     AnalyticsModule,
     ErrorsModule,
     AgentModule,
+    OAuthModule,
   ],
 })
 export class AppModule {}

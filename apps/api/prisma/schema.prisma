@@ -51,6 +51,9 @@ model User {
   spentExpenses      Expense[]                  @relation("ExpenseSpender")
   googleCalendarConnections GoogleCalendarConnection[] @relation("GoogleCalendarConnector")
   apiTokens          ApiToken[]
+  oauthCodes         OAuthAuthorizationCode[]
+  oauthRefreshTokens OAuthRefreshToken[]
+  oauthClaims        OAuthClaimAttempt[]
 
   @@map("users")
 }
@@ -444,4 +447,94 @@ model ApiToken {
   @@index([userId])
   @@index([familyId])
   @@map("api_tokens")
+}
+
+/// OAuth 2.1 client, created by Dynamic Client Registration (RFC 7591) or
+/// resolved from a Client ID Metadata Document (clientId is its HTTPS URL).
+/// Public clients only: PKCE S256 is mandatory, there is no client secret.
+model OAuthClient {
+  id           String   @id @default(cuid())
+  clientId     String   @unique
+  name         String
+  redirectUris Json     @default("[]")
+  grantTypes   Json     @default("[\"authorization_code\",\"refresh_token\"]")
+  scopes       Json     @default("[]")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  codes         OAuthAuthorizationCode[]
+  refreshTokens OAuthRefreshToken[]
+
+  @@map("oauth_clients")
+}
+
+/// Single-use authorization code, stored only as a SHA-256 hash, bound to
+/// client, redirect URI, PKCE challenge, scopes, user and family.
+model OAuthAuthorizationCode {
+  id            String    @id @default(cuid())
+  codeHash      String    @unique
+  clientId      String
+  userId        String
+  familyId      String
+  redirectUri   String
+  scopes        Json      @default("[]")
+  codeChallenge String
+  resource      String?
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  client OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("oauth_authorization_codes")
+}
+
+/// Rotating refresh token, stored only as a SHA-256 hash. Reuse of a rotated
+/// token revokes the whole family of tokens for that client and user.
+model OAuthRefreshToken {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  clientId   String
+  userId     String
+  familyId   String
+  scopes     Json      @default("[]")
+  resource   String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  rotatedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  client OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, clientId])
+  @@index([expiresAt])
+  @@map("oauth_refresh_tokens")
+}
+
+/// auth.md service_auth claim ceremony: an agent registers with the user's
+/// email, the signed-in user approves a short user code, and the agent polls
+/// the token endpoint with its claim token. Hashes only.
+model OAuthClaimAttempt {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique
+  userCodeHash String   @unique
+  loginHint   String?
+  clientName  String?
+  scopes      Json      @default("[]")
+  status      String    @default("pending")
+  userId      String?
+  familyId    String?
+  attempts    Int       @default(0)
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("oauth_claim_attempts")
 }

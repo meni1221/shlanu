@@ -1,6 +1,8 @@
 {
   "resource": "https://shlanu.com/mcp",
-  "authorization_servers": [],
+  "authorization_servers": [
+    "https://shlanu.com"
+  ],
   "scopes_supported": [
     "tasks:read",
     "tasks:write",
@@ -12,10 +14,10 @@
   "bearer_methods_supported": [
     "header"
   ],
+  "resource_name": "Shlanu MCP server",
   "resource_documentation": "https://shlanu.com/developers",
   "agent_auth": {
     "identity_types_supported": [
-      "anonymous",
       "service_auth"
     ],
     "skill": "https://shlanu.com/auth.md"

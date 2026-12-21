@@ -1,5 +1,11 @@
 export const isBackendPath = (pathname: string): boolean =>
   pathname === '/health' ||
+  pathname.startsWith('/.well-known/oauth-') ||
+  pathname === '/.well-known/openid-configuration' ||
+  pathname.startsWith('/oauth/') ||
+  pathname === '/agent/identity' ||
+  pathname === '/agent/identity/claim' ||
+  pathname === '/agent/claim' ||
   pathname === '/mcp' ||
   pathname === '/v1/mcp' ||
   pathname === '/docs-mcp' ||

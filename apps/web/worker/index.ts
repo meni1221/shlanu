@@ -73,7 +73,14 @@ export default {
     const trustPage = request.method === 'GET' ? trustPageResponse(url.pathname) : null;
     if (trustPage) return withLinkHeaders(trustPage, url.pathname);
 
-    if (!isBackendPath(url.pathname)) {
+    // OAuth discovery/authorize/token and the auth.md claim ceremony live on
+    // the API; they must win over any static asset with the same name.
+    const oauthPath =
+      url.pathname.startsWith('/.well-known/oauth-') ||
+      url.pathname === '/.well-known/openid-configuration' ||
+      url.pathname.startsWith('/oauth/') ||
+      url.pathname.startsWith('/agent/');
+    if (!oauthPath && !isBackendPath(url.pathname)) {
       const asset = await env.ASSETS.fetch(request);
       if (asset.status !== 404) {
         // auth.md must be Markdown, whatever the asset layer guessed.

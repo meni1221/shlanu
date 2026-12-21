@@ -4,6 +4,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { NestApplicationOptions } from '@nestjs/common/interfaces/nest-application-options.interface';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+import type { NextFunction, Request, Response } from 'express';
 import { createLogger } from './logging/logger';
 import { SentryExceptionFilter } from './logging/sentry-exception.filter';
 import { RequestIdMiddleware } from './middleware/request-id.middleware';
@@ -51,6 +52,31 @@ export const configureApp = (app: NestExpressApplication): NestExpressApplicatio
   // Counts unexpected (5xx) failures in our own database, reports them to
   // Sentry when SENTRY_DSN is set, and preserves Nest's default responses.
   app.useGlobalFilters(new SentryExceptionFilter(app.get(HttpAdapterHost).httpAdapter));
+
+  // Agent-facing endpoints (OAuth, auth.md claim, MCP) are called by external
+  // MCP hosts, including browser-based ones, and never rely on the session
+  // cookie: they answer CORS preflights for any origin. The consent pages
+  // (/oauth/authorize, /agent/claim) are deliberately not in this list.
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const agentPath =
+      req.path.startsWith('/.well-known/oauth-') ||
+      req.path === '/oauth/token' ||
+      req.path === '/oauth/register' ||
+      req.path === '/oauth/revoke' ||
+      req.path === '/oauth/introspect' ||
+      req.path === '/oauth/userinfo' ||
+      req.path === '/agent/identity' ||
+      req.path === '/agent/identity/claim' ||
+      req.path === '/api/v1/mcp' ||
+      req.path === '/api/v1/docs-mcp';
+    if (!agentPath) return next();
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Idempotency-Key, MCP-Protocol-Version');
+    res.setHeader('Access-Control-Expose-Headers', 'WWW-Authenticate, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After');
+    if (req.method === 'OPTIONS') return res.status(204).send();
+    return next();
+  });
 
   app.enableCors({
     origin: frontendOriginsFromEnv(),

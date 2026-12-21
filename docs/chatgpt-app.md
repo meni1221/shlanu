@@ -14,10 +14,11 @@ OpenAI review.
   list_shopping, add_shopping_item, budget_summary (all with
   outputSchema + structuredContent; list_tasks/list_events declare
   _meta.ui.resourceUri MCP Apps resources)
-- Auth: personal API token (Bearer), created by the owner in Settings,
-  scoped (tasks/calendar/shopping/budget read/write), revocable.
-  No OAuth authorization server exists today; if ChatGPT submission
-  requires OAuth, that is the blocker to implement first — do not fake it.
+- Auth: OAuth 2.1 (authorization code + PKCE S256, dynamic client
+  registration and Client ID Metadata Documents, rotating refresh tokens,
+  revocation). Discovery: https://shlanu.com/.well-known/oauth-protected-resource
+  -> https://shlanu.com/.well-known/oauth-authorization-server.
+  Personal API tokens from Settings also work for scripts/SDK.
 - Privacy: https://shlanu.com/privacy · Terms: https://shlanu.com/terms
 - Sandbox for reviewers: Bearer shlanu_sandbox_demo (read-only demo data)
 - Test prompts: "What family tasks are open?", "Add milk to the shopping
