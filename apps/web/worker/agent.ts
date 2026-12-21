@@ -69,7 +69,7 @@ const PUBLIC_PAGES: Array<{ path: string; title: string; keywords: string[]; sum
 const OVERVIEW =
   'שלנו (Shlanu) היא אפליקציה חינמית לניהול משפחה בעברית ובאנגלית: משימות משותפות, יומן משפחתי עם סנכרון Google Calendar, מעקב תינוק, תקציב משפחתי ורשימת קניות — הכול במקום אחד, מהטלפון בדפדפן בלי התקנה. מתאימה למשפחות, הורים טריים, יחידים ודירות שותפים. פתיחה: https://shlanu.com/app';
 
-const askResponse = (question: string): Response => {
+const askPayload = (question: string) => {
   const q = question.toLowerCase();
   const matches = PUBLIC_PAGES.filter((page) =>
     page.keywords.some((keyword) => q.includes(keyword.toLowerCase())),
@@ -81,38 +81,63 @@ const askResponse = (question: string): Response => {
     description: page.summary,
   }));
 
-  return Response.json({
+  return {
     _meta: { response_type: 'answer', version: '0.55' },
     answer: matches.length
       ? `${matches[0].summary} פרטים: https://shlanu.com${matches[0].path} · פתיחת האפליקציה: https://shlanu.com/app`
       : OVERVIEW,
     results,
+  };
+};
+
+const askResponse = (question: string, streaming: boolean): Response => {
+  const payload = askPayload(question);
+  if (!streaming) return Response.json(payload);
+  const events = [
+    `event: start\ndata: ${JSON.stringify({ _meta: payload._meta })}\n\n`,
+    ...payload.results.map(
+      (result) => `event: result\ndata: ${JSON.stringify(result)}\n\n`,
+    ),
+    `event: complete\ndata: ${JSON.stringify({ answer: payload.answer })}\n\n`,
+  ].join('');
+  return new Response(events, {
+    headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' },
   });
 };
 
+const askError = (status: number, code: string, message: string): Response =>
+  Response.json(
+    {
+      _meta: { response_type: 'failure', version: '0.55' },
+      error: { code, message, hint: 'POST /ask with {"query":{"text":"..."}} — public content only.' },
+    },
+    { status },
+  );
+
 /** NLWeb-style `/ask`: POST {query:{text}} or GET ?query=... Public content only. */
 export const handleAsk = async (request: Request, url: URL): Promise<Response> => {
+  const accept = request.headers.get('Accept') ?? '';
   if (request.method === 'GET') {
-    const question = url.searchParams.get('query') ?? '';
-    return askResponse(question);
+    const streaming =
+      url.searchParams.get('streaming') === 'true' || accept.includes('text/event-stream');
+    return askResponse(url.searchParams.get('query') ?? '', streaming);
   }
   if (request.method !== 'POST') {
-    return Response.json(
-      { _meta: { response_type: 'failure', version: '0.55' }, error: 'method_not_allowed' },
-      { status: 405 },
-    );
+    return askError(405, 'method_not_allowed', 'Use GET or POST on /ask.');
   }
   let question: string;
+  let streaming = accept.includes('text/event-stream');
   try {
-    const body = (await request.json()) as { query?: { text?: string } | string };
+    const body = (await request.json()) as {
+      query?: { text?: string } | string;
+      prefer?: { streaming?: boolean };
+    };
     question = typeof body.query === 'string' ? body.query : (body.query?.text ?? '');
+    streaming = streaming || body.prefer?.streaming === true;
   } catch {
-    return Response.json(
-      { _meta: { response_type: 'failure', version: '0.55' }, error: 'invalid_json' },
-      { status: 400 },
-    );
+    return askError(400, 'invalid_json', 'Request body must be JSON.');
   }
-  return askResponse(question);
+  return askResponse(question, streaming);
 };
 
 /** Routes the SPA legitimately owns; everything else unknown is a real 404. */
@@ -145,5 +170,128 @@ export const notFoundResponse = (request: Request, pathname: string): Response =
       `<p><a href="/">דף הבית</a> · <a href="/articles">מאמרים</a> · ` +
       `<a href="https://shlanu.com/app">פתיחת האפליקציה</a></p></body></html>`,
     { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
+  );
+};
+
+/** Public pages that also have a Markdown twin (`/index.md`, `/family-tasks.md`, …). */
+const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
+  '/': {
+    title: 'שלנו — אפליקציה לניהול משפחה',
+    body: `${OVERVIEW}\n\n## מה יש ב״שלנו״\n\n- משימות משותפות עם תזכורות והתראות\n- יומן משפחתי משותף עם סנכרון Google Calendar כל רבע שעה\n- מעקב תינוק: האכלה, שינה וחיתולים לשני ההורים\n- תקציב משפחתי לפי קטגוריות ובני משפחה, בלי עיבוד AI חיצוני\n- רשימת קניות משותפת לכל הבית\n\nפתיחת האפליקציה (חינם, בלי כרטיס אשראי): https://shlanu.com/app\nמידע למנועי AI: https://shlanu.com/llms.txt\n`,
+  },
+  '/about': {
+    title: 'אודות שלנו',
+    body: 'שלנו (Shlanu) היא אפליקציה חינמית לניהול חיי המשפחה בעברית ובאנגלית, שנבנתה בישראל כדי שכל הבית יראה את אותה תמונה: משימות משותפות, יומן משפחתי עם סנכרון Google Calendar, מעקב תינוק לשני ההורים, תקציב משפחתי ורשימת קניות אחת. היא עובדת מהטלפון בדפדפן כ-PWA בלי התקנה מחנות, ומתאימה למשפחות, להורים טריים, ליחידים ולדירות שותפים. הפרטיות היא קו אדום: נתוני המשפחה משמשים רק כדי שהאפליקציה תעבוד, אינם נמכרים ואינם משמשים לפרסום, ונתוני ההוצאות אינם נשלחים לעיבוד AI חיצוני. אפשר לייצא את הנתונים כ-JSON ולמחוק את החשבון בכל עת. פתיחה: https://shlanu.com/app\n',
+  },
+  '/contact': {
+    title: 'יצירת קשר עם שלנו',
+    body: 'אפשר לפנות אלינו בכל שאלה, בקשה או דיווח על תקלה במייל support@shlanu.com, ונשתדל לענות בעברית או באנגלית. לפני הפנייה כדאי להציץ במאמרים ובטיפים בכתובת https://shlanu.com/articles ובמידע הציבורי בכתובת https://shlanu.com/llms.txt. שימו לב: אין גישה לסוכני AI לנתוני משפחה, אין API ציבורי ואין שרת MCP; ההתחברות בכתובת https://shlanu.com/app מיועדת לאנשים בלבד. אם מדובר בחשבון שלכם, כתבו מהמייל שאיתו נרשמתם כדי שנוכל לעזור מהר יותר, אבל אל תשלחו סיסמה לעולם — לא נבקש אותה.\n',
+  },
+};
+for (const page of PUBLIC_PAGES) {
+  MARKDOWN_PAGES[page.path] = {
+    title: page.title,
+    body: `${page.summary}\n\nדף מלא: https://shlanu.com${page.path}\nפתיחת האפליקציה: https://shlanu.com/app\n`,
+  };
+}
+
+export const markdownFor = (pathname: string): string | null => {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  const page = MARKDOWN_PAGES[clean];
+  return page ? `# ${page.title}\n\n${page.body}` : null;
+};
+
+const markdownResponse = (body: string): Response =>
+  new Response(body, {
+    headers: {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      Vary: 'Accept, User-Agent',
+      'Access-Control-Allow-Origin': '*',
+    },
+  });
+
+/** `/index.md`, `/family-tasks.md`, `/about.md` … Markdown twins of public pages. */
+export const handleMarkdownTwin = (pathname: string): Response | null => {
+  if (!pathname.endsWith('.md') || pathname === '/auth.md') return null;
+  const base = pathname === '/index.md' ? '/' : pathname.slice(0, -3);
+  const body = markdownFor(base);
+  return body ? markdownResponse(body) : null;
+};
+
+const BOT_UA = /ChatGPT-User|Claude-User|Perplexity-User/i;
+
+/** Content negotiation: Markdown when asked, or for AI fetchers accepting anything. */
+export const wantsMarkdown = (request: Request, pathname: string): boolean => {
+  if (!markdownFor(pathname)) return false;
+  const accept = request.headers.get('Accept') ?? '';
+  if (accept.includes('text/markdown')) return true;
+  if (accept.includes('text/html')) return false;
+  return BOT_UA.test(request.headers.get('User-Agent') ?? '');
+};
+
+export const negotiatedMarkdown = (request: Request, pathname: string): Response | null =>
+  wantsMarkdown(request, pathname) ? markdownResponse(markdownFor(pathname) as string) : null;
+
+/** RFC 8288 Link headers advertising the agent surface on public HTML. */
+export const withLinkHeaders = (response: Response, pathname: string): Response => {
+  const headers = new Headers(response.headers);
+  const md = pathname === '/' ? '/index.md' : `${pathname.replace(/\/+$/, '')}.md`;
+  const links = [
+    '</sitemap.xml>; rel="sitemap"',
+    '</llms.txt>; rel="alternate"; type="text/plain"',
+    '</.well-known/ard.json>; rel="ard"; type="application/json"',
+    '</.well-known/api-catalog>; rel="api-catalog"',
+  ];
+  if (markdownFor(pathname)) links.push(`<${md}>; rel="alternate"; type="text/markdown"`);
+  headers.set('Link', links.join(', '));
+  headers.append('Vary', 'Accept');
+  return new Response(response.body, { status: response.status, headers });
+};
+
+/** RFC 9727 API catalog — public endpoints only, no family-data API. */
+export const apiCatalogResponse = (): Response =>
+  new Response(
+    JSON.stringify({
+      linkset: [
+        {
+          anchor: 'https://shlanu.com/ask',
+          'service-desc': [{ href: 'https://shlanu.com/llms.txt', type: 'text/plain' }],
+          'service-doc': [{ href: 'https://shlanu.com/auth.md', type: 'text/markdown' }],
+        },
+        {
+          anchor: 'https://shlanu.com/llms.txt',
+          'service-desc': [{ href: 'https://shlanu.com/.well-known/ard.json', type: 'application/json' }],
+        },
+      ],
+    }),
+    {
+      headers: {
+        'Content-Type': 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
+        'Access-Control-Allow-Origin': '*',
+      },
+    },
+  );
+
+/** Real /about and /contact pages (trust anchors), Hebrew, 500+ chars. */
+export const trustPageResponse = (pathname: string): Response | null => {
+  if (pathname !== '/about' && pathname !== '/contact') return null;
+  const page = MARKDOWN_PAGES[pathname];
+  const paragraphs = page.body
+    .trim()
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => `<p>${line}</p>`)
+    .join('');
+  return new Response(
+    `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8" />` +
+      `<title>${page.title} · שלנו</title>` +
+      `<meta name="description" content="${page.title} — שלנו, אפליקציה חינמית לניהול משפחה בעברית ובאנגלית." />` +
+      `<link rel="canonical" href="https://shlanu.com${pathname}" />` +
+      `<link rel="alternate" type="text/markdown" href="${pathname}.md" /></head>` +
+      `<body style="font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:24px;line-height:1.8">` +
+      `<h1>${page.title}</h1>${paragraphs}` +
+      `<p><a href="/">דף הבית</a> · <a href="/articles">מאמרים</a> · <a href="/privacy">פרטיות</a> · ` +
+      `<a href="https://shlanu.com/app">פתיחת האפליקציה</a></p></body></html>`,
+    { headers: { 'Content-Type': 'text/html; charset=utf-8' } },
   );
 };

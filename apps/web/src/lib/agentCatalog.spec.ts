@@ -8,6 +8,7 @@ type Entry = {
   url?: string;
   data?: unknown;
   representativeQueries?: string[];
+  trustManifest?: { identity?: string };
 };
 
 const load = (name: string) =>
@@ -28,6 +29,7 @@ describe('agent catalogs (ard.json / ai-catalog.json)', () => {
       expect(entry.url).toMatch(/^https:\/\/shlanu\.com\//);
       expect(entry.representativeQueries?.length).toBeGreaterThanOrEqual(2);
       expect(entry.representativeQueries?.length).toBeLessThanOrEqual(5);
+      expect(entry.trustManifest?.identity).toBe('https://shlanu.com/');
     }
   });
 });
