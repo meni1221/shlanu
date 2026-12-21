@@ -9,7 +9,7 @@ import AuthDivider from '../../components/auth/AuthDivider';
 import GoogleRegisterButton from '../../components/auth/GoogleRegisterButton';
 import { useSeo } from '../../hooks/useSeo';
 import { api, ApiError } from '../../lib/api';
-import { postAuthDestination } from '../../lib/postAuth';
+import { isServerDestination, postAuthDestination } from '../../lib/postAuth';
 import { completePinResetAfterSignIn } from '../../lib/appLock';
 import { useToast } from '../../hooks/useToast';
 import type { AuthUser } from '../../hooks/useAuth';
@@ -45,7 +45,9 @@ const RegisterPage = () => {
       toast.success(t('הקוד הישן בוטל. אפשר להגדיר קוד חדש בהגדרות.'));
     }
     queryClient.setQueryData(['auth'], user);
-    navigate(postAuthDestination(searchParams.toString()));
+    const destination = postAuthDestination(searchParams.toString());
+    if (isServerDestination(destination)) window.location.assign(destination);
+    else navigate(destination);
   };
 
   const loginLink = () => {

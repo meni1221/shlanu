@@ -81,7 +81,7 @@ export const MCP_TOOLS: ToolDef[] = [
 ];
 
 const DOCS = [
-  { id: 'overview', title: 'Shlanu API and MCP overview', body: 'Shlanu is a free Hebrew/English family-management app. MCP Streamable HTTP: POST https://shlanu.com/mcp (alias /v1/mcp). Public questions: POST /ask. OpenAPI: https://shlanu.com/openapi.json. Docs: https://shlanu.com/developers. Family data requires a personal API token created by the owner in Settings.' },
+  { id: 'overview', title: 'Shlanu API and MCP overview', body: 'Shlanu is a free Hebrew/English family-management app. MCP Streamable HTTP: POST https://shlanu.com/mcp (alias /v1/mcp). Public questions: POST /ask. OpenAPI: https://shlanu.com/openapi.json. Docs: https://shlanu.com/developers. Family data requires OAuth 2.1 consent or a personal API token created by the owner in Settings.' },
   { id: 'authentication', title: 'Authentication and scopes', body: 'No OAuth authorization server exists; do not look for one. Owner creates a personal API token in Settings (name + scopes, shown once, SHA-256 hash stored, revocable, expiry up to 365 days). Send Authorization: Bearer <token> to /mcp. Scopes: tasks:read, tasks:write, calendar:read, shopping:read, shopping:write, budget:read. 401 missing/invalid/expired/revoked, WWW-Authenticate points to /.well-known/oauth-protected-resource. 403 missing scope. Sandbox Bearer shlanu_sandbox_demo is read-only synthetic data. Policy: https://shlanu.com/auth.md' },
   { id: 'tools', title: 'MCP tools', body: 'list_tasks, create_task, complete_task, list_events, list_shopping, add_shopping_item, budget_summary. List tools: limit 1-100 default 50, opaque cursor, returns {items, nextCursor, hasMore}. All tools return structuredContent matching outputSchema plus JSON text. Family comes from the token, never arguments.' },
   { id: 'errors-rate-limits', title: 'Errors, rate limits, versioning', body: 'JSON-RPC errors; HTTP 401/403/429 where applicable. Rate limit 120 MCP requests/minute per token; X-RateLimit-Limit/Remaining/Reset headers, 429 carries Retry-After. Versioning /v1/ (canonical /v1/mcp, /mcp compatible alias). Deprecation: breaking changes under new /vN/; previous version kept at least 6 months with Deprecation/Sunset headers.' },
@@ -98,7 +98,7 @@ export const DOCS_TOOLS: ToolDef[] = [
     inputSchema: { type: 'object', additionalProperties: false, required: ['id'], properties: { id: str('Documentation section id.', { enum: DOCS.map((d) => d.id) }) } },
     outputSchema: itemOutput('Documentation section with id, title and body.') },
   { name: 'explain_authentication', title: 'Explain Shlanu authentication', scope: null, annotations: RO,
-    description: 'Use when asked how to authenticate to Shlanu, whether OAuth exists, or how tokens and scopes work. Returns {item}: personal API tokens, no OAuth server. Public content only, no token needed.',
+    description: 'Use when asked how to authenticate to Shlanu, whether OAuth exists, or how tokens and scopes work. Returns {item}: OAuth 2.1, auth.md claim, and personal API tokens. Public content only, no token needed.',
     inputSchema: { type: 'object', additionalProperties: false, properties: {} },
     outputSchema: itemOutput('Authentication explanation with id, title and body.') },
 ];

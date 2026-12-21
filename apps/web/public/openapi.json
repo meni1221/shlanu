@@ -297,7 +297,7 @@
       "name": "Shlanu support",
       "url": "https://shlanu.com/contact"
     },
-    "description": "Shlanu API — שלנו | Shlanu, ניהול משפחה חכם במקום אחד (smart family management in one place): public POST /ask (no auth), MCP Streamable HTTP POST /v1/mcp with a personal API token (scoped, family-isolated; sandbox demo token read-only), public documentation MCP POST /docs-mcp. Cursor pagination (limit/cursor -> items/nextCursor/hasMore) on every list operation. No OAuth server. Auth policy https://shlanu.com/auth.md. Docs https://shlanu.com/developers",
+    "description": "Shlanu API — שלנו | Shlanu, ניהול משפחה חכם במקום אחד (smart family management in one place): public POST /ask (no auth), MCP Streamable HTTP POST /v1/mcp with a personal API token (scoped, family-isolated; sandbox demo token read-only), public documentation MCP POST /docs-mcp. Cursor pagination (limit/cursor -> items/nextCursor/hasMore) on every list operation. OAuth 2.1 authorization server (PKCE, DCR/CIMD, discovery at /.well-known/oauth-authorization-server). Auth policy https://shlanu.com/auth.md. Docs https://shlanu.com/developers",
     "title": "Shlanu public agent API",
     "version": "1.0.0"
   },

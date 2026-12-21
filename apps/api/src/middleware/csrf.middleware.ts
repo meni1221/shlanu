@@ -38,6 +38,21 @@ export class CsrfMiddleware implements NestMiddleware {
       return next();
     }
 
+    // OAuth token/registration/revocation and the auth.md claim endpoints are
+    // called by external MCP hosts (ChatGPT etc.) and never ride the session
+    // cookie; PKCE / claim tokens are the credential. The consent POSTs
+    // (/oauth/authorize, /agent/claim) DO use the cookie and stay checked.
+    if (
+      req.path === '/oauth/token' ||
+      req.path === '/oauth/register' ||
+      req.path === '/oauth/revoke' ||
+      req.path === '/oauth/introspect' ||
+      req.path === '/agent/identity' ||
+      req.path === '/agent/identity/claim'
+    ) {
+      return next();
+    }
+
     const origin = req.headers.origin;
     if (origin && !isAllowedOrigin(origin, this.allowedOrigins)) {
       throw new ForbiddenException({

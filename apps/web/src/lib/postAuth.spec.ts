@@ -15,6 +15,19 @@ describe('postAuthDestination', () => {
     expect(postAuthDestination('?invite=a%2Fb%3D')).toBe('/app/settings?invite=a%2Fb%3D');
   });
 
+  it('returns to the OAuth consent screen after sign-in', () => {
+    const back = '/oauth/authorize?client_id=x&response_type=code';
+    expect(postAuthDestination(`?oauth=${encodeURIComponent(back)}`)).toBe(back);
+    expect(postAuthDestination('?oauth=%2Fagent%2Fclaim%3Fuser_code%3D123456')).toBe(
+      '/agent/claim?user_code=123456'
+    );
+  });
+
+  it('never honours an arbitrary oauth redirect target', () => {
+    expect(postAuthDestination('?oauth=https%3A%2F%2Fevil.example')).toBe('/app');
+    expect(postAuthDestination('?oauth=%2F%2Fevil.example')).toBe('/app');
+  });
+
   it('ignores an empty invitation', () => {
     expect(postAuthDestination('?invite=')).toBe('/app');
   });
