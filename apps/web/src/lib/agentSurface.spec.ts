@@ -122,11 +122,12 @@ describe('round 3: articles twins, developers, openapi, skills index', () => {
     expect(body.error.code).toBe('not_found');
   });
 
-  it('openapi spec describes only /ask with operationIds', () => {
+  it('openapi spec describes /ask and MCP endpoints with operationIds', () => {
     const spec = JSON.parse(
       readFileSync(new URL('../../public/openapi.json', import.meta.url), 'utf8'),
     ) as { paths: Record<string, Record<string, { operationId?: string }>> };
-    expect(Object.keys(spec.paths)).toEqual(['/ask']);
+    expect(Object.keys(spec.paths)).toEqual(['/ask', '/v1/mcp', '/docs-mcp']);
+    expect(spec.paths['/v1/mcp'].post.operationId).toBe('mcpCall');
     expect(spec.paths['/ask'].post.operationId).toBe('askShlanu');
   });
 
