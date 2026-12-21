@@ -73,7 +73,7 @@ describe('Phase 2: tool quality, pagination, docs MCP, rate limit', () => {
   });
   it('structuredContent matches output shape and paginates with cursor', async () => {
     const { svc, tasks } = makeService({ userId: 'u1', familyId: 'f1', scopes: ['tasks:read'], tokenId: 'x' });
-    tasks.getFamilyTasks.mockResolvedValue([{ id: '1' }, { id: '2' }, { id: '3' }]);
+    tasks.getFamilyTasks.mockResolvedValue([{ id: '1' }, { id: '2' }, { id: '3' }] as never);
     const page1 = await svc.handle(call('list_tasks', { limit: 2 }), 'shlanu_ok');
     const sc1 = (page1.payload as {result:{structuredContent:{items:unknown[];nextCursor:string}}}).result.structuredContent;
     expect(sc1.items).toHaveLength(2); expect(sc1.nextCursor).toBeTruthy();
