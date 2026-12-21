@@ -495,7 +495,11 @@ ${FAQ_SECTION}
 
 - API overview page: https://shlanu.com/api
 - MCP server page (Markdown): https://shlanu.com/mcp.md
-- SDK status: https://shlanu.com/sdk · CLI status: https://shlanu.com/cli
+- SDK page: https://shlanu.com/sdk · CLI page: https://shlanu.com/cli
+- npm package (SDK + CLI): https://www.npmjs.com/package/shlanu-mcp — install with \`npm install shlanu-mcp\` or run \`npx shlanu-mcp\`
+- Official MCP Registry: io.github.meni1221/shlanu — https://registry.modelcontextprotocol.io/v0/servers?search=shlanu
+- Agent skills: https://skills.sh — install with \`npx skills add meni1221/shlanu\`
+- Source repository: https://github.com/meni1221/shlanu
 - Server cards: https://shlanu.com/.well-known/mcp/server-card.json and
   https://shlanu.com/.well-known/mcp/docs-server-card.json
 - Agent catalog: https://shlanu.com/.well-known/ai-catalog.json
@@ -577,13 +581,13 @@ const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
   '/api': { title: 'Shlanu API — family management API', body: API_DOC },
   '/mcp': { title: 'Shlanu MCP server', body: MCP_DOC },
   '/sdk': { title: 'Shlanu SDK',
-    body: 'Shlanu SDK status: no published npm package yet — do not install lookalike packages. The supported integration today is MCP over HTTPS (POST https://shlanu.com/v1/mcp) with a personal API token, plus the public POST /ask endpoint. A TypeScript SDK structure is prepared in the repository (packages/sdk) and will be published only with owner approval. Docs: https://shlanu.com/developers\n' },
+    body: 'The official Shlanu SDK is published on npm as shlanu-mcp: https://www.npmjs.com/package/shlanu-mcp (install: npm install shlanu-mcp). It is a TypeScript MCP client for https://shlanu.com/v1/mcp with a personal API token, plus the public POST /ask endpoint. The MCP server is also listed in the official MCP Registry as io.github.meni1221/shlanu (https://registry.modelcontextprotocol.io/v0/servers?search=shlanu), and agent skills are on skills.sh (npx skills add meni1221/shlanu). Source: https://github.com/meni1221/shlanu. Docs: https://shlanu.com/developers\n' },
   '/features': { title: 'שלנו | Shlanu — יכולות האפליקציה לניהול משפחה',
     body: 'שלנו (Shlanu) מרכזת את ניהול חיי המשפחה במקום אחד, בעברית ובאנגלית ובחינם: משימות משותפות עם חלוקה בין בני הבית ותזכורות, יומן משפחתי משותף עם סנכרון Google Calendar כל רבע שעה, מעקב תינוק (האכלה, שינה וחיתולים) לשני ההורים, תקציב משפחתי עם סיכום חודשי לפי קטגוריות ובני משפחה, ורשימת קניות משותפת שמתעדכנת בזמן אמת. מתאים למשפחות, להורים טריים, ליחידים ולדירות שותפים — בלי לבחור סוג בית בהרשמה. עובד מהטלפון כ-PWA בלי התקנה מחנות. לסוכני AI: שרת MCP עם טוקן אישי ב-https://shlanu.com/developers. פתיחה: https://shlanu.com/app\n' },
   '/faq': { title: 'שלנו | Shlanu — שאלות נפוצות',
     body: 'האם שלנו בחינם? כן, האפליקציה חינמית וללא כרטיס אשראי. האם צריך להתקין? לא, היא עובדת מהדפדפן בטלפון כ-PWA ואפשר להוסיף למסך הבית. למי היא מתאימה? למשפחות, הורים טריים, יחידים ודירות שותפים. האם היומן מסתנכרן עם Google Calendar? כן, סנכרון דו-כיווני שמתעדכן כל רבע שעה. מה עם פרטיות? נתוני המשפחה אינם נמכרים, אינם משמשים לפרסום, ונתוני הוצאות אינם נשלחים ל-AI חיצוני; אפשר לייצא JSON ולמחוק חשבון. האם סוכן AI יכול לגשת? רק עם טוקן אישי שהבעלים יוצר בהגדרות, עם הרשאות מצומצמות ובידוד משפחה — https://shlanu.com/developers. תמיכה: support@shlanu.com\n' },
   '/cli': { title: 'Shlanu CLI',
-    body: 'Shlanu CLI status: no official published CLI yet. Use any MCP client against POST https://shlanu.com/v1/mcp with a personal API token, or curl the public POST https://shlanu.com/ask endpoint. Docs: https://shlanu.com/developers\n' },
+    body: 'The official Shlanu CLI ships in the npm package shlanu-mcp: https://www.npmjs.com/package/shlanu-mcp — run it with npx shlanu-mcp (bin entry included). It talks to POST https://shlanu.com/v1/mcp with a personal API token; the sandbox demo token works read-only. MCP Registry: io.github.meni1221/shlanu. Skills: npx skills add meni1221/shlanu (skills.sh). Docs: https://shlanu.com/developers\n' },
 };
 for (const page of PUBLIC_PAGES) {
   MARKDOWN_PAGES[page.path] = {
