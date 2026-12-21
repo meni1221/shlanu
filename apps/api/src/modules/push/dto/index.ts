@@ -14,12 +14,14 @@ export class PushKeysDto {
   @IsString()
   @MinLength(16, { message: 'מפתח ההצפנה חסר' })
   @MaxLength(255)
+  @Matches(/^[A-Za-z0-9_-]+={0,2}$/, { message: 'מפתח ההצפנה אינו תקין' })
   p256dh: string;
 
   @ApiProperty({ description: 'The device auth secret (Base64 URL).' })
   @IsString()
   @MinLength(8, { message: 'סוד האימות חסר' })
   @MaxLength(255)
+  @Matches(/^[A-Za-z0-9_-]+={0,2}$/, { message: 'סוד האימות אינו תקין' })
   auth: string;
 }
 

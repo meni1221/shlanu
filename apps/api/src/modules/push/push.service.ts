@@ -1,10 +1,15 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger } from '@nestjs/common';
 import type { PushSubscription } from '@prisma/client';
 import * as webpush from 'web-push';
 import { PrismaService } from '../../database/prisma.service';
 import { withNotificationDefaults } from '../../database/notification-prefs';
 import type { SubscribeDto } from './dto';
 import { isPushEnabledFor } from './push-preference';
+import {
+  isAllowedPushEndpoint,
+  isValidPushKeys,
+  MAX_PUSH_SUBSCRIPTIONS_PER_USER,
+} from './push-endpoint';
 
 /** What a notification looks like once it reaches the phone. */
 export interface PushMessage {
@@ -51,27 +56,66 @@ export class PushService {
   }
 
   /**
-   * Stores a device. The endpoint is unique, so signing in on a device that was
-   * already subscribed — or by a different account — updates the row instead of
-   * creating a second copy that would receive the same message twice.
+   * Stores a device.
+   *
+   * The endpoint is a URL this server will later POST to, so it must belong
+   * to a known browser push service (see `push-endpoint.ts`) — anything else
+   * is an SSRF attempt, not a device. The keys are checked by shape, one
+   * account may register a bounded number of devices, and an endpoint that
+   * already belongs to a different account is never reassigned: knowing
+   * someone's endpoint must not let you steal or silence their device.
+   * Re-registering your own device updates its row in place.
    */
   async subscribe(userId: string, dto: SubscribeDto, userAgent?: string) {
-    await this.prisma.pushSubscription.upsert({
+    if (!isAllowedPushEndpoint(dto.endpoint)) {
+      throw new BadRequestException('כתובת ה-push אינה של שירות התראות מוכר');
+    }
+    if (!isValidPushKeys(dto.keys ?? {})) {
+      throw new BadRequestException('מפתחות ההתראות אינם תקינים');
+    }
+
+    const data = {
+      p256dh: dto.keys.p256dh,
+      auth: dto.keys.auth,
+      userAgent: userAgent?.slice(0, 255) ?? null,
+    };
+
+    const existing = await this.prisma.pushSubscription.findUnique({
       where: { endpoint: dto.endpoint },
-      create: {
-        userId,
-        endpoint: dto.endpoint,
-        p256dh: dto.keys.p256dh,
-        auth: dto.keys.auth,
-        userAgent: userAgent?.slice(0, 255) ?? null,
-      },
-      update: {
-        userId,
-        p256dh: dto.keys.p256dh,
-        auth: dto.keys.auth,
-        userAgent: userAgent?.slice(0, 255) ?? null,
-      },
+      select: { userId: true },
     });
+
+    if (existing) {
+      if (existing.userId !== userId) {
+        throw new ConflictException('המכשיר הזה כבר רשום לחשבון אחר');
+      }
+      await this.prisma.pushSubscription.update({
+        where: { endpoint: dto.endpoint },
+        data,
+      });
+      return { success: true as const };
+    }
+
+    const count = await this.prisma.pushSubscription.count({ where: { userId } });
+    if (count >= MAX_PUSH_SUBSCRIPTIONS_PER_USER) {
+      throw new BadRequestException(
+        `אפשר לרשום עד ${MAX_PUSH_SUBSCRIPTIONS_PER_USER} מכשירים להתראות`
+      );
+    }
+
+    try {
+      await this.prisma.pushSubscription.create({
+        data: { userId, endpoint: dto.endpoint, ...data },
+      });
+    } catch (error) {
+      // Lost a race with another registration of the same endpoint: the
+      // unique constraint kept the first owner, so report it the same way
+      // as the check above instead of leaking a 500.
+      if ((error as { code?: string }).code === 'P2002') {
+        throw new ConflictException('המכשיר הזה כבר רשום לחשבון אחר');
+      }
+      throw error;
+    }
 
     return { success: true as const };
   }
@@ -120,6 +164,16 @@ export class PushService {
   }
 
   private async deliver(subscription: PushSubscription, message: PushMessage) {
+    // Rows stored before the allowlist existed may point anywhere; never
+    // POST to them, and drop them so the check is not repeated forever.
+    if (!isAllowedPushEndpoint(subscription.endpoint)) {
+      this.logger.warn('Dropping a push subscription with a disallowed endpoint');
+      await this.prisma.pushSubscription
+        .delete({ where: { id: subscription.id } })
+        .catch(() => undefined);
+      return;
+    }
+
     const payload = JSON.stringify({
       title: message.title,
       body: message.body,
