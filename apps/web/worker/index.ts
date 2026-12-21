@@ -33,8 +33,8 @@ import {
   withLinkHeaders,
 } from './agent';
 import { errorResponse, isBackendPath, proxy } from './proxy';
+import { checkRateLimit, rateLimitedResponse, withRateLimitHeaders } from './rateLimit';
 import { scheduled } from './scheduled';
-import { signatureDirectoryResponse } from './webBotAuth';
 import type { Env } from './types';
 
 export default {
@@ -42,10 +42,9 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === '/ask') {
-      return handleAsk(request, url);
-    }
-    if (url.pathname === '/.well-known/http-message-signatures-directory') {
-      return signatureDirectoryResponse(request, env.WEB_BOT_AUTH_PRIVATE_JWK);
+      const rl = checkRateLimit(request.headers.get('CF-Connecting-IP') ?? 'unknown');
+      if (!rl.allowed) return rateLimitedResponse(rl);
+      return withRateLimitHeaders(await handleAsk(request, url), rl);
     }
     if (url.pathname === '/.well-known/api-catalog') {
       return apiCatalogResponse();

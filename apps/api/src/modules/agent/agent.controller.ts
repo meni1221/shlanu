@@ -7,7 +7,6 @@ import { ApiTokensService } from './api-tokens.service';
 import { McpService } from './mcp.service';
 import { SANDBOX_TOKEN } from './agent.constants';
 import { createHash } from 'node:crypto';
-import { verifyWebBotAuth } from './web-bot-auth';
 
 /**
  * Agent access: personal API tokens (managed with the session cookie) and
@@ -56,6 +55,11 @@ export class AgentController {
     res.setHeader('X-RateLimit-Limit', String(rl.limit));
     res.setHeader('X-RateLimit-Remaining', String(rl.remaining));
     res.setHeader('X-RateLimit-Reset', String(Math.ceil(rl.resetAt / 1000)));
+    // RFC RateLimit headers alongside the X- mirrors.
+    res.setHeader('RateLimit-Limit', String(rl.limit));
+    res.setHeader('RateLimit-Remaining', String(rl.remaining));
+    res.setHeader('RateLimit-Reset', String(Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000))));
+    res.setHeader('RateLimit-Policy', `${rl.limit};w=60`);
     if (!rl.allowed) {
       res.setHeader('Retry-After', String(rl.retryAfter));
       res.status(429).json({ jsonrpc: '2.0', id: null, error: { code: -32029, message: 'Rate limit exceeded. Retry after the Retry-After interval.' } });
@@ -99,31 +103,6 @@ export class AgentController {
       jsonrpc: '2.0', id: null,
       error: { code: -32000, message: 'Method not allowed: this stateless MCP server accepts POST only.' },
     });
-  }
-
-  /**
-   * Web Bot Auth check: verifies the RFC 9421 signature on this very
-   * request against the key published at
-   * /.well-known/http-message-signatures-directory. Lets any verifier
-   * confirm Shlanu's bot identity end to end.
-   */
-  @Post('web-bot-auth/verify')
-  @HttpCode(200)
-  async webBotAuthVerify(@Req() req: AuthenticatedRequest) {
-    // Behind the Worker proxy the signed @authority is shlanu.com
-    // (x-forwarded-host); direct API calls sign the API host.
-    const authorities = [req.headers['x-forwarded-host'], req.headers.host].filter(
-      (value): value is string => typeof value === 'string' && value.length > 0,
-    );
-    const verified = authorities.some((authority) =>
-      verifyWebBotAuth({
-        method: req.method,
-        authority,
-        path: '/api/v1/web-bot-auth/verify',
-        headers: req.headers,
-      }),
-    );
-    return { data: { verified, signatureAgent: 'https://shlanu.com' } };
   }
 
   /** Documentation MCP: public docs only, no token, no family data. */
