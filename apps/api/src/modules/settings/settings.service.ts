@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
@@ -9,10 +10,15 @@ import type { Prisma, User } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { withNotificationDefaults } from '../../database/notification-prefs';
 import { UpdateProfileDto, UpdatePreferencesDto, ChangePasswordDto } from './dto';
+import { hashToken, sessionStore } from '../auth/session.store';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 @Injectable()
 export class SettingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly realtime?: RealtimeGateway
+  ) {}
 
   private toPublicProfile(user: User) {
     return {
@@ -78,7 +84,12 @@ export class SettingsService {
     return { data: this.toPublicProfile(updated) };
   }
 
-  async changePassword(userId: string, dto: ChangePasswordDto) {
+  /**
+   * Changes the password and signs out every other session (and its live
+   * sockets). The session that made the change stays signed in; without a
+   * known current session, all of them go.
+   */
+  async changePassword(userId: string, dto: ChangePasswordDto, currentSessionToken?: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('משתמש לא נמצא');
@@ -111,6 +122,10 @@ export class SettingsService {
         data: { revokedAt: new Date() },
       }),
     ]);
+
+    const keepTokenHash = currentSessionToken ? hashToken(currentSessionToken) : undefined;
+    await sessionStore.deleteForUserExcept(userId, keepTokenHash);
+    await this.realtime?.disconnectUserSockets(userId, keepTokenHash);
 
     return { success: true };
   }

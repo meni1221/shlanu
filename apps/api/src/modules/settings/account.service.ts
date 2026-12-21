@@ -1,8 +1,9 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../../database/prisma.service';
 import { withNotificationDefaults } from '../../database/notification-prefs';
 import { sessionStore } from '../auth/session.store';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 /**
  * The two rights every account needs: take your data with you, and leave.
@@ -12,7 +13,10 @@ import { sessionStore } from '../auth/session.store';
  */
 @Injectable()
 export class AccountService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly realtime?: RealtimeGateway
+  ) {}
 
   /**
    * Everything the account holds, as one document.
@@ -126,6 +130,7 @@ export class AccountService {
     ]);
 
     await sessionStore.deleteForUser(userId);
+    await this.realtime?.disconnectUserSockets(userId);
 
     return { success: true };
   }

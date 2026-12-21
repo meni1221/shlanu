@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcryptjs';
@@ -6,6 +6,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { MailService } from '../../mail/mail.service';
 import { passwordResetMessage } from '../../mail/messages';
 import { hashToken, sessionStore } from './session.store';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const INVALID_LINK_MESSAGE = 'קישור איפוס הסיסמה אינו תקף או שפג תוקפו';
@@ -26,6 +27,7 @@ export class PasswordResetService {
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
     private readonly config: ConfigService,
+    @Optional() private readonly realtime?: RealtimeGateway,
   ) {}
 
   async request(email: string): Promise<void> {
@@ -102,6 +104,9 @@ export class PasswordResetService {
     ]);
 
     await sessionStore.deleteForUser(user.id);
+    // The sessions are gone; their already-connected sockets must go too,
+    // or they keep receiving family events on the old credential.
+    await this.realtime?.disconnectUserSockets(user.id);
   }
 
   private frontendUrl(): string {

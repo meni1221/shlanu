@@ -79,6 +79,22 @@ export class SessionStore {
     await db().session.deleteMany({ where: { userId } });
   }
 
+  /**
+   * Signs a user out everywhere except one session — a password change
+   * keeps the device that made it signed in and cuts off every other
+   * session, which may belong to whoever knew the old password. Without a
+   * session to keep, this is `deleteForUser`.
+   */
+  async deleteForUserExcept(userId: string, keepTokenHash?: string): Promise<void> {
+    if (!keepTokenHash) {
+      await this.deleteForUser(userId);
+      return;
+    }
+    await db().session.deleteMany({
+      where: { userId, tokenHash: { not: keepTokenHash } },
+    });
+  }
+
   /** Safety net for deployments where the sweep below never runs. */
   async cleanup(): Promise<void> {
     await db().session.deleteMany({ where: { expiresAt: { lte: new Date() } } });

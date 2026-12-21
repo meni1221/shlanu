@@ -3,6 +3,7 @@ import {
   Logger,
   UnauthorizedException,
   ConflictException,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
@@ -13,6 +14,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { GoogleCalendarService } from '../calendar/google-calendar.service';
 import { hashToken, sessionStore } from './session.store';
 import { RegisterDto, LoginDto, GoogleLoginDto, GoogleCodeDto } from './dto';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
@@ -22,7 +24,8 @@ export class AuthService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly googleCalendar: GoogleCalendarService
+    private readonly googleCalendar: GoogleCalendarService,
+    @Optional() private readonly realtime?: RealtimeGateway
   ) {}
 
   async register(dto: RegisterDto) {
@@ -258,7 +261,12 @@ export class AuthService {
   }
 
   async logout(sessionToken: string) {
-    await sessionStore.delete(hashToken(sessionToken));
+    const tokenHash = hashToken(sessionToken);
+    const session = await sessionStore.get(tokenHash);
+    await sessionStore.delete(tokenHash);
+    if (session) {
+      await this.realtime?.disconnectSessionSockets(session.userId, tokenHash);
+    }
   }
 
   async validateSession(sessionToken: string) {
