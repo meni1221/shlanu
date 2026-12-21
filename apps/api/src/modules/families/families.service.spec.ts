@@ -79,11 +79,13 @@ const buildService = (memberships: FakeMembership[]) => {
     ),
   };
 
+  const realtime = { evictUserFromFamily: vi.fn(async () => undefined) };
   const service = new FamiliesService(
     prisma as unknown as PrismaService,
-    {} as MailService
+    {} as MailService,
+    realtime as never
   );
-  return { service, memberships, prisma };
+  return { service, memberships, prisma, realtime };
 };
 
 describe('FamiliesService.updateMemberRole', () => {
@@ -157,6 +159,17 @@ describe('FamiliesService.removeMember', () => {
     });
   });
 
+  it('evicts the removed member from the realtime family room', async () => {
+    const { service, realtime } = buildService([
+      member('owner', 'OWNER'),
+      member('guest', 'MEMBER'),
+    ]);
+
+    await service.removeMember('fam1', 'owner', 'guest');
+
+    expect(realtime.evictUserFromFamily).toHaveBeenCalledWith('guest', 'fam1');
+  });
+
   it('refuses a regular member removing someone else', async () => {
     const { service, memberships } = buildService([
       member('owner', 'OWNER'),
@@ -215,6 +228,17 @@ describe('FamiliesService.leaveFamily', () => {
       where: { userId: 'guest', familyId: 'fam1' },
       data: { familyId: null },
     });
+  });
+
+  it('evicts a member who leaves from the realtime family room', async () => {
+    const { service, realtime } = buildService([
+      member('owner', 'OWNER'),
+      member('guest', 'MEMBER'),
+    ]);
+
+    await service.leaveFamily('fam1', 'guest');
+
+    expect(realtime.evictUserFromFamily).toHaveBeenCalledWith('guest', 'fam1');
   });
 
   it('refuses the last owner leaving', async () => {

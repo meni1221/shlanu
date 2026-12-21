@@ -91,3 +91,79 @@ describe('RealtimeGateway membership check', () => {
     expect(socket.data.familyId).toBeUndefined();
   });
 });
+
+describe('RealtimeGateway eviction', () => {
+  const buildEvictableSocket = (
+    userId: string,
+    familyId: string | undefined,
+    sessionTokenHash: string
+  ) => {
+    const rooms = new Set<string>(['socket-id', `user:${userId}`]);
+    if (familyId) rooms.add(`family:${familyId}`);
+    const socket = {
+      id: `socket-${userId}-${sessionTokenHash}`,
+      data: { userId, familyId, sessionTokenHash } as Record<string, unknown>,
+      rooms,
+      emit: vi.fn(),
+      leave: vi.fn(async (room: string) => {
+        rooms.delete(room);
+      }),
+      disconnect: vi.fn(),
+    };
+    return socket;
+  };
+
+  const attachServer = (
+    gateway: RealtimeGateway,
+    sockets: ReturnType<typeof buildEvictableSocket>[]
+  ) => {
+    gateway.server = {
+      in: vi.fn((room: string) => ({
+        fetchSockets: async () => sockets.filter((socket) => socket.rooms.has(room)),
+      })),
+    } as never;
+  };
+
+  it('evicts a removed member from the family room but leaves others alone', async () => {
+    const gateway = buildGateway();
+    const removed = buildEvictableSocket('user1', 'fam1', 'hash-a');
+    const staying = buildEvictableSocket('user2', 'fam1', 'hash-b');
+    const elsewhere = buildEvictableSocket('user1', 'fam2', 'hash-a');
+    attachServer(gateway, [removed, staying, elsewhere]);
+
+    await gateway.evictUserFromFamily('user1', 'fam1');
+
+    expect(removed.rooms.has('family:fam1')).toBe(false);
+    expect(removed.data.familyId).toBeUndefined();
+    expect(removed.emit).toHaveBeenCalledWith('realtime:evicted', { familyId: 'fam1' });
+    expect(removed.disconnect).not.toHaveBeenCalled();
+    expect(staying.rooms.has('family:fam1')).toBe(true);
+    expect(elsewhere.rooms.has('family:fam2')).toBe(true);
+  });
+
+  it('disconnects every socket of a user except the kept session', async () => {
+    const gateway = buildGateway();
+    const current = buildEvictableSocket('user1', 'fam1', 'hash-current');
+    const otherDevice = buildEvictableSocket('user1', 'fam1', 'hash-other');
+    const someoneElse = buildEvictableSocket('user2', 'fam1', 'hash-other');
+    attachServer(gateway, [current, otherDevice, someoneElse]);
+
+    await gateway.disconnectUserSockets('user1', 'hash-current');
+
+    expect(current.disconnect).not.toHaveBeenCalled();
+    expect(otherDevice.disconnect).toHaveBeenCalledWith(true);
+    expect(someoneElse.disconnect).not.toHaveBeenCalled();
+  });
+
+  it('disconnects all sockets when no session is kept (reset / deletion)', async () => {
+    const gateway = buildGateway();
+    const first = buildEvictableSocket('user1', 'fam1', 'hash-a');
+    const second = buildEvictableSocket('user1', 'fam1', 'hash-b');
+    attachServer(gateway, [first, second]);
+
+    await gateway.disconnectUserSockets('user1');
+
+    expect(first.disconnect).toHaveBeenCalledWith(true);
+    expect(second.disconnect).toHaveBeenCalledWith(true);
+  });
+});
