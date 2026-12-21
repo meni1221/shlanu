@@ -475,7 +475,7 @@ export class McpService {
     return paginate(m.length ? m : DOCS, args);
   }
   private async call(name: string, args: Record<string, unknown>, p: TokenPrincipal): Promise<unknown> {
-    const { idempotencyKey: _idem, id, limit, cursor, ...dto } = args;
+    const { idempotencyKey: _idem, id, limit, cursor: _cursor, ...dto } = args;
     const page = { limit: Math.min(100, Math.max(1, Number(limit) || 50)), offset: decodeCursor(args) };
     const itemId = String(id ?? '');
     switch (name) {
