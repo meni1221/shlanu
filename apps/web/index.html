@@ -15,6 +15,30 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="שלנו" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!--
+      Google Analytics 4, public pages only. The same index.html also serves
+      /app and the sign-in/invite screens, so the tag loads only when the
+      landing path is a public page; inside the app nothing is sent to Google.
+      Feature and article pages are static files and carry the tag directly
+      (scripts/prerender.mjs).
+    -->
+    <script>
+      (function () {
+        var path = window.location.pathname.replace(/\/+$/, '') || '/';
+        var publicPaths = ['/', '/privacy', '/terms', '/accessibility'];
+        if (publicPaths.indexOf(path) === -1) return;
+        var script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=G-RP1KH9QFH8';
+        document.head.appendChild(script);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
+        };
+        window.gtag('js', new Date());
+        window.gtag('config', 'G-RP1KH9QFH8');
+      })();
+    </script>
 
     <title>אפליקציה לניהול משפחה — משימות, יומן, תינוק ותקציב · שלנו</title>
     <meta

@@ -2,8 +2,8 @@
 // Keyed by the Hebrew source string; merged into EN_TRANSLATIONS in ../en.ts.
 
 export const EN_LEGAL: Record<string, string> = {
-  ', ותוקפה עד 30 יום או עד ליציאה מהחשבון. ההעדפות שתבחרו – כגון שפה והעדפות נגישות – נשמרות באחסון המקומי של הדפדפן, במכשיר שלכם בלבד. אין בשירות עוגיות פרסום או מעקב.':
-    ", and it is valid for up to 30 days or until you sign out of your account. The preferences you choose – such as language and accessibility preferences – are saved in your browser's local storage, on your device only. The service has no advertising or tracking cookies.",
+  ', ותוקפה עד 30 יום או עד ליציאה מהחשבון. ההעדפות שתבחרו – כגון שפה והעדפות נגישות – נשמרות באחסון המקומי של הדפדפן, במכשיר שלכם בלבד. בדפים הציבוריים של האתר בלבד Google Analytics 4 שומר גם עוגיות מדידה; בתוך האפליקציה אין עוגיות מדידה, ואין בשירות עוגיות פרסום.':
+    ", and it is valid for up to 30 days or until you sign out of your account. The preferences you choose – such as language and accessibility preferences – are saved in your browser's local storage, on your device only. On the public pages of the site only, Google Analytics 4 also stores measurement cookies; inside the app there are no measurement cookies, and the service has no advertising cookies.",
   'אבטחת מידע': 'Information security',
   'איסוף מידע': 'Information collection',
   'אם נתקלתם בתוכן שאינו נגיש באופן מלא, נשמח אם תפנו אלינו ונדאג להנגיש עבורכם את המידע המבוקש.':
@@ -66,8 +66,8 @@ export const EN_LEGAL: Record<string, string> = {
   'השבת אנימציות': 'Disable animations',
   'השבתת אנימציות ומעברים.': 'Disabling animations and transitions.',
   השירות: 'The service',
-  'לצורך שיפור השירות אנו סופרים באופן אנונימי כמה פעמים נפתח כל עמוד וכמה שגיאות טכניות התרחשו, בשרת שלנו בלבד. הספירה אינה מקושרת למשתמש, למכשיר או לכתובת IP, אינה כוללת תוכן שהזנתם, ואין בשירות כלי מדידה, פרסום או מעקב של צדדים שלישיים.':
-    'To improve the service we anonymously count how many times each page is opened and how many technical errors occur, on our own server only. The count is not linked to a user, a device, or an IP address, includes none of the content you entered, and the service uses no third-party measurement, advertising, or tracking tools.',
+  'לצורך שיפור השירות אנו סופרים באופן אנונימי כמה פעמים נפתח כל עמוד וכמה שגיאות טכניות התרחשו, בשרת שלנו בלבד. הספירה אינה מקושרת למשתמש, למכשיר או לכתובת IP, ואינה כוללת תוכן שהזנתם. בנוסף, בדפים הציבוריים של האתר בלבד (דף הבית, דפי הנחיתה, המאמרים ודפי המידע) פועל Google Analytics 4 של Google, שמודד כניסות לדפים אלה ומקור ההגעה אליהם באמצעות עוגיות מדידה. הכלי אינו פועל בתוך האפליקציה עצמה או במסכי ההתחברות וההזמנה, ואינו מקבל את התוכן שהזנתם. אין בשירות כלי פרסום.':
+    'To improve the service we anonymously count how many times each page is opened and how many technical errors occur, on our own server only. The count is not linked to a user, a device, or an IP address, and includes none of the content you entered. In addition, on the public pages of the site only (the home page, landing pages, articles and information pages) we use Google Analytics 4 by Google, which measures visits to those pages and where visitors arrived from, using measurement cookies. The tool does not run inside the app itself or on the sign-in and invite screens, and it receives none of the content you entered. The service uses no advertising tools.',
   'השירות מאפשר להזמין בני משפחה להצטרף למשפחה אחת. חבר משפחה שרואה את נתוני המשפחה הוא חלק מהשירות, ולכן יש להזמין רק אנשים שאתם סומכים עליהם.':
     'The Service lets you invite family members to join one family. A family member who can see the family data is part of the Service, so invite only people you trust.',
   'השירות מופעל על ידי levi-tec (להלן: "המפעיל").':
@@ -126,7 +126,7 @@ export const EN_LEGAL: Record<string, string> = {
   'עוגיות (Cookies)': 'Cookies',
   'להצגת ברכה בימי חג, צום ושבת, הדפדפן פונה פעם ביום לשירות Hebcal ומבקש את מועדי היום לפי ירושלים. הבקשה אינה כוללת פרטים אישיים או תוכן שהזנתם, והתוצאה נשמרת באחסון המקומי במכשיר שלכם בלבד.':
     'To show a greeting on holidays, fasts and Shabbat, your browser contacts the Hebcal service once a day for that day\'s times in Jerusalem. The request includes no personal details or content you entered, and the result is kept only in local storage on your device.',
-  'עודכן לאחרונה: 20 בדצמבר 2026': 'Last updated: December 20, 2026',
+  'עודכן לאחרונה: 21 בדצמבר 2026': 'Last updated: December 21, 2026',
   'על תנאים אלה יחולו דיני מדינת ישראל. סמכות השיפוט הבלעדית בכל מחלוקת הנוגעת לשירות תהא לבתי המשפט המוסמכים בישראל.':
     'These terms are governed by the laws of the State of Israel. Exclusive jurisdiction over any dispute concerning the Service lies with the competent courts in Israel.',
   'עליכם למסור פרטים נכונים בעת ההרשמה ולעדכן אותם אם הם משתנים.':

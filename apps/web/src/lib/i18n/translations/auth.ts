@@ -160,8 +160,8 @@ export const EN_AUTH: Record<string, string> = {
   'שליחת קישור': 'Send link',
   שלנו: 'Shlanu',
   'שלנו נעול': 'Shlanu is locked',
-  'שלנו שומרת עוגיית התחברות חיונית בלבד, בלי פרסום או מעקב. פרטים ב':
-    'Shlanu stores only an essential sign-in cookie, with no advertising or tracking. Details in the ',
+  'שלנו שומרת עוגיית התחברות חיונית, ובדפים הציבוריים בלבד גם מדידת כניסות של Google Analytics. בלי פרסום. פרטים ב':
+    'Shlanu stores an essential sign-in cookie, and on the public pages only also Google Analytics visit measurement. No advertising. Details in the ',
   'שם מלא': 'Full name',
   'שם צריך להכיל לפחות 2 תווים': 'Name must be at least 2 characters',
   שפה: 'Language',
