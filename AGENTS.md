@@ -6,6 +6,6 @@ Guidance for AI coding agents working in this repository.
 - GitHub issues and PRs are in English; use a separate branch per change; merge only after green CI.
 - Code style: readable, clean, generic, small components. All UI texts in constants files, all styling in SCSS files, both inside the component's folder.
 - Privacy is a hard boundary: never expose or log users' family content; aggregate counts only. No external AI processing of expense data. Analytics (GA4) loads on public pages only, never inside /app.
-- Agent-facing public surface (llms.txt, auth.md, /ask, .well-known catalogs) describes public content only. Do not add OAuth/MCP/OpenAPI metadata for family data, and do not invent capabilities that do not exist.
+- Agent-facing public surface (llms.txt, auth.md, /ask, .well-known catalogs) describes public content only. Family-data MCP access exists only via personal API tokens (scoped, family-isolated); there is no OAuth server. Do not invent capabilities that do not exist.
 - Languages: Hebrew and English only.
 - When updating legal documents, also update the "last updated" date, including in English.

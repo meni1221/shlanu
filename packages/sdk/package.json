@@ -1,0 +1,1 @@
+{"name":"@shlanu/sdk","version":"0.1.0","private":true,"description":"Shlanu TypeScript SDK (prepared, not yet published). MCP client helpers for https://shlanu.com/v1/mcp","homepage":"https://shlanu.com","repository":{"type":"git","url":"https://github.com/meni1221/shlanu"},"type":"module","main":"src/index.ts","types":"src/index.ts"}
