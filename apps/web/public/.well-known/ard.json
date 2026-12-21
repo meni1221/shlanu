@@ -141,6 +141,34 @@
           }
         ]
       }
+    },
+    {
+      "capabilities": [
+        "mcp",
+        "documentation"
+      ],
+      "description": "Shlanu documentation MCP server (Streamable HTTP, public): search developer docs, authentication and tools. No token, no family data.",
+      "displayName": "Shlanu documentation MCP server",
+      "identifier": "urn:air:shlanu.com:mcp:docs",
+      "representativeQueries": [
+        "Shlanu API documentation",
+        "How do I authenticate to Shlanu MCP?"
+      ],
+      "type": "application/json",
+      "url": "https://shlanu.com/.well-known/mcp/docs-server-card.json",
+      "trustManifest": {
+        "identity": "https://shlanu.com/",
+        "attestations": [
+          {
+            "type": "privacy-policy",
+            "url": "https://shlanu.com/privacy"
+          },
+          {
+            "type": "authentication-policy",
+            "url": "https://shlanu.com/auth.md"
+          }
+        ]
+      }
     }
   ],
   "host": {

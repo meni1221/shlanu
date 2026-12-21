@@ -102,3 +102,29 @@ describe('Phase 2: tool quality, pagination, docs MCP, rate limit', () => {
     expect(third.allowed).toBe(false); expect(third.retryAfter).toBeGreaterThan(0);
   });
 });
+
+describe('orank 77: ui resources, idempotency, docs instructions', () => {
+  it('resources/list + read ui, tools carry _meta.ui', async () => {
+    const { svc } = makeService(null);
+    const list = await svc.handle({ id: 1, method: 'resources/list' }, undefined);
+    expect(JSON.stringify(list.payload)).toContain('ui://shlanu/tasks.html');
+    const read = await svc.handle({ id: 2, method: 'resources/read', params: { uri: 'ui://shlanu/tasks.html' } }, undefined);
+    expect(JSON.stringify(read.payload)).toContain('text/html;profile=mcp-app');
+    const tools = await svc.handle({ id: 3, method: 'tools/list' }, undefined);
+    expect(JSON.stringify(tools.payload)).toContain('resourceUri');
+  });
+  it('docs instructions >= 100 chars', async () => {
+    const { svc } = makeService(null);
+    const r = await svc.handle({ id: 1, method: 'initialize' }, undefined, true);
+    const ins = (r.payload as { result: { instructions: string } }).result.instructions;
+    expect(ins.length).toBeGreaterThanOrEqual(100);
+  });
+  it('idempotencyKey dedupes write retries', async () => {
+    const { svc, tasks } = makeService({ userId: 'u1', familyId: 'f1', scopes: ['tasks:write'], tokenId: 't1' });
+    tasks.createTask.mockResolvedValue({ id: 'x' } as never);
+    const args = { title: 'a', idempotencyKey: 'k1' };
+    await svc.handle(call('create_task', args), 'shlanu_ok');
+    await svc.handle(call('create_task', args), 'shlanu_ok');
+    expect(tasks.createTask).toHaveBeenCalledTimes(1);
+  });
+});
