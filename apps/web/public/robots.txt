@@ -158,3 +158,4 @@ Disallow: /forgot-password
 Disallow: /reset-password
 
 Sitemap: https://shlanu.com/sitemap.xml
+schemamap: https://shlanu.com/schema-feed.xml

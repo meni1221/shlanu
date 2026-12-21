@@ -1,0 +1,13 @@
+# שלנו (Shlanu) — docs index for AI agents
+
+> Public documentation only. No public API, MCP server, or agent access to family data; human sign-in is at https://shlanu.com/app.
+
+- [Product summary](https://shlanu.com/llms.txt)
+- [Full details](https://shlanu.com/llms-full.txt)
+- [Authentication policy](https://shlanu.com/auth.md)
+- [Public question endpoint](https://shlanu.com/ask): POST {"query":{"text":"..."}}
+- [Articles](https://shlanu.com/articles)
+- [About](https://shlanu.com/about)
+- [Contact](https://shlanu.com/contact)
+- [Privacy](https://shlanu.com/privacy)
+- [Source code](https://github.com/meni1221/shlanu)

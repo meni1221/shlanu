@@ -68,6 +68,43 @@ export const registerWebMcpTools = (
   });
 
   modelContext.registerTool({
+    name: 'list_shlanu_topics',
+    description:
+      'List the public Shlanu information topics an agent can open: organizer, tasks, calendar, budget, baby, shopping, roommates, articles. Read-only.',
+    inputSchema: { type: 'object', properties: {} },
+    execute: async () =>
+      text(
+        Object.entries(TOPICS)
+          .map(([key, topic]) => `${key}: ${topic.title} — https://shlanu.com${topic.path}`)
+          .join('\n'),
+      ),
+  });
+
+  modelContext.registerTool({
+    name: 'ask_shlanu',
+    description:
+      'Ask a question about Shlanu and get an answer from public product content only (POST /ask). No account or family data is ever returned.',
+    inputSchema: {
+      type: 'object',
+      properties: { question: { type: 'string', description: 'Question in Hebrew or English' } },
+      required: ['question'],
+    },
+    execute: async (input) => {
+      try {
+        const response = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: { text: String(input.question ?? '') } }),
+        });
+        const data = (await response.json()) as { answer?: string };
+        return text(data.answer ?? 'No answer available. See https://shlanu.com/llms.txt');
+      } catch {
+        return text('Could not reach /ask. See https://shlanu.com/llms.txt');
+      }
+    },
+  });
+
+  modelContext.registerTool({
     name: 'open_shlanu_app',
     description:
       'Open the Shlanu app sign-in page so the person can sign in themselves. Agents cannot sign in or access family data.',

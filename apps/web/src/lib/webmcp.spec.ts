@@ -28,7 +28,12 @@ describe('registerWebMcpTools', () => {
 
     const navigate = vi.fn();
     expect(registerWebMcpTools(navigate)).toBe(true);
-    expect(tools.map((tool) => tool.name)).toEqual(['open_shlanu_topic', 'open_shlanu_app']);
+    expect(tools.map((tool) => tool.name)).toEqual([
+      'open_shlanu_topic',
+      'list_shlanu_topics',
+      'ask_shlanu',
+      'open_shlanu_app',
+    ]);
 
     await tools[0].execute({ topic: 'calendar' });
     expect(navigate).toHaveBeenCalledWith('/family-calendar');
