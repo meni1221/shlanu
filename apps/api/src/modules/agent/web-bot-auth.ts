@@ -13,6 +13,8 @@ export const WEB_BOT_AUTH_PUBLIC_JWK = {
   crv: 'Ed25519',
   x: 'uBudk-eHugFL3m-eWSqSqbc6y0k7Fh2wIhh9qD1Vt4g',
   kid: 'JsQO6caNZPgLKNVKQrZCRwfA8oe1QyMqN8dvb6mmfGk',
+  nbf: 1797872400,
+  exp: 1829408400,
 } as const;
 
 export interface WebBotAuthRequest {
