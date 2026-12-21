@@ -8,5 +8,6 @@ import { JobsController } from './jobs.controller';
 @Module({
   controllers: [SettingsController, JobsController],
   providers: [SettingsService, AccountService, ExportJobsService],
+  exports: [SettingsService],
 })
 export class SettingsModule {}

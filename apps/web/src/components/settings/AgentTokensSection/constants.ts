@@ -1,7 +1,7 @@
 export const AGENT_TOKENS_TEXT = {
   title: 'גישת סוכני AI',
   description:
-    'טוקן אישי מאפשר לסוכן AI (כמו Claude או ChatGPT) לעבוד עם המשימות, היומן והקניות של המשפחה דרך MCP — רק עם ההרשאות שתבחרו, ואפשר לבטל בכל רגע.',
+    'טוקן אישי מאפשר לסוכן AI (כמו Claude או ChatGPT) לעבוד עם כל המערכת — משימות, יומן, קניות, תקציב, תינוק, משפחה והתראות — דרך MCP, רק עם ההרשאות שתבחרו, ואפשר לבטל בכל רגע.',
   nameLabel: 'שם הטוקן',
   namePlaceholder: 'למשל: Claude',
   scopesLabel: 'מה הסוכן יכול לעשות?',
@@ -57,5 +57,15 @@ export const AGENT_TOKENS_TEXT = {
     { value: 'shopping:read', label: 'קריאת קניות' },
     { value: 'shopping:write', label: 'הוספת קניות' },
     { value: 'budget:read', label: 'קריאת תקציב' },
+    { value: 'calendar:write', label: 'עריכת יומן' },
+    { value: 'budget:write', label: 'עריכת תקציב והוצאות' },
+    { value: 'baby:read', label: 'קריאת מעקב תינוק' },
+    { value: 'baby:write', label: 'עריכת מעקב תינוק' },
+    { value: 'family:read', label: 'קריאת פרטי משפחה' },
+    { value: 'family:write', label: 'עריכת משפחה והזמנות' },
+    { value: 'notifications:read', label: 'קריאת התראות' },
+    { value: 'notifications:write', label: 'סימון התראות כנקראו' },
+    { value: 'profile:read', label: 'קריאת פרופיל' },
+    { value: 'profile:write', label: 'עריכת פרופיל' },
   ],
 };

@@ -311,9 +311,10 @@ Personal API tokens (for scripts and the SDK/CLI):
 - Send either credential as \`Authorization: Bearer <token>\` on every MCP
   request. The credential is bound to one user and one family; the family
   always comes from the token, never from tool arguments.
-- Scopes (least privilege): \`tasks:read\`, \`tasks:write\`,
-  \`calendar:read\`, \`shopping:read\`, \`shopping:write\`, \`budget:read\`
-  (plus \`openid\`, \`profile\`, \`offline_access\` on the OAuth flow).
+- Scopes (least privilege), read/write per domain: \`tasks\`, \`calendar\`,
+  \`shopping\`, \`budget\`, \`baby\`, \`family\`, \`notifications\`, \`profile\`
+  (e.g. \`tasks:read\`, \`baby:write\`; plus \`openid\`, \`profile\`,
+  \`offline_access\` on the OAuth flow).
 - Errors: \`401\` for a missing, invalid, expired or revoked token — the
   response carries \`WWW-Authenticate: Bearer <redacted>"https://shlanu.com/.well-known/oauth-protected-resource"\`
   so an agent can discover the auth requirements from a single request.
@@ -348,13 +349,33 @@ A plain \`GET\` on /mcp or /v1/mcp without a token returns \`401\` with the
 
 | Tool | Scope | What it does |
 | --- | --- | --- |
-| list_tasks | tasks:read | Family tasks, newest first; optional status filter (open/completed) |
-| create_task | tasks:write | Create a task (title required; optional description, dueAt) |
-| complete_task | tasks:write | Mark a task completed by id from list_tasks |
+| list_tasks / get_task | tasks:read | Family tasks, newest first; optional status filter (open/completed) |
+| create_task / update_task / complete_task | tasks:write | Create, edit (title, priority, category, dueAt, assignee, status) or complete a task |
+| delete_task / bulk_delete_tasks | tasks:write | Permanently delete one task, or up to 100 at once |
 | list_events | calendar:read | Family calendar events in a range (default: next 7 days) |
+| create_event / update_event / delete_event | calendar:write | Create, edit or delete calendar events (incl. reminder) |
+| google_calendar_status / sync_google_calendar | calendar:read / calendar:write | Google Calendar connection status; sync now |
 | list_shopping | shopping:read | Shared household shopping list |
-| add_shopping_item | shopping:write | Add an item (name required; optional quantity) |
-| budget_summary | budget:read | Current-cycle spending totals by category and member |
+| add_shopping_item / update_shopping_item | shopping:write | Add an item; rename, requantity or mark bought |
+| delete_shopping_item / clear_bought_shopping | shopping:write | Delete one item, or clear everything bought |
+| budget_summary / list_budgets / list_expenses | budget:read | Current-cycle totals; budgets; expenses newest first |
+| create_budget / update_budget / delete_budget | budget:write | Manage family budgets |
+| create_expense / update_expense / delete_expense | budget:write | Record, correct or delete expenses |
+| update_budget_cycle | budget:write | Set the budget cycle start day (1-28) |
+| list_baby_profiles / list_baby_logs | baby:read | Baby profiles; feeding/sleep/diaper/note logs newest first |
+| create_baby_profile / update_baby_profile / delete_baby_profile | baby:write | Manage baby profiles |
+| create_baby_log / update_baby_log / delete_baby_log | baby:write | Log, correct or delete baby activity |
+| get_family / list_family_members / get_categories / list_invitations | family:read | Family details, members, custom categories, pending invitations |
+| update_family / add_custom_category | family:write | Edit family settings (owner); add task/event/expense categories |
+| create_invitation / create_qr_invitation / revoke_invitation | family:write | Invite by email or one-time QR scan code (owner); revoke |
+| list_notifications / unread_notifications_count | notifications:read | My notifications; unread count |
+| mark_notification_read / mark_all_notifications_read | notifications:write | Mark one or all notifications read |
+| get_profile | profile:read | My profile and notification preferences |
+| update_profile / update_preferences | profile:write | Edit display name, locale, timezone, notification switches |
+
+That is all 52 family tools — every product action except account-security
+ones (password change, account deletion, member removal/roles, leaving the
+family), which stay in the app only.
 
 Every tool publishes a typed inputSchema and outputSchema in tools/list and
 returns structuredContent matching the outputSchema plus a JSON text block.
@@ -509,7 +530,7 @@ in Settings. There is no way for an agent to sign in as a user or to see
 another family's data.
 
 **What can the sandbox do?** The sandbox test environment answers the
-read tools (list_tasks, list_events, list_shopping, budget_summary) with
+read tools (tasks, calendar, shopping, budget, baby, family, notifications, profile) with
 synthetic demo data so client code, schemas and pagination can be
 verified end to end. Write tools return 403 in the sandbox. It never
 reads or writes production data and needs no signup.
@@ -697,7 +718,7 @@ npm install shlanu-mcp
 
 ## What it does
 
-The SDK is a typed MCP client for the Shlanu MCP server at POST https://shlanu.com/v1/mcp (Streamable HTTP, JSON-RPC 2.0, stateless). It wraps the seven family tools — list_tasks, create_task, complete_task, list_events, list_shopping, add_shopping_item and budget_summary — with input and output schemas, cursor pagination (limit, cursor, nextCursor, hasMore) and structured errors. It also covers the public POST /ask endpoint for product questions with no token.
+The SDK is a typed MCP client for the Shlanu MCP server at POST https://shlanu.com/v1/mcp (Streamable HTTP, JSON-RPC 2.0, stateless). It wraps the 52 family tools — tasks, calendar, shopping, budget, baby, family, notifications and profile, read and write — with input and output schemas, cursor pagination (limit, cursor, nextCursor, hasMore) and structured errors. It also covers the public POST /ask endpoint for product questions with no token.
 
 ## Authentication
 
@@ -732,7 +753,7 @@ No global install is needed; the package includes a bin entry. Node.js 18 or new
 
 ## What it talks to
 
-The CLI connects to the Shlanu MCP server at POST https://shlanu.com/v1/mcp (Streamable HTTP, JSON-RPC 2.0, stateless) and exposes the seven family tools: list_tasks, create_task, complete_task, list_events, list_shopping, add_shopping_item and budget_summary. List tools support cursor pagination (limit, cursor, nextCursor, hasMore), and writes accept an idempotency key so a retried command does not create duplicates.
+The CLI connects to the Shlanu MCP server at POST https://shlanu.com/v1/mcp (Streamable HTTP, JSON-RPC 2.0, stateless) and exposes the 52 family tools across tasks, calendar, shopping, budget, baby, family, notifications and profile. List tools support cursor pagination (limit, cursor, nextCursor, hasMore), and writes accept an idempotency key so a retried command does not create duplicates.
 
 ## Authentication
 
@@ -975,8 +996,8 @@ export const SERVER_CARDS: Record<string, Record<string, unknown>> = {
     $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
     name: 'com.shlanu/mcp',
     title: 'Shlanu',
-    version: '1.1.0',
-    description: 'Shlanu family tools: tasks, calendar, shopping, budget. Personal token auth.',
+    version: '1.2.0',
+    description: 'Shlanu family tools (52): tasks, calendar, shopping, budget, baby, family, notifications, profile. Personal token or OAuth auth.',
     websiteUrl: 'https://shlanu.com/developers',
     icons: [{ src: 'https://shlanu.com/logo.png', mimeType: 'image/png' }],
     remotes: [

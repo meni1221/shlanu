@@ -8,5 +8,6 @@ import { NotificationsModule } from '../notifications/notifications.module';
   imports: [RealtimeModule, NotificationsModule],
   controllers: [BabyController],
   providers: [BabyService],
+  exports: [BabyService],
 })
 export class BabyModule {}

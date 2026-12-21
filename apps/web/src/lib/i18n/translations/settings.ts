@@ -47,8 +47,8 @@ export const EN_SETTINGS: Record<string, string> = {
   'עזרה ופידבק — שלנו': 'Help & feedback — shlanu',
   'מאמרים וטיפים': 'Articles & tips',
   'גישת סוכני AI': 'AI agent access',
-  'טוקן אישי מאפשר לסוכן AI (כמו Claude או ChatGPT) לעבוד עם המשימות, היומן והקניות של המשפחה דרך MCP — רק עם ההרשאות שתבחרו, ואפשר לבטל בכל רגע.':
-    'A personal token lets an AI agent (like Claude or ChatGPT) work with your family tasks, calendar, and shopping over MCP — only with the permissions you choose, and you can revoke it at any time.',
+  'טוקן אישי מאפשר לסוכן AI (כמו Claude או ChatGPT) לעבוד עם כל המערכת — משימות, יומן, קניות, תקציב, תינוק, משפחה והתראות — דרך MCP, רק עם ההרשאות שתבחרו, ואפשר לבטל בכל רגע.':
+    'A personal token lets an AI agent (like Claude or ChatGPT) work with the whole system — tasks, calendar, shopping, budget, baby, family and notifications — over MCP, only with the permissions you choose, and you can revoke it at any time.',
   'שם הטוקן': 'Token name',
   'למשל: Claude': 'For example: Claude',
   'מה הסוכן יכול לעשות?': 'What can the agent do?',
@@ -84,6 +84,16 @@ export const EN_SETTINGS: Record<string, string> = {
   'קריאת קניות': 'Read shopping',
   'הוספת קניות': 'Add shopping items',
   'קריאת תקציב': 'Read budget',
+  'עריכת יומן': 'Edit calendar',
+  'עריכת תקציב והוצאות': 'Edit budget and expenses',
+  'קריאת מעקב תינוק': 'Read baby tracking',
+  'עריכת מעקב תינוק': 'Edit baby tracking',
+  'קריאת פרטי משפחה': 'Read family details',
+  'עריכת משפחה והזמנות': 'Edit family and invitations',
+  'קריאת התראות': 'Read notifications',
+  'סימון התראות כנקראו': 'Mark notifications as read',
+  'קריאת פרופיל': 'Read profile',
+  'עריכת פרופיל': 'Edit profile',
   'מדריך חיבור': 'Connection guide',
   'צרו טוקן למעלה ובחרו רק את ההרשאות שהסוכן צריך. קריאה בלבד היא ברירת מחדל בטוחה.':
     'Create a token above and choose only the permissions the agent needs. Read-only is a safe default.',

@@ -11,9 +11,12 @@ const makeService = (principal: unknown) => {
   };
   const shopping = { getFamilyItems: vi.fn(async () => []), createItem: vi.fn(async () => ({})) };
   const calendar = { getEvents: vi.fn(async () => []) };
-  const budget = { getSummary: vi.fn(async () => ({})) };
-  const svc = new McpService(tokens as never, tasks as never, shopping as never, calendar as never, budget as never);
-  return { svc, tasks };
+  const budget = { getSummary: vi.fn(async () => ({})), createExpense: vi.fn(async () => ({ id: 'e1' })) };
+  const baby = { createLog: vi.fn(async () => ({ id: 'b1' })), listProfiles: vi.fn(async () => []) };
+  const empty = {};
+  const svc = new McpService(tokens as never, tasks as never, shopping as never, calendar as never,
+    budget as never, baby as never, empty as never, empty as never, empty as never, empty as never);
+  return { svc, tasks, budget, baby };
 };
 
 const call = (name: string, args: Record<string, unknown> = {}) => ({
@@ -63,7 +66,7 @@ describe('Phase 2: tool quality, pagination, docs MCP, rate limit', () => {
     const { svc } = makeService(null);
     const list = await svc.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, undefined);
     const tools = (list.payload as { result: { tools: Array<Record<string, never>> } }).result.tools;
-    expect(tools).toHaveLength(7);
+    expect(tools).toHaveLength(52);
     for (const t of tools) {
       expect(String(t.description).length).toBeGreaterThanOrEqual(80);
       expect((t.outputSchema as {type:string}).type).toBe('object');
@@ -163,5 +166,42 @@ describe('orank 80: hasMore, public resources, color-scheme', () => {
       .result.structuredContent;
     expect(sc.items).toHaveLength(1);
     expect(sc.hasMore).toBe(true);
+  });
+});
+
+describe('full-system MCP coverage', () => {
+  it('covers every domain with read and write tools', async () => {
+    const { svc } = makeService(null);
+    const list = await svc.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, undefined);
+    const names = (list.payload as { result: { tools: Array<{ name: string }> } }).result.tools.map((t) => t.name);
+    for (const n of ['create_event', 'delete_event', 'update_shopping_item', 'create_expense',
+      'list_expenses', 'create_baby_log', 'list_baby_logs', 'get_family', 'create_qr_invitation',
+      'list_notifications', 'mark_all_notifications_read', 'get_profile', 'update_preferences',
+      'sync_google_calendar', 'bulk_delete_tasks'])
+      expect(names).toContain(n);
+  });
+  it('new write tools are scope-gated and family-isolated', async () => {
+    const denied = makeService({ userId: 'u1', familyId: 'f1', scopes: ['budget:read'], tokenId: 'x' });
+    expect((await denied.svc.handle(call('create_expense',
+      { amount: 10, category: 'food', occurredAt: '2026-12-22T10:00:00Z' }), 'shlanu_ok')).status).toBe(403);
+    const ok = makeService({ userId: 'u1', familyId: 'family-A', scopes: ['budget:write', 'baby:write'], tokenId: 'x' });
+    await ok.svc.handle(call('create_expense',
+      { amount: 10, category: 'food', occurredAt: '2026-12-22T10:00:00Z' }), 'shlanu_ok');
+    expect(ok.budget.createExpense).toHaveBeenCalledWith('family-A', 'u1',
+      expect.objectContaining({ amount: 10, category: 'food' }));
+    await ok.svc.handle(call('create_baby_log',
+      { type: 'FEEDING', occurredAt: '2026-12-22T10:00:00Z' }), 'shlanu_ok');
+    expect(ok.baby.createLog).toHaveBeenCalledWith('family-A', 'u1',
+      expect.objectContaining({ type: 'FEEDING' }));
+  });
+  it('sandbox reads new domains as demo, writes stay forbidden', async () => {
+    const { svc, baby } = makeService(null);
+    const read = await svc.handle(call('list_baby_profiles'), SANDBOX_TOKEN);
+    expect(read.status).toBe(200);
+    expect(JSON.stringify(read.payload)).toContain('דמו');
+    expect(baby.listProfiles).not.toHaveBeenCalled();
+    expect((await svc.handle(call('create_baby_log',
+      { type: 'FEEDING', occurredAt: '2026-12-22T10:00:00Z' }), SANDBOX_TOKEN)).status).toBe(403);
+    expect((await svc.handle(call('delete_task', { id: 't1' }), SANDBOX_TOKEN)).status).toBe(403);
   });
 });
