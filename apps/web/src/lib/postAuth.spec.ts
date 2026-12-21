@@ -28,6 +28,17 @@ describe('postAuthDestination', () => {
     expect(postAuthDestination('?oauth=%2F%2Fevil.example')).toBe('/app');
   });
 
+  it('returns to the share screen with the shared text after sign-in', () => {
+    const back = '/share?text=' + encodeURIComponent('לקנות חלב');
+    expect(postAuthDestination(`?share=${encodeURIComponent(back)}`)).toBe(back);
+  });
+
+  it('never honours an arbitrary share redirect target', () => {
+    expect(postAuthDestination('?share=https%3A%2F%2Fevil.example')).toBe('/app');
+    expect(postAuthDestination('?share=%2F%2Fevil.example')).toBe('/app');
+    expect(postAuthDestination('?share=%2Fshareevil')).toBe('/app');
+  });
+
   it('ignores an empty invitation', () => {
     expect(postAuthDestination('?invite=')).toBe('/app');
   });

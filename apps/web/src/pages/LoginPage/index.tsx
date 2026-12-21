@@ -26,6 +26,7 @@ const LoginPage = () => {
   const toast = useToast();
   const [error, setError] = useState('');
   const invite = searchParams.get('invite');
+  const share = searchParams.get('share');
   const invitedEmail = searchParams.get('email') ?? '';
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
@@ -53,6 +54,7 @@ const LoginPage = () => {
   const registerLink = () => {
     const params = new URLSearchParams();
     if (invite) params.set('invite', invite);
+    if (share) params.set('share', share);
     if (invitedEmail) params.set('email', invitedEmail);
     return params.size > 0 ? `/register?${params.toString()}` : '/register';
   };

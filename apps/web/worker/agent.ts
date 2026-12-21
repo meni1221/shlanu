@@ -225,6 +225,7 @@ export const isSpaRoute = (pathname: string): boolean =>
   pathname === '/reset-password' ||
   pathname === '/app' ||
   pathname.startsWith('/app/') ||
+  pathname === '/share' ||
   pathname.startsWith('/invite/');
 
 export const notFoundResponse = (request: Request, pathname: string): Response => {

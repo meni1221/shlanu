@@ -13,6 +13,7 @@ import AccessibilityPage from './pages/AccessibilityPage';
 import PrivacyPage from './pages/PrivacyPage';
 import TermsPage from './pages/TermsPage';
 import InvitePage from './pages/InvitePage';
+import SharePage from './pages/SharePage';
 import LoadingSpinner from './components/ui/LoadingSpinner';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import ToastProvider from './components/ui/ToastProvider';
@@ -162,6 +163,7 @@ const App = () => {
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/invite/:token" element={<InvitePage />} />
+            <Route path="/share" element={<SharePage />} />
             <Route
               path="/app"
               element={

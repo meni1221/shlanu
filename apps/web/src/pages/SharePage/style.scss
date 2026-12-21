@@ -1,0 +1,13 @@
+.share-page {
+  &__loading {
+    @apply flex min-h-screen items-center justify-center;
+  }
+
+  &__actions {
+    @apply flex flex-col gap-3;
+  }
+
+  &__icon {
+    @apply h-5 w-5;
+  }
+}
