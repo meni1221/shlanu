@@ -276,6 +276,7 @@ ${JSON.stringify(graph, null, 2)}
       <h2>עוד ב״שלנו״</h2>
       <ul>
             ${others}
+            <li><a href="/articles">מאמרים על ניהול משפחה ובית</a></li>
       </ul>
       <a class="cta" href="/app">פתיחת האפליקציה</a>
     </main>
@@ -296,4 +297,237 @@ for (const feature of content.features ?? []) {
   mkdirSync(directory, { recursive: true });
   writeFileSync(join(directory, 'index.html'), featurePage(feature, content.features), 'utf8');
   console.log(`prerender: ${feature.path} -> ${join(directory, 'index.html')}`);
+}
+
+/*
+ * Articles: the five SEO guides in `docs/seo/articles/` (repo root), published
+ * 2026-12-21 with the owner's approval. A file with `draft: true` in its
+ * frontmatter is skipped, so a future guide can land as a draft again.
+ * Rendered as fully static HTML like the feature pages, under
+ * /articles/<slug>, with an /articles index.
+ */
+import { existsSync, readdirSync } from 'node:fs';
+
+const articlesDir = join(webRoot, '..', '..', 'docs', 'seo', 'articles');
+
+const parseArticle = (file) => {
+  const raw = readFileSync(join(articlesDir, file), 'utf8');
+  const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!match) throw new Error(`prerender: article ${file} has no frontmatter`);
+  const meta = {};
+  for (const line of match[1].split('\n')) {
+    const pair = line.match(/^(\w+):\s*"?([^"]*)"?$/);
+    if (pair) meta[pair[1]] = pair[2];
+  }
+  if (meta.draft === 'true') return null;
+  for (const key of ['title', 'description', 'slug']) {
+    if (!meta[key]) throw new Error(`prerender: article ${file} is missing ${key}`);
+  }
+  return { ...meta, path: `/articles/${meta.slug}`, body: match[2] };
+};
+
+const inline = (text) =>
+  escapeHtml(text).replace(
+    /\[([^\]]+)\]\(([^)]+)\)/g,
+    (_, label, href) => `<a href="${href}">${label}</a>`
+  );
+
+const articleBody = (body) =>
+  body
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block) => {
+      if (block.startsWith('# ')) return '';
+      if (block.startsWith('### ')) return `<h3>${inline(block.slice(4))}</h3>`;
+      if (block.startsWith('## ')) return `<h2>${inline(block.slice(3))}</h2>`;
+      return `<p>${inline(block.replace(/\n/g, ' '))}</p>`;
+    })
+    .join('\n      ');
+
+const articleShell = ({ title, description, path, ogType, graph, main }) => {
+  const url = pageUrl(path);
+  const fullTitle = `${title} · שלנו`;
+  return `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>${escapeHtml(fullTitle)}</title>
+    <meta name="description" content="${escapeHtml(description)}" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#21483C" />
+    <link rel="canonical" href="${url}" />
+    <link rel="alternate" hreflang="he-IL" href="${url}" />
+    <link rel="alternate" hreflang="en" href="${url}" />
+    <link rel="alternate" hreflang="x-default" href="${url}" />
+    <link rel="icon" type="image/x-icon" sizes="32x32 64x64 192x192" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <meta property="og:type" content="${ogType}" />
+    <meta property="og:site_name" content="שלנו" />
+    <meta property="og:locale" content="he_IL" />
+    <meta property="og:title" content="${escapeHtml(fullTitle)}" />
+    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:url" content="${url}" />
+    <meta property="og:image" content="${site}/og.png" />
+    <meta property="og:image:alt" content="שלנו — אפליקציה לניהול חיי המשפחה" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(fullTitle)}" />
+    <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <meta name="twitter:image" content="${site}/og.png" />
+    <script type="application/ld+json">
+${JSON.stringify(graph, null, 2)}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet" />
+    <style>
+      body{margin:0;font-family:Heebo,system-ui,sans-serif;background:#FAF7F0;color:#26352F;line-height:1.7}
+      header,main,footer{max-width:760px;margin:0 auto;padding:20px}
+      header a{color:#21483C;font-weight:800;text-decoration:none;font-size:22px}
+      h1{font-size:34px;line-height:1.25;color:#21483C}
+      h2{font-size:22px;color:#21483C;margin-top:32px}
+      h3{font-size:18px;color:#21483C;margin-top:24px}
+      main a{color:#21483C}
+      .cta{display:inline-block;background:#21483C;color:#fff;padding:14px 28px;border-radius:12px;text-decoration:none;font-weight:700;margin:16px 0}
+      ul{padding-inline-start:22px}
+      footer{border-top:1px solid #ddd;font-size:14px}
+      footer a{color:#21483C}
+    </style>
+  </head>
+  <body>
+    <header><a href="/">שלנו</a></header>
+    <main>
+${main}
+    </main>
+    <footer>
+      <p>שלנו — כל מה שהמשפחה צריכה, במקום אחד.</p>
+      <nav>
+        <a href="/">דף הבית</a> · <a href="/articles">מאמרים</a> ·
+        <a href="/privacy">מדיניות פרטיות</a> · <a href="/terms">תנאי שימוש</a> ·
+        <a href="/accessibility">הצהרת נגישות</a>
+      </nav>
+    </footer>
+  </body>
+</html>
+`;
+};
+
+const breadcrumb = (items) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, item], index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name,
+    item,
+  })),
+});
+
+if (existsSync(articlesDir)) {
+  const articles = readdirSync(articlesDir)
+    .filter((file) => file.endsWith('.md'))
+    .map(parseArticle)
+    .filter(Boolean)
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+
+  for (const article of articles) {
+    const url = pageUrl(article.path);
+    const others = articles
+      .filter((item) => item.path !== article.path)
+      .map((item) => `<li><a href="${item.path}">${escapeHtml(item.title)}</a></li>`)
+      .join('\n            ');
+    const features = (content.features ?? [])
+      .map((item) => `<li><a href="${item.path}">${escapeHtml(item.title)}</a></li>`)
+      .join('\n            ');
+    const graph = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Article',
+          '@id': `${url}#article`,
+          url,
+          headline: article.title,
+          description: article.description,
+          inLanguage: 'he-IL',
+          ...(article.published ? { datePublished: article.published } : {}),
+          author: { '@id': `${site}/#organization` },
+          publisher: { '@id': `${site}/#organization` },
+          mainEntityOfPage: { '@id': `${url}#webpage` },
+          image: `${site}/og.png`,
+        },
+        breadcrumb([
+          ['דף הבית', `${site}/`],
+          ['מאמרים', `${site}/articles`],
+          [article.title, url],
+        ]),
+      ],
+    };
+    const main = `      <h1>${escapeHtml(article.title)}</h1>
+      ${articleBody(article.body)}
+      <a class="cta" href="/app">להתחיל בחינם ב״שלנו״</a>
+      <h2>עוד מאמרים</h2>
+      <ul>
+            ${others}
+      </ul>
+      <h2>עוד ב״שלנו״</h2>
+      <ul>
+            ${features}
+      </ul>`;
+    const directory = join(distDir, article.path.replace(/^\//, ''));
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(
+      join(directory, 'index.html'),
+      articleShell({ ...article, ogType: 'article', graph, main }),
+      'utf8'
+    );
+    console.log(`prerender: ${article.path} -> ${join(directory, 'index.html')}`);
+  }
+
+  const indexTitle = 'מאמרים על ניהול משפחה ובית';
+  const indexDescription =
+    'מדריכים מעשיים לניהול משפחה: יומן משפחתי משותף, חלוקת מטלות בית, עומס מנטלי וארגון השבוע המשפחתי.';
+  const items = articles
+    .map(
+      (item) =>
+        `<li><a href="${item.path}">${escapeHtml(item.title)}</a><p>${escapeHtml(item.description)}</p></li>`
+    )
+    .join('\n            ');
+  const indexGraph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${site}/articles#webpage`,
+        url: `${site}/articles`,
+        name: indexTitle,
+        description: indexDescription,
+        isPartOf: { '@id': `${site}/#website` },
+        inLanguage: 'he-IL',
+      },
+      breadcrumb([
+        ['דף הבית', `${site}/`],
+        ['מאמרים', `${site}/articles`],
+      ]),
+    ],
+  };
+  const indexMain = `      <h1>${indexTitle}</h1>
+      <p>${indexDescription}</p>
+      <ul>
+            ${items}
+      </ul>
+      <a class="cta" href="/app">להתחיל בחינם ב״שלנו״</a>`;
+  mkdirSync(join(distDir, 'articles'), { recursive: true });
+  writeFileSync(
+    join(distDir, 'articles', 'index.html'),
+    articleShell({
+      title: indexTitle,
+      description: indexDescription,
+      path: '/articles',
+      ogType: 'website',
+      graph: indexGraph,
+      main: indexMain,
+    }),
+    'utf8'
+  );
+  console.log(`prerender: /articles -> ${join(distDir, 'articles', 'index.html')}`);
 }

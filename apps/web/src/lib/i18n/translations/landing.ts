@@ -48,6 +48,7 @@ export const EN_LANDING: Record<string, string> = {
   'ממשק עברי מלא, קיצורי מקלדת ותפריט נגישות צף':
     'Full Hebrew interface, keyboard shortcuts, and a floating accessibility menu',
   'משימות משפחתיות': 'Family tasks',
+  מאמרים: 'Articles',
   'משפחת לוי': 'The Levi family',
   מתחילים: 'Get started',
   'ניהול הוצאות והכנסות עם סיכומים לפי קטגוריות':
