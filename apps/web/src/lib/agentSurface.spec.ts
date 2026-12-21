@@ -6,6 +6,8 @@ import {
   handleAsk,
   handleMarkdownTwin,
   markdownFor,
+  mcpUnauthorizedResponse,
+  serverCardResponse,
   negotiatedMarkdown,
   notFoundResponse,
   trustPageResponse,
@@ -143,5 +145,91 @@ describe('round 3: articles twins, developers, openapi, skills index', () => {
       );
       expect(skill.digest).toBe(`sha256:${createHash('sha256').update(raw).digest('hex')}`);
     }
+  });
+});
+
+describe('orank 80/90: rich docs, 401 hint, server cards, pagination, brand', () => {
+  it('/developers, /docs and /api are full docs (auth, endpoints, examples, sandbox)', async () => {
+    for (const path of ['/developers', '/docs', '/api']) {
+      const res = trustPageResponse(path);
+      const body = (await res?.text()) ?? '';
+      expect(body.length).toBeGreaterThan(6000);
+      for (const needle of ['Authentication', 'Endpoints', 'Examples', 'Sandbox', 'shlanu_sandbox_demo',
+        'WWW-Authenticate', 'nextCursor', 'hasMore', 'list_tasks', 'curl', '<table>', '<pre><code>'])
+        expect(body).toContain(needle);
+      expect(body).toContain('lang="en"');
+    }
+    expect(markdownFor('/docs')).toContain('## Authentication');
+    expect(markdownFor('/mcp')?.length).toBeGreaterThan(6000);
+    expect(markdownFor('/mcp')).toContain('shlanu_sandbox_demo');
+    expect(trustPageResponse('/mcp')).toBeNull();
+  });
+
+  it('unauthenticated MCP GET is 401 with the resource-metadata hint', async () => {
+    for (const path of ['/mcp', '/v1/mcp']) {
+      const res = mcpUnauthorizedResponse(path);
+      expect(res.status).toBe(401);
+      expect(res.headers.get('WWW-Authenticate')).toBe(
+        'Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource"',
+      );
+    }
+  });
+
+  it('server cards at <server>/server-card with exact remotes and short description', async () => {
+    const docs = serverCardResponse('/docs-mcp/server-card');
+    const card = (await docs?.json()) as {
+      $schema: string; description: string; remotes: Array<{ url: string }>;
+    };
+    expect(card.$schema).toBe('https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json');
+    expect(card.remotes[0].url).toBe('https://shlanu.com/docs-mcp');
+    expect(card.description.length).toBeLessThanOrEqual(100);
+    const main = (await serverCardResponse('/mcp/server-card')?.json()) as { remotes: Array<{ url: string }> };
+    expect(main.remotes[0].url).toBe('https://shlanu.com/mcp');
+    expect(serverCardResponse('/nope/server-card')).toBeNull();
+  });
+
+  it('/ask paginates results with cursor/limit/nextCursor/hasMore', async () => {
+    const req = new Request('https://shlanu.com/ask?query=family&limit=1');
+    const body = (await (await handleAsk(req, new URL(req.url))).json()) as {
+      results: unknown[]; nextCursor: string | null; hasMore: boolean;
+    };
+    expect(body.results).toHaveLength(1);
+    expect(body.hasMore).toBe(true);
+    expect(body.nextCursor).toBeTruthy();
+    const req2 = new Request(`https://shlanu.com/ask?query=family&limit=50&cursor=${body.nextCursor}`);
+    const body2 = (await (await handleAsk(req2, new URL(req2.url))).json()) as {
+      nextCursor: string | null; hasMore: boolean;
+    };
+    expect(body2.hasMore).toBe(false);
+    expect(body2.nextCursor).toBeNull();
+    const bad = new Request('https://shlanu.com/ask?cursor=!!!');
+    expect((await handleAsk(bad, new URL(bad.url))).status).toBe(400);
+  });
+
+  it('openapi defines cursor/limit parameters and nextCursor/hasMore schemas', () => {
+    const spec = JSON.parse(
+      readFileSync(new URL('../../public/openapi.json', import.meta.url), 'utf8'),
+    ) as {
+      components: {
+        parameters: Record<string, { name: string }>;
+        schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }>;
+      };
+      paths: Record<string, Record<string, { parameters?: Array<{ $ref?: string }> }>>;
+    };
+    expect(spec.components.parameters.Cursor.name).toBe('cursor');
+    expect(spec.components.parameters.Limit.name).toBe('limit');
+    const paginated = spec.components.schemas.PaginatedItems;
+    expect(paginated.required).toEqual(['items', 'nextCursor', 'hasMore']);
+    expect(Object.keys(spec.components.schemas.CursorPaginationParams.properties ?? {}))
+      .toEqual(['cursor', 'limit']);
+    const refs = (spec.paths['/ask'].get.parameters ?? []).map((p) => p.$ref);
+    expect(refs).toContain('#/components/parameters/Cursor');
+    expect(refs).toContain('#/components/parameters/Limit');
+    expect(spec.paths['/v1/mcp'].get).toBeTruthy();
+  });
+
+  it('brand line is exact on the home markdown twin', () => {
+    expect(markdownFor('/')).toContain('# שלנו | Shlanu — ניהול משפחה חכם במקום אחד');
+    expect(markdownFor('/')).toContain('משפחה חכמה');
   });
 });

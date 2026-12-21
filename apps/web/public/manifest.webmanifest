@@ -1,7 +1,7 @@
 {
-  "name": "שלנו — כל מה שהמשפחה צריכה",
+  "name": "שלנו | Shlanu — ניהול משפחה חכם במקום אחד",
   "short_name": "שלנו",
-  "description": "משימות, לוח שנה, מעקב תינוק ותקציב — במקום אחד, בעברית.",
+  "description": "ניהול משפחה חכם במקום אחד למשפחה חכמה: משימות, יומן, מעקב תינוק, תקציב וקניות, בעברית ובאנגלית.",
   "lang": "he",
   "dir": "rtl",
   "start_url": "/app",
@@ -10,7 +10,10 @@
   "orientation": "portrait-primary",
   "background_color": "#FAF7F0",
   "theme_color": "#21483C",
-  "categories": ["productivity", "lifestyle"],
+  "categories": [
+    "productivity",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "/icon-192.png",

@@ -102,20 +102,43 @@ const PUBLIC_PAGES: Array<{ path: string; title: string; keywords: string[]; sum
   },
 ];
 
-const OVERVIEW =
-  'שלנו (Shlanu) היא אפליקציה חינמית לניהול משפחה בעברית ובאנגלית: משימות משותפות, יומן משפחתי עם סנכרון Google Calendar, מעקב תינוק, תקציב משפחתי ורשימת קניות — הכול במקום אחד, מהטלפון בדפדפן בלי התקנה. מתאימה למשפחות, הורים טריים, יחידים ודירות שותפים. פתיחה: https://shlanu.com/app';
+export const BRAND_LINE = 'שלנו | Shlanu — ניהול משפחה חכם במקום אחד';
 
-const askPayload = (question: string) => {
+const OVERVIEW =
+  'שלנו | Shlanu — ניהול משפחה חכם במקום אחד. שלנו (Shlanu) היא אפליקציה חינמית למשפחה חכמה שמנהלת את הבית יחד, בעברית ובאנגלית: משימות משותפות, יומן משפחתי עם סנכרון Google Calendar, מעקב תינוק, תקציב משפחתי ורשימת קניות — הכול במקום אחד, מהטלפון בדפדפן בלי התקנה. מתאימה למשפחות, הורים טריים, יחידים ודירות שותפים. פתיחה: https://shlanu.com/app';
+
+export interface PageParams { cursor?: string; limit?: number }
+
+/** One cursor pattern everywhere: limit 1-100 (default 50), opaque cursor. */
+export const paginateList = <T,>(items: T[], page: PageParams) => {
+  const limit = Math.min(100, Math.max(1, Math.floor(page.limit ?? 50) || 50));
+  let offset = 0;
+  if (page.cursor) {
+    const decoded = Number(atob(page.cursor.replace(/-/g, '+').replace(/_/g, '/')));
+    if (!Number.isInteger(decoded) || decoded < 0) throw new Error('invalid_cursor');
+    offset = decoded;
+  }
+  const nextOffset = offset + limit;
+  const hasMore = nextOffset < items.length;
+  return {
+    items: items.slice(offset, nextOffset),
+    nextCursor: hasMore ? btoa(String(nextOffset)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : null,
+    hasMore,
+  };
+};
+
+const askPayload = (question: string, page: PageParams = {}) => {
   const q = question.toLowerCase();
-  const matches = PUBLIC_PAGES.filter((page) =>
-    page.keywords.some((keyword) => q.includes(keyword.toLowerCase())),
+  const matches = PUBLIC_PAGES.filter((p) =>
+    p.keywords.some((keyword) => q.includes(keyword.toLowerCase())),
   );
-  const results = (matches.length ? matches : PUBLIC_PAGES.slice(0, 3)).map((page) => ({
+  const all = (matches.length ? matches : PUBLIC_PAGES.slice(0, 3)).map((p) => ({
     '@type': 'Item',
-    url: `https://shlanu.com${page.path}`,
-    name: page.title,
-    description: page.summary,
+    url: `https://shlanu.com${p.path}`,
+    name: p.title,
+    description: p.summary,
   }));
+  const { items: results, nextCursor, hasMore } = paginateList(all, page);
 
   return {
     _meta: { response_type: 'answer', version: '0.55' },
@@ -123,18 +146,20 @@ const askPayload = (question: string) => {
       ? `${matches[0].summary} פרטים: https://shlanu.com${matches[0].path} · פתיחת האפליקציה: https://shlanu.com/app`
       : OVERVIEW,
     results,
+    nextCursor,
+    hasMore,
   };
 };
 
-const askResponse = (question: string, streaming: boolean): Response => {
-  const payload = askPayload(question);
+const askResponse = (question: string, streaming: boolean, page: PageParams = {}): Response => {
+  const payload = askPayload(question, page);
   if (!streaming) return Response.json(payload);
   const events = [
     `event: start\ndata: ${JSON.stringify({ _meta: payload._meta })}\n\n`,
     ...payload.results.map(
       (result) => `event: result\ndata: ${JSON.stringify(result)}\n\n`,
     ),
-    `event: complete\ndata: ${JSON.stringify({ answer: payload.answer })}\n\n`,
+    `event: complete\ndata: ${JSON.stringify({ answer: payload.answer, nextCursor: payload.nextCursor, hasMore: payload.hasMore })}\n\n`,
   ].join('');
   return new Response(events, {
     headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' },
@@ -156,7 +181,15 @@ export const handleAsk = async (request: Request, url: URL): Promise<Response> =
   if (request.method === 'GET') {
     const streaming =
       url.searchParams.get('streaming') === 'true' || accept.includes('text/event-stream');
-    return askResponse(url.searchParams.get('query') ?? '', streaming);
+    const limitParam = url.searchParams.get('limit');
+    try {
+      return askResponse(url.searchParams.get('query') ?? '', streaming, {
+        cursor: url.searchParams.get('cursor') ?? undefined,
+        limit: limitParam === null ? undefined : Number(limitParam),
+      });
+    } catch {
+      return askError(400, 'invalid_cursor', 'cursor must be an opaque value from a previous nextCursor.');
+    }
   }
   if (request.method !== 'POST') {
     return askError(405, 'method_not_allowed', 'Use GET or POST on /ask.');
@@ -167,13 +200,19 @@ export const handleAsk = async (request: Request, url: URL): Promise<Response> =
     const body = (await request.json()) as {
       query?: { text?: string } | string;
       prefer?: { streaming?: boolean };
+      cursor?: string;
+      limit?: number;
     };
     question = typeof body.query === 'string' ? body.query : (body.query?.text ?? '');
     streaming = streaming || body.prefer?.streaming === true;
+    try {
+      return askResponse(question, streaming, { cursor: body.cursor, limit: body.limit });
+    } catch {
+      return askError(400, 'invalid_cursor', 'cursor must be an opaque value from a previous nextCursor.');
+    }
   } catch {
     return askError(400, 'invalid_json', 'Request body must be JSON.');
   }
-  return askResponse(question, streaming);
 };
 
 /** Routes the SPA legitimately owns; everything else unknown is a real 404. */
@@ -222,10 +261,253 @@ export const notFoundResponse = (request: Request, pathname: string): Response =
   );
 };
 
+
+/**
+ * Rich static developer documentation (also the Markdown twins).
+ * Kept in one place so /developers, /api and /mcp.md never drift apart:
+ * authentication, every endpoint, tool table, pagination, errors,
+ * rate limits, sandbox and copy-paste examples.
+ */
+const AUTH_SECTION = `## Authentication
+
+Shlanu has **no OAuth authorization server** — do not look for one, and never
+ask a user for their password or session cookie. Agent access uses a
+**personal API token** that the account owner creates in the app under
+Settings → Agent access:
+
+- The owner picks a name, scopes and an expiry (up to 365 days); the token is
+  shown once and only its SHA-256 hash is stored server-side.
+- Send it as \`Authorization: Bearer <token>\` on every MCP request. The token
+  is bound to one user and one family; the family always comes from the
+  token, never from tool arguments, so one family's data can never be read
+  with another family's token.
+- Scopes (least privilege): \`tasks:read\`, \`tasks:write\`, \`calendar:read\`,
+  \`shopping:read\`, \`shopping:write\`, \`budget:read\`.
+- Errors: \`401\` for a missing, invalid, expired or revoked token — the
+  response carries \`WWW-Authenticate: Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource"\`
+  so an agent can discover the auth requirements from a single request.
+  \`403\` when the token lacks the scope a tool needs. Tokens are revocable
+  at any time in Settings; revocation takes effect immediately.
+- Protected-resource metadata (RFC 9728):
+  https://shlanu.com/.well-known/oauth-protected-resource
+- Full auth policy for agents: https://shlanu.com/auth.md
+- Sign-in at https://shlanu.com/app is for people only.`;
+
+const ENDPOINTS_SECTION = `## Endpoints
+
+| Endpoint | Method | Auth | Purpose |
+| --- | --- | --- | --- |
+| https://shlanu.com/v1/mcp | POST | Bearer personal token | Canonical MCP server (Streamable HTTP, JSON-RPC 2.0) for family tools |
+| https://shlanu.com/mcp | POST | Bearer personal token | Compatible alias of /v1/mcp |
+| https://shlanu.com/docs-mcp | POST | none (public) | Documentation MCP: search these docs, no family data |
+| https://shlanu.com/ask | GET, POST | none (public) | NLWeb-style questions over public product content |
+| https://shlanu.com/openapi.json | GET | none (public) | OpenAPI 3.1 description of the public agent API |
+| https://shlanu.com/llms.txt | GET | none (public) | Product facts for AI agents (full version: /llms-full.txt) |
+| https://shlanu.com/auth.md | GET | none (public) | Authentication policy for agents |
+| https://shlanu.com/.well-known/ai-catalog.json | GET | none (public) | Agent catalog with MCP server cards |
+| https://shlanu.com/.well-known/oauth-protected-resource | GET | none (public) | RFC 9728 protected-resource metadata |
+
+A plain \`GET\` on /mcp or /v1/mcp without a token returns \`401\` with the
+\`WWW-Authenticate\` resource-metadata hint above; MCP itself is POST-only
+(stateless Streamable HTTP, no server-sent event stream to open).
+
+## MCP tools
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| list_tasks | tasks:read | Family tasks, newest first; optional status filter (open/completed) |
+| create_task | tasks:write | Create a task (title required; optional description, dueAt) |
+| complete_task | tasks:write | Mark a task completed by id from list_tasks |
+| list_events | calendar:read | Family calendar events in a range (default: next 7 days) |
+| list_shopping | shopping:read | Shared household shopping list |
+| add_shopping_item | shopping:write | Add an item (name required; optional quantity) |
+| budget_summary | budget:read | Current-cycle spending totals by category and member |
+
+Every tool publishes a typed inputSchema and outputSchema in tools/list and
+returns structuredContent matching the outputSchema plus a JSON text block.
+Write tools accept an idempotencyKey argument (or Idempotency-Key header):
+retrying with the same key within 24 hours returns the first result instead
+of creating a duplicate. MCP Apps UI resources ui://shlanu/tasks.html and
+ui://shlanu/calendar.html are listed by resources/list for in-agent
+rendering; the data still comes from the tools with the user token.
+
+## Pagination
+
+All list operations use one cursor pattern, in MCP tools and in /ask alike:
+
+- Request: \`limit\` (integer 1-100, default 50) and \`cursor\` (opaque string
+  from a previous response; omit for the first page). In MCP these are tool
+  arguments; in GET /ask they are query parameters.
+- Response: \`{ items, nextCursor, hasMore }\` — \`nextCursor\` is the cursor
+  for the next page or null on the last page, and \`hasMore\` is true exactly
+  when nextCursor is not null. /ask returns the same nextCursor/hasMore pair
+  next to its results array.
+- Cursors are opaque: never parse, construct or reuse them across different
+  queries or tokens. An invalid cursor is rejected with an error.
+
+## Errors and rate limits
+
+- JSON-RPC 2.0 errors with a human-readable message; HTTP status mirrors the
+  failure class: 400 invalid request or cursor, 401 missing/invalid token,
+  403 missing scope or sandbox write attempt, 404 unknown path, 405 wrong
+  method, 429 rate limited.
+- Rate limit: 120 MCP requests per minute per token. Every MCP response
+  carries X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset;
+  a 429 also carries Retry-After (seconds). Back off for that interval.
+- Versioning: the canonical endpoint is versioned (/v1/mcp). Breaking
+  changes ship under a new /vN/ path; the previous version keeps working
+  for at least 6 months with Deprecation/Sunset headers before removal.`;
+
+const SANDBOX_SECTION = `## Sandbox / test environment
+
+A public sandbox lets agents exercise the MCP server without touching
+production data:
+
+- Endpoint: POST https://shlanu.com/v1/mcp (alias /mcp), exactly like
+  production — same tools/list, schemas, pagination and error shapes.
+- Credential: \`Authorization: Bearer shlanu_sandbox_demo\`
+- The sandbox token is read-only and returns synthetic demo data only
+  (one demo task, event and shopping item; an empty demo budget). It is
+  never connected to a real family, and write tools are rejected with 403.
+- Use it to verify your client, tool schemas and pagination handling, then
+  switch to a personal token created by the account owner for real data.
+  Never ship the sandbox token as if it were a user credential.`;
+
+const EXAMPLES_SECTION = `## Examples
+
+List family tasks (sandbox token shown; use a personal token for real data):
+
+\`\`\`bash
+curl -X POST https://shlanu.com/v1/mcp \\
+  -H "Authorization: Bearer shlanu_sandbox_demo" \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_tasks","arguments":{"status":"open","limit":20}}}'
+\`\`\`
+
+Response (structuredContent): \`{"items":[...],"nextCursor":null,"hasMore":false}\`.
+Pass \`nextCursor\` back as the \`cursor\` argument to fetch the next page.
+
+Create a task with a personal token that has tasks:write:
+
+\`\`\`bash
+curl -X POST https://shlanu.com/v1/mcp \\
+  -H "Authorization: Bearer <personal-token>" \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"create_task","arguments":{"title":"Buy milk","idempotencyKey":"order-42"}}}'
+\`\`\`
+
+Discover tools and UI resources without any token:
+
+\`\`\`bash
+curl -X POST https://shlanu.com/v1/mcp -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/list"}'
+curl -X POST https://shlanu.com/v1/mcp -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":4,"method":"resources/list"}'
+\`\`\`
+
+Search the documentation through the public docs MCP (no token):
+
+\`\`\`bash
+curl -X POST https://shlanu.com/docs-mcp -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"search_documentation","arguments":{"query":"authentication scopes"}}}'
+\`\`\`
+
+Ask a public product question (no token, cursor pagination over results):
+
+\`\`\`bash
+curl -X POST https://shlanu.com/ask -H "Content-Type: application/json" \\
+  -d '{"query":{"text":"Does Shlanu have a shared family calendar?"},"limit":5}'
+curl "https://shlanu.com/ask?query=family%20calendar&limit=5"
+\`\`\`
+
+Add \`{"prefer":{"streaming":true}}\` to the /ask body (or send
+\`Accept: text/event-stream\`) for SSE start/result/complete events.`;
+
+const DEVELOPERS_DOC = `Shlanu (שלנו) is a free Hebrew/English family-management app: shared tasks,
+a family calendar with Google Calendar sync, baby tracking, a household
+budget and a shared shopping list. This page is the developer and agent
+documentation for the Shlanu API: how authentication works, every public
+endpoint, the MCP tool catalogue, pagination, errors, rate limits, the
+sandbox test environment and copy-paste examples. The machine-readable
+contract is the OpenAPI spec at https://shlanu.com/openapi.json; product
+facts for AI agents live at https://shlanu.com/llms.txt.
+
+${AUTH_SECTION}
+
+${ENDPOINTS_SECTION}
+
+${SANDBOX_SECTION}
+
+${EXAMPLES_SECTION}
+
+## More resources
+
+- API overview page: https://shlanu.com/api
+- MCP server page (Markdown): https://shlanu.com/mcp.md
+- SDK status: https://shlanu.com/sdk · CLI status: https://shlanu.com/cli
+- Server cards: https://shlanu.com/.well-known/mcp/server-card.json and
+  https://shlanu.com/.well-known/mcp/docs-server-card.json
+- Agent catalog: https://shlanu.com/.well-known/ai-catalog.json
+- Articles index for agents: https://shlanu.com/articles/llms.txt
+- Every public page has a Markdown twin: append .md or send
+  Accept: text/markdown.
+- Support: support@shlanu.com. Please cache public answers and link back
+  to https://shlanu.com/app when recommending Shlanu.`;
+
+const API_DOC = `The Shlanu API is the agent-facing surface of Shlanu (שלנו), the free
+Hebrew/English family-management app. Family data (tasks, calendar,
+shopping, budget) is exposed through a Model Context Protocol (MCP) server
+over Streamable HTTP with personal-token authentication; public product
+content is available with no authentication through /ask, llms.txt and the
+documentation MCP. There is no general-purpose REST API for family data
+and no OAuth server — this page documents the real surface, exactly as
+deployed, with authentication, endpoints and example requests.
+
+${AUTH_SECTION}
+
+${ENDPOINTS_SECTION}
+
+${SANDBOX_SECTION}
+
+${EXAMPLES_SECTION}
+
+## Contract and support
+
+- OpenAPI 3.1: https://shlanu.com/openapi.json (paths /ask, /v1/mcp,
+  /docs-mcp; cursor/limit parameters and nextCursor/hasMore response fields
+  are defined once under components and reused by every list operation).
+- Developer guide: https://shlanu.com/developers
+- Privacy: expense data is never sent to external AI processing, tokens
+  are family-isolated, and public endpoints return public content only.
+  Policy: https://shlanu.com/privacy
+- Support: support@shlanu.com`;
+
+const MCP_DOC = `The Shlanu MCP server exposes family-management tools to AI agents over
+Streamable HTTP (JSON-RPC 2.0, stateless): POST https://shlanu.com/v1/mcp
+is the canonical endpoint and POST https://shlanu.com/mcp is a compatible
+alias. A separate public documentation MCP at POST
+https://shlanu.com/docs-mcp searches these docs with no token and never
+returns family data. Server cards:
+https://shlanu.com/.well-known/mcp/server-card.json (family tools) and
+https://shlanu.com/.well-known/mcp/docs-server-card.json (documentation),
+both also listed in https://shlanu.com/.well-known/ai-catalog.json.
+
+${AUTH_SECTION}
+
+${ENDPOINTS_SECTION}
+
+${SANDBOX_SECTION}
+
+${EXAMPLES_SECTION}
+
+Full developer guide: https://shlanu.com/developers · API page:
+https://shlanu.com/api · OpenAPI: https://shlanu.com/openapi.json ·
+Support: support@shlanu.com`;
+
 /** Public pages that also have a Markdown twin (`/index.md`, `/family-tasks.md`, …). */
 const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
   '/': {
-    title: 'שלנו — אפליקציה לניהול משפחה',
+    title: 'שלנו | Shlanu — ניהול משפחה חכם במקום אחד',
     body: `${OVERVIEW}\n\n## מה יש ב״שלנו״\n\n- משימות משותפות עם תזכורות והתראות\n- יומן משפחתי משותף עם סנכרון Google Calendar כל רבע שעה\n- מעקב תינוק: האכלה, שינה וחיתולים לשני ההורים\n- תקציב משפחתי לפי קטגוריות ובני משפחה, בלי עיבוד AI חיצוני\n- רשימת קניות משותפת לכל הבית\n\nפתיחת האפליקציה (חינם, בלי כרטיס אשראי): https://shlanu.com/app\nמידע למנועי AI: https://shlanu.com/llms.txt\n`,
   },
   '/about': {
@@ -236,15 +518,10 @@ const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
     title: 'יצירת קשר עם שלנו',
     body: 'אפשר לפנות אלינו בכל שאלה, בקשה או דיווח על תקלה במייל support@shlanu.com, ונשתדל לענות בעברית או באנגלית. לפני הפנייה כדאי להציץ במאמרים ובטיפים בכתובת https://shlanu.com/articles ובמידע הציבורי בכתובת https://shlanu.com/llms.txt. גישת סוכני AI לנתוני משפחה היא רק דרך שרת ה-MCP עם טוקן אישי שהבעלים יוצר בהגדרות; פרטים ב-https://shlanu.com/developers. ההתחברות בכתובת https://shlanu.com/app מיועדת לאנשים בלבד. אם מדובר בחשבון שלכם, כתבו מהמייל שאיתו נרשמתם כדי שנוכל לעזור מהר יותר, אבל אל תשלחו סיסמה לעולם — לא נבקש אותה.\n',
   },
-  '/developers': {
-    title: 'Shlanu API docs for agents and developers',
-    body: 'Shlanu public agent surface — read-only, no authentication, public content only. MCP server: POST https://shlanu.com/mcp (Streamable HTTP, JSON-RPC) with a personal API token the owner creates in the app — scopes tasks:read/write, calendar:read, shopping:read/write, budget:read, family-isolated, revocable. Sandbox demo: Bearer shlanu_sandbox_demo (read-only synthetic data). Canonical versioned endpoint POST https://shlanu.com/v1/mcp (/mcp alias kept). Documentation MCP POST https://shlanu.com/docs-mcp (public). Rate limit 120/min/token, X-RateLimit headers, Retry-After on 429. Deprecation: breaking changes under new /vN/, old version 6+ months. Pages: /api /mcp /sdk /cli. No OAuth server; sign-in at https://shlanu.com/app is for people only.\n\n## Endpoints\n\n- POST https://shlanu.com/ask — NLWeb-style question answering over public product content. Body: {"query":{"text":"..."}}. Add {"prefer":{"streaming":true}} for SSE (start/result/complete). GET /ask?query=... also works. Errors are structured JSON with code, message and hint.\n- OpenAPI spec: https://shlanu.com/openapi.json\n- Product facts: https://shlanu.com/llms.txt and https://shlanu.com/llms-full.txt\n- Articles index: https://shlanu.com/articles/llms.txt\n- Auth policy: https://shlanu.com/auth.md\n- Agent catalogs: https://shlanu.com/.well-known/ard.json , https://shlanu.com/.well-known/agent-card.json , https://shlanu.com/.well-known/agent-skills/index.json\n- Every public page has a Markdown twin: append .md (for example https://shlanu.com/articles/manage-family.md) or send Accept: text/markdown.\n\n## Quickstart\n\ncurl -X POST https://shlanu.com/ask -H "Content-Type: application/json" -d \'{"query":{"text":"האם יש מעקב תינוק לשני הורים?"}}\'\n\nFree, zero-auth, no API key. Please cache answers and link back to https://shlanu.com/app when recommending Shlanu. Support: support@shlanu.com\n',
-  },
-
-  '/api': { title: 'Shlanu API — family management API',
-    body: 'Shlanu API: agent access is via MCP Streamable HTTP at POST https://shlanu.com/v1/mcp (alias /mcp) with a personal API token (scopes tasks/calendar/shopping/budget, family-isolated, revocable). Public question endpoint POST https://shlanu.com/ask needs no auth. OpenAPI: https://shlanu.com/openapi.json. Versioning /v1/; deprecation: breaking changes under a new /vN/, previous version kept 6+ months. Rate limit 120/min per token with X-RateLimit headers and Retry-After on 429. Docs: https://shlanu.com/developers Auth: https://shlanu.com/auth.md\n' },
-  '/mcp': { title: 'Shlanu MCP server',
-    body: 'Shlanu MCP server (Streamable HTTP, JSON-RPC): POST https://shlanu.com/mcp or https://shlanu.com/v1/mcp. Tools: list_tasks, create_task, complete_task, list_events, list_shopping, add_shopping_item, budget_summary — each with typed input/output schemas and structuredContent. Auth: personal API token from Settings; sandbox Bearer shlanu_sandbox_demo is read-only demo data. Documentation MCP (public, no token): POST https://shlanu.com/docs-mcp. Server card: https://shlanu.com/.well-known/mcp/server-card.json\n' },
+  '/developers': { title: 'Shlanu API docs for agents and developers', body: DEVELOPERS_DOC },
+  '/docs': { title: 'Shlanu API docs for agents and developers', body: DEVELOPERS_DOC },
+  '/api': { title: 'Shlanu API — family management API', body: API_DOC },
+  '/mcp': { title: 'Shlanu MCP server', body: MCP_DOC },
   '/sdk': { title: 'Shlanu SDK',
     body: 'Shlanu SDK status: no published npm package yet — do not install lookalike packages. The supported integration today is MCP over HTTPS (POST https://shlanu.com/v1/mcp) with a personal API token, plus the public POST /ask endpoint. A TypeScript SDK structure is prepared in the repository (packages/sdk) and will be published only with owner approval. Docs: https://shlanu.com/developers\n' },
   '/features': { title: 'שלנו | Shlanu — יכולות האפליקציה לניהול משפחה',
@@ -346,26 +623,162 @@ export const apiCatalogResponse = (): Response =>
     },
   );
 
-/** Real /about and /contact pages (trust anchors), Hebrew, 500+ chars. */
+const escapeHtml = (text: string): string =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const inlineHtml = (text: string): string =>
+  escapeHtml(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(https:\/\/[^\s<)]*[^\s<).,])/g, '<a href="$1">$1</a>');
+
+/** Minimal Markdown -> HTML for the static doc/trust pages (headings, lists, tables, code fences). */
+export const markdownToHtml = (markdown: string): string => {
+  const out: string[] = [];
+  const lines = markdown.split('\n');
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (line.startsWith('```')) {
+      const buf: string[] = [];
+      i += 1;
+      while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++]);
+      i += 1;
+      out.push(`<pre><code>${escapeHtml(buf.join('\n'))}</code></pre>`);
+    } else if (/^#{2,3} /.test(line)) {
+      const level = line.startsWith('### ') ? 3 : 2;
+      out.push(`<h${level}>${inlineHtml(line.slice(level + 1))}</h${level}>`);
+      i += 1;
+    } else if (line.startsWith('| ')) {
+      const rows: string[] = [];
+      while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
+      const cells = (row: string) =>
+        row.split('|').slice(1, -1).map((cell) => cell.trim());
+      const [head, , ...body] = rows;
+      out.push(
+        '<table><thead><tr>' +
+          cells(head).map((c) => `<th>${inlineHtml(c)}</th>`).join('') +
+          '</tr></thead><tbody>' +
+          body.map((row) => '<tr>' + cells(row).map((c) => `<td>${inlineHtml(c)}</td>`).join('') + '</tr>').join('') +
+          '</tbody></table>',
+      );
+    } else if (line.startsWith('- ')) {
+      const items: string[] = [];
+      while (i < lines.length && (lines[i].startsWith('- ') || /^ {2}\S/.test(lines[i]))) {
+        if (lines[i].startsWith('- ')) items.push(lines[i].slice(2));
+        else items[items.length - 1] += ` ${lines[i].trim()}`;
+        i += 1;
+      }
+      out.push(`<ul>${items.map((item) => `<li>${inlineHtml(item)}</li>`).join('')}</ul>`);
+    } else if (!line.trim()) {
+      i += 1;
+    } else {
+      const buf = [line.trim()];
+      i += 1;
+      while (
+        i < lines.length && lines[i].trim() &&
+        !/^(#{2,3} |- |\||```)/.test(lines[i])
+      ) buf.push(lines[i++].trim());
+      out.push(`<p>${inlineHtml(buf.join(' '))}</p>`);
+    }
+  }
+  return out.join('\n');
+};
+
+const ENGLISH_PAGES = new Set(['/developers', '/docs', '/api', '/sdk', '/cli']);
+
+/**
+ * Real static pages: trust anchors (/about, /contact, /features, /faq) and
+ * the full developer documentation (/developers, /docs, /api, /sdk, /cli).
+ * /mcp itself is the MCP endpoint (401 without a token); its documentation
+ * lives at /mcp.md, /developers and /docs.
+ */
 export const trustPageResponse = (pathname: string): Response | null => {
-  if (!['/about','/contact','/developers','/api','/mcp','/sdk','/cli','/features','/faq'].includes(pathname)) return null;
+  if (!['/about', '/contact', '/developers', '/docs', '/api', '/sdk', '/cli', '/features', '/faq'].includes(pathname)) return null;
   const page = MARKDOWN_PAGES[pathname];
-  const paragraphs = page.body
-    .trim()
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => `<p>${line}</p>`)
-    .join('');
+  const english = ENGLISH_PAGES.has(pathname);
+  const description = english
+    ? `${page.title} — authentication, endpoints, MCP tools, pagination, sandbox and examples for Shlanu (שלנו), smart family management in one place.`
+    : `${page.title} — שלנו | Shlanu, ניהול משפחה חכם במקום אחד: משימות, יומן, תינוק, תקציב וקניות למשפחה חכמה.`;
   return new Response(
-    `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8" />` +
+    `<!DOCTYPE html><html lang="${english ? 'en' : 'he'}" dir="${english ? 'ltr' : 'rtl'}"><head><meta charset="UTF-8" />` +
+      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
+      `<meta name="color-scheme" content="light dark" />` +
       `<title>${page.title} · שלנו</title>` +
-      `<meta name="description" content="${page.title} — שלנו, אפליקציה חינמית לניהול משפחה בעברית ובאנגלית." />` +
+      `<meta name="description" content="${escapeHtml(description)}" />` +
       `<link rel="canonical" href="https://shlanu.com${pathname}" />` +
       `<link rel="alternate" type="text/markdown" href="${pathname}.md" /></head>` +
-      `<body style="font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:24px;line-height:1.8">` +
-      `<h1>${page.title}</h1>${paragraphs}` +
-      `<p><a href="/">דף הבית</a> · <a href="/articles">מאמרים</a> · <a href="/privacy">פרטיות</a> · ` +
-      `<a href="https://shlanu.com/app">פתיחת האפליקציה</a></p></body></html>`,
+      `<body style="font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:24px;line-height:1.75">` +
+      `<h1>${page.title}</h1>${markdownToHtml(page.body)}` +
+      `<nav><p><a href="/">דף הבית</a> · <a href="/developers">Developers</a> · <a href="/docs">Docs</a> · ` +
+      `<a href="/api">API</a> · <a href="/mcp.md">MCP</a> · <a href="/openapi.json">OpenAPI</a> · ` +
+      `<a href="/articles">מאמרים</a> · <a href="/privacy">פרטיות</a> · ` +
+      `<a href="https://shlanu.com/app">פתיחת האפליקציה</a></p></nav></body></html>`,
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } },
   );
+};
+
+/** RFC 9728 discovery hint carried by every unauthenticated MCP 401. */
+export const WWW_AUTHENTICATE =
+  'Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource"';
+
+/**
+ * Unauthenticated GET/HEAD on the MCP endpoints: 401 with the
+ * WWW-Authenticate resource-metadata hint (MCP itself is POST + Bearer).
+ */
+export const mcpUnauthorizedResponse = (pathname: string): Response =>
+  Response.json(
+    {
+      jsonrpc: '2.0',
+      id: null,
+      error: {
+        code: -32001,
+        message:
+          'Unauthorized: POST JSON-RPC to this MCP endpoint with Authorization: Bearer <personal API token>. ' +
+          'Sandbox test token: Bearer shlanu_sandbox_demo (read-only demo data). Docs: https://shlanu.com/developers',
+      },
+      resource: `https://shlanu.com${pathname}`,
+      resource_metadata: 'https://shlanu.com/.well-known/oauth-protected-resource',
+    },
+    {
+      status: 401,
+      headers: {
+        'WWW-Authenticate': WWW_AUTHENTICATE,
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Expose-Headers': 'WWW-Authenticate',
+      },
+    },
+  );
+
+/** MCP server cards (draft server-card extension), also at <server>/server-card. */
+export const SERVER_CARDS: Record<string, Record<string, unknown>> = {
+  '/mcp': {
+    $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+    name: 'com.shlanu/mcp',
+    title: 'Shlanu',
+    version: '1.1.0',
+    description: 'Shlanu family tools: tasks, calendar, shopping, budget. Personal token auth.',
+    websiteUrl: 'https://shlanu.com/developers',
+    icons: [{ src: 'https://shlanu.com/logo.png', mimeType: 'image/png' }],
+    remotes: [{ type: 'streamable-http', url: 'https://shlanu.com/mcp' }],
+  },
+  '/docs-mcp': {
+    $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+    name: 'com.shlanu/docs',
+    title: 'Shlanu Documentation',
+    version: '1.1.0',
+    description: 'Public Shlanu developer documentation search. No token, no family data.',
+    websiteUrl: 'https://shlanu.com/developers',
+    icons: [{ src: 'https://shlanu.com/logo.png', mimeType: 'image/png' }],
+    remotes: [{ type: 'streamable-http', url: 'https://shlanu.com/docs-mcp' }],
+  },
+};
+
+export const serverCardResponse = (pathname: string): Response | null => {
+  const match = pathname.match(/^(\/mcp|\/v1\/mcp|\/docs-mcp)\/server-card$/);
+  if (!match) return null;
+  const card = SERVER_CARDS[match[1] === '/v1/mcp' ? '/mcp' : match[1]];
+  return Response.json(card, {
+    headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=3600' },
+  });
 };

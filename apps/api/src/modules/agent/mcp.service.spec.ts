@@ -128,3 +128,40 @@ describe('orank 77: ui resources, idempotency, docs instructions', () => {
     expect(tasks.createTask).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('orank 80: hasMore, public resources, color-scheme', () => {
+  it('list output carries hasMore alongside nextCursor', async () => {
+    const { svc, tasks } = makeService({ userId: 'u1', familyId: 'f1', scopes: ['tasks:read'], tokenId: 'x' });
+    tasks.getFamilyTasks.mockResolvedValue([{ id: '1' }, { id: '2' }] as never);
+    const page = await svc.handle(call('list_tasks', { limit: 1 }), 'shlanu_ok');
+    const sc = (page.payload as { result: { structuredContent: { hasMore: boolean; nextCursor: string } } })
+      .result.structuredContent;
+    expect(sc.hasMore).toBe(true);
+    expect(sc.nextCursor).toBeTruthy();
+    const tools = await svc.handle({ id: 9, method: 'tools/list' }, undefined);
+    expect(JSON.stringify(tools.payload)).toContain('"hasMore"');
+  });
+
+  it('docs MCP (public, no token) lists and reads ui resources with color-scheme', async () => {
+    const { svc } = makeService(null);
+    const list = await svc.handle({ id: 1, method: 'resources/list' }, undefined, true);
+    expect(JSON.stringify(list.payload)).toContain('ui://shlanu/tasks.html');
+    expect(JSON.stringify(list.payload)).toContain('ui://shlanu/calendar.html');
+    const read = await svc.handle(
+      { id: 2, method: 'resources/read', params: { uri: 'ui://shlanu/calendar.html' } }, undefined, true,
+    );
+    const text = JSON.stringify(read.payload);
+    expect(text).toContain('text/html;profile=mcp-app');
+    expect(text).toContain('name=\\"color-scheme\\" content=\\"light dark\\"');
+    expect(text).toContain('<!doctype html>');
+  });
+
+  it('search_documentation paginates with limit/cursor/hasMore', async () => {
+    const { svc } = makeService(null);
+    const res = await svc.handle(call('search_documentation', { query: 'a', limit: 1 }), undefined, true);
+    const sc = (res.payload as { result: { structuredContent: { items: unknown[]; hasMore: boolean } } })
+      .result.structuredContent;
+    expect(sc.items).toHaveLength(1);
+    expect(sc.hasMore).toBe(true);
+  });
+});
