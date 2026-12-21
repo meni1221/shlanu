@@ -42,6 +42,16 @@ export default {
           headers.set('Content-Type', 'text/markdown; charset=utf-8');
           return new Response(asset.body, { status: asset.status, headers });
         }
+        // Agent catalogs must be JSON with CORS, whatever the asset layer guessed.
+        if (
+          url.pathname === '/.well-known/ard.json' ||
+          url.pathname === '/.well-known/ai-catalog.json'
+        ) {
+          const headers = new Headers(asset.headers);
+          headers.set('Content-Type', 'application/json; charset=utf-8');
+          headers.set('Access-Control-Allow-Origin', '*');
+          return new Response(asset.body, { status: asset.status, headers });
+        }
         return asset;
       }
       // Unknown to the static build: SPA-owned routes get the shell,
