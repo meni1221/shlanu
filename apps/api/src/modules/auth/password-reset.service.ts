@@ -83,7 +83,18 @@ export class PasswordResetService {
     const passwordHash = await bcrypt.hash(password, 12);
 
     await this.prisma.$transaction([
-      this.prisma.user.update({ where: { id: user.id }, data: { passwordHash } }),
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash, emailVerifiedAt: new Date() },
+      }),
+      this.prisma.apiToken.updateMany({
+        where: { userId: user.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+      this.prisma.oAuthRefreshToken.updateMany({
+        where: { userId: user.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
       this.prisma.passwordResetToken.update({
         where: { id: record.id },
         data: { usedAt: new Date() },

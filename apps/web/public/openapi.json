@@ -303,9 +303,10 @@
       "name": "Shlanu support",
       "url": "https://shlanu.com/contact"
     },
-    "description": "Shlanu API — שלנו | Shlanu, ניהול משפחה חכם במקום אחד (smart family management in one place): public POST /ask (no auth), MCP Streamable HTTP POST /v1/mcp with a personal API token (scoped, family-isolated; sandbox demo token read-only), public documentation MCP POST /docs-mcp. Cursor pagination (limit/cursor -> items/nextCursor/hasMore) on every list operation. OAuth 2.1 authorization server (PKCE, DCR/CIMD, discovery at /.well-known/oauth-authorization-server). Auth policy https://shlanu.com/auth.md. Docs https://shlanu.com/developers",
+    "description": "Shlanu API — שלנו | Shlanu, ניהול משפחה חכם במקום אחד (smart family management in one place): public POST /ask (no auth), MCP Streamable HTTP POST /v1/mcp with a personal API token (scoped, family-isolated; sandbox demo token read-only), public documentation MCP POST /docs-mcp. Cursor pagination (limit/cursor -> items/nextCursor/hasMore) on every list operation. OAuth 2.1 authorization server (PKCE, DCR/CIMD, discovery at /.well-known/oauth-authorization-server). Auth policy https://shlanu.com/auth.md. Docs https://shlanu.com/developers Pricing: https://shlanu.com/pricing.md (free). API versioning and deprecation policy: https://shlanu.com/developers/api-versioning — URL versioning (/v1, /api/v1); a version is deprecated only with at least 6 months notice, announced with Deprecation and Sunset headers (RFC 8594) and on the policy page before removal.",
     "title": "Shlanu public agent API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "x-deprecation-policy": "https://shlanu.com/developers/api-versioning"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -646,6 +647,7 @@
     },
     "/api/v1/settings/export/jobs": {
       "post": {
+        "operationId": "createExportJob",
         "summary": "Start an async account-export job",
         "description": "Returns 202 Accepted with a Location header pointing at the job status URL. Poll it until succeeded, then download the result. Jobs expire after 15 minutes.",
         "security": [
@@ -717,13 +719,21 @@
             }
           },
           "401": {
-            "description": "Sign-in required"
+            "description": "Sign-in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
     },
     "/api/v1/jobs/{id}": {
       "get": {
+        "operationId": "getJob",
         "summary": "Poll an async job status",
         "parameters": [
           {
@@ -796,13 +806,21 @@
             }
           },
           "404": {
-            "description": "Job not found or expired"
+            "description": "Job not found or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
     },
     "/api/v1/jobs/{id}/result": {
       "get": {
+        "operationId": "getJobResult",
         "summary": "Download a succeeded async job result",
         "parameters": [
           {
@@ -833,16 +851,31 @@
             }
           },
           "409": {
-            "description": "Job has not succeeded yet"
+            "description": "Job has not succeeded yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Job not found or expired"
+            "description": "Job not found or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
     },
     "/.well-known/http-message-signatures-directory": {
       "get": {
+        "operationId": "getSignatureDirectory",
         "summary": "Web Bot Auth signed JWK Set",
         "responses": {
           "200": {

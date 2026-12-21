@@ -16,7 +16,9 @@ export class LoggingMiddleware implements NestMiddleware {
 
   use(req: RequestWithId, res: Response, next: NextFunction) {
     const start = Date.now();
-    const { method, originalUrl, ip } = req;
+    const { method, ip } = req;
+    // Never log the query string: invitation/OAuth tokens ride in it.
+    const originalUrl = req.originalUrl.split('?')[0];
 
     // A health check every ten seconds would otherwise be most of the log.
     if (originalUrl === '/health') {

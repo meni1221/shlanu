@@ -131,6 +131,18 @@ describe('round 3: articles twins, developers, openapi, skills index', () => {
     expect(Object.keys(spec.paths)).toEqual(['/ask', '/v1/mcp', '/docs-mcp', '/api/v1/settings/export/jobs', '/api/v1/jobs/{id}', '/api/v1/jobs/{id}/result', '/.well-known/http-message-signatures-directory']);
     expect(spec.paths['/v1/mcp'].post.operationId).toBe('mcpCall');
     expect(spec.paths['/ask'].post.operationId).toBe('askShlanu');
+    for (const operations of Object.values(spec.paths)) {
+      for (const operation of Object.values(operations)) {
+        expect(operation.operationId).toBeTruthy();
+      }
+    }
+  });
+
+  it('pricing.md states the real free plan', () => {
+    const pricing = readFileSync(new URL('../../public/pricing.md', import.meta.url), 'utf8');
+    expect(pricing).toContain('Free');
+    expect(pricing).toContain('No credit card');
+    expect(pricing).toContain('https://shlanu.com/app');
   });
 
   it('agent-skills index is v0.2.0 with matching digests', () => {

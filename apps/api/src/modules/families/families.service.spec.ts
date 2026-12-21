@@ -72,6 +72,8 @@ const buildService = (memberships: FakeMembership[]) => {
     session: {
       updateMany: vi.fn(async () => ({ count: 1 })),
     },
+    apiToken: { updateMany: vi.fn(async () => ({ count: 0 })) },
+    oAuthRefreshToken: { updateMany: vi.fn(async () => ({ count: 0 })) },
     $transaction: vi.fn(async (operations: Array<Promise<unknown>>) =>
       Promise.all(operations)
     ),
