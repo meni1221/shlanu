@@ -27,7 +27,7 @@ chain below is traversable end to end.
 
 Three methods, in order of preference for agents:
 
-1. **OAuth 2.1** (for MCP hosts such as ChatGPT and Claude):
+1. **OAuth 2.1** (for MCP hosts such as Claude):
    authorization code + PKCE S256, public clients, user consent.
 2. **service_auth** (auth.md claim ceremony): the agent registers with
    the user's email, the user approves a short code, the agent polls the

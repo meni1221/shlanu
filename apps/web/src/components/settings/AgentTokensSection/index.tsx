@@ -297,7 +297,6 @@ const AgentTokensSection = () => {
           <pre className="agent-tokens__guide-code" dir="ltr">
             {t(AGENT_TOKENS_TEXT.guideCursor)}
           </pre>
-          <p>{t(AGENT_TOKENS_TEXT.guideChatgpt)}</p>
           <p className="agent-tokens__guide-note">{t(AGENT_TOKENS_TEXT.guideSecurity)}</p>
         </div>
       )}
