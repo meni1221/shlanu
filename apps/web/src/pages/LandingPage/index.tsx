@@ -4,6 +4,7 @@ import { publicPageSeo } from '../../lib/seo';
 import LandingHeader from './LandingHeader';
 import LandingHero from './LandingHero';
 import FeatureGrid from './FeatureGrid';
+import WhyShlanu from './WhyShlanu';
 import HowItWorks from './HowItWorks';
 import SecuritySection from './SecuritySection';
 import Faq from './Faq';
@@ -23,6 +24,7 @@ const LandingPage = () => {
       <main id="main-content">
         <LandingHero />
         <FeatureGrid />
+        <WhyShlanu />
         <HowItWorks />
         <SecuritySection />
         <Faq />
