@@ -197,4 +197,9 @@
     <priority>0.6</priority>
   </url>
   <url><loc>https://shlanu.com/en</loc><lastmod>2026-12-21</lastmod><priority>0.8</priority></url>
+  <url><loc>https://shlanu.com/mcp</loc><lastmod>2026-12-21</lastmod><priority>0.6</priority></url>
+  <url><loc>https://shlanu.com/sdk</loc><lastmod>2026-12-21</lastmod><priority>0.6</priority></url>
+  <url><loc>https://shlanu.com/cli</loc><lastmod>2026-12-21</lastmod><priority>0.6</priority></url>
+  <url><loc>https://shlanu.com/sandbox</loc><lastmod>2026-12-21</lastmod><priority>0.6</priority></url>
+  <url><loc>https://shlanu.com/developers/api-versioning</loc><lastmod>2026-12-21</lastmod><priority>0.6</priority></url>
 </urlset>

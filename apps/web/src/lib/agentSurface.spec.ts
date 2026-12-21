@@ -162,7 +162,15 @@ describe('orank 80/90: rich docs, 401 hint, server cards, pagination, brand', ()
     expect(markdownFor('/docs')).toContain('## Authentication');
     expect(markdownFor('/mcp')?.length).toBeGreaterThan(6000);
     expect(markdownFor('/mcp')).toContain('shlanu_sandbox_demo');
-    expect(trustPageResponse('/mcp')).toBeNull();
+    const mcpPage = await trustPageResponse('/mcp')?.text();
+    expect(mcpPage).toContain('<title>Shlanu MCP server · שלנו</title>');
+    expect(mcpPage?.length).toBeGreaterThan(6000);
+    for (const path of ['/sdk', '/cli']) {
+      const body = (await trustPageResponse(path)?.text()) ?? '';
+      expect(body.length).toBeGreaterThan(2500);
+      expect(body).toContain('shlanu-mcp');
+      expect(body).toContain('Authentication');
+    }
   });
 
   it('/developers/api-versioning publishes the deprecation policy', async () => {

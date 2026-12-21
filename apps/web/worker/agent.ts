@@ -634,16 +634,68 @@ const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
   '/sandbox': { title: 'Shlanu API sandbox — test environment', body: `The Shlanu sandbox is a public test environment for the Shlanu MCP API. It lets any agent or developer exercise the real MCP server — tools/list, tool schemas, cursor pagination and error shapes — against synthetic demo data, without an account and without touching production data.\n\n${SANDBOX_SECTION}\n\n${EXAMPLES_SECTION}\n\nWhen your client works against the sandbox, switch the credential to a personal API token created by the account owner in Settings; the endpoint and every request shape stay identical. Full guide: https://shlanu.com/developers · API page: https://shlanu.com/api · OpenAPI: https://shlanu.com/openapi.json` },
   '/api': { title: 'Shlanu API — family management API', body: API_DOC },
   '/mcp': { title: 'Shlanu MCP server', body: MCP_DOC },
-  '/sdk': { title: 'Shlanu SDK',
-    body: 'The official Shlanu SDK is published on npm as shlanu-mcp: https://www.npmjs.com/package/shlanu-mcp (install: npm install shlanu-mcp). It is a TypeScript MCP client for https://shlanu.com/v1/mcp with a personal API token, plus the public POST /ask endpoint. The MCP server is also listed in the official MCP Registry as com.shlanu/mcp (https://registry.modelcontextprotocol.io/v0/servers?search=shlanu), and agent skills are on skills.sh (npx skills add meni1221/shlanu). Source: https://github.com/meni1221/shlanu. Docs: https://shlanu.com/developers\n' },
+  '/sdk': { title: 'Shlanu SDK — shlanu-mcp on npm',
+    body: `The official Shlanu SDK is the TypeScript package **shlanu-mcp** on npm: https://www.npmjs.com/package/shlanu-mcp
+
+## Install
+
+\`\`\`sh
+npm install shlanu-mcp
+\`\`\`
+
+## What it does
+
+The SDK is a typed MCP client for the Shlanu MCP server at POST https://shlanu.com/v1/mcp (Streamable HTTP, JSON-RPC 2.0, stateless). It wraps the seven family tools — list_tasks, create_task, complete_task, list_events, list_shopping, add_shopping_item and budget_summary — with input and output schemas, cursor pagination (limit, cursor, nextCursor, hasMore) and structured errors. It also covers the public POST /ask endpoint for product questions with no token.
+
+## Authentication
+
+Family data requires a personal API token created by the account owner in Shlanu Settings. Tokens are scoped (tasks, calendar, shopping, budget; read or write), revocable, shown once and stored hashed. Send it as Authorization: Bearer <personal API token>. A request without a token returns 401 with a WWW-Authenticate resource-metadata hint. For a first test, the public sandbox token shlanu_sandbox_demo works read-only against synthetic demo data: https://shlanu.com/sandbox
+
+## Example
+
+\`\`\`sh
+curl -X POST https://shlanu.com/v1/mcp -H "Content-Type: application/json" -H "Authorization: Bearer shlanu_sandbox_demo" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+\`\`\`
+
+## Registry and source
+
+The MCP server is listed in the official MCP Registry as com.shlanu/mcp (https://registry.modelcontextprotocol.io/v0/servers?search=shlanu). Agent skills are on skills.sh: npx skills add meni1221/shlanu. Source code: https://github.com/meni1221/shlanu. Full developer guide: https://shlanu.com/developers · MCP server page: https://shlanu.com/mcp · API page: https://shlanu.com/api · OpenAPI: https://shlanu.com/openapi.json · Versioning policy: https://shlanu.com/developers/api-versioning
+` },
   '/features': { title: 'שלנו | Shlanu — יכולות האפליקציה לניהול משפחה',
     body: 'שלנו (Shlanu) מרכזת את ניהול חיי המשפחה במקום אחד, בעברית ובאנגלית ובחינם: משימות משותפות עם חלוקה בין בני הבית ותזכורות, יומן משפחתי משותף עם סנכרון Google Calendar כל רבע שעה, מעקב תינוק (האכלה, שינה וחיתולים) לשני ההורים, תקציב משפחתי עם סיכום חודשי לפי קטגוריות ובני משפחה, ורשימת קניות משותפת שמתעדכנת בזמן אמת. מתאים למשפחות, להורים טריים, ליחידים ולדירות שותפים — בלי לבחור סוג בית בהרשמה. עובד מהטלפון כ-PWA בלי התקנה מחנות. לסוכני AI: שרת MCP עם טוקן אישי ב-https://shlanu.com/developers. פתיחה: https://shlanu.com/app\n' },
   '/faq': { title: 'שלנו | Shlanu — שאלות נפוצות',
     body: 'האם שלנו בחינם? כן, האפליקציה חינמית וללא כרטיס אשראי. האם צריך להתקין? לא, היא עובדת מהדפדפן בטלפון כ-PWA ואפשר להוסיף למסך הבית. למי היא מתאימה? למשפחות, הורים טריים, יחידים ודירות שותפים. האם היומן מסתנכרן עם Google Calendar? כן, סנכרון דו-כיווני שמתעדכן כל רבע שעה. מה עם פרטיות? נתוני המשפחה אינם נמכרים, אינם משמשים לפרסום, ונתוני הוצאות אינם נשלחים ל-AI חיצוני; אפשר לייצא JSON ולמחוק חשבון. האם סוכן AI יכול לגשת? רק עם טוקן אישי שהבעלים יוצר בהגדרות, עם הרשאות מצומצמות ובידוד משפחה — https://shlanu.com/developers. תמיכה: support@shlanu.com\n' },
   '/en': { title: 'Shlanu — Smart Family Management Platform',
     body: 'Shlanu is a smart family management platform that helps families organize everyday life in one place: shared tasks with reminders, a shared family calendar synced with Google Calendar every 15 minutes, baby tracking (feeding, sleep, diapers) for both parents, a family budget with monthly summaries, and a real-time shared shopping list. Free, in Hebrew and English, works from the phone as a PWA with no app-store install. Built for families, new parents, singles and roommate apartments. Privacy first: family data is never sold or used for ads, and expense data is never sent to external AI. For AI agents: an official MCP server with personal API tokens at https://shlanu.com/developers, listed in the MCP Registry as com.shlanu/mcp, SDK on npm as shlanu-mcp. Open the app: https://shlanu.com/app\n' },
-  '/cli': { title: 'Shlanu CLI',
-    body: 'The official Shlanu CLI ships in the npm package shlanu-mcp: https://www.npmjs.com/package/shlanu-mcp — run it with npx shlanu-mcp (bin entry included). It talks to POST https://shlanu.com/v1/mcp with a personal API token; the sandbox demo token works read-only. MCP Registry: com.shlanu/mcp. Skills: npx skills add meni1221/shlanu (skills.sh). Docs: https://shlanu.com/developers\n' },
+  '/cli': { title: 'Shlanu CLI — npx shlanu-mcp',
+    body: `The official Shlanu CLI ships in the npm package **shlanu-mcp**: https://www.npmjs.com/package/shlanu-mcp
+
+## Run it
+
+\`\`\`sh
+npx shlanu-mcp
+\`\`\`
+
+No global install is needed; the package includes a bin entry. Node.js 18 or newer is recommended.
+
+## What it talks to
+
+The CLI connects to the Shlanu MCP server at POST https://shlanu.com/v1/mcp (Streamable HTTP, JSON-RPC 2.0, stateless) and exposes the seven family tools: list_tasks, create_task, complete_task, list_events, list_shopping, add_shopping_item and budget_summary. List tools support cursor pagination (limit, cursor, nextCursor, hasMore), and writes accept an idempotency key so a retried command does not create duplicates.
+
+## Authentication
+
+Family data requires a personal API token created by the account owner in Shlanu Settings: scoped, revocable, shown once, stored hashed. The CLI sends it as Authorization: Bearer <personal API token>. Without a token the server returns 401 with a WWW-Authenticate resource-metadata hint. For a first run, the public sandbox token shlanu_sandbox_demo works read-only against synthetic demo data, so you can verify the connection before using a real family token: https://shlanu.com/sandbox
+
+## Example check
+
+\`\`\`sh
+curl -X POST https://shlanu.com/v1/mcp -H "Content-Type: application/json" -H "Authorization: Bearer shlanu_sandbox_demo" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+\`\`\`
+
+## Registry and source
+
+MCP Registry: com.shlanu/mcp (https://registry.modelcontextprotocol.io/v0/servers?search=shlanu). Skills: npx skills add meni1221/shlanu (skills.sh). Source: https://github.com/meni1221/shlanu. Docs: https://shlanu.com/developers · MCP server: https://shlanu.com/mcp · SDK: https://shlanu.com/sdk · API: https://shlanu.com/api
+` },
 };
 for (const page of PUBLIC_PAGES) {
   MARKDOWN_PAGES[page.path] = {
@@ -804,11 +856,12 @@ const ENGLISH_PAGES = new Set(['/developers', '/docs', '/api', '/sandbox', '/sdk
 /**
  * Real static pages: trust anchors (/about, /contact, /features, /faq) and
  * the full developer documentation (/developers, /docs, /api, /sdk, /cli).
- * /mcp itself is the MCP endpoint (401 without a token); its documentation
- * lives at /mcp.md, /developers and /docs.
+ * /mcp is both: POST is the MCP endpoint, and a browser/crawler GET that
+ * asks for text/html gets this documentation page (indexable), while
+ * agent GETs without text/html still get 401 + WWW-Authenticate.
  */
 export const trustPageResponse = (pathname: string): Response | null => {
-  if (!['/about', '/contact', '/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli', '/features', '/faq', '/en', '/developers/api-versioning'].includes(pathname)) return null;
+  if (!['/about', '/contact', '/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli', '/features', '/faq', '/en', '/developers/api-versioning', '/mcp'].includes(pathname)) return null;
   const page = MARKDOWN_PAGES[pathname];
   const english = ENGLISH_PAGES.has(pathname);
   const description = english
@@ -825,7 +878,7 @@ export const trustPageResponse = (pathname: string): Response | null => {
       `<body style="font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:24px;line-height:1.75">` +
       `<h1>${page.title}</h1>${markdownToHtml(page.body)}` +
       `<nav><p><a href="/">דף הבית</a> · <a href="/developers">Developers</a> · <a href="/docs">Docs</a> · ` +
-      `<a href="/api">API</a> · <a href="/mcp.md">MCP</a> · <a href="/openapi.json">OpenAPI</a> · ` +
+      `<a href="/api">API</a> · <a href="/mcp">MCP</a> · <a href="/sdk">SDK</a> · <a href="/cli">CLI</a> · <a href="/openapi.json">OpenAPI</a> · ` +
       `<a href="/articles">מאמרים</a> · <a href="/privacy">פרטיות</a> · ` +
       `<a href="https://shlanu.com/app">פתיחת האפליקציה</a></p></nav></body></html>`,
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } },
