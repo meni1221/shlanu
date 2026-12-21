@@ -120,4 +120,58 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://shlanu.com/articles</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/articles" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shlanu.com/articles/manage-family</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles/manage-family" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/articles/manage-family" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles/manage-family" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shlanu.com/articles/shared-family-calendar</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles/shared-family-calendar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/articles/shared-family-calendar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles/shared-family-calendar" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shlanu.com/articles/divide-household-tasks</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles/divide-household-tasks" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/articles/divide-household-tasks" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles/divide-household-tasks" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shlanu.com/articles/reduce-mental-load</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles/reduce-mental-load" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/articles/reduce-mental-load" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles/reduce-mental-load" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shlanu.com/articles/organize-family-week</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles/organize-family-week" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/articles/organize-family-week" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles/organize-family-week" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

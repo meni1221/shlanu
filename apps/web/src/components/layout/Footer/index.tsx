@@ -40,6 +40,9 @@ const Footer = () => {
           <a href="/baby-tracking" className="transition-colors hover:text-ink">
             {t('מעקב תינוק')}
           </a>
+          <a href="/articles" className="transition-colors hover:text-ink">
+            {t('מאמרים')}
+          </a>
         </nav>
 
         <nav
