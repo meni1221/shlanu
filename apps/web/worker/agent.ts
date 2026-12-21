@@ -218,6 +218,8 @@ export const handleAsk = async (request: Request, url: URL): Promise<Response> =
 /** Routes the SPA legitimately owns; everything else unknown is a real 404. */
 export const isSpaRoute = (pathname: string): boolean =>
   pathname === '/' ||
+  pathname === '/login' ||
+  pathname === '/register' ||
   pathname === '/privacy' ||
   pathname === '/terms' ||
   pathname === '/accessibility' ||
