@@ -20,7 +20,8 @@ jobs:
       - name: Build and test SDK
         working-directory: packages/sdk
         run: |
-          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund --include=dev
+          npm install --no-save --no-audit --no-fund typescript @types/node
           npm run build
           npm test
       - name: Publish to npm (skip if version already published)
@@ -51,7 +52,7 @@ jobs:
           jq '.name = "io.github.meni1221/shlanu"' server.json > server.publish.json
           mv server.publish.json server.json
           mcp-publisher login github-oidc
-          mcp-publisher publish
+          mcp-publisher publish || echo "MCP publish failed or version already exists"
 
   skills:
     name: Register skills on skills.sh
