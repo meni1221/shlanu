@@ -53,6 +53,9 @@
     overflow-x: hidden;
     overflow-x: clip;
     max-width: 100%;
+    /* No rubber-band overscroll: on iPhone the bounce drags the fixed
+       bottom nav away from the screen edge and lets it snap back. */
+    overscroll-behavior-y: none;
   }
 
   /*
