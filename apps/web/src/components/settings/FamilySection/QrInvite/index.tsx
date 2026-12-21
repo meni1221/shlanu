@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import QRCode from 'qrcode';
+import { renderSVG } from 'uqr';
 import { IconCopy, IconQrcode, IconRefresh } from '@tabler/icons-react';
 import { useCreateQrInvitation } from '../../../../hooks/useFamily';
 import { useToast } from '../../../../hooks/useToast';
@@ -24,9 +24,8 @@ const QrInvite = () => {
     const response = await createQr.mutateAsync();
     setInviteUrl(response.data.inviteUrl);
     setExpiresAt(new Date(response.data.expiresAt).getTime());
-    setQrImage(
-      await QRCode.toDataURL(response.data.inviteUrl, { width: QR_IMAGE_SIZE, margin: 1 }),
-    );
+    const svg = renderSVG(response.data.inviteUrl, { ecc: 'M', border: 1 });
+    setQrImage(`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`);
   };
 
   useEffect(() => {
