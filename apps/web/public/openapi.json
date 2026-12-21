@@ -136,6 +136,65 @@
           "error"
         ],
         "type": "object"
+      },
+      "JsonRpcResponse": {
+        "type": "object",
+        "required": [
+          "jsonrpc",
+          "id"
+        ],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "enum": [
+              "2.0"
+            ]
+          },
+          "id": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
+          },
+          "result": {
+            "type": "object",
+            "description": "Tool result: content[] plus structuredContent matching the tool outputSchema. List tools return structuredContent {items, nextCursor} for cursor pagination (limit 1-100, opaque cursor)."
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "PaginatedItems": {
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Opaque cursor for the next page; null on last page. Pass as cursor argument with limit."
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -152,7 +211,7 @@
       "name": "Shlanu support",
       "url": "https://shlanu.com/contact"
     },
-    "description": "Public, read-only question endpoint over Shlanu's public product content. No authentication, no account data, no family data. Shlanu has no public API for user or family data; sign-in at https://shlanu.com/app is for people only (see https://shlanu.com/auth.md).",
+    "description": "Shlanu API: public POST /ask (no auth), MCP Streamable HTTP POST /v1/mcp with a personal API token (scoped, family-isolated; sandbox demo token read-only), public documentation MCP POST /docs-mcp. No OAuth server. Auth policy https://shlanu.com/auth.md",
     "title": "Shlanu public agent API",
     "version": "1.0.0"
   },
@@ -243,7 +302,7 @@
       "post": {
         "operationId": "mcpCall",
         "summary": "Shlanu MCP server (Streamable HTTP JSON-RPC)",
-        "description": "Family tools with personal API token. Rate limit 120/min, X-RateLimit headers, Retry-After on 429.",
+        "description": "Family tools with personal API token. Rate limit 120/min, X-RateLimit headers, Retry-After on 429. Sandbox: Bearer <redacted> is a read-only test environment with synthetic demo data (no production data, writes rejected 403). Write tools accept idempotencyKey argument / Idempotency-Key header. List tools paginate with limit+cursor returning {items,nextCursor}. MCP Apps ui:// resources: ui://shlanu/tasks.html, ui://shlanu/calendar.html.",
         "security": [
           {
             "bearerAuth": []
@@ -292,18 +351,57 @@
         },
         "responses": {
           "200": {
-            "description": "JSON-RPC result with structuredContent matching tool outputSchema"
+            "description": "JSON-RPC result with structuredContent matching tool outputSchema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcResponse"
+                }
+              }
+            }
           },
           "401": {
-            "description": "Missing/invalid token; WWW-Authenticate points to protected-resource metadata"
+            "description": "Missing/invalid token; WWW-Authenticate points to protected-resource metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcResponse"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Missing scope or sandbox write attempt"
+            "description": "Missing scope or sandbox write attempt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcResponse"
+                }
+              }
+            }
           },
           "429": {
-            "description": "Rate limited; see Retry-After header"
+            "description": "Rate limited; see Retry-After header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcResponse"
+                }
+              }
+            }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Client key for safe retries of write tools; also accepted as idempotencyKey tool argument. Same key within 24h returns the first result without duplicating.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/docs-mcp": {
@@ -323,7 +421,14 @@
         },
         "responses": {
           "200": {
-            "description": "JSON-RPC result"
+            "description": "JSON-RPC result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcResponse"
+                }
+              }
+            }
           }
         }
       }

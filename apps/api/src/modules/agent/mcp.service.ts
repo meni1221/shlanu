@@ -14,6 +14,7 @@ interface ToolDef {
   inputSchema: Record<string, unknown>;
   outputSchema: Record<string, unknown>;
   annotations: { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean };
+  _meta?: Record<string, unknown>;
 }
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
 const WR = { readOnlyHint: false, destructiveHint: false, idempotentHint: false };
@@ -35,7 +36,7 @@ const itemOutput = (description: string) => ({
 });
 
 export const MCP_TOOLS: ToolDef[] = [
-  { name: 'list_tasks', title: 'List family tasks', scope: 'tasks:read', annotations: RO,
+  { name: 'list_tasks', title: 'List family tasks', scope: 'tasks:read', annotations: RO, _meta: { ui: { resourceUri: 'ui://shlanu/tasks.html' } },
     description: 'Use when the user asks what family tasks exist, what is still open, or what was completed. Returns the token family tasks newest first as {items, nextCursor} with cursor pagination; never returns another family data.',
     inputSchema: { type: 'object', additionalProperties: false, properties: {
       status: str('Filter: open for unfinished, completed for done; omit for all.', { enum: ['open', 'completed'] }), ...paginationProps } },
@@ -44,15 +45,17 @@ export const MCP_TOOLS: ToolDef[] = [
     description: 'Use when the user asks to add a household or family task. Creates it in the token family only and returns {item} with the created task including its id. Confirm the title with the user before calling.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['title'], properties: {
       title: str('Task title in plain language. Required, non-empty.'),
+      idempotencyKey: str('Optional client key: retrying with the same key returns the first result instead of duplicating.'),
       description: str('Optional longer details for the task.'),
       dueAt: str('Optional due date-time, ISO 8601.', { format: 'date-time' }) } },
     outputSchema: itemOutput('The created task object including its id and status.') },
   { name: 'complete_task', title: 'Complete a family task', scope: 'tasks:write', annotations: WR,
     description: 'Use when the user says a specific family task is done. Marks it completed by id within the token family only and returns {item} updated. Get the id from list_tasks first; never guess ids.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['id'], properties: {
-      id: str('Task id exactly as returned by list_tasks. Required.') } },
+      id: str('Task id exactly as returned by list_tasks. Required.'),
+      idempotencyKey: str('Optional client key: retrying with the same key returns the first result instead of duplicating.') } },
     outputSchema: itemOutput('The updated task object with status COMPLETED.') },
-  { name: 'list_events', title: 'List family calendar events', scope: 'calendar:read', annotations: RO,
+  { name: 'list_events', title: 'List family calendar events', scope: 'calendar:read', annotations: RO, _meta: { ui: { resourceUri: 'ui://shlanu/calendar.html' } },
     description: 'Use when the user asks about the family schedule or upcoming appointments in a date range. Returns token-family events as {items, nextCursor}; defaults to the next 7 days when start/end are omitted.',
     inputSchema: { type: 'object', additionalProperties: false, properties: {
       start: str('Range start, ISO 8601 date-time. Defaults to now.', { format: 'date-time' }),
@@ -66,6 +69,7 @@ export const MCP_TOOLS: ToolDef[] = [
     description: 'Use when the user asks to add something to the shared shopping list. Adds it to the token family list only and returns {item} created. Confirm the item name with the user before calling.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['name'], properties: {
       name: str('Item name, e.g. milk. Required, non-empty.'),
+      idempotencyKey: str('Optional client key: retrying with the same key returns the first result instead of duplicating.'),
       quantity: str('Optional quantity as free text, e.g. "2".') } },
     outputSchema: itemOutput('The created shopping item object including its id.') },
   { name: 'budget_summary', title: 'Household budget summary', scope: 'budget:read', annotations: RO,
@@ -133,9 +137,18 @@ export class RateLimiter {
   }
 }
 
+export const UI_RESOURCES = [
+  { uri: 'ui://shlanu/tasks.html', name: 'Shlanu family tasks', mimeType: 'text/html;profile=mcp-app',
+    description: 'Interactive family task list rendered in-agent; data comes from list_tasks with the user token.' },
+  { uri: 'ui://shlanu/calendar.html', name: 'Shlanu family calendar', mimeType: 'text/html;profile=mcp-app',
+    description: 'Interactive family calendar rendered in-agent; data comes from list_events with the user token.' },
+];
+const uiHtml = (title: string, tool: string) => `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:system-ui;margin:16px;color:#1c2b26}h1{font-size:18px}.item{padding:8px 0;border-bottom:1px solid #e5e0d5}</style></head><body><h1>${title} — שלנו</h1><div id="list">טוען…</div><script>window.addEventListener('message',e=>{const d=e.data;const items=d&&d.params&&d.params.structuredContent&&d.params.structuredContent.items;if(Array.isArray(items))document.getElementById('list').innerHTML=items.map(i=>'<div class=item>'+String(i.title||i.name||i.id||'')+'</div>').join('')||'אין פריטים';});</script><p>מקור: כלי ${tool} של Shlanu MCP, עם הטוקן האישי של המשתמש.</p></body></html>`;
+
 @Injectable()
 export class McpService {
   readonly rateLimiter = new RateLimiter();
+  private readonly idempotent = new Map<string, { at: number; value: Record<string, unknown> }>();
   constructor(
     private readonly tokens: ApiTokensService,
     private readonly tasks: TasksService,
@@ -151,14 +164,22 @@ export class McpService {
     const error = (code: number, message: string, status = 200) => ({ status, payload: { jsonrpc: '2.0', id, error: { code, message } } });
     const tools = docsOnly ? DOCS_TOOLS : MCP_TOOLS;
     if (req.method === 'initialize') return reply({
-      protocolVersion: '2025-03-26', capabilities: { tools: {} },
+      protocolVersion: '2025-03-26', capabilities: { tools: {}, resources: {} },
       serverInfo: { name: docsOnly ? 'shlanu-docs' : 'shlanu', title: docsOnly ? 'Shlanu Documentation' : 'Shlanu', version: '1.1.0' },
       instructions: docsOnly
-        ? 'Public Shlanu documentation only. No token, no family data. Product MCP: https://shlanu.com/mcp'
+        ? 'Shlanu documentation MCP: search_documentation first, then get_documentation by id; explain_authentication covers personal API tokens and scopes. Public documentation only, no token and no family data. Product MCP for family tools: POST https://shlanu.com/v1/mcp. Full docs: https://shlanu.com/developers'
         : `Shlanu family tools. Personal API token Bearer auth. Sandbox Bearer ${SANDBOX_TOKEN} read-only demo. Docs https://shlanu.com/developers`,
     });
     if (req.method === 'notifications/initialized' || req.method === 'ping') return reply({});
     if (req.method === 'tools/list') return reply({ tools: tools.map(({ scope: _s, ...t }) => t) });
+    if (req.method === 'resources/list') return reply({ resources: docsOnly ? [] : UI_RESOURCES });
+    if (req.method === 'resources/read') {
+      const uri = String(req.params?.uri ?? '');
+      const r = UI_RESOURCES.find((x) => x.uri === uri);
+      if (docsOnly || !r) return error(-32602, `Unknown resource: ${uri}`);
+      const tool = uri.includes('calendar') ? 'list_events' : 'list_tasks';
+      return reply({ contents: [{ uri, mimeType: r.mimeType, text: uiHtml(r.name, tool) }] });
+    }
     if (req.method !== 'tools/call') return error(-32601, `Method not found: ${req.method ?? ''}`);
     const name = String(req.params?.name ?? '');
     const args = (req.params?.arguments ?? {}) as Record<string, unknown>;
@@ -179,7 +200,17 @@ export class McpService {
     if (!principal) return error(-32001, 'Unauthorized: a valid personal API token is required (Bearer).', 401);
     if (!tool.scope || !principal.scopes.includes(tool.scope))
       return error(-32001, `Forbidden: token is missing scope ${tool.scope}.`, 403);
-    try { return reply(structured(this.wrap(name, await this.call(name, args, principal), args))); }
+    const idemKey = typeof args.idempotencyKey === 'string' && args.idempotencyKey
+      ? `${principal.tokenId}:${name}:${args.idempotencyKey}` : null;
+    if (idemKey) {
+      const hit = this.idempotent.get(idemKey);
+      if (hit && Date.now() - hit.at < 24 * 3600_000) return reply(structured(hit.value));
+    }
+    try {
+      const value = this.wrap(name, await this.call(name, args, principal), args);
+      if (idemKey) this.idempotent.set(idemKey, { at: Date.now(), value });
+      return reply(structured(value));
+    }
     catch (e) { return fail(e); }
   }
 

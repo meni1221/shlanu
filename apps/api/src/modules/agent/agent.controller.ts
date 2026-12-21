@@ -45,6 +45,7 @@ export class AgentController {
   async mcpEndpoint(
     @Body() body: unknown,
     @Headers('authorization') authorization: string | undefined,
+    @Headers('idempotency-key') idempotencyKey: string | undefined,
     @Res() res: Response,
   ) {
     const bearer = authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
@@ -58,6 +59,9 @@ export class AgentController {
       res.status(429).json({ jsonrpc: '2.0', id: null, error: { code: -32029, message: 'Rate limit exceeded. Retry after the Retry-After interval.' } });
       return;
     }
+    const b = body as { method?: string; params?: { arguments?: Record<string, unknown> } } | null;
+    if (idempotencyKey && b?.method === 'tools/call' && b.params?.arguments && !b.params.arguments.idempotencyKey)
+      b.params.arguments.idempotencyKey = idempotencyKey;
     const { status, payload } = await this.mcp.handle(body, bearer);
     if (status === 401) {
       res.setHeader(

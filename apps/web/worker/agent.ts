@@ -234,7 +234,7 @@ const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
   },
   '/contact': {
     title: 'יצירת קשר עם שלנו',
-    body: 'אפשר לפנות אלינו בכל שאלה, בקשה או דיווח על תקלה במייל support@shlanu.com, ונשתדל לענות בעברית או באנגלית. לפני הפנייה כדאי להציץ במאמרים ובטיפים בכתובת https://shlanu.com/articles ובמידע הציבורי בכתובת https://shlanu.com/llms.txt. שימו לב: אין גישה לסוכני AI לנתוני משפחה, אין API ציבורי ואין שרת MCP; ההתחברות בכתובת https://shlanu.com/app מיועדת לאנשים בלבד. אם מדובר בחשבון שלכם, כתבו מהמייל שאיתו נרשמתם כדי שנוכל לעזור מהר יותר, אבל אל תשלחו סיסמה לעולם — לא נבקש אותה.\n',
+    body: 'אפשר לפנות אלינו בכל שאלה, בקשה או דיווח על תקלה במייל support@shlanu.com, ונשתדל לענות בעברית או באנגלית. לפני הפנייה כדאי להציץ במאמרים ובטיפים בכתובת https://shlanu.com/articles ובמידע הציבורי בכתובת https://shlanu.com/llms.txt. גישת סוכני AI לנתוני משפחה היא רק דרך שרת ה-MCP עם טוקן אישי שהבעלים יוצר בהגדרות; פרטים ב-https://shlanu.com/developers. ההתחברות בכתובת https://shlanu.com/app מיועדת לאנשים בלבד. אם מדובר בחשבון שלכם, כתבו מהמייל שאיתו נרשמתם כדי שנוכל לעזור מהר יותר, אבל אל תשלחו סיסמה לעולם — לא נבקש אותה.\n',
   },
   '/developers': {
     title: 'Shlanu API docs for agents and developers',
@@ -247,6 +247,10 @@ const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
     body: 'Shlanu MCP server (Streamable HTTP, JSON-RPC): POST https://shlanu.com/mcp or https://shlanu.com/v1/mcp. Tools: list_tasks, create_task, complete_task, list_events, list_shopping, add_shopping_item, budget_summary — each with typed input/output schemas and structuredContent. Auth: personal API token from Settings; sandbox Bearer shlanu_sandbox_demo is read-only demo data. Documentation MCP (public, no token): POST https://shlanu.com/docs-mcp. Server card: https://shlanu.com/.well-known/mcp/server-card.json\n' },
   '/sdk': { title: 'Shlanu SDK',
     body: 'Shlanu SDK status: no published npm package yet — do not install lookalike packages. The supported integration today is MCP over HTTPS (POST https://shlanu.com/v1/mcp) with a personal API token, plus the public POST /ask endpoint. A TypeScript SDK structure is prepared in the repository (packages/sdk) and will be published only with owner approval. Docs: https://shlanu.com/developers\n' },
+  '/features': { title: 'שלנו | Shlanu — יכולות האפליקציה לניהול משפחה',
+    body: 'שלנו (Shlanu) מרכזת את ניהול חיי המשפחה במקום אחד, בעברית ובאנגלית ובחינם: משימות משותפות עם חלוקה בין בני הבית ותזכורות, יומן משפחתי משותף עם סנכרון Google Calendar כל רבע שעה, מעקב תינוק (האכלה, שינה וחיתולים) לשני ההורים, תקציב משפחתי עם סיכום חודשי לפי קטגוריות ובני משפחה, ורשימת קניות משותפת שמתעדכנת בזמן אמת. מתאים למשפחות, להורים טריים, ליחידים ולדירות שותפים — בלי לבחור סוג בית בהרשמה. עובד מהטלפון כ-PWA בלי התקנה מחנות. לסוכני AI: שרת MCP עם טוקן אישי ב-https://shlanu.com/developers. פתיחה: https://shlanu.com/app\n' },
+  '/faq': { title: 'שלנו | Shlanu — שאלות נפוצות',
+    body: 'האם שלנו בחינם? כן, האפליקציה חינמית וללא כרטיס אשראי. האם צריך להתקין? לא, היא עובדת מהדפדפן בטלפון כ-PWA ואפשר להוסיף למסך הבית. למי היא מתאימה? למשפחות, הורים טריים, יחידים ודירות שותפים. האם היומן מסתנכרן עם Google Calendar? כן, סנכרון דו-כיווני שמתעדכן כל רבע שעה. מה עם פרטיות? נתוני המשפחה אינם נמכרים, אינם משמשים לפרסום, ונתוני הוצאות אינם נשלחים ל-AI חיצוני; אפשר לייצא JSON ולמחוק חשבון. האם סוכן AI יכול לגשת? רק עם טוקן אישי שהבעלים יוצר בהגדרות, עם הרשאות מצומצמות ובידוד משפחה — https://shlanu.com/developers. תמיכה: support@shlanu.com\n' },
   '/cli': { title: 'Shlanu CLI',
     body: 'Shlanu CLI status: no official published CLI yet. Use any MCP client against POST https://shlanu.com/v1/mcp with a personal API token, or curl the public POST https://shlanu.com/ask endpoint. Docs: https://shlanu.com/developers\n' },
 };
@@ -344,7 +348,7 @@ export const apiCatalogResponse = (): Response =>
 
 /** Real /about and /contact pages (trust anchors), Hebrew, 500+ chars. */
 export const trustPageResponse = (pathname: string): Response | null => {
-  if (!['/about','/contact','/developers','/api','/mcp','/sdk','/cli'].includes(pathname)) return null;
+  if (!['/about','/contact','/developers','/api','/mcp','/sdk','/cli','/features','/faq'].includes(pathname)) return null;
   const page = MARKDOWN_PAGES[pathname];
   const paragraphs = page.body
     .trim()
