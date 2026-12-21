@@ -13,24 +13,30 @@ AI agent can and cannot do.
   and the privacy, terms and accessibility pages.
 - A public question endpoint over that public content: `POST /ask`
   (NLWeb-style, see below).
-- There is no public OAuth authorization server, no agent_auth
-  identity_endpoint, and no MCP server for Shlanu today. We do not publish
-  OAuth protected-resource or authorization-server metadata because there is
-  no such server to describe.
+- MCP server (Streamable HTTP): `POST https://shlanu.com/mcp`, authenticated
+  with a personal API token the account owner creates in the app. Server card:
+  https://shlanu.com/.well-known/mcp/server-card.json
+- Protected-resource metadata: https://shlanu.com/.well-known/oauth-protected-resource
+  There is no OAuth authorization server and no agent_auth identity_endpoint:
+  tokens are personal API tokens issued by the account owner, not OAuth.
 
 ## Pick a method
 
-There is exactly one method, and it is for people, not agents: a human
-creates an account or signs in with Google at https://shlanu.com/app.
-Agents must not create accounts, hold credentials, or sign in on a user's
-behalf. The identity types from the agent_auth vocabulary —
-`anonymous`, `identity_assertion` (including id-jag assertions) and
-`service_auth` — are not supported for accessing account data.
+Two methods:
+1. People sign in at https://shlanu.com/app (email or Google). Agents must
+   not create accounts or sign in on a user's behalf.
+2. Agents use a personal API token (`service_auth`-style bearer token) that
+   the account owner creates for their own family, with explicit scopes:
+   tasks:read, tasks:write, calendar:read, shopping:read, shopping:write,
+   budget:read. `anonymous` access exists only for public content and the
+   read-only sandbox demo token. `identity_assertion` / id-jag is not supported.
 
 ## Register
 
-Agents cannot register. A person registers at https://shlanu.com/app, free,
-with no credit card, and invites family members with a personal invite link.
+Agents cannot register accounts. A person registers at https://shlanu.com/app,
+free, then creates an API token for their agent (name + scopes, shown once,
+stored only as a SHA-256 hash). Sandbox: Bearer `shlanu_sandbox_demo` gives
+read-only synthetic demo data on the MCP endpoint.
 
 ## Claim
 
@@ -39,28 +45,31 @@ family that entered it; each family sees only its own data.
 
 ## Exchange
 
-There is no token exchange for agents. The app uses a first-party session
-cookie after a human sign-in; it is not an API credential and must not be
-extracted or reused by agents.
+There is no token exchange. The session cookie is not an API credential and
+must not be extracted. Agents send only their personal API token as
+`Authorization: Bearer <token>` to https://shlanu.com/mcp.
 
 ## Use the access_token
 
-No access_token is issued to agents. Requests to the app API without a
-human session are rejected, and a `WWW-Authenticate` challenge does not
-grant an agent path in — it only signals that a human sign-in is required.
+Send the personal API token as `Authorization: Bearer <token>`. A 401 from
+/mcp carries `WWW-Authenticate: Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource"`.
+Tools are scope-checked and family-isolated: the family comes from the token,
+never from tool arguments.
 
 ## Errors
 
-- `401` from the API: a human session is missing. Do not retry with
-  guessed credentials; direct the person to https://shlanu.com/app.
+- `401` from /mcp: token missing, invalid, expired or revoked. Ask the owner
+  to create a new token; never guess credentials.
+- `403` from /mcp: token lacks the tool's scope. Ask the owner to re-issue
+  with that scope.
 - `404` from the website: the path does not exist. Start from
   https://shlanu.com/llms.txt or https://shlanu.com/sitemap.xml.
 
 ## Revocation
 
-A person can disconnect Google Calendar sync in Settings, export their data
-as JSON from their profile, and delete their account at any time. Deleting
-the account revokes access immediately.
+The owner can revoke an API token at any time; revocation is effective on the
+next request. Tokens may also carry an expiry (up to 365 days). Deleting the
+account revokes everything immediately.
 
 ## What agents can do instead
 

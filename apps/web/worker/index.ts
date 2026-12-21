@@ -65,7 +65,9 @@ export default {
           url.pathname === '/.well-known/ard.json' ||
           url.pathname === '/.well-known/ai-catalog.json' ||
           url.pathname === '/.well-known/agent-card.json' ||
-          url.pathname === '/.well-known/agent-skills/index.json'
+          url.pathname === '/.well-known/agent-skills/index.json' ||
+          url.pathname === '/.well-known/oauth-protected-resource' ||
+          url.pathname === '/.well-known/mcp/server-card.json'
         ) {
           const headers = new Headers(asset.headers);
           headers.set('Content-Type', 'application/json; charset=utf-8');

@@ -50,6 +50,7 @@ model User {
   memberBudgets      Budget[]                   @relation("BudgetMember")
   spentExpenses      Expense[]                  @relation("ExpenseSpender")
   googleCalendarConnections GoogleCalendarConnection[] @relation("GoogleCalendarConnector")
+  apiTokens          ApiToken[]
 
   @@map("users")
 }
@@ -420,4 +421,27 @@ model ErrorDailyCount {
 
   @@id([day, source, fingerprint])
   @@map("error_daily_counts")
+}
+
+/// Personal API token for agent access (MCP). Only the SHA-256 hash is stored;
+/// the token itself is shown once at creation. Scoped to one family.
+model ApiToken {
+  id         String    @id @default(cuid())
+  userId     String
+  familyId   String
+  name       String
+  tokenHash  String    @unique
+  prefix     String
+  scopes     Json      @default("[]")
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("api_tokens")
 }

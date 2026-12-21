@@ -1,0 +1,6 @@
+.agent-tokens {
+  &__row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  &__scopes { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0; }
+  &__token { direction: ltr; word-break: break-all; background: var(--color-surface-muted, #f3f4f6); padding: 0.5rem; border-radius: 0.5rem; }
+  &__list { margin-top: 0.75rem; display: grid; gap: 0.5rem; }
+}

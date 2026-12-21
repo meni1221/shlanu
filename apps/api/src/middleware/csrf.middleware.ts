@@ -32,6 +32,12 @@ export class CsrfMiddleware implements NestMiddleware {
       return next();
     }
 
+    // Bearer-authenticated agent calls (MCP) do not ride the session cookie,
+    // so there is no CSRF surface; the token check happens in the controller.
+    if (req.path === '/api/v1/mcp' && req.headers.authorization?.startsWith('Bearer ')) {
+      return next();
+    }
+
     const origin = req.headers.origin;
     if (origin && !isAllowedOrigin(origin, this.allowedOrigins)) {
       throw new ForbiddenException({

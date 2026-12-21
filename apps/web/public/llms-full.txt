@@ -95,3 +95,5 @@ Open https://shlanu.com/app, sign up free (email or Google), and invite a partne
 - [Articles llms.txt](https://shlanu.com/articles/llms.txt): article index for agents
 - [Docs llms.txt](https://shlanu.com/docs/llms.txt): documentation index
 - Source: https://github.com/meni1221/shlanu
+
+- MCP server: POST https://shlanu.com/mcp (personal API token, scoped, family-isolated; sandbox Bearer shlanu_sandbox_demo)

@@ -1,0 +1,23 @@
+{
+  "resource": "https://shlanu.com/mcp",
+  "authorization_servers": [],
+  "scopes_supported": [
+    "tasks:read",
+    "tasks:write",
+    "calendar:read",
+    "shopping:read",
+    "shopping:write",
+    "budget:read"
+  ],
+  "bearer_methods_supported": [
+    "header"
+  ],
+  "resource_documentation": "https://shlanu.com/developers",
+  "agent_auth": {
+    "identity_types_supported": [
+      "anonymous",
+      "service_auth"
+    ],
+    "skill": "https://shlanu.com/auth.md"
+  }
+}
