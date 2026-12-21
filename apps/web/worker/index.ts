@@ -34,6 +34,7 @@ import {
 } from './agent';
 import { errorResponse, isBackendPath, proxy } from './proxy';
 import { scheduled } from './scheduled';
+import { signatureDirectoryResponse } from './webBotAuth';
 import type { Env } from './types';
 
 export default {
@@ -42,6 +43,9 @@ export default {
 
     if (url.pathname === '/ask') {
       return handleAsk(request, url);
+    }
+    if (url.pathname === '/.well-known/http-message-signatures-directory') {
+      return signatureDirectoryResponse(request, env.WEB_BOT_AUTH_PRIVATE_JWK);
     }
     if (url.pathname === '/.well-known/api-catalog') {
       return apiCatalogResponse();

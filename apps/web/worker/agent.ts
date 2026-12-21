@@ -331,6 +331,11 @@ const ENDPOINTS_SECTION = `## Endpoints
 | https://shlanu.com/auth.md | GET | none (public) | Authentication policy for agents |
 | https://shlanu.com/.well-known/ai-catalog.json | GET | none (public) | Agent catalog with MCP server cards |
 | https://shlanu.com/.well-known/oauth-protected-resource | GET | none (public) | RFC 9728 protected-resource metadata |
+| https://shlanu.com/.well-known/http-message-signatures-directory | GET | none (public) | Web Bot Auth signed JWK Set for Shlanu's bot |
+| https://shlanu.com/api/v1/web-bot-auth/verify | POST | Web Bot Auth signature | Verify an RFC 9421 bot signature |
+| https://shlanu.com/api/v1/settings/export/jobs | POST | session | Start async account-export job (202 + Location) |
+| https://shlanu.com/api/v1/jobs/:id | GET | session | Poll async job status |
+| https://shlanu.com/api/v1/jobs/:id/result | GET | session | Download succeeded job result |
 
 A plain \`GET\` on /mcp or /v1/mcp without a token returns \`401\` with the
 \`WWW-Authenticate\` resource-metadata hint above; MCP itself is POST-only
@@ -355,6 +360,25 @@ retrying with the same key within 24 hours returns the first result instead
 of creating a duplicate. MCP Apps UI resources ui://shlanu/tasks.html and
 ui://shlanu/calendar.html are listed by resources/list for in-agent
 rendering; the data still comes from the tools with the user token.
+
+## Web Bot Auth and async jobs
+
+Shlanu's own bot (the scheduler Worker) identifies itself with Web Bot Auth:
+its Ed25519 public key is published as a signed JWK Set at
+https://shlanu.com/.well-known/http-message-signatures-directory
+(Content-Type application/http-message-signatures-directory+json), and its
+API calls carry Signature-Agent: "https://shlanu.com" plus an RFC 9421
+signature over @authority, @method, @path and signature-agent with
+tag="web-bot-auth" and a one-minute expiry. POST
+https://shlanu.com/api/v1/web-bot-auth/verify with such a signature to
+verify it end to end.
+
+Long-running work uses async jobs: POST /api/v1/settings/export/jobs
+(session) answers 202 Accepted with a Location header
+(/api/v1/jobs/:id). Poll GET /api/v1/jobs/:id for
+pending/running/succeeded/failed, then GET /api/v1/jobs/:id/result to
+download the workbook. Jobs are owner-only and expire after 15 minutes;
+the synchronous GET /api/v1/settings/export remains available.
 
 ## Pagination
 
