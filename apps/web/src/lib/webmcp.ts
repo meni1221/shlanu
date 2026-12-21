@@ -57,7 +57,11 @@ export const registerWebMcpTools = (
     inputSchema: {
       type: 'object',
       properties: {
-        topic: { type: 'string', enum: Object.keys(TOPICS) },
+        topic: {
+          type: 'string',
+          enum: Object.keys(TOPICS),
+          description: 'Public topic page to open: organizer, tasks, calendar, budget, baby, shopping, roommates or articles.',
+        },
       },
       required: ['topic'],
     },
