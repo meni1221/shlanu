@@ -71,6 +71,13 @@ export class ApiTokensService {
     const row = await this.prisma.apiToken.findUnique({ where: { tokenHash: hashToken(bearer) } });
     if (!row || row.revokedAt) return null;
     if (row.expiresAt && row.expiresAt.getTime() < Date.now()) return null;
+    // A token must die with the membership it was minted under: a member
+    // who left or was removed keeps no agent access to the family.
+    const membership = await this.prisma.familyMembership.findFirst({
+      where: { familyId: row.familyId, userId: row.userId },
+      select: { id: true },
+    });
+    if (!membership) return null;
     const scopes = Array.isArray(row.scopes) ? row.scopes.filter(isAgentScope) : [];
     void this.prisma.apiToken
       .update({ where: { id: row.id }, data: { lastUsedAt: new Date() } })

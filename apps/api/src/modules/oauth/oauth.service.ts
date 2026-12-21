@@ -450,6 +450,13 @@ export class OAuthService {
     if (row.revokedAt || row.expiresAt.getTime() < Date.now()) {
       throw new OAuthError('invalid_grant', 'Refresh token expired or revoked');
     }
+    const membership = await this.prisma.familyMembership.findFirst({
+      where: { familyId: row.familyId, userId: row.userId },
+      select: { id: true },
+    });
+    if (!membership) {
+      throw new OAuthError('invalid_grant', 'User is no longer a member of this family');
+    }
     if (body.resource && row.resource && body.resource !== row.resource) {
       throw new OAuthError('invalid_target', 'resource does not match the original grant');
     }
@@ -497,8 +504,12 @@ export class OAuthService {
         expiresAt: new Date(Date.now() + ACCESS_TOKEN_TTL_SECONDS * 1000),
       },
     });
-    const refreshToken = secret('shlanu_refresh_');
-    await this.prisma.oAuthRefreshToken.create({
+    // A refresh token is long-lived access: issue one only when the user
+    // actually granted offline_access on the consent screen.
+    const refreshToken = input.scopes.includes('offline_access')
+      ? secret('shlanu_refresh_')
+      : undefined;
+    if (refreshToken) await this.prisma.oAuthRefreshToken.create({
       data: {
         tokenHash: hash(refreshToken),
         clientId: input.clientRowId,

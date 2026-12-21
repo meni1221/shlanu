@@ -318,6 +318,15 @@ export class FamiliesService {
         where: { userId: targetUserId, familyId },
         data: { familyId: null },
       }),
+      // Agent access minted under this membership ends with it.
+      this.prisma.apiToken.updateMany({
+        where: { userId: targetUserId, familyId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+      this.prisma.oAuthRefreshToken.updateMany({
+        where: { userId: targetUserId, familyId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
     ]);
   }
 

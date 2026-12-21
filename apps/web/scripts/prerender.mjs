@@ -109,6 +109,9 @@ const staticBodyFor = (page) => {
     .map((text) => `        <p>${escapeHtml(text)}</p>`)
     .join('\n');
   return `<div id="root">
+      <header dir="rtl" style="font-family:Heebo,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:24px 24px 0;color:#26352F">
+        <nav aria-label="ניווט ראשי"><a href="/">שלנו</a> · <a href="https://shlanu.com/app">פתיחת האפליקציה</a> · <a href="/pricing.md">מחיר</a></nav>
+      </header>
       <main dir="rtl" style="font-family:Heebo,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.7;color:#26352F">
         <h1>${escapeHtml(page.title)}</h1>
 ${paragraphs}
@@ -118,6 +121,9 @@ ${paragraphs}
           <a href="https://shlanu.com/app">פתיחת האפליקציה</a>
         </p>
       </main>
+      <footer dir="rtl" style="font-family:Heebo,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:0 24px 24px;color:#26352F">
+        <p>שלנו | Shlanu — ניהול משפחה חכם במקום אחד. חינם, בלי כרטיס אשראי.</p>
+      </footer>
     </div>`;
 };
 
@@ -172,7 +178,7 @@ for (const [path, page] of Object.entries(content.pages)) {
   );
   html = replaceOnce(
     html,
-    /<div id="root">[\s\S]*?<\/main>\s*<\/div>/,
+    /<div id="root">[\s\S]*?<\/footer>\s*<\/div>/,
     staticBodyFor(page),
     'static body'
   );

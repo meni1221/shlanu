@@ -9,7 +9,7 @@
 - Name: שלנו / Shlanu
 - Website: https://shlanu.com
 - App (free, no credit card): https://shlanu.com/app
-- Price: free (0 ILS)
+- Price: free (0 ILS) — machine-readable pricing: https://shlanu.com/pricing.md
 - Languages: Hebrew (RTL, default) and English
 - Platform: web / PWA on phone and desktop, installable to home screen, push notifications
 - Who it is for: families, new parents tracking a baby, couples sharing household load, singles, and roommate apartments

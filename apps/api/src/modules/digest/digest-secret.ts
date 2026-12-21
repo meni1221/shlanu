@@ -13,7 +13,7 @@ import { timingSafeEqual } from 'node:crypto';
 export const isDigestRequestAuthorized = (provided: string | undefined): boolean => {
   const expected = process.env.DIGEST_SECRET?.trim();
 
-  if (!expected) return true;
+  if (!expected) return false;
   if (!provided) return false;
 
   const given = Buffer.from(provided);

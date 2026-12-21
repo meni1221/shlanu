@@ -9,11 +9,11 @@ afterEach(() => {
 });
 
 describe('isDigestRequestAuthorized', () => {
-  it('accepts any caller when the deployment never set a secret', () => {
+  it('fails closed when the deployment never set a secret', () => {
     delete process.env.DIGEST_SECRET;
 
-    expect(isDigestRequestAuthorized(undefined)).toBe(true);
-    expect(isDigestRequestAuthorized('anything')).toBe(true);
+    expect(isDigestRequestAuthorized(undefined)).toBe(false);
+    expect(isDigestRequestAuthorized('anything')).toBe(false);
   });
 
   it('demands the exact secret once one is configured', () => {
@@ -26,15 +26,15 @@ describe('isDigestRequestAuthorized', () => {
     expect(isDigestRequestAuthorized(undefined)).toBe(false);
   });
 
-  it('ignores an empty secret, which is how Docker passes a missing key', () => {
+  it('treats an empty secret as missing and stays closed', () => {
     process.env.DIGEST_SECRET = '   ';
 
-    expect(isDigestRequestAuthorized(undefined)).toBe(true);
+    expect(isDigestRequestAuthorized(undefined)).toBe(false);
   });
 });
 
 describe('isSchedulerRequestAuthorized', () => {
-  it('stays closed until a secret is configured, unlike the digest route', () => {
+  it('stays closed until a secret is configured', () => {
     delete process.env.DIGEST_SECRET;
 
     expect(isSchedulerRequestAuthorized(undefined)).toBe(false);

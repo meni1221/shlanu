@@ -27,6 +27,10 @@ model User {
   email                   String  @unique
   displayName             String
   passwordHash            String?
+  /// Set when mailbox ownership is proven (Google verified email or a
+  /// password-reset link). A password set before that is untrusted: a
+  /// Google sign-in to such an account clears it (pre-hijacking defence).
+  emailVerifiedAt         DateTime?
   preferredLocale         String  @default("he")
   timezone                String  @default("Asia/Jerusalem")
   /// The six notification switches. Read through `withNotificationDefaults()`

@@ -163,6 +163,28 @@ export class AuthService {
 
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) {
+      if (!existing.emailVerifiedAt) {
+        // Google just proved mailbox ownership. A password set before that
+        // proof may belong to someone who pre-registered the address
+        // (account pre-hijacking), so it is cleared with every session and
+        // agent token minted under it. The owner can set a new password
+        // through the reset link, which also marks the address verified.
+        await this.prisma.$transaction([
+          this.prisma.user.update({
+            where: { id: existing.id },
+            data: { passwordHash: null, emailVerifiedAt: new Date() },
+          }),
+          this.prisma.session.deleteMany({ where: { userId: existing.id } }),
+          this.prisma.apiToken.updateMany({
+            where: { userId: existing.id, revokedAt: null },
+            data: { revokedAt: new Date() },
+          }),
+          this.prisma.oAuthRefreshToken.updateMany({
+            where: { userId: existing.id, revokedAt: null },
+            data: { revokedAt: new Date() },
+          }),
+        ]);
+      }
       const familyId = await this.resolveFamilyId(existing.id);
       return { user: existing, familyId };
     }
@@ -184,7 +206,7 @@ export class AuthService {
 
     const user = await this.prisma.$transaction(async (tx) => {
       const createdUser = await tx.user.create({
-        data: { email, displayName, preferredLocale: 'he' },
+        data: { email, displayName, preferredLocale: 'he', emailVerifiedAt: new Date() },
       });
 
       if (invitation) {

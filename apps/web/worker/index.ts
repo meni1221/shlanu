@@ -35,11 +35,19 @@ import {
 import { errorResponse, isBackendPath, proxy } from './proxy';
 import { checkRateLimit, rateLimitedResponse, withRateLimitHeaders } from './rateLimit';
 import { scheduled } from './scheduled';
+import { withSecurityHeaders } from './securityHeaders';
 import { signatureDirectoryResponse } from './webBotAuth';
 import type { Env } from './types';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    return withSecurityHeaders(await handleFetch(request, env));
+  },
+
+  scheduled,
+};
+
+const handleFetch = async (request: Request, env: Env): Promise<Response> => {
     const url = new URL(request.url);
 
     if (url.pathname === '/ask') {
@@ -134,7 +142,4 @@ export default {
     }
 
     return proxy(request, env.API_ORIGIN, url);
-  },
-
-  scheduled,
-};
+  };

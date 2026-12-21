@@ -976,7 +976,21 @@ export const SERVER_CARDS: Record<string, Record<string, unknown>> = {
     description: 'Shlanu family tools: tasks, calendar, shopping, budget. Personal token auth.',
     websiteUrl: 'https://shlanu.com/developers',
     icons: [{ src: 'https://shlanu.com/logo.png', mimeType: 'image/png' }],
-    remotes: [{ type: 'streamable-http', url: 'https://shlanu.com/mcp' }],
+    remotes: [
+      {
+        type: 'streamable-http',
+        url: 'https://shlanu.com/mcp',
+        headers: [
+          {
+            name: 'Authorization',
+            description:
+              'Bearer personal API token or OAuth 2.1 access token (PKCE). Unauthenticated requests return 401 with WWW-Authenticate resource_metadata.',
+            isRequired: true,
+            isSecret: true,
+          },
+        ],
+      },
+    ],
   },
   '/docs-mcp': {
     $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',

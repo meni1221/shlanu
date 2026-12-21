@@ -105,6 +105,7 @@ const fakePrisma = () => {
     oAuthRefreshToken: delegate('oAuthRefreshToken'),
     oAuthClaimAttempt: delegate('oAuthClaimAttempt'),
     apiToken: delegate('apiToken'),
+    familyMembership: { findFirst: async () => ({ id: 'membership-1' }) },
   };
 };
 
