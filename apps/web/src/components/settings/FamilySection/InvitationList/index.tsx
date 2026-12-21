@@ -45,8 +45,8 @@ const InvitationList = ({ invitations, canInvite }: InvitationListProps) => {
           key={invitation.id}
           className="flex flex-wrap items-center gap-2 rounded-4 border border-border px-3 py-2"
         >
-          <span className="min-w-0 flex-1 truncate text-sm text-ink" dir="ltr">
-            {invitation.email}
+          <span className="min-w-0 flex-1 truncate text-sm text-ink" dir={invitation.email ? 'ltr' : undefined}>
+            {invitation.email ?? t('הזמנת סריקה')}
           </span>
           <Badge variant={invitationVariant[invitation.status]}>
             {invitationLabels[invitation.status]}
@@ -58,9 +58,9 @@ const InvitationList = ({ invitations, canInvite }: InvitationListProps) => {
             <button
               type="button"
               className="btn-ghost btn-sm text-error"
-              onClick={() => revoke(invitation.id, invitation.email)}
+              onClick={() => revoke(invitation.id, invitation.email ?? t('הזמנת סריקה'))}
               disabled={revokeInvitation.isPending}
-              aria-label={t('ביטול ההזמנה {0}', [invitation.email])}
+              aria-label={t('ביטול ההזמנה {0}', [invitation.email ?? t('הזמנת סריקה')])}
             >
               <IconTrash className="h-4 w-4" />
               {t('ביטול')}

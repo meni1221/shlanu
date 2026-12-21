@@ -114,7 +114,8 @@ model FamilyMembership {
 model FamilyInvitation {
   id              String   @id @default(cuid())
   familyId        String
-  email           String
+  email           String?
+  channel         String   @default("EMAIL")
   role            String   @default("MEMBER")
   tokenHash       String   @unique
   expiresAt       DateTime

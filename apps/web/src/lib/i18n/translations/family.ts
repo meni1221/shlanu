@@ -2,6 +2,23 @@
 // Keyed by the Hebrew source string; merged into EN_TRANSLATIONS in ../en.ts.
 
 export const EN_FAMILY: Record<string, string> = {
+  'אל תשלחו צילום מסך של הקוד לאף אחד אחר.': 'Do not send a screenshot of the code to anyone else.',
+  'אופן ההזמנה': 'Invitation method',
+  באימייל: 'By email',
+  'בן/בת הזוג סורקים את הקוד מהטלפון ומצטרפים מיד, בלי להזין כתובת אימייל.':
+    'Your partner scans the code with their phone and joins right away, without typing an email address.',
+  'הוזמנתם להצטרף למשפחה. אפשר להירשם עם כל כתובת אימייל.':
+    'You have been invited to join the family. You can sign up with any email address.',
+  'הזמנת סריקה': 'Scan invitation',
+  'העתקת קישור': 'Copy link',
+  'הקוד חד־פעמי ופג בעוד {0}:{1}': 'The code is single-use and expires in {0}:{1}',
+  'הקוד פג. צרו קוד חדש.': 'The code expired. Create a new one.',
+  'יצירת הקוד נכשלה': 'Creating the code failed',
+  'יצירת קוד סריקה': 'Create scan code',
+  'יוצר קוד…': 'Creating code…',
+  'קוד QR להצטרפות למשפחה': 'QR code to join the family',
+  'קוד חדש': 'New code',
+  סריקה: 'Scan',
   '{0} חברים · מטבע ברירת מחדל: {1}': '{0} members · Default currency: {1}',
   אושרה: 'Accepted',
   'אזור זמן': 'Time zone',

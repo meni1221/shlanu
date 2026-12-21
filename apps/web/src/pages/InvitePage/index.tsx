@@ -82,12 +82,18 @@ const InvitePage = () => {
 
     return (
       <div className="space-y-4">
-        <p className="text-center text-sm text-ink-secondary">
-          {t('ההזמנה נשלחה לכתובת')}{' '}
-          <span dir="ltr" className="font-medium text-ink">
-            {preview.email}
-          </span>
-        </p>
+        {preview.email ? (
+          <p className="text-center text-sm text-ink-secondary">
+            {t('ההזמנה נשלחה לכתובת')}{' '}
+            <span dir="ltr" className="font-medium text-ink">
+              {preview.email}
+            </span>
+          </p>
+        ) : (
+          <p className="text-center text-sm text-ink-secondary">
+            {t('הוזמנתם להצטרף למשפחה. אפשר להירשם עם כל כתובת אימייל.')}
+          </p>
+        )}
 
         {isAuthenticated ? (
           <>
@@ -115,9 +121,11 @@ const InvitePage = () => {
               <IconLogin className="h-4 w-4" />
               {t('כבר יש לי חשבון')}
             </Link>
-            <p className="text-center text-xs text-ink-secondary">
-              {t('כדאי להירשם עם הכתובת שאליה נשלחה ההזמנה.')}
-            </p>
+            {preview.email && (
+              <p className="text-center text-xs text-ink-secondary">
+                {t('כדאי להירשם עם הכתובת שאליה נשלחה ההזמנה.')}
+              </p>
+            )}
           </>
         )}
       </div>

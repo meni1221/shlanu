@@ -6,6 +6,7 @@ import { useCreateInvitation } from '../../../../hooks/useFamily';
 import { useToast } from '../../../../hooks/useToast';
 import { inviteSchema, type InviteFormData } from '../schemas';
 import { t } from '../../../../lib/i18n';
+import QrInvite from '../QrInvite';
 
 interface InviteFormProps {
   /** Only the family owner may invite new people. */
@@ -23,6 +24,7 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
   const [invitedEmail, setInvitedEmail] = useState('');
   const [emailSent, setEmailSent] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [mode, setMode] = useState<'scan' | 'email'>('scan');
 
   const {
     register,
@@ -38,7 +40,7 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
     setCopied(false);
     const response = await createInvitation.mutateAsync(values);
     setInviteUrl(response.data.inviteUrl);
-    setInvitedEmail(response.data.email);
+    setInvitedEmail(response.data.email ?? '');
     setEmailSent(response.data.emailSent);
     reset({ email: '', role: 'MEMBER' });
     toast.success(response.data.emailSent ? t('ההזמנה נשלחה באימייל') : t('ההזמנה נוצרה'));
@@ -65,6 +67,30 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
 
   return (
     <>
+      <div className="mb-3 flex gap-2" role="tablist" aria-label={t('אופן ההזמנה')}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'scan'}
+          className={mode === 'scan' ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'}
+          onClick={() => setMode('scan')}
+        >
+          {t('סריקה')}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'email'}
+          className={mode === 'email' ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'}
+          onClick={() => setMode('email')}
+        >
+          {t('באימייל')}
+        </button>
+      </div>
+
+      {mode === 'scan' && <QrInvite />}
+
+      {mode === 'email' && (
       <form onSubmit={handleSubmit(onSubmit)} className="mb-3 space-y-3">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <div>
@@ -111,7 +137,9 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
         )}
       </form>
 
-      {inviteUrl && (
+      )}
+
+      {mode === 'email' && inviteUrl && (
         <div className="mb-3 rounded-4 border border-forest/30 bg-sage-light px-3 py-2">
           <p className="text-xs font-medium text-forest">
             {emailSent ? t('ההזמנה נשלחה באימייל') : t('קישור ההזמנה נוצר')}

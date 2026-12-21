@@ -15,6 +15,7 @@ import {
   FAMILIES_MESSAGES,
   INVITATION_TOKEN_BYTES,
   INVITATION_TTL_MS,
+  QR_INVITATION_TTL_MS,
 } from './families.constants';
 import { invitationStatus } from './family-members';
 import { frontendUrl } from './family-validation';
@@ -55,6 +56,7 @@ export class FamilyInvitations {
       data: invitations.map((invitation) => ({
         id: invitation.id,
         email: invitation.email,
+        channel: invitation.channel,
         role: invitation.role,
         status: invitationStatus(invitation, now),
         expiresAt: invitation.expiresAt,
@@ -114,7 +116,7 @@ export class FamilyInvitations {
     ]);
 
     const emailSent = await this.mail.send(
-      invitation.email,
+      email,
       invitationMessage({
         familyName: family?.name ?? FAMILIES_MESSAGES.defaultFamilyName,
         inviterName: inviter?.displayName ?? FAMILIES_MESSAGES.defaultInviterName,
@@ -133,6 +135,45 @@ export class FamilyInvitations {
         role: invitation.role,
         inviteUrl,
         emailSent,
+        expiresAt: invitation.expiresAt,
+      },
+    };
+  }
+
+  /**
+   * A scan-to-join invitation: no email address, single use, 15 minutes.
+   * Creating a new code revokes the previous pending QR code for the family,
+   * and the role is always MEMBER.
+   */
+  async createQrInvitation(familyId: string, currentUserId: string) {
+    await this.assertOwner(familyId, currentUserId, FAMILIES_MESSAGES.ownerOnlyInvite);
+
+    await this.prisma.familyInvitation.updateMany({
+      where: { familyId, channel: 'QR', acceptedAt: null, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+
+    const rawToken = randomBytes(INVITATION_TOKEN_BYTES).toString('hex');
+    const invitation = await this.prisma.familyInvitation.create({
+      data: {
+        familyId,
+        email: null,
+        channel: 'QR',
+        role: 'MEMBER',
+        tokenHash: hashToken(rawToken),
+        expiresAt: new Date(Date.now() + QR_INVITATION_TTL_MS),
+        createdByUserId: currentUserId,
+      },
+    });
+
+    return {
+      data: {
+        id: invitation.id,
+        email: null,
+        channel: invitation.channel,
+        role: invitation.role,
+        inviteUrl: `${frontendUrl()}/invite/${rawToken}`,
+        emailSent: false,
         expiresAt: invitation.expiresAt,
       },
     };
@@ -164,6 +205,7 @@ export class FamilyInvitations {
     return {
       data: {
         email: invitation.email,
+        channel: invitation.channel,
         familyName: family?.name ?? FAMILIES_MESSAGES.defaultFamilyName,
         role: invitation.role,
         status: invitationStatus(invitation, now),
@@ -206,11 +248,25 @@ export class FamilyInvitations {
       throw new NotFoundException(FAMILIES_MESSAGES.userNotFound);
     }
 
-    if (user.email.toLowerCase() !== invitation.email.toLowerCase()) {
+    if (invitation.email && user.email.toLowerCase() !== invitation.email.toLowerCase()) {
       throw new ForbiddenException(FAMILIES_MESSAGES.invitationWrongAddress);
     }
 
     const familyId = invitation.familyId;
+
+    // Claim the invitation atomically so two scans cannot both join.
+    const { count } = await this.prisma.familyInvitation.updateMany({
+      where: {
+        id: invitation.id,
+        acceptedAt: null,
+        revokedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      data: { acceptedAt: new Date() },
+    });
+    if (count === 0) {
+      throw new NotFoundException(FAMILIES_MESSAGES.invitationInvalid);
+    }
 
     const existingMembership = await this.prisma.familyMembership.findFirst({
       where: { familyId, userId },
@@ -221,11 +277,6 @@ export class FamilyInvitations {
         data: { familyId, userId, role: invitation.role },
       });
     }
-
-    await this.prisma.familyInvitation.update({
-      where: { id: invitation.id },
-      data: { acceptedAt: new Date() },
-    });
 
     // Switch the active family for the current session (best-effort).
     if (sessionToken) {

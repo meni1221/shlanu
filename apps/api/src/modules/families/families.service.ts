@@ -338,6 +338,10 @@ export class FamiliesService {
     return this.invitations.createInvitation(familyId, currentUserId, dto);
   }
 
+  async createQrInvitation(familyId: string, currentUserId: string) {
+    return this.invitations.createQrInvitation(familyId, currentUserId);
+  }
+
   /**
    * What an invitation link opens: the family name and the invited address,
    * without requiring a session. No token hash and no member data goes out.

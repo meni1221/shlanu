@@ -87,8 +87,11 @@ export class FamilyInvitationDto {
   @ApiProperty({ example: SCHEMA_EXAMPLES.invitationId })
   id: string;
 
-  @ApiProperty({ example: SCHEMA_EXAMPLES.inviteeEmail })
-  email: string;
+  @ApiProperty({ example: SCHEMA_EXAMPLES.inviteeEmail, nullable: true })
+  email: string | null;
+
+  @ApiProperty({ enum: ['EMAIL', 'QR'], example: 'EMAIL' })
+  channel: string;
 
   @ApiProperty({ enum: SCHEMA_ENUMS.roles, example: SCHEMA_EXAMPLES.memberRole })
   role: string;
@@ -107,8 +110,11 @@ export class InvitationCreatedDto {
   @ApiProperty({ example: SCHEMA_EXAMPLES.invitationId })
   id: string;
 
-  @ApiProperty({ example: SCHEMA_EXAMPLES.inviteeEmail })
-  email: string;
+  @ApiProperty({ example: SCHEMA_EXAMPLES.inviteeEmail, nullable: true })
+  email: string | null;
+
+  @ApiProperty({ enum: ['EMAIL', 'QR'], example: 'QR' })
+  channel: string;
 
   @ApiProperty({ enum: SCHEMA_ENUMS.roles, example: SCHEMA_EXAMPLES.memberRole })
   role: string;
@@ -130,8 +136,11 @@ export class InvitationCreatedDto {
 }
 
 export class InvitationPreviewDto {
-  @ApiProperty({ example: SCHEMA_EXAMPLES.inviteeEmail, description: SCHEMA_DESCRIPTIONS.inviteeEmail })
-  email: string;
+  @ApiProperty({ example: SCHEMA_EXAMPLES.inviteeEmail, description: SCHEMA_DESCRIPTIONS.inviteeEmail, nullable: true })
+  email: string | null;
+
+  @ApiProperty({ enum: ['EMAIL', 'QR'], example: 'QR' })
+  channel: string;
 
   @ApiProperty({ example: SCHEMA_EXAMPLES.inviteFamilyName })
   familyName: string;
