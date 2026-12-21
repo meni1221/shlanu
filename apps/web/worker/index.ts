@@ -127,7 +127,12 @@ const handleFetch = async (request: Request, env: Env): Promise<Response> => {
       // Unknown to the static build: SPA-owned routes get the shell,
       // everything else is a real 404 (no soft-404 for agents/crawlers).
       if (isSpaRoute(url.pathname)) {
-        const shell = await env.ASSETS.fetch(new Request(new URL('/index.html', url), request));
+        // Fetch the shell as `/`, not `/index.html`: the asset layer
+        // canonicalizes `/index.html` with a 307 to `/`, and returning that
+        // redirect would bounce every direct SPA navigation (a shared
+        // `/share?text=…` link included) to the home page, losing the path
+        // and query. `/` serves the same shell with a 200.
+        const shell = await env.ASSETS.fetch(new Request(new URL('/', url), request));
         return withLinkHeaders(shell, url.pathname);
       }
       return notFoundResponse(request, url.pathname);
