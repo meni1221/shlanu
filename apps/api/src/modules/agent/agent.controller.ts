@@ -56,6 +56,11 @@ export class AgentController {
     res.setHeader('X-RateLimit-Limit', String(rl.limit));
     res.setHeader('X-RateLimit-Remaining', String(rl.remaining));
     res.setHeader('X-RateLimit-Reset', String(Math.ceil(rl.resetAt / 1000)));
+    // RFC RateLimit headers alongside the X- mirrors.
+    res.setHeader('RateLimit-Limit', String(rl.limit));
+    res.setHeader('RateLimit-Remaining', String(rl.remaining));
+    res.setHeader('RateLimit-Reset', String(Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000))));
+    res.setHeader('RateLimit-Policy', `${rl.limit};w=60`);
     if (!rl.allowed) {
       res.setHeader('Retry-After', String(rl.retryAfter));
       res.status(429).json({ jsonrpc: '2.0', id: null, error: { code: -32029, message: 'Rate limit exceeded. Retry after the Retry-After interval.' } });

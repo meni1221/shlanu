@@ -73,7 +73,7 @@ export const configureApp = (app: NestExpressApplication): NestExpressApplicatio
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Idempotency-Key, MCP-Protocol-Version');
-    res.setHeader('Access-Control-Expose-Headers', 'WWW-Authenticate, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After');
+    res.setHeader('Access-Control-Expose-Headers', 'WWW-Authenticate, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, RateLimit-Policy, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After');
     if (req.method === 'OPTIONS') return res.status(204).send();
     return next();
   });
