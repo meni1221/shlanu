@@ -35,6 +35,8 @@ export const useCalendarPage = () => {
   const [formDate, setFormDate] = useState<string | null>(null);
   /** The event being edited, or null while creating a new one. */
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+  /** The event whose details popup is open, or null while it is closed. */
+  const [detailsEvent, setDetailsEvent] = useState<CalendarEvent | null>(null);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -100,10 +102,27 @@ export const useCalendarPage = () => {
   const openTodayFromLink = useCallback(() => openForm(new Date()), [openForm]);
   useConsumeNewParam('1', openTodayFromLink);
 
-  const openEditForm = (event: CalendarEvent) => {
+  const openEditForm = useCallback((event: CalendarEvent) => {
     setEditingEvent(event);
     setFormDate(toDateInputValue(new Date(event.startsAt)));
-  };
+  }, []);
+
+  /** Clicking a calendar item opens its details; editing starts from there. */
+  const openEventDetails = useCallback((event: CalendarEvent) => {
+    setDetailsEvent(event);
+  }, []);
+
+  const closeEventDetails = useCallback(() => {
+    setDetailsEvent(null);
+  }, []);
+
+  const editDetailsEvent = useCallback(
+    (event: CalendarEvent) => {
+      setDetailsEvent(null);
+      openEditForm(event);
+    },
+    [openEditForm],
+  );
 
   const closeForm = useCallback(() => {
     setFormDate(null);
@@ -132,6 +151,10 @@ export const useCalendarPage = () => {
     editingEvent,
     openForm,
     openEditForm,
+    detailsEvent,
+    openEventDetails,
+    closeEventDetails,
+    editDetailsEvent,
     closeForm,
     onSubmit,
     isFormPending: createEvent.isPending || updateEvent.isPending,

@@ -93,6 +93,10 @@ export const EN_CALENDAR: Record<string, string> = {
   'עריכת האירוע "{0}"': 'Edit event "{0}"',
   'עריכת האירוע נכשלה': 'Editing the event failed',
   'עריכת אירוע': 'Edit event',
+  'פרטי אירוע': 'Event details',
+  'פרטי האירוע "{0}"': 'Details of event "{0}"',
+  'כל היום': 'All day',
+  'מסונכרן עם Google': 'Synced with Google',
   'רק בעל/ת המשפחה יכול/ה לחבר את יומן Google': 'Only the family owner can connect Google Calendar',
   'רק בעל/ת המשפחה יכול/ה לחבר את יומן Google.':
     'Only the family owner can connect Google Calendar.',

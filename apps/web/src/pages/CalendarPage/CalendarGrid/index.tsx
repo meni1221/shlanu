@@ -6,6 +6,7 @@ import { formatMonth, formatTime } from '../../../lib/format';
 import type { CalendarEvent } from '../../../lib/types';
 import { WEEKDAYS, dayKey } from '../calendarUtils';
 import { t } from '../../../lib/i18n';
+import './style.scss';
 
 interface CalendarGridProps {
   /** Any day inside the month being shown. */
@@ -16,6 +17,8 @@ interface CalendarGridProps {
   onMonthChange: (date: Date) => void;
   /** Clicking a day number opens the event form for that day. */
   onSelectDay: (date: Date) => void;
+  /** Clicking an event chip opens that event's details. */
+  onSelectEvent: (event: CalendarEvent) => void;
 }
 
 /** The month card: navigation, weekday header and the day cells. */
@@ -26,6 +29,7 @@ const CalendarGrid = ({
   hasError,
   onMonthChange,
   onSelectDay,
+  onSelectEvent,
 }: CalendarGridProps) => {
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -75,16 +79,19 @@ const CalendarGrid = ({
         </button>
 
         {dayEvents.slice(0, 2).map((event) => (
-          <span
+          <button
             key={event.id}
-            className="truncate rounded-4 bg-forest/10 px-1 text-[11px] text-forest"
+            type="button"
+            className="calendar-grid__event"
+            onClick={() => onSelectEvent(event)}
+            aria-label={t('פרטי האירוע "{0}"', [event.title])}
             title={`${formatTime(event.startsAt)} ${event.title}${
               event.source === 'GOOGLE' ? ' · Google' : ''
             }`}
           >
             {formatTime(event.startsAt)} {event.title}
             {event.source === 'GOOGLE' ? ' · Google' : ''}
-          </span>
+          </button>
         ))}
         {dayEvents.length > 2 && (
           <span className="px-1 text-[11px] text-ink-secondary">

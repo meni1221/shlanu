@@ -5,6 +5,7 @@ import { formatTime } from '../../../lib/format';
 import type { CalendarEvent } from '../../../lib/types';
 import { t } from '../../../lib/i18n';
 import { upcomingEvents } from '../calendarUtils';
+import './style.scss';
 
 interface EventListProps {
   events: CalendarEvent[];
@@ -14,6 +15,8 @@ interface EventListProps {
   deleteError: unknown;
   onEdit: (event: CalendarEvent) => void;
   onDelete: (id: string) => void;
+  /** Clicking the row itself opens that event's details. */
+  onSelect: (event: CalendarEvent) => void;
 }
 
 /**
@@ -26,6 +29,7 @@ const EventList = ({
   deleteError,
   onEdit,
   onDelete,
+  onSelect,
 }: EventListProps) => {
   const events = upcomingEvents(allEvents);
 
@@ -51,20 +55,27 @@ const EventList = ({
         <ul className="space-y-2">
           {events.map((event) => (
             <li key={event.id} className="card flex flex-wrap items-center gap-3 py-3">
-              <span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-4 bg-sand text-[10px] leading-tight text-ink">
-                <span className="font-bold">{new Date(event.startsAt).getDate()}</span>
-                <span>{formatTime(event.startsAt)}</span>
-              </span>
+              <button
+                type="button"
+                className="event-list__open basis-48"
+                onClick={() => onSelect(event)}
+                aria-label={t('פרטי האירוע "{0}"', [event.title])}
+              >
+                <span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-4 bg-sand text-[10px] leading-tight text-ink">
+                  <span className="font-bold">{new Date(event.startsAt).getDate()}</span>
+                  <span>{formatTime(event.startsAt)}</span>
+                </span>
 
-              <div className="min-w-0 flex-1 basis-48">
-                <p className="text-sm font-medium text-ink">{event.title}</p>
-                <p className="text-xs text-ink-secondary">
-                  {formatTime(event.startsAt)}–{formatTime(event.endsAt)}
-                  {event.location && <> · {event.location}</>}
-                  {event.category && <> · {event.category}</>}
-                  {event.source === 'GOOGLE' && <> · Google</>}
-                </p>
-              </div>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-ink">{event.title}</span>
+                  <span className="block text-xs text-ink-secondary">
+                    {formatTime(event.startsAt)}–{formatTime(event.endsAt)}
+                    {event.location && <> · {event.location}</>}
+                    {event.category && <> · {event.category}</>}
+                    {event.source === 'GOOGLE' && <> · Google</>}
+                  </span>
+                </span>
+              </button>
 
               <button
                 type="button"
