@@ -28,3 +28,19 @@ export const dayKey = (value: string | Date): string => {
     date.getDate(),
   ).padStart(2, '0')}`;
 };
+
+/**
+ * Today's events that already ended, earliest first. Only today — earlier
+ * days stay out of the list. An event still happening is not past yet.
+ */
+export const pastEventsToday = <T extends { startsAt: string; endsAt: string }>(
+  events: T[],
+  now: Date = new Date(),
+): T[] =>
+  events
+    .filter(
+      (event) =>
+        dayKey(event.startsAt) === dayKey(now) &&
+        new Date(event.endsAt).getTime() <= now.getTime(),
+    )
+    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());

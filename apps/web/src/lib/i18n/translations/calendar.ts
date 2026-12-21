@@ -88,6 +88,7 @@ export const EN_CALENDAR: Record<string, string> = {
   'סנכרון דו-כיווני של אירועי המשפחה': 'Two-way sync of family events',
   'סנכרון יומן Google נכשל': 'Failed to sync Google Calendar',
   'סנכרן עכשיו': 'Sync now',
+  עבר: 'Past',
   'עד שעה': 'To',
   'עדיין לא בוצע סנכרון': 'No sync has been performed yet',
   'עריכת האירוע "{0}"': 'Edit event "{0}"',
