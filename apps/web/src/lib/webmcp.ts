@@ -13,6 +13,7 @@ interface ModelContextTool {
   name: string;
   description: string;
   inputSchema: Record<string, unknown>;
+  annotations?: { readOnlyHint?: boolean; idempotentHint?: boolean };
   execute: (input: Record<string, unknown>) => Promise<{ content: Array<{ type: 'text'; text: string }> }>;
 }
 
@@ -52,6 +53,7 @@ export const registerWebMcpTools = (
     name: 'open_shlanu_topic',
     description:
       'Open a public Shlanu information page about a topic: organizer, tasks, calendar, budget, baby, shopping, roommates or articles. Read-only; no account data.',
+    annotations: { readOnlyHint: true, idempotentHint: true },
     inputSchema: {
       type: 'object',
       properties: {
@@ -71,6 +73,7 @@ export const registerWebMcpTools = (
     name: 'list_shlanu_topics',
     description:
       'List the public Shlanu information topics an agent can open: organizer, tasks, calendar, budget, baby, shopping, roommates, articles. Read-only.',
+    annotations: { readOnlyHint: true, idempotentHint: true },
     inputSchema: { type: 'object', properties: {} },
     execute: async () =>
       text(
@@ -84,6 +87,7 @@ export const registerWebMcpTools = (
     name: 'ask_shlanu',
     description:
       'Ask a question about Shlanu and get an answer from public product content only (POST /ask). No account or family data is ever returned.',
+    annotations: { readOnlyHint: true, idempotentHint: true },
     inputSchema: {
       type: 'object',
       properties: { question: { type: 'string', description: 'Question in Hebrew or English' } },
@@ -108,6 +112,7 @@ export const registerWebMcpTools = (
     name: 'open_shlanu_app',
     description:
       'Open the Shlanu app sign-in page so the person can sign in themselves. Agents cannot sign in or access family data.',
+    annotations: { readOnlyHint: true, idempotentHint: true },
     inputSchema: { type: 'object', properties: {} },
     execute: async () => {
       navigate('/app');

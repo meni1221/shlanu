@@ -87,3 +87,11 @@ Open https://shlanu.com/app, sign up free (email or Google), and invite a partne
 - Can I use it alone, without a partner? Yes. Start alone and invite family members later.
 - Does it fit roommates or singles? Yes. Baby features stay hidden unless a baby is added.
 - Who owns the family data? The family. Data is not sold or used for advertising; export as JSON and account deletion are available in the profile.
+
+## For agents and developers
+
+- [Shlanu API docs](https://shlanu.com/developers): public read-only /ask endpoint, zero-auth, public content only
+- [OpenAPI spec](https://shlanu.com/openapi.json): machine-readable spec for POST /ask
+- [Articles llms.txt](https://shlanu.com/articles/llms.txt): article index for agents
+- [Docs llms.txt](https://shlanu.com/docs/llms.txt): documentation index
+- Source: https://github.com/meni1221/shlanu

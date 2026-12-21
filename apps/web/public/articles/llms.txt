@@ -1,0 +1,11 @@
+# שלנו — מאמרים (Shlanu articles)
+
+> מדריכים מעשיים בעברית על ניהול משפחה ובית. כל מאמר זמין גם ב-Markdown עם סיומת .md.
+
+- [איך לנהל משפחה](https://shlanu.com/articles/manage-family): בלי לרדוף אחרי פתקים, הודעות וזיכרון
+- [יומן משפחתי משותף](https://shlanu.com/articles/shared-family-calendar): איך מפסיקים לפספס תורים ואירועים
+- [חלוקת מטלות בית](https://shlanu.com/articles/divide-household-tasks): בין בני הזוג בלי ויכוחים
+- [העומס המנטלי בבית](https://shlanu.com/articles/reduce-mental-load): איך מפסיקים לזכור הכול בשביל כולם
+- [ארגון השבוע המשפחתי](https://shlanu.com/articles/organize-family-week): ב-20 דקות
+
+האפליקציה עצמה (חינם): https://shlanu.com/app · מידע מלא: https://shlanu.com/llms.txt
