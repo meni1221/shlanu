@@ -13,8 +13,10 @@ import { t } from '../../../lib/i18n';
 /**
  * A notice, not a consent wall.
  *
- * The site sets exactly one cookie — the HttpOnly session cookie that keeps a
- * signed-in person signed in. Strictly necessary cookies are exempt from the
+ * Inside the app the site sets exactly one cookie — the HttpOnly session
+ * cookie that keeps a signed-in person signed in; the public pages also
+ * carry Google Analytics measurement cookies. Strictly necessary cookies
+ * are exempt from the
  * consent requirement, so asking for permission would suggest a choice that
  * does not exist. What is required is to say what is stored and why, which is
  * what this does, once, with the privacy policy one click away.
@@ -88,7 +90,7 @@ const CookieNotice = () => {
 
         <p className="flex-1 text-xs leading-relaxed text-ink-secondary">
           <span className="font-semibold text-ink">{t('עוגייה אחת, והיא הכרחית.')} </span>
-          {t('שלנו שומרת עוגיית התחברות חיונית בלבד, בלי פרסום או מעקב. פרטים ב')}
+          {t('שלנו שומרת עוגיית התחברות חיונית, ובדפים הציבוריים בלבד גם מדידת כניסות של Google Analytics. בלי פרסום. פרטים ב')}
           <Link
             to="/privacy"
             className="text-forest underline underline-offset-2 hover:text-forest-deep"

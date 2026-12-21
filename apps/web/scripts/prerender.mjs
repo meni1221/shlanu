@@ -20,6 +20,20 @@ const distDir = join(webRoot, 'dist');
 const content = JSON.parse(readFileSync(join(webRoot, 'src/seo/content.json'), 'utf8'));
 
 const site = content.siteUrl.replace(/\/$/, '');
+
+/*
+ * Google Analytics 4 for the static public pages (feature landings and
+ * articles). The SPA shell carries the same tag behind a public-path check
+ * in index.html, so /app and sign-in/invite screens never load it.
+ */
+const gaTag = `<!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RP1KH9QFH8"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-RP1KH9QFH8');
+    </script>`;
 const homeHtml = readFileSync(join(distDir, 'index.html'), 'utf8');
 
 /*
@@ -222,6 +236,7 @@ const featurePage = (feature, all) => {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    ${gaTag}
     <title>${escapeHtml(fullTitle)}</title>
     <meta name="description" content="${escapeHtml(feature.description)}" />
     <meta name="robots" content="index, follow" />
@@ -353,6 +368,7 @@ const articleShell = ({ title, description, path, ogType, graph, main }) => {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    ${gaTag}
     <title>${escapeHtml(fullTitle)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
     <meta name="robots" content="index, follow" />
