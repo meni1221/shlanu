@@ -104,7 +104,7 @@ describe('round 3: articles twins, developers, openapi, skills index', () => {
     const res = trustPageResponse('/developers');
     const body = (await res?.text()) ?? '';
     expect(body).toContain('Shlanu API docs');
-    expect(body).toContain('no public API');
+    expect(body).toContain('personal API token');
   });
 
   it('api catalog has item entries to the openapi spec', async () => {

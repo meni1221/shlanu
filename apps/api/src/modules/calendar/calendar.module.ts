@@ -14,6 +14,6 @@ import { RemindersService } from './reminders.service';
   // `DELETE /calendar/:id` would otherwise swallow `DELETE /calendar/google`.
   controllers: [GoogleCalendarController, RemindersController, CalendarController],
   providers: [CalendarService, GoogleCalendarService, RemindersService],
-  exports: [GoogleCalendarService],
+  exports: [GoogleCalendarService, CalendarService],
 })
 export class CalendarModule {}

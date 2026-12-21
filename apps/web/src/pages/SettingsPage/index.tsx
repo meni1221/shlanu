@@ -1,4 +1,5 @@
 import {
+  AgentTokensSection,
   BabySection,
   FamilySection,
   HelpFeedbackSection,
@@ -27,6 +28,7 @@ const SettingsPage = () => {
         <FamilySection />
         <BabySection />
         <GoogleCalendarCard placement="settings" />
+        <AgentTokensSection />
         <LegalLinks />
       </div>
     </div>
