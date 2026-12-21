@@ -50,3 +50,50 @@ describe('translateServerMessage', () => {
     expect(translateServerMessage('משימה לא נמצאה')).toBe('משימה לא נמצאה');
   });
 });
+
+import { ES_TRANSLATIONS } from './locales/es';
+import { FR_TRANSLATIONS } from './locales/fr';
+import { DE_TRANSLATIONS } from './locales/de';
+import { AR_TRANSLATIONS } from './locales/ar';
+import { RU_TRANSLATIONS } from './locales/ru';
+import { PT_BR_TRANSLATIONS } from './locales/pt-BR';
+
+const NEW_LOCALES = {
+  es: ES_TRANSLATIONS,
+  fr: FR_TRANSLATIONS,
+  de: DE_TRANSLATIONS,
+  ar: AR_TRANSLATIONS,
+  ru: RU_TRANSLATIONS,
+  'pt-BR': PT_BR_TRANSLATIONS,
+} as const;
+
+const placeholders = (text: string): string[] =>
+  [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+
+describe('global locales', () => {
+  it.each(Object.entries(NEW_LOCALES))(
+    '%s covers every English key with matching placeholders',
+    (_locale, dictionary) => {
+      expect(Object.keys(dictionary).sort()).toEqual(
+        Object.keys(EN_TRANSLATIONS).sort(),
+      );
+      for (const [source, english] of Object.entries(EN_TRANSLATIONS)) {
+        expect(dictionary[source]?.trim()).toBeTruthy();
+        expect(placeholders(dictionary[source])).toEqual(
+          placeholders(english),
+        );
+      }
+    },
+  );
+
+  it('translates navigation in Spanish, Arabic and Russian', () => {
+    setLocale('es');
+    expect(t('משימות')).toBe(ES_TRANSLATIONS['משימות']);
+    setLocale('ar');
+    expect(t('משימות')).toBe(AR_TRANSLATIONS['משימות']);
+    setLocale('ru');
+    expect(t('משימות')).toBe(RU_TRANSLATIONS['משימות']);
+    setLocale('pt-BR');
+    expect(t('משימות')).toBe(PT_BR_TRANSLATIONS['משימות']);
+  });
+});

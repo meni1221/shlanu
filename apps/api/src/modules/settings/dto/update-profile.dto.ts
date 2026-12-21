@@ -8,9 +8,9 @@ export class UpdateProfileDto {
   @Length(2, 60, { message: 'שם התצוגה חייב להכיל בין 2 ל-60 תווים' })
   displayName?: string;
 
-  @ApiPropertyOptional({ example: 'he', enum: ['he', 'en'] })
+  @ApiPropertyOptional({ example: 'he', enum: ['he', 'en', 'es', 'fr', 'de', 'ar', 'ru', 'pt-BR'] })
   @IsOptional()
-  @IsIn(['he', 'en'], { message: 'שפה לא נתמכת' })
+  @IsIn(['he', 'en', 'es', 'fr', 'de', 'ar', 'ru', 'pt-BR'], { message: 'שפה לא נתמכת' })
   preferredLocale?: string;
 
   @ApiPropertyOptional({ example: 'Asia/Jerusalem' })

@@ -2,7 +2,7 @@
 
 > שלנו (Shlanu) היא אפליקציה חינמית לניהול משפחה בעברית ובאנגלית — הבית הדיגיטלי של משפחה חכמה שמנהלת את הבית יחד, שמרכזת במקום אחד משימות משותפות, יומן משפחתי, מעקב תינוק, תקציב משפחתי ורשימת קניות. היא עובדת מהטלפון בדפדפן (PWA, בלי התקנה מחנות), ומתאימה למשפחות, להורים טריים, ליחידים ולדירות שותפים בישראל.
 >
-> Shlanu is a free family-management app in Hebrew and English that brings shared tasks, a family calendar, baby tracking, a household budget and a shared shopping list into one place. It runs in the phone browser (PWA, no app-store install) and fits families, new parents, singles and roommate apartments in Israel.
+> Shlanu is a free family-management app in Hebrew, English, Spanish, French, German, Arabic, Russian and Brazilian Portuguese that brings shared tasks, a family calendar, baby tracking, a household budget and a shared shopping list into one place. It runs in the phone browser (PWA, no app-store install) and fits families, new parents, singles and roommate apartments in Israel.
 
 ## Key facts
 
@@ -10,7 +10,7 @@
 - Website: https://shlanu.com
 - App (free, no credit card): https://shlanu.com/app
 - Price: free (0 ILS) — machine-readable pricing: https://shlanu.com/pricing.md
-- Languages: Hebrew (RTL, default) and English
+- Languages: Hebrew (RTL, default), English, Spanish, French, German, Arabic (RTL), Russian, Brazilian Portuguese — selectable in Settings
 - Platform: web / PWA on phone and desktop, installable to home screen, push notifications
 - Who it is for: families, new parents tracking a baby, couples sharing household load, singles, and roommate apartments
 - Support: support@shlanu.com

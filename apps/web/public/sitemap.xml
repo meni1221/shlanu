@@ -2,7 +2,7 @@
 <!--
   Only the pages a visitor can reach without an account. The app itself
   (https://shlanu.com/app) is behind a login and is excluded here and in
-  robots.txt. One URL serves Hebrew (default) and English (in-app switch),
+  robots.txt. One URL serves Hebrew (default) and every other language (in-app switch),
   so the hreflang alternates name the languages each canonical URL is
   available in rather than a separate /en route that does not exist.
   Titles and descriptions live in src/seo/content.json; update lastmod when
@@ -16,6 +16,12 @@
     <loc>https://shlanu.com/</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/" />
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
@@ -25,6 +31,12 @@
     <loc>https://shlanu.com/privacy</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/privacy" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/privacy" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/privacy" />
     <lastmod>2026-12-19</lastmod>
     <changefreq>yearly</changefreq>
@@ -34,6 +46,12 @@
     <loc>https://shlanu.com/terms</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/terms" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/terms" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/terms" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/terms" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/terms" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/terms" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/terms" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/terms" />
     <lastmod>2026-12-19</lastmod>
     <changefreq>yearly</changefreq>
@@ -43,6 +61,12 @@
     <loc>https://shlanu.com/accessibility</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/accessibility" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/accessibility" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/accessibility" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/accessibility" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/accessibility" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/accessibility" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/accessibility" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/accessibility" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/accessibility" />
     <lastmod>2026-12-19</lastmod>
     <changefreq>yearly</changefreq>
@@ -52,6 +76,12 @@
     <loc>https://shlanu.com/family-organizer</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/family-organizer" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/family-organizer" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/family-organizer" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/family-organizer" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/family-organizer" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/family-organizer" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/family-organizer" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/family-organizer" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/family-organizer" />
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -61,6 +91,12 @@
     <loc>https://shlanu.com/family-tasks</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/family-tasks" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/family-tasks" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/family-tasks" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/family-tasks" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/family-tasks" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/family-tasks" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/family-tasks" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/family-tasks" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/family-tasks" />
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -70,6 +106,12 @@
     <loc>https://shlanu.com/family-calendar</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/family-calendar" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/family-calendar" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/family-calendar" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/family-calendar" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/family-calendar" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/family-calendar" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/family-calendar" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/family-calendar" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/family-calendar" />
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -79,6 +121,12 @@
     <loc>https://shlanu.com/family-budget</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/family-budget" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/family-budget" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/family-budget" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/family-budget" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/family-budget" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/family-budget" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/family-budget" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/family-budget" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/family-budget" />
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -88,6 +136,12 @@
     <loc>https://shlanu.com/baby-tracking</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/baby-tracking" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/baby-tracking" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/baby-tracking" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/baby-tracking" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/baby-tracking" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/baby-tracking" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/baby-tracking" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/baby-tracking" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/baby-tracking" />
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -97,6 +151,12 @@
     <loc>https://shlanu.com/family-shopping</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/family-shopping" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/family-shopping" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/family-shopping" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/family-shopping" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/family-shopping" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/family-shopping" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/family-shopping" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/family-shopping" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/family-shopping" />
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -106,6 +166,12 @@
     <loc>https://shlanu.com/roommates</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/roommates" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/roommates" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/roommates" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/roommates" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/roommates" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/roommates" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/roommates" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/roommates" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/roommates" />
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -115,6 +181,12 @@
     <loc>https://shlanu.com/choose-family-app</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/choose-family-app" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/choose-family-app" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/choose-family-app" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/choose-family-app" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/choose-family-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/choose-family-app" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/choose-family-app" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/choose-family-app" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/choose-family-app" />
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -124,6 +196,12 @@
     <loc>https://shlanu.com/articles</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/articles" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/articles" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/articles" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/articles" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/articles" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/articles" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/articles" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles" />
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
@@ -133,6 +211,12 @@
     <loc>https://shlanu.com/articles/manage-family</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles/manage-family" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/articles/manage-family" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/articles/manage-family" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/articles/manage-family" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/articles/manage-family" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/articles/manage-family" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/articles/manage-family" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/articles/manage-family" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles/manage-family" />
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
@@ -142,6 +226,12 @@
     <loc>https://shlanu.com/articles/shared-family-calendar</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles/shared-family-calendar" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/articles/shared-family-calendar" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/articles/shared-family-calendar" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/articles/shared-family-calendar" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/articles/shared-family-calendar" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/articles/shared-family-calendar" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/articles/shared-family-calendar" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/articles/shared-family-calendar" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles/shared-family-calendar" />
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
@@ -151,6 +241,12 @@
     <loc>https://shlanu.com/articles/divide-household-tasks</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles/divide-household-tasks" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/articles/divide-household-tasks" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/articles/divide-household-tasks" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/articles/divide-household-tasks" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/articles/divide-household-tasks" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/articles/divide-household-tasks" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/articles/divide-household-tasks" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/articles/divide-household-tasks" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles/divide-household-tasks" />
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
@@ -160,6 +256,12 @@
     <loc>https://shlanu.com/articles/reduce-mental-load</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles/reduce-mental-load" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/articles/reduce-mental-load" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/articles/reduce-mental-load" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/articles/reduce-mental-load" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/articles/reduce-mental-load" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/articles/reduce-mental-load" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/articles/reduce-mental-load" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/articles/reduce-mental-load" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles/reduce-mental-load" />
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
@@ -169,6 +271,12 @@
     <loc>https://shlanu.com/articles/organize-family-week</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles/organize-family-week" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shlanu.com/articles/organize-family-week" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://shlanu.com/articles/organize-family-week" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://shlanu.com/articles/organize-family-week" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://shlanu.com/articles/organize-family-week" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shlanu.com/articles/organize-family-week" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shlanu.com/articles/organize-family-week" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://shlanu.com/articles/organize-family-week" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles/organize-family-week" />
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>

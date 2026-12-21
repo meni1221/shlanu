@@ -4,9 +4,9 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { NotificationPreferencesDto } from './notification-preferences.dto';
 
 export class UpdatePreferencesDto {
-  @ApiPropertyOptional({ example: 'he', enum: ['he', 'en'] })
+  @ApiPropertyOptional({ example: 'he', enum: ['he', 'en', 'es', 'fr', 'de', 'ar', 'ru', 'pt-BR'] })
   @IsOptional()
-  @IsIn(['he', 'en'], { message: 'שפה לא נתמכת' })
+  @IsIn(['he', 'en', 'es', 'fr', 'de', 'ar', 'ru', 'pt-BR'], { message: 'שפה לא נתמכת' })
   preferredLocale?: string;
 
   @ApiPropertyOptional({ example: 'Asia/Jerusalem' })

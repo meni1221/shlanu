@@ -1,6 +1,6 @@
 // Locale, currency and category primitives shared by every domain.
 
-export type Locale = 'he' | 'en';
+export type Locale = 'he' | 'en' | 'es' | 'fr' | 'de' | 'ar' | 'ru' | 'pt-BR';
 
 export type Direction = 'rtl' | 'ltr';
 

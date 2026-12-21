@@ -16,8 +16,8 @@ export class RegisterDto {
   @MinLength(2, { message: 'שם צריך להכיל לפחות 2 תווים' })
   displayName: string;
 
-  @ApiPropertyOptional({ example: 'he', enum: ['he', 'en'] })
+  @ApiPropertyOptional({ example: 'he', enum: ['he', 'en', 'es', 'fr', 'de', 'ar', 'ru', 'pt-BR'] })
   @IsOptional()
-  @IsIn(['he', 'en'], { message: 'שפה חייבת להיות he או en' })
-  preferredLocale?: 'he' | 'en';
+  @IsIn(['he', 'en', 'es', 'fr', 'de', 'ar', 'ru', 'pt-BR'], { message: 'שפה לא נתמכת' })
+  preferredLocale?: 'he' | 'en' | 'es' | 'fr' | 'de' | 'ar' | 'ru' | 'pt-BR';
 }

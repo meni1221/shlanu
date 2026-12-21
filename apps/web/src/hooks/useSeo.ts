@@ -87,11 +87,17 @@ export const useSeo = ({
     setMeta('name', 'twitter:image:alt', OG_IMAGE_ALT);
 
     setLink('canonical', url);
-    // One URL serves both languages (English is an in-app switch, there is
+    // One URL serves every language (language is an in-app switch, there is
     // no /en route), so the alternates name the languages this canonical
     // URL itself is available in. Keep in step with index.html/sitemap.xml.
     setLink('alternate', url, { hreflang: 'he-IL' });
     setLink('alternate', url, { hreflang: 'en' });
+    setLink('alternate', url, { hreflang: 'es' });
+    setLink('alternate', url, { hreflang: 'fr' });
+    setLink('alternate', url, { hreflang: 'de' });
+    setLink('alternate', url, { hreflang: 'ar' });
+    setLink('alternate', url, { hreflang: 'ru' });
+    setLink('alternate', url, { hreflang: 'pt-BR' });
     setLink('alternate', url, { hreflang: 'x-default' });
   }, [title, description, noIndex, path]);
 };

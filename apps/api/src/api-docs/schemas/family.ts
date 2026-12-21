@@ -11,7 +11,7 @@ export class FamilyDto {
   name: string;
 
   @ApiProperty({ enum: SCHEMA_ENUMS.locales, example: SCHEMA_EXAMPLES.locale })
-  defaultLocale: 'he' | 'en';
+  defaultLocale: 'he' | 'en' | 'es' | 'fr' | 'de' | 'ar' | 'ru' | 'pt-BR';
 
   @ApiProperty({ enum: SCHEMA_ENUMS.currencies, example: SCHEMA_EXAMPLES.currency })
   defaultCurrency: string;

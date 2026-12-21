@@ -18,7 +18,7 @@ export const useUpdateFamily = () => {
     mutationFn: (payload: {
       name?: string;
       defaultCurrency?: 'ILS' | 'USD' | 'EUR' | 'GBP';
-      defaultLocale?: 'he' | 'en';
+      defaultLocale?: 'he' | 'en' | 'es' | 'fr' | 'de' | 'ar' | 'ru' | 'pt-BR';
       timezone?: string;
     }) => api.patch<{ data: CurrentFamily }>('/api/v1/families/current', payload),
     onSuccess: (response) => {

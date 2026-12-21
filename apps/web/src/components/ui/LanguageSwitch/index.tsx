@@ -1,22 +1,32 @@
-import { getStoredLocale, switchLocale } from '../../../lib/locale';
+import {
+  LOCALE_LABELS,
+  SUPPORTED_LOCALES,
+  getStoredLocale,
+  switchLocale,
+} from '../../../lib/locale';
+import type { Locale } from '../../../lib/types';
+import { t } from '../../../lib/i18n';
 
 /**
- * One-tap language toggle for the public screens, so an English speaker can
- * switch before signing up instead of finding the setting after it. The
- * label names the other language, in that language.
+ * Language picker for the public screens, so a visitor can switch before
+ * signing up instead of finding the setting after it. Each option is named
+ * in its own language. The same list is offered in Settings (Profile).
  */
 const LanguageSwitch = () => {
   const locale = getStoredLocale();
-  const next = locale === 'he' ? 'en' : 'he';
   return (
-    <button
-      type="button"
-      className="btn-ghost btn-sm"
-      aria-label={locale === 'he' ? 'Switch to English' : 'מעבר לעברית'}
-      onClick={() => switchLocale(next)}
+    <select
+      className="input btn-sm w-auto"
+      aria-label={t('שפה')}
+      value={locale}
+      onChange={(event) => switchLocale(event.target.value as Locale)}
     >
-      {locale === 'he' ? 'English' : 'עברית'}
-    </button>
+      {SUPPORTED_LOCALES.map((option) => (
+        <option key={option} value={option}>
+          {LOCALE_LABELS[option]}
+        </option>
+      ))}
+    </select>
   );
 };
 

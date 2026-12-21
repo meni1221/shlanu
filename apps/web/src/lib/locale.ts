@@ -4,7 +4,8 @@ import type { Locale } from './types';
 /**
  * Locale handling for the UI shell.
  *
- * The app ships Hebrew-first (RTL) with a full English (LTR) translation.
+ * The app ships Hebrew-first (RTL) with full translations for English,
+ * Spanish, French, German, Arabic (RTL), Russian and Brazilian Portuguese.
  * Switching updates the document direction, the language attribute and the
  * locale used by every date/number/currency formatter, and reloads so every
  * translated string (see `lib/i18n`) resolves in the new language.
@@ -12,18 +13,49 @@ import type { Locale } from './types';
 
 const STORAGE_KEY = 'shlanu:locale';
 
+export const SUPPORTED_LOCALES: Locale[] = [
+  'he',
+  'en',
+  'es',
+  'fr',
+  'de',
+  'ar',
+  'ru',
+  'pt-BR',
+];
+
 export const LOCALE_LABELS: Record<Locale, string> = {
   he: 'עברית',
   en: 'English',
+  es: 'Español',
+  fr: 'Français',
+  de: 'Deutsch',
+  ar: 'العربية',
+  ru: 'Русский',
+  'pt-BR': 'Português (Brasil)',
 };
+
+export const RTL_LOCALES: ReadonlySet<Locale> = new Set(['he', 'ar']);
 
 const FORMAT_LOCALES: Record<Locale, string> = {
   he: 'he-IL',
   en: 'en-GB',
+  es: 'es-ES',
+  fr: 'fr-FR',
+  de: 'de-DE',
+  ar: 'ar-EG',
+  ru: 'ru-RU',
+  'pt-BR': 'pt-BR',
 };
 
 export const normalizeLocale = (value: string | null | undefined): Locale => {
-  return value === 'en' ? 'en' : 'he';
+  if (!value) return 'he';
+  const normalized = value.toLowerCase();
+  if (normalized === 'pt' || normalized.startsWith('pt-')) return 'pt-BR';
+  const match = SUPPORTED_LOCALES.find(
+    (locale) => locale.toLowerCase() === normalized.split('-')[0],
+  );
+  return match ?? 'he';
 };
 
 export const getStoredLocale = (): Locale => {
@@ -37,7 +69,7 @@ export const getStoredLocale = (): Locale => {
 
 /** Applies a locale to the document and remembers it for the next visit. */
 export const applyLocale = (locale: Locale): void => {
-  const direction = locale === 'he' ? 'rtl' : 'ltr';
+  const direction = RTL_LOCALES.has(locale) ? 'rtl' : 'ltr';
   const root = document.documentElement;
 
   root.setAttribute('lang', locale);
