@@ -165,6 +165,14 @@ describe('orank 80/90: rich docs, 401 hint, server cards, pagination, brand', ()
     expect(trustPageResponse('/mcp')).toBeNull();
   });
 
+  it('/developers/api-versioning publishes the deprecation policy', async () => {
+    const res = trustPageResponse('/developers/api-versioning');
+    const body = (await res?.text()) ?? '';
+    for (const needle of ['versioning', 'Deprecation', 'Sunset', '6 months', '/v1/mcp'])
+      expect(body).toContain(needle);
+    expect(markdownFor('/developers/api-versioning')).toContain('## Deprecation and sunset timeline');
+  });
+
   it('unauthenticated MCP GET is 401 with the resource-metadata hint', async () => {
     for (const path of ['/mcp', '/v1/mcp']) {
       const res = mcpUnauthorizedResponse(path);
