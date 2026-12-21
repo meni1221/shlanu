@@ -1,28 +1,34 @@
-import { IconLifebuoy, IconMail } from '@tabler/icons-react';
+import { IconBook2, IconLifebuoy, IconMail } from '@tabler/icons-react';
 import SectionCard from '../SectionCard';
 import ContactLink from '../../ui/ContactLink';
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from '../../../lib/contact';
-import { t } from '../../../lib/i18n';
+import { ARTICLES_HREF, HELP_FEEDBACK_TEXT } from './constants';
+import './style.scss';
 
 /**
  * Help and feedback, at the top of Settings where a stuck person looks
- * first: one clear button that opens a mail to support, with the address
- * and phone written out beside it for anyone who prefers to copy them.
+ * first: one clear button that opens a mail to support, a link to the
+ * public articles and tips, and the address written out beside them
+ * for anyone who prefers to copy it.
  */
 const HelpFeedbackSection = () => (
   <SectionCard
-    title={t('עזרה ופידבק')}
-    description={t('משהו לא עובד, חסר לכם משהו, או סתם יש רעיון? כתבו לנו — אנחנו קוראים הכול.')}
+    title={HELP_FEEDBACK_TEXT.title}
+    description={HELP_FEEDBACK_TEXT.description}
     icon={IconLifebuoy}
   >
-    <div className="flex flex-col items-start gap-3">
+    <div className="help-feedback__actions">
       <a
-        href={`${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(t('עזרה ופידבק — שלנו'))}`}
+        href={`${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(HELP_FEEDBACK_TEXT.emailSubject)}`}
         className="btn-primary"
-        aria-label={t('שליחת דוא״ל אלינו: {0}', [CONTACT_EMAIL])}
+        aria-label={HELP_FEEDBACK_TEXT.emailAriaLabel(CONTACT_EMAIL)}
       >
-        <IconMail className="h-4 w-4" />
-        {t('שליחת מייל לתמיכה')}
+        <IconMail className="help-feedback__icon" />
+        {HELP_FEEDBACK_TEXT.emailButton}
+      </a>
+      <a href={ARTICLES_HREF} className="btn-secondary">
+        <IconBook2 className="help-feedback__icon" />
+        {HELP_FEEDBACK_TEXT.articlesButton}
       </a>
       <ContactLink />
     </div>

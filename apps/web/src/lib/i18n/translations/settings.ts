@@ -45,4 +45,5 @@ export const EN_SETTINGS: Record<string, string> = {
     'Something not working, missing a feature, or just have an idea? Write to us — we read everything.',
   'שליחת מייל לתמיכה': 'Email support',
   'עזרה ופידבק — שלנו': 'Help & feedback — shlanu',
+  'מאמרים וטיפים': 'Articles & tips',
 };
