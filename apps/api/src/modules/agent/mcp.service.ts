@@ -288,9 +288,9 @@ export const MCP_TOOLS: ToolDef[] = [
 
 const DOCS = [
   { id: 'overview', title: 'Shlanu API and MCP overview', body: 'Shlanu is a free Hebrew/English family-management app. MCP Streamable HTTP: POST https://shlanu.com/mcp (alias /v1/mcp). Public questions: POST /ask. OpenAPI: https://shlanu.com/openapi.json. Docs: https://shlanu.com/developers. Family data requires OAuth 2.1 consent or a personal API token created by the owner in Settings.' },
-  { id: 'authentication', title: 'Authentication and scopes', body: 'OAuth 2.1 authorization server at https://shlanu.com (PKCE, DCR/CIMD, consent screen) or a personal API token the owner creates in Settings (name + scopes, shown once, SHA-256 hash stored, revocable, expiry up to 365 days). Send Authorization: Bearer <token> to /mcp. Scopes: tasks:read/write, calendar:read/write, shopping:read/write, budget:read/write, baby:read/write, family:read/write, notifications:read/write, profile:read/write. 401 missing/invalid/expired/revoked, WWW-Authenticate points to /.well-known/oauth-protected-resource. 403 missing scope. Sandbox Bearer shlanu_sandbox_demo is read-only synthetic data. Policy: https://shlanu.com/auth.md' },
+  { id: 'authentication', title: 'Authentication and scopes', body: 'Shlanu runs a real OAuth 2.1 authorization server for the family MCP (POST https://shlanu.com/v1/mcp, alias /mcp): authorization code + PKCE S256, public clients, dynamic client registration (RFC 7591) and Client ID Metadata Documents, consent screen. Discovery: /.well-known/oauth-protected-resource (RFC 9728) points to the authorization server https://shlanu.com, whose metadata is at /.well-known/oauth-authorization-server (RFC 8414); endpoints /oauth/authorize, /oauth/token (authorization_code and rotating refresh_token, RFC 8707 resource=https://shlanu.com/mcp), /oauth/register, /oauth/revoke, /oauth/introspect, /oauth/userinfo. The auth.md service_auth claim ceremony is also supported (POST /agent/identity, user approves a code at /agent/claim). Alternatively a personal API token the owner creates in Settings (name + scopes, shown once, SHA-256 hash stored, revocable, expiry up to 365 days). Send either credential as Authorization: Bearer <token> to /mcp; it is bound to one user and one family. Scopes: tasks:read/write, calendar:read/write, shopping:read/write, budget:read/write, baby:read/write, family:read/write, notifications:read/write, profile:read/write (plus openid, profile, offline_access on the OAuth flow). 401 missing/invalid/expired/revoked, WWW-Authenticate points to /.well-known/oauth-protected-resource. 403 missing scope. Sandbox Bearer shlanu_sandbox_demo is read-only synthetic data (all read scopes, including budget:read). Policy: https://shlanu.com/auth.md' },
   { id: 'tools', title: 'MCP tools', body: `All ${MCP_TOOLS.length} family tools: ${MCP_TOOLS.map((t) => t.name).join(', ')}. They cover tasks, calendar (incl. Google sync), shopping, budget and expenses, baby tracking, family and invitations, notifications and profile. List tools: limit 1-100 default 50, opaque cursor, returns {items, nextCursor, hasMore}. Writes accept idempotencyKey. All tools return structuredContent matching outputSchema plus JSON text. Family comes from the token, never arguments. Account-security actions (password, account deletion, member removal/roles, leaving) are intentionally not exposed over MCP.` },
-  { id: 'errors-rate-limits', title: 'Errors, rate limits, versioning', body: 'JSON-RPC errors; HTTP 401/403/429 where applicable. Rate limit 120 MCP requests/minute per token; X-RateLimit-Limit/Remaining/Reset headers, 429 carries Retry-After. Versioning /v1/ (canonical /v1/mcp, /mcp compatible alias). Deprecation: breaking changes under new /vN/; previous version kept at least 6 months with Deprecation/Sunset headers.' },
+  { id: 'errors-rate-limits', title: 'Errors, rate limits, versioning', body: 'JSON-RPC errors; invalid tool arguments (unknown/missing/wrong type/enum/out-of-range/invalid cursor or date-time) return -32602 Invalid params. HTTP 401/403/429 where applicable. Rate limit 120 MCP requests/minute per token; X-RateLimit-Limit/Remaining/Reset headers, 429 carries Retry-After. Versioning /v1/ (canonical /v1/mcp, /mcp compatible alias). Deprecation: breaking changes under new /vN/; previous version kept at least 6 months with Deprecation/Sunset headers.' },
   { id: 'privacy', title: 'Privacy and family isolation', body: 'Token bound to one user and one family; scope-checked server-side, family-isolated. Never request another family data, extract cookies, or sign in for a user. Expense data is not sent to external AI. https://shlanu.com/privacy' },
 ];
 
@@ -310,12 +310,17 @@ export const DOCS_TOOLS: ToolDef[] = [
 ];
 
 const SANDBOX_DATA: Record<string, unknown> = {
-  list_tasks: [{ id: 'demo-task-1', title: 'לקנות חלב (דמו)', status: 'OPEN' }],
-  get_task: { id: 'demo-task-1', title: 'לקנות חלב (דמו)', status: 'OPEN' },
-  list_events: [{ id: 'demo-event-1', title: 'ארוחת ערב משפחתית (דמו)' }],
+  list_tasks: [{ id: 'demo-task-1', title: 'לקנות חלב (דמו)', status: 'OPEN', priority: 'MEDIUM', dueAt: null }],
+  get_task: { id: 'demo-task-1', title: 'לקנות חלב (דמו)', status: 'OPEN', priority: 'MEDIUM', dueAt: null },
+  list_events: [{
+    id: 'demo-event-1', title: 'ארוחת ערב משפחתית (דמו)',
+    startsAt: new Date(Date.now() + 864e5).toISOString(),
+    endsAt: new Date(Date.now() + 864e5 + 2 * 3600_000).toISOString(),
+    isAllDay: false, location: null, syncedToGoogle: false,
+  }],
   google_calendar_status: { connected: false, demo: true },
-  list_shopping: [{ id: 'demo-item-1', name: 'חלב (דמו)', bought: false }],
-  budget_summary: { total: 0, demo: true },
+  list_shopping: [{ id: 'demo-item-1', name: 'חלב (דמו)', quantity: '1', isBought: false, boughtAt: null }],
+  budget_summary: { monthlyExpenses: 0, budgetTotal: 0, remaining: 0, personalBudgets: [], demo: true },
   list_budgets: [{ id: 'demo-budget-1', name: 'מזון (דמו)', amount: 2500, currency: 'ILS' }],
   list_expenses: [{ id: 'demo-expense-1', amount: 42, category: 'מזון', description: 'קניות (דמו)' }],
   list_baby_profiles: [{ id: 'demo-baby-1', displayName: 'תינוק (דמו)' }],
@@ -329,11 +334,17 @@ const SANDBOX_DATA: Record<string, unknown> = {
   get_profile: { displayName: 'משתמש דמו', preferredLocale: 'he', demo: true },
 };
 
+/** Cursor is base64url of a decimal offset; anything else is -32602. */
 const decodeCursor = (args: Record<string, unknown>): number => {
-  if (typeof args.cursor !== 'string' || !args.cursor) return 0;
-  const decoded = Number(Buffer.from(args.cursor, 'base64url').toString('utf8'));
-  if (!Number.isInteger(decoded) || decoded < 0) throw new Error('Invalid cursor');
-  return decoded;
+  if (args.cursor === undefined) return 0;
+  if (typeof args.cursor !== 'string' || !/^[A-Za-z0-9_-]+$/.test(args.cursor))
+    throw new Error('Invalid cursor');
+  const decoded = Buffer.from(args.cursor, 'base64url').toString('utf8');
+  if (!/^(0|[1-9]\d*)$/.test(decoded)) throw new Error('Invalid cursor');
+  const offset = Number(decoded);
+  if (!Number.isSafeInteger(offset) || Buffer.from(String(offset)).toString('base64url') !== args.cursor)
+    throw new Error('Invalid cursor');
+  return offset;
 };
 const paginate = (items: unknown[], args: Record<string, unknown>) => {
   const limit = Math.min(100, Math.max(1, Number(args.limit) || 50));
@@ -345,6 +356,86 @@ const paginate = (items: unknown[], args: Record<string, unknown>) => {
 const structured = (value: Record<string, unknown>) => ({
   content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value,
 });
+
+type Schema = Record<string, unknown>;
+/** Validate one value against its inputSchema fragment; error message or null. */
+const validateValue = (key: string, schema: Schema, v: unknown): string | null => {
+  const types = Array.isArray(schema.type) ? schema.type as string[] : [schema.type as string];
+  if (v === null)
+    return types.includes('null') && (!Array.isArray(schema.enum) || schema.enum.includes(null))
+      ? null : `Invalid argument: ${key} must not be null`;
+  if (Array.isArray(schema.enum) && !schema.enum.includes(v))
+    return `Invalid argument: ${key} must be one of ${schema.enum.map(String).join(', ')}`;
+  for (const type of types) {
+    if (type === 'string' && typeof v !== 'string') return `Invalid argument: ${key} must be a string`;
+    if (type === 'integer' && (typeof v !== 'number' || !Number.isInteger(v)))
+      return `Invalid argument: ${key} must be an integer`;
+    if (type === 'number' && (typeof v !== 'number' || !Number.isFinite(v)))
+      return `Invalid argument: ${key} must be a number`;
+    if (type === 'boolean' && typeof v !== 'boolean') return `Invalid argument: ${key} must be a boolean`;
+    if (type === 'array') {
+      if (!Array.isArray(v)) return `Invalid argument: ${key} must be an array`;
+      if (typeof schema.minItems === 'number' && v.length < schema.minItems)
+        return `Invalid argument: ${key} must have at least ${schema.minItems} items`;
+      if (typeof schema.maxItems === 'number' && v.length > schema.maxItems)
+        return `Invalid argument: ${key} must have at most ${schema.maxItems} items`;
+      const itemSchema = schema.items as Schema | undefined;
+      if (itemSchema) for (const item of v) {
+        const bad = validateValue(key, itemSchema, item);
+        if (bad) return bad;
+      }
+    }
+    if (type === 'object') {
+      if (typeof v !== 'object' || Array.isArray(v)) return `Invalid argument: ${key} must be an object`;
+      const nested = (schema.properties ?? {}) as Record<string, Schema>;
+      for (const [nk, nv] of Object.entries(v as Record<string, unknown>)) {
+        if (schema.additionalProperties === false && !(nk in nested))
+          return `Unknown argument: ${key}.${nk}`;
+        if (nk in nested) {
+          const bad = validateValue(`${key}.${nk}`, nested[nk], nv);
+          if (bad) return bad;
+        }
+      }
+    }
+  }
+  if (typeof v === 'number' && typeof schema.minimum === 'number' && v < schema.minimum)
+    return `Invalid argument: ${key} must be >= ${schema.minimum}`;
+  if (typeof v === 'number' && typeof schema.maximum === 'number' && v > schema.maximum)
+    return `Invalid argument: ${key} must be <= ${schema.maximum}`;
+  if (typeof v === 'string' && schema.format === 'date-time' && isNaN(new Date(v).getTime()))
+    return `Invalid argument: ${key} must be an ISO 8601 date-time`;
+  if (typeof v === 'string' && schema.format === 'date'
+      && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(new Date(v).getTime())))
+    return `Invalid argument: ${key} must be an ISO 8601 date`;
+  if (typeof v === 'string' && schema.format === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))
+    return `Invalid argument: ${key} must be an email address`;
+  return null;
+};
+
+/** Validate arguments against the tool inputSchema; error message or null. */
+const validateArgs = (tool: ToolDef, args: Record<string, unknown>): string | null => {
+  const props = (tool.inputSchema.properties ?? {}) as Record<string, Schema>;
+  for (const k of Object.keys(args)) if (!(k in props)) return `Unknown argument: ${k}`;
+  for (const r of (tool.inputSchema.required as string[] | undefined) ?? []) {
+    const v = args[r];
+    if (v === undefined || v === null || (typeof v === 'string' && v.trim() === '')
+        || (Array.isArray(v) && v.length === 0))
+      return `Missing required argument: ${r}`;
+  }
+  for (const [k, v] of Object.entries(args)) {
+    if (v === undefined) continue;
+    const bad = validateValue(k, props[k], v);
+    if (bad) return bad;
+  }
+  if ('cursor' in props && args.cursor !== undefined) {
+    try { decodeCursor(args); } catch { return 'Invalid argument: cursor is not a valid pagination cursor'; }
+  }
+  const range = (a: unknown, b: unknown, label: string) =>
+    typeof a === 'string' && typeof b === 'string' && new Date(b).getTime() < new Date(a).getTime()
+      ? `Invalid argument: ${label}` : null;
+  return range(args.start, args.end, 'end must not be before start')
+    ?? range(args.startsAt, args.endsAt, 'endsAt must not be before startsAt');
+};
 
 export class RateLimiter {
   private readonly hits = new Map<string, { count: number; resetAt: number }>();
@@ -409,13 +500,14 @@ export class McpService {
     }
     if (req.method !== 'tools/call') return error(-32601, `Method not found: ${req.method ?? ''}`);
     const name = String(req.params?.name ?? '');
-    const args = (req.params?.arguments ?? {}) as Record<string, unknown>;
+    const rawArgs = req.params?.arguments ?? {};
+    if (typeof rawArgs !== 'object' || rawArgs === null || Array.isArray(rawArgs))
+      return error(-32602, 'Invalid params: arguments must be an object');
+    const args = rawArgs as Record<string, unknown>;
     const tool = tools.find((t) => t.name === name);
     if (!tool) return error(-32602, `Unknown tool: ${name}`);
-    const props = (tool.inputSchema.properties ?? {}) as Record<string, unknown>;
-    for (const k of Object.keys(args)) if (!(k in props)) return error(-32602, `Unknown argument: ${k}`);
-    for (const r of (tool.inputSchema.required as string[] | undefined) ?? [])
-      if (args[r] === undefined || args[r] === '') return error(-32602, `Missing required argument: ${r}`);
+    const invalid = validateArgs(tool, args);
+    if (invalid) return error(-32602, invalid);
     const fail = (e: unknown) => reply({ content: [{ type: 'text', text: e instanceof Error ? e.message : 'Failed' }], isError: true });
     if (docsOnly) { try { return reply(structured(this.callDocs(name, args))); } catch (e) { return fail(e); } }
     if (bearer === SANDBOX_TOKEN) {
@@ -442,11 +534,15 @@ export class McpService {
   }
 
   private wrap(name: string, raw: unknown, args: Record<string, unknown>): Record<string, unknown> {
-    if (name === 'budget_summary') return { summary: (raw ?? {}) as Record<string, unknown> };
     // Services return either a plain array, a Page {data, hasMore} already
-    // sliced by the service, or a {data} envelope. Normalize all three.
+    // sliced by the service, or a {data} envelope. Normalize all three —
+    // including budget_summary, whose {data} must not nest under summary.
     const envelope = (raw && typeof raw === 'object' && !Array.isArray(raw))
       ? raw as { data?: unknown; hasMore?: unknown } : null;
+    if (name === 'budget_summary') {
+      const summary = envelope && 'data' in envelope ? envelope.data : raw;
+      return { summary: (summary ?? {}) as Record<string, unknown> };
+    }
     if (name.startsWith('list_')) {
       if (Array.isArray(raw)) return paginate(raw, args);
       if (envelope && Array.isArray(envelope.data)) {
@@ -480,7 +576,8 @@ export class McpService {
     const itemId = String(id ?? '');
     switch (name) {
       case 'list_tasks': return this.tasks.getFamilyTasks(p.familyId, {
-        status: args.status === 'completed' ? 'completed' : args.status === 'open' ? 'open' : undefined } as never);
+        status: args.status === 'completed' ? 'completed' : args.status === 'open' ? 'open' : undefined,
+        ...page } as never);
       case 'get_task': return this.tasks.getTask(p.familyId, itemId);
       case 'create_task': return this.tasks.createTask(p.familyId, p.userId, dto as never);
       case 'update_task': return this.tasks.updateTask(p.familyId, p.userId, itemId, dto as never);

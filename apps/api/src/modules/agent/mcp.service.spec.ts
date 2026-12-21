@@ -1,23 +1,100 @@
 import { describe, expect, it, vi } from 'vitest';
 import { McpService } from './mcp.service';
-import { SANDBOX_TOKEN } from './agent.constants';
+import { AGENT_SCOPES, SANDBOX_TOKEN } from './agent.constants';
+
+// Mocks mirror the real product services: most results are wrapped in
+// { data } (paged lists: { data, hasMore }; a few plain { success }/{ count }).
+// Raw-array/object mocks are what hid the P0 where real tokens got items: []
+// and { item: { data } } / { summary: { data } } nesting.
+const dataMock = (data: unknown) => vi.fn(async () => ({ data }));
+const pageMock = (items: unknown[]) => vi.fn(async (...a: unknown[]) => {
+  const q = (a.find((x) => x && typeof x === 'object' && 'limit' in (x as object)) ?? {}) as
+    { limit?: number; offset?: number };
+  const limit = q.limit ?? 50; const offset = q.offset ?? 0;
+  return { data: items.slice(offset, offset + limit), hasMore: offset + limit < items.length };
+});
 
 const makeService = (principal: unknown) => {
   const tokens = { authenticate: vi.fn(async () => principal) };
   const tasks = {
-    getFamilyTasks: vi.fn(async (familyId: string) => [{ familyId }]),
-    createTask: vi.fn(async () => ({ id: 't1' })),
-    updateTask: vi.fn(async () => ({ id: 't1', status: 'COMPLETED' })),
+    getFamilyTasks: pageMock([{ id: 't1', title: 'x', status: 'OPEN' }]),
+    getTask: dataMock({ id: 't1', title: 'x', status: 'OPEN' }),
+    createTask: dataMock({ id: 't1', title: 'x', status: 'OPEN' }),
+    updateTask: dataMock({ id: 't1', status: 'COMPLETED' }),
+    deleteTask: vi.fn(async () => ({ success: true })),
+    bulkDeleteTasks: vi.fn(async () => ({ success: true, deleted: 1 })),
   };
-  const shopping = { getFamilyItems: vi.fn(async () => []), createItem: vi.fn(async () => ({})) };
-  const calendar = { getEvents: vi.fn(async () => []) };
-  const budget = { getSummary: vi.fn(async () => ({})), createExpense: vi.fn(async () => ({ id: 'e1' })) };
-  const baby = { createLog: vi.fn(async () => ({ id: 'b1' })), listProfiles: vi.fn(async () => []) };
-  const empty = {};
+  const shopping = {
+    getFamilyItems: dataMock([{ id: 's1', name: 'חלב', quantity: '1', isBought: false }]),
+    createItem: dataMock({ id: 's2', name: 'לחם', isBought: false }),
+    updateItem: dataMock({ id: 's1', isBought: true }),
+    deleteItem: vi.fn(async () => ({ success: true })),
+    clearBoughtItems: vi.fn(async () => ({ success: true, cleared: 1 })),
+  };
+  const calendar = {
+    getEvents: dataMock([{ id: 'e1', title: 'ארוחה', startsAt: '2026-12-23T17:00:00.000Z', endsAt: '2026-12-23T19:00:00.000Z', syncedToGoogle: false }]),
+    createEvent: dataMock({ id: 'e1', title: 'ארוחה', startsAt: '2026-12-23T17:00:00.000Z' }),
+    updateEvent: dataMock({ id: 'e1', title: 'ארוחה' }),
+    deleteEvent: vi.fn(async () => ({ success: true })),
+  };
+  const googleCalendar = {
+    getStatus: dataMock({ connected: true }),
+    syncNow: dataMock({ synced: true }),
+  };
+  const budget = {
+    getSummary: dataMock({ monthlyExpenses: 120, budgetTotal: 1000, remaining: 880 }),
+    getBudgets: dataMock([{ id: 'bud1', name: 'מזון', amount: 2500 }]),
+    createBudget: dataMock({ id: 'bud1', name: 'מזון', amount: 2500 }),
+    updateBudget: dataMock({ id: 'bud1', amount: 2600 }),
+    deleteBudget: vi.fn(async () => ({ success: true })),
+    getExpenses: pageMock([{ id: 'exp1', amount: 42, category: 'food' }]),
+    createExpense: dataMock({ id: 'exp1', amount: 42, category: 'food' }),
+    updateExpense: dataMock({ id: 'exp1', amount: 43 }),
+    deleteExpense: vi.fn(async () => ({ success: true })),
+    updateCycle: dataMock({ monthlyExpenses: 120, budgetTotal: 1000, remaining: 880 }),
+  };
+  const baby = {
+    listProfiles: dataMock([{ id: 'baby1', displayName: 'תינוק' }]),
+    createProfile: dataMock({ id: 'baby1', displayName: 'תינוק' }),
+    updateProfile: dataMock({ id: 'baby1', displayName: 'תינוק' }),
+    deleteProfile: vi.fn(async () => ({ success: true })),
+    getLogs: pageMock([{ id: 'log1', type: 'FEEDING' }]),
+    createLog: dataMock({ id: 'log1', type: 'FEEDING' }),
+    updateLog: dataMock({ id: 'log1', type: 'FEEDING' }),
+    deleteLog: vi.fn(async () => ({ success: true })),
+  };
+  const families = {
+    getCurrentFamily: dataMock({ id: 'f1', name: 'משפחה', memberCount: 2 }),
+    updateCurrentFamily: dataMock({ id: 'f1', name: 'משפחה' }),
+    getMembers: dataMock([{ userId: 'u1', displayName: 'דמו', role: 'OWNER' }]),
+    getCustomCategories: dataMock({ task: [], event: [], expense: [] }),
+    addCustomCategory: dataMock({ task: ['home'], event: [], expense: [] }),
+    getInvitations: dataMock([{ id: 'inv1', email: 'a@example.com', status: 'PENDING' }]),
+    createInvitation: dataMock({ id: 'inv1', email: 'a@example.com' }),
+    createQrInvitation: dataMock({ code: 'qr1', joinUrl: 'https://shlanu.com/join/qr1' }),
+    revokeInvitation: vi.fn(async () => ({ success: true })),
+  };
+  const notifications = {
+    getNotifications: pageMock([{ id: 'n1', title: 'התראה' }]),
+    getUnreadCount: vi.fn(async () => ({ count: 1 })),
+    markAsRead: vi.fn(async () => ({ success: true })),
+    markAllAsRead: vi.fn(async () => ({ success: true, updated: 1 })),
+  };
+  const settings = {
+    getProfile: dataMock({ displayName: 'דמו', preferredLocale: 'he' }),
+    updateProfile: dataMock({ displayName: 'דמו', preferredLocale: 'he' }),
+    updatePreferences: dataMock({ displayName: 'דמו', preferredLocale: 'he' }),
+  };
   const svc = new McpService(tokens as never, tasks as never, shopping as never, calendar as never,
-    budget as never, baby as never, empty as never, empty as never, empty as never, empty as never);
-  return { svc, tasks, budget, baby };
+    budget as never, baby as never, families as never, notifications as never, settings as never,
+    googleCalendar as never);
+  return { svc, tasks, shopping, calendar, budget, baby, families, notifications, settings };
 };
+
+const structuredOf = (res: { payload: unknown }) =>
+  (res.payload as { result: { structuredContent: Record<string, unknown> } }).result.structuredContent;
+const errorCodeOf = (res: { payload: unknown }) =>
+  (res.payload as { error?: { code: number } }).error?.code;
 
 const call = (name: string, args: Record<string, unknown> = {}) => ({
   jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args },
@@ -76,8 +153,11 @@ describe('Phase 2: tool quality, pagination, docs MCP, rate limit', () => {
   });
   it('structuredContent matches output shape and paginates with cursor', async () => {
     const { svc, tasks } = makeService({ userId: 'u1', familyId: 'f1', scopes: ['tasks:read'], tokenId: 'x' });
-    tasks.getFamilyTasks.mockResolvedValue([{ id: '1' }, { id: '2' }, { id: '3' }] as never);
+    const all = [{ id: '1' }, { id: '2' }, { id: '3' }];
+    tasks.getFamilyTasks.mockImplementation((async (_f: string, q: { limit: number; offset: number }) =>
+      ({ data: all.slice(q.offset, q.offset + q.limit), hasMore: q.offset + q.limit < all.length })) as never);
     const page1 = await svc.handle(call('list_tasks', { limit: 2 }), 'shlanu_ok');
+    expect(tasks.getFamilyTasks).toHaveBeenCalledWith('f1', expect.objectContaining({ limit: 2, offset: 0 }));
     const sc1 = (page1.payload as {result:{structuredContent:{items:unknown[];nextCursor:string}}}).result.structuredContent;
     expect(sc1.items).toHaveLength(2); expect(sc1.nextCursor).toBeTruthy();
     const page2 = await svc.handle(call('list_tasks', { limit: 2, cursor: sc1.nextCursor }), 'shlanu_ok');
@@ -124,7 +204,7 @@ describe('orank 77: ui resources, idempotency, docs instructions', () => {
   });
   it('idempotencyKey dedupes write retries', async () => {
     const { svc, tasks } = makeService({ userId: 'u1', familyId: 'f1', scopes: ['tasks:write'], tokenId: 't1' });
-    tasks.createTask.mockResolvedValue({ id: 'x' } as never);
+    tasks.createTask.mockResolvedValue({ data: { id: 'x' } } as never);
     const args = { title: 'a', idempotencyKey: 'k1' };
     await svc.handle(call('create_task', args), 'shlanu_ok');
     await svc.handle(call('create_task', args), 'shlanu_ok');
@@ -135,7 +215,7 @@ describe('orank 77: ui resources, idempotency, docs instructions', () => {
 describe('orank 80: hasMore, public resources, color-scheme', () => {
   it('list output carries hasMore alongside nextCursor', async () => {
     const { svc, tasks } = makeService({ userId: 'u1', familyId: 'f1', scopes: ['tasks:read'], tokenId: 'x' });
-    tasks.getFamilyTasks.mockResolvedValue([{ id: '1' }, { id: '2' }] as never);
+    tasks.getFamilyTasks.mockResolvedValue({ data: [{ id: '1' }], hasMore: true } as never);
     const page = await svc.handle(call('list_tasks', { limit: 1 }), 'shlanu_ok');
     const sc = (page.payload as { result: { structuredContent: { hasMore: boolean; nextCursor: string } } })
       .result.structuredContent;
@@ -203,5 +283,154 @@ describe('full-system MCP coverage', () => {
     expect((await svc.handle(call('create_baby_log',
       { type: 'FEEDING', occurredAt: '2026-12-22T10:00:00Z' }), SANDBOX_TOKEN)).status).toBe(403);
     expect((await svc.handle(call('delete_task', { id: 't1' }), SANDBOX_TOKEN)).status).toBe(403);
+  });
+});
+
+describe('P0 contract: { data } envelope unwrapping for every tool', () => {
+  const principal = { userId: 'u1', familyId: 'f1', scopes: [...AGENT_SCOPES], tokenId: 'x' };
+  const when = '2026-12-23T17:00:00.000Z';
+  const cases: Array<[string, Record<string, unknown>]> = [
+    ['list_tasks', {}], ['get_task', { id: 't1' }], ['create_task', { title: 'x' }],
+    ['update_task', { id: 't1', title: 'y' }], ['complete_task', { id: 't1' }],
+    ['delete_task', { id: 't1' }], ['bulk_delete_tasks', { ids: ['t1'] }],
+    ['list_events', {}], ['create_event', { title: 'x', startsAt: when, endsAt: '2026-12-23T19:00:00.000Z' }],
+    ['update_event', { id: 'e1', title: 'y' }], ['delete_event', { id: 'e1' }],
+    ['google_calendar_status', {}], ['sync_google_calendar', {}],
+    ['list_shopping', {}], ['add_shopping_item', { name: 'לחם' }],
+    ['update_shopping_item', { id: 's1', isBought: true }], ['delete_shopping_item', { id: 's1' }],
+    ['clear_bought_shopping', {}],
+    ['budget_summary', {}], ['list_budgets', {}], ['create_budget', { name: 'מזון', amount: 100 }],
+    ['update_budget', { id: 'bud1', amount: 200 }], ['delete_budget', { id: 'bud1' }],
+    ['list_expenses', {}], ['create_expense', { amount: 10, category: 'food', occurredAt: when }],
+    ['update_expense', { id: 'exp1', amount: 11 }], ['delete_expense', { id: 'exp1' }],
+    ['update_budget_cycle', { budgetStartDay: 10 }],
+    ['list_baby_profiles', {}], ['create_baby_profile', { displayName: 'תינוק' }],
+    ['update_baby_profile', { id: 'baby1', displayName: 'תינוק' }], ['delete_baby_profile', { id: 'baby1' }],
+    ['list_baby_logs', {}], ['create_baby_log', { type: 'FEEDING', occurredAt: when }],
+    ['update_baby_log', { id: 'log1', note: 'x' }], ['delete_baby_log', { id: 'log1' }],
+    ['get_family', {}], ['update_family', { name: 'משפחה' }], ['list_family_members', {}],
+    ['get_categories', {}], ['add_custom_category', { kind: 'task', name: 'home' }],
+    ['list_invitations', {}], ['create_invitation', { email: 'a@example.com' }],
+    ['create_qr_invitation', {}], ['revoke_invitation', { id: 'inv1' }],
+    ['list_notifications', {}], ['unread_notifications_count', {}],
+    ['mark_notification_read', { id: 'n1' }], ['mark_all_notifications_read', {}],
+    ['get_profile', {}], ['update_profile', { displayName: 'דמו' }],
+    ['update_preferences', { notificationPreferences: { dailyDigest: true } }],
+  ];
+
+  it('covers all 52 tools', () => { expect(cases).toHaveLength(52); });
+
+  it.each(cases)('%s returns unwrapped structuredContent', async (name, args) => {
+    const { svc } = makeService(principal);
+    const res = await svc.handle(call(name, args), 'shlanu_ok');
+    expect(res.status).toBe(200);
+    const sc = structuredOf(res);
+    expect(sc).toBeTruthy();
+    if (name.startsWith('list_')) {
+      expect(Array.isArray(sc.items)).toBe(true);
+      expect((sc.items as unknown[]).length).toBeGreaterThan(0);
+      expect(typeof sc.hasMore).toBe('boolean');
+      expect(sc).not.toHaveProperty('data');
+    } else if (name === 'budget_summary') {
+      expect(sc.summary).toEqual({ monthlyExpenses: 120, budgetTotal: 1000, remaining: 880 });
+    } else {
+      expect(sc.item).toBeTruthy();
+      expect(typeof sc.item).toBe('object');
+      expect(sc.item).not.toHaveProperty('data');
+    }
+  });
+
+  it('real-token list fields use service names (isBought, startsAt)', async () => {
+    const { svc } = makeService(principal);
+    const shopping = structuredOf(await svc.handle(call('list_shopping'), 'shlanu_ok'));
+    expect((shopping.items as Array<Record<string, unknown>>)[0].isBought).toBe(false);
+    const events = structuredOf(await svc.handle(call('list_events'), 'shlanu_ok'));
+    expect((events.items as Array<Record<string, unknown>>)[0].startsAt).toBeTruthy();
+  });
+
+  it('sandbox serves every read tool incl. budget_summary with real field names', async () => {
+    const { svc } = makeService(null);
+    const budget = structuredOf(await svc.handle(call('budget_summary'), SANDBOX_TOKEN));
+    expect((budget.summary as Record<string, unknown>).demo).toBe(true);
+    expect(budget.summary).not.toHaveProperty('data');
+    const shopping = structuredOf(await svc.handle(call('list_shopping'), SANDBOX_TOKEN));
+    const item = (shopping.items as Array<Record<string, unknown>>)[0];
+    expect(item.isBought).toBe(false);
+    expect(item).not.toHaveProperty('bought');
+    const events = structuredOf(await svc.handle(call('list_events'), SANDBOX_TOKEN));
+    const event = (events.items as Array<Record<string, unknown>>)[0];
+    expect(typeof event.startsAt).toBe('string');
+    expect(typeof event.endsAt).toBe('string');
+  });
+});
+
+describe('P0 validation: invalid params are -32602', () => {
+  const principal = { userId: 'u1', familyId: 'f1', scopes: [...AGENT_SCOPES], tokenId: 'x' };
+
+  it('rejects bad enum, wrong types and out-of-range limit', async () => {
+    const { svc, tasks } = makeService(principal);
+    for (const args of [
+      { status: 'done' }, { status: 3 }, { limit: 0 }, { limit: 101 },
+      { limit: 1.5 }, { limit: '2' }, { cursor: 5 },
+    ]) expect(errorCodeOf(await svc.handle(call('list_tasks', args), 'shlanu_ok'))).toBe(-32602);
+    expect(tasks.getFamilyTasks).not.toHaveBeenCalled();
+    expect(errorCodeOf(await svc.handle(call('create_task', { title: 'x', priority: 'WHATEVER' }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('update_budget_cycle', { budgetStartDay: 29 }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('bulk_delete_tasks', { ids: [] }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('bulk_delete_tasks', { ids: [1] }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('update_shopping_item', { id: 's1', isBought: 'yes' }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('create_expense',
+      { amount: '10', category: 'food', occurredAt: '2026-12-23T17:00:00Z' }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('update_preferences',
+      { notificationPreferences: { dailyDigest: 'yes' } }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('update_preferences',
+      { notificationPreferences: { nope: true } }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('create_invitation', { email: 'not-an-email' }), 'shlanu_ok'))).toBe(-32602);
+    // Nullable enum stays valid.
+    const ok = await svc.handle(call('create_event',
+      { title: 'x', startsAt: '2026-12-23T17:00:00Z', endsAt: '2026-12-23T18:00:00Z', reminderMinutesBefore: null }), 'shlanu_ok');
+    expect(errorCodeOf(ok)).toBeUndefined();
+  });
+
+  it('rejects malformed cursors instead of silently paging from 0', async () => {
+    const { svc } = makeService(principal);
+    for (const cursor of ['', '!!!', 'abc', Buffer.from('-1').toString('base64url'),
+      Buffer.from('1.5').toString('base64url'), Buffer.from('007').toString('base64url')])
+      expect(errorCodeOf(await svc.handle(call('list_shopping', { cursor }), 'shlanu_ok'))).toBe(-32602);
+    const ok = await svc.handle(call('list_shopping', { cursor: Buffer.from('0').toString('base64url') }), 'shlanu_ok');
+    expect(ok.status).toBe(200);
+    expect(errorCodeOf(ok)).toBeUndefined();
+  });
+
+  it('rejects wrong-typed write args, blank required strings and bad date-times', async () => {
+    const { svc, tasks } = makeService(principal);
+    expect(errorCodeOf(await svc.handle(call('create_task', { title: 42 }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('create_task', { title: '   ' }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('create_task', { title: 'x', dueAt: 'not-a-date' }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('list_events', { start: 'nope' }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('list_events',
+      { start: '2026-12-24T00:00:00Z', end: '2026-12-23T00:00:00Z' }), 'shlanu_ok'))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('create_event',
+      { title: 'x', startsAt: '2026-12-23T18:00:00Z', endsAt: '2026-12-23T17:00:00Z' }), 'shlanu_ok'))).toBe(-32602);
+    expect(tasks.createTask).not.toHaveBeenCalled();
+  });
+
+  it('rejects non-object arguments and bad docs enum/cursor', async () => {
+    const { svc } = makeService(principal);
+    const bad = await svc.handle(
+      { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_tasks', arguments: 'x' } }, 'shlanu_ok');
+    expect(errorCodeOf(bad)).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('get_documentation', { id: 'nope' }), undefined, true))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('search_documentation', { query: 7 }), undefined, true))).toBe(-32602);
+    expect(errorCodeOf(await svc.handle(call('search_documentation', { query: 'a', cursor: '!!' }), undefined, true))).toBe(-32602);
+  });
+
+  it('explain_authentication describes the real OAuth 2.1 server', async () => {
+    const { svc } = makeService(null);
+    const res = await svc.handle(call('explain_authentication'), undefined, true);
+    const text = JSON.stringify(res.payload);
+    expect(text).toContain('OAuth 2.1');
+    expect(text).toContain('/oauth/authorize');
+    expect(text).not.toContain('No OAuth authorization server exists');
   });
 });
