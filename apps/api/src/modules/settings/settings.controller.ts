@@ -8,12 +8,14 @@
   Req,
   Res,
   UnauthorizedException,
+  HttpCode,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { ApiTags, ApiOperation, ApiBody, ApiProduces, ApiResponse } from '@nestjs/swagger';
 import { StatusCodes } from 'http-status-codes';
 import { SettingsService } from './settings.service';
 import { AccountService } from './account.service';
+import { ExportJobsService, serializeExportJob } from './export-jobs.service';
 import { buildAccountWorkbook } from '../../export';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
 import {
@@ -39,6 +41,7 @@ export class SettingsController {
   constructor(
     private readonly settingsService: SettingsService,
     private readonly accountService: AccountService,
+    private readonly exportJobs: ExportJobsService,
   ) {}
 
   @Get('profile')
@@ -114,6 +117,28 @@ export class SettingsController {
     res.setHeader('Content-Disposition', `attachment; filename="shlanu-export-${stamp}.xlsx"`);
     res.setHeader('Content-Length', String(workbook.length));
     res.end(workbook);
+  }
+
+  /**
+   * Async variant of the export: 202 Accepted with a Location header for
+   * the job; poll GET /api/v1/jobs/:id, then download
+   * GET /api/v1/jobs/:id/result. Jobs expire after fifteen minutes.
+   */
+  @Post('export/jobs')
+  @HttpCode(StatusCodes.ACCEPTED)
+  @ApiOperation({ summary: 'Start an async account-export job (202 + Location)' })
+  @ApiResponse({ status: StatusCodes.ACCEPTED, description: 'Job accepted; poll the Location URL.' })
+  async startExportJob(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    const job = this.exportJobs.start(user.id, async () => {
+      const exported = await this.accountService.export(user.id, user.familyId);
+      const workbook = await buildAccountWorkbook(exported);
+      const stamp = new Date().toISOString().slice(0, 10);
+      return { workbook, filename: `shlanu-export-${stamp}.xlsx` };
+    });
+    res.setHeader('Location', `/api/v1/jobs/${job.id}`);
+    return { data: serializeExportJob(job) };
   }
 
   @Delete('account')

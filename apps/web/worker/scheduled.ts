@@ -1,4 +1,5 @@
 import type { Env, ExecutionContext, ScheduledEvent } from './types';
+import { webBotAuthHeaders } from './webBotAuth';
 
 /**
  * Asks the API to run one of its scheduled jobs.
@@ -16,11 +17,18 @@ const triggerScheduled = async (env: Env, path: string): Promise<string> => {
   if (!env.API_ORIGIN) return 'skipped: API_ORIGIN is not set';
 
   try {
-    const response = await fetch(new URL(path, env.API_ORIGIN), {
+    const target = new URL(path, env.API_ORIGIN);
+    // Identify this bot cryptographically (Web Bot Auth) when the signing
+    // key is configured; the digest secret stays the API's gate.
+    const botHeaders = env.WEB_BOT_AUTH_PRIVATE_JWK
+      ? await webBotAuthHeaders(env.WEB_BOT_AUTH_PRIVATE_JWK, 'POST', target)
+      : {};
+    const response = await fetch(target, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         ...(env.DIGEST_SECRET ? { 'x-digest-secret': env.DIGEST_SECRET } : {}),
+        ...botHeaders,
       },
       body: '{}',
     });
