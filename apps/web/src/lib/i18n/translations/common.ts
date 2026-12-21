@@ -111,4 +111,16 @@ export const EN_COMMON: Record<string, string> = {
   'אפשר להשתמש לבד, בלי בן או בת זוג?': 'Can I use it alone, without a partner?',
   'מה קורה למי שרוצה לעזוב?': 'What happens if someone wants to leave?',
   '{0} שמח': 'Happy {0}',
+  'שיתוף לשלנו': 'Share to Shlanu',
+  'מה לעשות עם מה ששיתפת?': 'What would you like to do with what you shared?',
+  'לא הגיע טקסט משותף. אפשר לשתף לשלנו מכל אפליקציה אחרי התקנת האפליקציה למסך הבית.':
+    'No shared text arrived. Once the app is installed on your home screen, you can share to Shlanu from any app.',
+  'הטקסט ששיתפת': 'The text you shared',
+  'פרטים נוספים': 'More details',
+  'הוספה כמשימה': 'Add as a task',
+  'הוספה לרשימת הקניות': 'Add to the shopping list',
+  'נוסף לרשימת הקניות': 'Added to the shopping list',
+  'כדי לשמור צריך להתחבר קודם — הטקסט יחכה לך כאן אחרי ההתחברות.':
+    'Sign in first to save it — your text will be waiting here after you sign in.',
+  'הרשמה': 'Sign up',
 };

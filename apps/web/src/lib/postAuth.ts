@@ -15,6 +15,13 @@ export const postAuthDestination = (search: string): string => {
   if (oauth && (oauth.startsWith('/oauth/authorize?') || oauth.startsWith('/agent/claim'))) {
     return oauth;
   }
+  // Web Share Target: text shared into the app before signing in waits on
+  // the share screen; send the user back to it. Only our own /share path
+  // is honoured, never an arbitrary redirect target.
+  const share = params.get('share');
+  if (share && (share === '/share' || share.startsWith('/share?'))) {
+    return share;
+  }
   const invite = params.get('invite');
 
   return invite ? `/app/settings?invite=${encodeURIComponent(invite)}` : '/app';
