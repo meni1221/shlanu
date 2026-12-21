@@ -13,10 +13,10 @@ export class UpdateFamilyDto {
   @IsIn(['ILS', 'USD', 'EUR', 'GBP'], { message: 'מטבע לא תקין' })
   defaultCurrency?: 'ILS' | 'USD' | 'EUR' | 'GBP';
 
-  @ApiPropertyOptional({ example: 'he', enum: ['he', 'en'] })
+  @ApiPropertyOptional({ example: 'he', enum: ['he', 'en', 'es', 'fr', 'de', 'ar', 'ru', 'pt-BR'] })
   @IsOptional()
-  @IsIn(['he', 'en'], { message: 'שפה לא תקינה' })
-  defaultLocale?: 'he' | 'en';
+  @IsIn(['he', 'en', 'es', 'fr', 'de', 'ar', 'ru', 'pt-BR'], { message: 'שפה לא תקינה' })
+  defaultLocale?: 'he' | 'en' | 'es' | 'fr' | 'de' | 'ar' | 'ru' | 'pt-BR';
 
   @ApiPropertyOptional({ example: 'Asia/Jerusalem' })
   @IsOptional()

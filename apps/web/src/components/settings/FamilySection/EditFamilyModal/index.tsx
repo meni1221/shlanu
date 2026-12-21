@@ -6,6 +6,7 @@ import { CURRENCY_LABELS } from '../../../../lib/format';
 import type { Currency, CurrentFamily } from '../../../../lib/types';
 import { familySchema, type FamilyFormData } from '../schemas';
 import { t } from '../../../../lib/i18n';
+import { LOCALE_LABELS, SUPPORTED_LOCALES } from '../../../../lib/locale';
 
 interface EditFamilyModalProps {
   open: boolean;
@@ -117,8 +118,11 @@ const EditFamilyModal = ({
               {t('שפת ברירת מחדל')}
             </label>
             <select id="family-locale" className="input" {...form.register('defaultLocale')}>
-              <option value="he">{t('עברית')}</option>
-              <option value="en">English</option>
+              {SUPPORTED_LOCALES.map((locale) => (
+                <option key={locale} value={locale}>
+                  {LOCALE_LABELS[locale]}
+                </option>
+              ))}
             </select>
           </div>
         </div>
