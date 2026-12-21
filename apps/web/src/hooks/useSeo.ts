@@ -87,11 +87,16 @@ export const useSeo = ({
     setMeta('name', 'twitter:image:alt', OG_IMAGE_ALT);
 
     setLink('canonical', url);
-    // One URL serves both languages (English is an in-app switch, there is
-    // no /en route), so the alternates name the languages this canonical
-    // URL itself is available in. Keep in step with index.html/sitemap.xml.
-    setLink('alternate', url, { hreflang: 'he-IL' });
-    setLink('alternate', url, { hreflang: 'en' });
-    setLink('alternate', url, { hreflang: 'x-default' });
+    // Only the home page has a real English twin (/en), so only it carries
+    // an en alternate; Hebrew-only pages must not claim one. Keep in step
+    // with index.html, prerender.mjs and sitemap.xml.
+    const pagePath = path ?? window.location.pathname;
+    setLink('alternate', pagePath === '/' ? `${SITE_URL}/` : url, { hreflang: 'he-IL' });
+    if (pagePath === '/') {
+      setLink('alternate', `${SITE_URL}/en`, { hreflang: 'en' });
+    } else {
+      document.head.querySelector('link[rel="alternate"][hreflang="en"]')?.remove();
+    }
+    setLink('alternate', pagePath === '/' ? `${SITE_URL}/` : url, { hreflang: 'x-default' });
   }, [title, description, noIndex, path]);
 };

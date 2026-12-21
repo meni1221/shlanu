@@ -34,7 +34,7 @@
       "capabilities": [
         "authentication-policy"
       ],
-      "description": "How authentication works at Shlanu: human users only, no agent access to family data, no public OAuth or MCP server.",
+      "description": "How authentication works at Shlanu: agents reach family data only through the MCP server with OAuth 2.1 consent or a scoped personal API token the owner creates; a read-only sandbox token covers synthetic demo data. Human sign-in stays at https://shlanu.com/app.",
       "displayName": "Shlanu authentication policy for agents (auth.md)",
       "identifier": "urn:air:shlanu.com:docs:auth",
       "representativeQueries": [
@@ -118,7 +118,7 @@
         "mcp",
         "family-management"
       ],
-      "description": "Shlanu MCP server (Streamable HTTP): family tasks, calendar, shopping and budget tools with personal-token auth and family isolation. Sandbox demo token is read-only.",
+      "description": "Shlanu MCP server (Streamable HTTP): family tasks, calendar, shopping and budget tools with OAuth 2.1 or personal-token auth and family isolation. Sandbox demo token is read-only synthetic data.",
       "displayName": "Shlanu MCP server",
       "identifier": "urn:air:shlanu.com:mcp:server",
       "type": "application/json",
@@ -146,7 +146,7 @@
         "name": "com.shlanu/mcp",
         "title": "Shlanu",
         "version": "1.1.0",
-        "description": "Shlanu family tools: tasks, calendar, shopping, budget. Personal token auth.",
+        "description": "Shlanu family tools: tasks, calendar, shopping, budget. OAuth 2.1 or token auth.",
         "websiteUrl": "https://shlanu.com/developers",
         "icons": [
           {

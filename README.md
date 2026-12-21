@@ -74,6 +74,9 @@ Production notes and split timings: [stories-vertical.md](docs/videos/03-stories
 - **Family Calendar** — Coordinate events and schedules
 - **Baby Tracker** — Log feeding, sleep, and diaper changes
 - **Family Budget** — Track shared budgets and per-person budgets, naming who each expense belongs to
+- **Shared shopping list** — One live list for the whole household, updated in real time
+- **QR partner invite** — A one-time QR code (valid 15 minutes) lets a partner join the family by scanning, with any email
+- **Share to Shlanu** — Share text or links from other apps straight into Shlanu (Web Share Target on Android/Chrome)
 - **Google Calendar sync** — Optional two-way sync with a family Google Calendar, managed by the owner and synced periodically every 15 minutes
 - **Family roles** — The owner can promote or demote members (owner/member), remove a member, and members can leave; removal revokes access immediately and the last owner cannot leave or be demoted
 - **Family notifications** — In-app notifications from the header bell, plus push to the phone's lock screen, routed to the right people: baby updates go to all family members and name the reporter, task updates go to the assignee, and expense updates go to the expense owner
@@ -89,6 +92,33 @@ Production notes and split timings: [stories-vertical.md](docs/videos/03-stories
 - **Mobile / PWA focus** — Mobile-first, installable design; the bottom nav keeps the five daily screens (overview, tasks, calendar, baby, budget), with notifications in the header and settings in the account menu
 - **Accessible** — Keyboard navigation, skip links, and an on-page accessibility panel
 - **Motion with restraint** — GSAP entrances that respect the reduced-motion setting
+
+## AI agents and developers
+
+Shlanu exposes family data to AI agents only with the owner's authorization,
+through an official **MCP server** (Streamable HTTP, JSON-RPC 2.0) at
+`POST https://shlanu.com/v1/mcp` (alias `/mcp`; a browser `GET /mcp` serves
+the documentation page). Authentication is either **OAuth 2.1** (authorization
+code + PKCE, consent screen, scoped and revocable) or a **personal API token**
+created in Settings — scoped, shown once, stored hashed, family-isolated.
+A public **sandbox** token (`shlanu_sandbox_demo`) exercises the same server
+read-only against synthetic demo data, and a public documentation MCP
+(`POST https://shlanu.com/docs-mcp`) needs no token and holds no family data.
+
+- **Developer guide** — <https://shlanu.com/developers> (auth, endpoints,
+  tools, pagination, sandbox, examples); machine-readable summary for agents
+  at <https://shlanu.com/llms.txt>, auth policy at <https://shlanu.com/auth.md>
+- **npm SDK + CLI** — [`shlanu-mcp`](https://www.npmjs.com/package/shlanu-mcp):
+  `npm install shlanu-mcp` or `npx shlanu-mcp`
+- **MCP Registry** — `com.shlanu/mcp` in the
+  [official registry](https://registry.modelcontextprotocol.io/v0/servers?search=shlanu)
+- **Agent skills** — `npx skills add meni1221/shlanu` (skills.sh; sources in
+  [`skills/`](skills/))
+
+The tools cover the product surface — tasks, calendar, shopping, budget,
+baby tracking, family, notifications and profile — with cursor pagination
+and structured errors. Expense data is never sent to external AI processing;
+budget insights are computed inside the system.
 
 ## Technology Stack
 
@@ -347,8 +377,9 @@ shlanu/
 
 ## License
 
-Proprietary — see [LICENSE](LICENSE). The source is public for review and
-reference; it is not licensed for reuse or redistribution.
+Proprietary — see [LICENSE](LICENSE). The source is visible for review
+(transparent, not open source); it is not licensed for reuse or
+redistribution.
 
 ## Contact
 

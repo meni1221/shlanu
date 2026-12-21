@@ -1,9 +1,21 @@
-# Authority submissions — ready-to-submit pack (owner approval on file, 2026-12-21)
+# Authority submissions — status and copy pack
 
-All copy below is factual. Nothing here was submitted automatically:
-Product Hunt, AlternativeTo, SaaSHub, Smithery and the ChatGPT directory
-each require the owner's own account sign-in (no password is available to
-automation), so each item lists the exact submit URL and the fields to paste.
+Updated 2026-12-22. This started as a ready-to-submit pack; the status of
+each directory is now recorded here so nothing is submitted twice. Budget
+rule: ₪0 — free routes only.
+
+## Status at a glance
+
+| Directory | Status |
+| --- | --- |
+| Product Hunt | Launch scheduled/handled by the owner (@shlanu) |
+| AlternativeTo | Submitted, pending review |
+| Smithery | Listing requested by email (no self-serve); `smithery.yaml` ready |
+| SaaSHub | Not submitted — bars AI agents; owner submits manually |
+| ChatGPT app directory | **Blocked**: $5 OpenAI identity verification not paid (see below) |
+| npm `shlanu-mcp` | Published (0.1.0) |
+| MCP Registry `com.shlanu/mcp` | Live (1.1.0) |
+| skills.sh | Live (`npx skills add meni1221/shlanu`) |
 
 ## Shared brand profile
 
@@ -27,17 +39,15 @@ automation), so each item lists the exact submit URL and the fields to paste.
 
 ## Smithery (MCP directory)
 
-- Submit: sign in at https://smithery.ai/new (owner account), publish the
-  remote server https://shlanu.com/v1/mcp, or CLI:
-  `npx -y @smithery/cli@latest auth login`, claim a namespace, then
-  `npx -y @smithery/cli@latest mcp publish https://shlanu.com/v1/mcp -n <namespace>/shlanu`
-- Note: the endpoint requires a personal Bearer token, so Smithery's scan
-  will ask to authorize; the read-only sandbox token is
-  `shlanu_sandbox_demo`. `smithery.yaml` in the repo root is ready.
+- Status: listing requested by email on 2026-12-21; there was no self-serve
+  route. `smithery.yaml` in the repo root is the ready-to-publish config
+  (remote server https://shlanu.com/v1/mcp).
+- Auth note for their scan: OAuth 2.1 consent or a personal Bearer token;
+  the read-only sandbox token is `shlanu_sandbox_demo`.
 
 ## Product Hunt
 
-- Submit: https://www.producthunt.com/posts/new (owner account)
+- Status: launch scheduled/handled by the owner (@shlanu), gallery prepared.
 - Name: Shlanu · Tagline: Smart family management in one place
 - Topics: Productivity, Family, Task Management
 - First comment: explain the partner-invite flow and that it is free,
@@ -45,35 +55,39 @@ automation), so each item lists the exact submit URL and the fields to paste.
 
 ## AlternativeTo
 
-- Submit: https://alternativeto.net/manage/add-app/ (owner account)
-- Suggest as alternative to: family organizer / shared calendar apps.
-- Use the shared description above; mark Free, Web/PWA, Hebrew/English.
+- Status: submitted, pending review.
+- Suggested as alternative to: family organizer / shared calendar apps.
+- Marked Free, Web/PWA, Hebrew/English, with the shared description above.
 
 ## SaaSHub
 
-- Submit: https://www.saashub.com/submit (owner account)
-- Category: Family / Household management; pricing Free; use shared copy.
+- Status: not submitted. SaaSHub bars AI agents from submitting, so this one
+  is left for the owner to submit manually at https://www.saashub.com/submit
+  with the shared copy (category Family / Household management, pricing Free).
 
 ## ChatGPT app / plugin directory
 
-Status: **not submitted — blocked on two owner-side requirements**, per
-OpenAI's current submission rules (checked 2026-12-21):
+Status: **not submitted — blocked on a paid step that was not paid.**
 
-1. Sign-in must be none, OAuth, or mixed. API keys / fixed Bearer tokens
-   are not accepted. Shlanu today has personal Bearer tokens only and no
-   OAuth authorization server, so a real OAuth 2.1 server (PKCE S256,
-   RFC 9728 + RFC 8414 metadata, CIMD or dynamic client registration)
-   must be built before submission. Do not fake it.
-2. Submission happens in the owner's verified OpenAI organization at
-   platform.openai.com/plugins, including hosting OpenAI's domain
-   challenge token at `/.well-known/openai-apps-challenge` — the token is
-   issued inside that account, so it cannot be prepared in advance.
+The earlier technical blocker is gone: Shlanu now runs a real OAuth 2.1
+authorization server (authorization code + PKCE S256, RFC 9728 + RFC 8414
+metadata, dynamic client registration), alongside scoped personal API tokens
+and a read-only sandbox. Sign-in for the directory can therefore be OAuth,
+as OpenAI requires.
 
-Prepared materials (ready once OAuth exists):
+What remains is OpenAI's **$5 developer identity verification** for the
+owner's organization. Under the owner's ₪0 budget it was **not paid**, so
+the submission cannot proceed. Do not pay or submit without an explicit new
+owner decision; if that decision changes, submission happens in the owner's
+verified OpenAI organization at platform.openai.com/plugins, including
+hosting OpenAI's domain challenge token at
+`/.well-known/openai-apps-challenge` (issued inside that account).
+
+Prepared materials (ready if the blocker is lifted):
 
 - Display name (≤30 chars): Shlanu — Family Management
 - Short description (≤30 chars): Smart family management
-- Long description: shared description above, plus the seven MCP tools.
+- Long description: shared description above, plus the MCP tools.
 - MCP server: POST https://shlanu.com/v1/mcp · Logo: https://shlanu.com/logo.png
 - Website https://shlanu.com · Support support@shlanu.com ·
   Privacy https://shlanu.com/privacy · Terms https://shlanu.com/terms

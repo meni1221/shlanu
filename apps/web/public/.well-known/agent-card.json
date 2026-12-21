@@ -1,6 +1,6 @@
 {
   "name": "Shlanu public information agent",
-  "description": "Answers questions about Shlanu, a free Hebrew/English family-management app, from public content only. No access to accounts or family data, no public API or MCP server; human sign-in at https://shlanu.com/app.",
+  "description": "Answers questions about Shlanu, a free Hebrew/English family-management app, from public content only; this agent has no access to accounts or family data. Family data is available separately through the Shlanu MCP server (https://shlanu.com/mcp) with OAuth 2.1 consent or a scoped personal API token, plus a read-only sandbox for demo data; human sign-in at https://shlanu.com/app.",
   "url": "https://shlanu.com/ask",
   "version": "1.0.0",
   "provider": { "organization": "Shlanu (שלנו)", "url": "https://shlanu.com/" },
