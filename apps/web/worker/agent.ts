@@ -102,7 +102,7 @@ export const handleAsk = async (request: Request, url: URL): Promise<Response> =
       { status: 405 },
     );
   }
-  let question = '';
+  let question: string;
   try {
     const body = (await request.json()) as { query?: { text?: string } | string };
     question = typeof body.query === 'string' ? body.query : (body.query?.text ?? '');
