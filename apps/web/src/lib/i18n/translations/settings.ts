@@ -84,4 +84,23 @@ export const EN_SETTINGS: Record<string, string> = {
   'קריאת קניות': 'Read shopping',
   'הוספת קניות': 'Add shopping items',
   'קריאת תקציב': 'Read budget',
+  'מדריך חיבור': 'Connection guide',
+  'צרו טוקן למעלה ובחרו רק את ההרשאות שהסוכן צריך. קריאה בלבד היא ברירת מחדל בטוחה.':
+    'Create a token above and choose only the permissions the agent needs. Read-only is a safe default.',
+  'העתיקו את הטוקן מיד — הוא מוצג פעם אחת בלבד. העתיקו גם את כתובת ה-MCP.':
+    'Copy the token right away — it is shown only once. Copy the MCP address too.',
+  'בכלי ה-AI שלכם הוסיפו שרת MCP מרוחק עם הכתובת, ושלחו את הטוקן בכותרת Authorization: Bearer. דוגמאות למטה.':
+    'In your AI tool, add a remote MCP server with the address, and send the token in an Authorization: Bearer header. Examples below.',
+  'נסו לשאול את הסוכן: ״מה המשימות שלי היום?״ — אם הוא עונה מהמשימות של המשפחה, החיבור עובד.':
+    'Try asking the agent: "What are my tasks today?" — if it answers from your family tasks, the connection works.',
+  'Claude Code (טרמינל):': 'Claude Code (terminal):',
+  'claude mcp add --transport http shlanu https://shlanu.com/mcp --header "Authorization: Bearer <הטוקן שלכם>"':
+    'claude mcp add --transport http shlanu https://shlanu.com/mcp --header "Authorization: Bearer <your token>"',
+  'Cursor וכלים עם קובץ mcp.json:': 'Cursor and tools with an mcp.json file:',
+  '{\n  "mcpServers": {\n    "shlanu": {\n      "url": "https://shlanu.com/mcp",\n      "headers": { "Authorization": "Bearer <הטוקן שלכם>" }\n    }\n  }\n}':
+    '{\n  "mcpServers": {\n    "shlanu": {\n      "url": "https://shlanu.com/mcp",\n      "headers": { "Authorization": "Bearer <your token>" }\n    }\n  }\n}',
+  'ב-ChatGPT אפשר להתחבר גם בלי טוקן: מוסיפים Connector עם אותה כתובת ומתחברים עם חשבון שלנו (OAuth).':
+    'In ChatGPT you can also connect without a token: add a Connector with the same address and sign in with your shlanu account (OAuth).',
+  'הטוקן הוא כמו סיסמה — לא משתפים אותו. אם הוא דלף, בטלו אותו כאן מיד וצרו חדש. הסוכן רואה רק את המשפחה שלכם ורק את ההרשאות שבחרתם.':
+    'The token is like a password — do not share it. If it leaks, revoke it here immediately and create a new one. The agent sees only your family and only the permissions you chose.',
 };

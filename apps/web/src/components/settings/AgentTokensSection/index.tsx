@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { IconCheck, IconCopy, IconKey, IconPlus, IconRobot } from '@tabler/icons-react';
+import { IconCheck, IconChevronDown, IconCopy, IconKey, IconPlus, IconRobot } from '@tabler/icons-react';
 import SectionCard from '../SectionCard';
 import Badge from '../../ui/Badge';
 import { useConfirm } from '../../../hooks/useConfirm';
@@ -38,6 +38,7 @@ const AgentTokensSection = () => {
   const [copied, setCopied] = useState<'token' | 'mcp' | null>(null);
   const [creating, setCreating] = useState(false);
   const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -268,6 +269,37 @@ const AgentTokensSection = () => {
             );
           })}
         </ul>
+      )}
+      <button
+        type="button"
+        className="agent-tokens__guide-toggle"
+        aria-expanded={guideOpen}
+        onClick={() => setGuideOpen((open) => !open)}
+      >
+        {t(AGENT_TOKENS_TEXT.guideTitle)}
+        <IconChevronDown
+          className={`agent-tokens__guide-chevron${guideOpen ? ' agent-tokens__guide-chevron--open' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+      {guideOpen && (
+        <div className="agent-tokens__guide">
+          <ol className="agent-tokens__guide-steps">
+            {AGENT_TOKENS_TEXT.guideSteps.map((step) => (
+              <li key={step}>{t(step)}</li>
+            ))}
+          </ol>
+          <p className="agent-tokens__guide-label">{t(AGENT_TOKENS_TEXT.guideClaudeCodeLabel)}</p>
+          <pre className="agent-tokens__guide-code" dir="ltr">
+            {t(AGENT_TOKENS_TEXT.guideClaudeCode)}
+          </pre>
+          <p className="agent-tokens__guide-label">{t(AGENT_TOKENS_TEXT.guideCursorLabel)}</p>
+          <pre className="agent-tokens__guide-code" dir="ltr">
+            {t(AGENT_TOKENS_TEXT.guideCursor)}
+          </pre>
+          <p>{t(AGENT_TOKENS_TEXT.guideChatgpt)}</p>
+          <p className="agent-tokens__guide-note">{t(AGENT_TOKENS_TEXT.guideSecurity)}</p>
+        </div>
       )}
     </SectionCard>
   );

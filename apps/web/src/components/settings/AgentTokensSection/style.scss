@@ -105,4 +105,39 @@
   &__empty {
     @apply rounded-4 bg-cream px-3 py-2 text-sm text-ink-secondary;
   }
+
+  &__guide-toggle {
+    @apply mt-4 flex w-full items-center justify-between border-t border-border pt-3 text-sm font-semibold text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest;
+  }
+
+  &__guide-chevron {
+    @apply h-4 w-4 transition-transform;
+
+    &--open {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__guide {
+    @apply mt-2 space-y-2 text-sm leading-relaxed text-ink;
+  }
+
+  &__guide-steps {
+    @apply list-decimal space-y-1 ps-5;
+  }
+
+  &__guide-label {
+    @apply font-medium;
+  }
+
+  &__guide-code {
+    @apply overflow-x-auto whitespace-pre rounded-4 border border-border bg-cream px-3 py-2 text-xs leading-relaxed;
+    direction: ltr;
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  &__guide-note {
+    @apply rounded-4 bg-cream px-3 py-2 text-xs text-ink-secondary;
+  }
 }
