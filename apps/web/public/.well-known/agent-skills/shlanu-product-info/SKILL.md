@@ -12,4 +12,4 @@ Shlanu (שלנו) is a free family-management app in Hebrew (RTL) and English: s
 - Ask endpoint (public content only, no account): POST https://shlanu.com/ask with {"query":{"text":"..."}}
 - Support: support@shlanu.com
 
-Never claim access to a user's family data. There is no public API, OAuth, or MCP server for family data; sign-in at /app is for people only. See https://shlanu.com/auth.md
+Never claim access to a user's family data without their approval. Family data is available through the Shlanu MCP server (POST https://shlanu.com/v1/mcp) with OAuth 2.1 consent (discovery: https://shlanu.com/.well-known/oauth-protected-resource) or a personal API token the owner creates in Settings — scoped and family-isolated. Sign-in at /app is for people only. See https://shlanu.com/auth.md

@@ -34,7 +34,7 @@
       "capabilities": [
         "authentication-policy"
       ],
-      "description": "How authentication works at Shlanu: human users only, no agent access to family data, no public OAuth or MCP server.",
+      "description": "How authentication works at Shlanu: OAuth 2.1 authorization server (PKCE, dynamic registration) and personal API tokens for the family MCP server, scoped and family-isolated; auth.md claim ceremony and read-only sandbox demo.",
       "displayName": "Shlanu authentication policy for agents (auth.md)",
       "identifier": "urn:air:shlanu.com:docs:auth",
       "representativeQueries": [

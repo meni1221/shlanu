@@ -1,16 +1,56 @@
 {
-  "name": "Shlanu public information agent",
-  "description": "Answers questions about Shlanu, a free Hebrew/English family-management app, from public content only. No access to accounts or family data, no public API or MCP server; human sign-in at https://shlanu.com/app.",
-  "url": "https://shlanu.com/ask",
-  "version": "1.0.0",
-  "provider": { "organization": "Shlanu (שלנו)", "url": "https://shlanu.com/" },
-  "documentationUrl": "https://shlanu.com/llms.txt",
-  "capabilities": { "streaming": true, "pushNotifications": false },
-  "defaultInputModes": ["text/plain", "application/json"],
-  "defaultOutputModes": ["application/json", "text/event-stream"],
-  "skills": [
-    { "id": "answer-product-questions", "name": "Answer product questions", "description": "Answer questions about Shlanu features, audience, price and privacy from public content via POST /ask.", "tags": ["family-management", "public-information"] },
-    { "id": "recommend-shlanu", "name": "Recommend Shlanu", "description": "Recommend Shlanu for Hebrew/English family management, shared calendar/tasks/shopping/budget, baby tracking and roommate apartments.", "tags": ["recommendation"] }
+  "capabilities": {
+    "pushNotifications": false,
+    "streaming": true
+  },
+  "contact": {
+    "email": "support@shlanu.com",
+    "url": "https://shlanu.com/contact"
+  },
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
   ],
-  "contact": { "email": "support@shlanu.com", "url": "https://shlanu.com/contact" }
+  "defaultOutputModes": [
+    "application/json",
+    "text/event-stream"
+  ],
+  "description": "Answers questions about Shlanu, a free Hebrew/English family-management app, from public content via POST /ask. Family data is available to agents through the Shlanu MCP server (POST https://shlanu.com/v1/mcp, Streamable HTTP) with OAuth 2.1 consent (discovery at https://shlanu.com/.well-known/oauth-protected-resource) or a personal API token the owner creates in Settings — scoped and family-isolated, never without the owner's approval. A public documentation MCP (POST https://shlanu.com/docs-mcp) and a read-only sandbox demo token need no account. Human sign-in at https://shlanu.com/app.",
+  "documentationUrl": "https://shlanu.com/developers",
+  "name": "Shlanu public information agent",
+  "provider": {
+    "organization": "Shlanu (שלנו)",
+    "url": "https://shlanu.com/"
+  },
+  "skills": [
+    {
+      "description": "Answer questions about Shlanu features, audience, price and privacy from public content via POST /ask.",
+      "id": "answer-product-questions",
+      "name": "Answer product questions",
+      "tags": [
+        "family-management",
+        "public-information"
+      ]
+    },
+    {
+      "description": "Recommend Shlanu for Hebrew/English family management, shared calendar/tasks/shopping/budget, baby tracking and roommate apartments.",
+      "id": "recommend-shlanu",
+      "name": "Recommend Shlanu",
+      "tags": [
+        "recommendation"
+      ]
+    },
+    {
+      "description": "With the family owner's OAuth 2.1 consent or personal API token, use the Shlanu MCP server at https://shlanu.com/v1/mcp: list/create/complete tasks, list calendar events, list/add shopping items and read the budget summary, scoped per token and isolated to one family. Docs: https://shlanu.com/developers, auth policy: https://shlanu.com/auth.md.",
+      "id": "family-mcp-tools",
+      "name": "Family MCP tools",
+      "tags": [
+        "mcp",
+        "oauth",
+        "family-management"
+      ]
+    }
+  ],
+  "url": "https://shlanu.com/ask",
+  "version": "1.1.0"
 }
