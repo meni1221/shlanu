@@ -849,6 +849,7 @@ export const withLinkHeaders = (response: Response, pathname: string): Response 
   const links = [
     '</sitemap.xml>; rel="sitemap"',
     '</llms.txt>; rel="alternate"; type="text/plain"',
+    '</developers/api-versioning>; rel="deprecation"; type="text/html"',
     '</.well-known/ard.json>; rel="ard"; type="application/json"',
     '</.well-known/api-catalog>; rel="api-catalog"',
   ];

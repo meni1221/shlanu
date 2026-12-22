@@ -27,18 +27,18 @@ const DEL = { readOnlyHint: false, destructiveHint: true, idempotentHint: false 
 const str = (description: string, extra: Record<string, unknown> = {}) => ({ type: 'string', description, ...extra });
 const num = (description: string, extra: Record<string, unknown> = {}) => ({ type: 'number', description, ...extra });
 const bool = (description: string) => ({ type: 'boolean', description });
-const idProp = (what: string) => str(`${what} id exactly as returned by the matching list tool. Required; never guess ids.`);
-const idem = { idempotencyKey: str('Optional client key: retrying with the same key returns the first result instead of duplicating.') };
+const idProp = (what: string) => str(`${what} id from the matching list tool. Never guess.`);
+const idem = { idempotencyKey: str('Optional idempotency key; retries return the first result.') };
 const paginationProps = {
-  limit: { type: 'integer', minimum: 1, maximum: 100, default: 50, description: 'Maximum items to return (1-100, default 50).' },
-  cursor: str('Opaque cursor from a previous response nextCursor; omit for the first page.'),
+  limit: { type: 'integer', minimum: 1, maximum: 100, default: 50, description: 'Max items (1-100, default 50).' },
+  cursor: str('Cursor from nextCursor; omit for first page.'),
 };
 const listOutput = (itemDescription: string) => ({
   type: 'object', additionalProperties: false, required: ['items', 'nextCursor', 'hasMore'],
   properties: {
     items: { type: 'array', description: itemDescription, items: { type: 'object', additionalProperties: true } },
-    nextCursor: { type: ['string', 'null'], description: 'Opaque cursor for the next page (pass back as the cursor argument with limit), or null on the last page.' },
-    hasMore: { type: 'boolean', description: 'True exactly when nextCursor is not null, i.e. another page exists.' },
+    nextCursor: { type: ['string', 'null'], description: 'Next-page cursor, or null.' },
+    hasMore: { type: 'boolean', description: 'True when another page exists.' },
   },
 });
 const itemOutput = (description: string) => ({
@@ -49,7 +49,7 @@ type Props = Record<string, unknown>;
 const tool = (
   name: string, title: string, scope: AgentScope, annotations: typeof RO,
   description: string, properties: Props = {}, required: string[] = [],
-  outputSchema: Record<string, unknown> = itemOutput('The resulting object including its id where applicable.'),
+  outputSchema: Record<string, unknown> = itemOutput('Resulting object with id.'),
   _meta?: Record<string, unknown>,
 ): ToolDef => ({
   name, title, scope, annotations, description, outputSchema, ...(_meta ? { _meta } : {}),
@@ -59,7 +59,7 @@ const listTool = (
   name: string, title: string, scope: AgentScope, description: string,
   properties: Props = {}, _meta?: Record<string, unknown>,
 ) => tool(name, title, scope, RO, description, { ...properties, ...paginationProps }, [],
-  listOutput('Items of the token family only, with their id and domain fields.'), _meta);
+  listOutput('Token-family items with id and fields.'), _meta);
 
 const taskFields: Props = {
   title: str('Task title in plain language.'),

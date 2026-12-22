@@ -845,7 +845,8 @@
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
                 "schema": {
                   "type": "string",
-                  "format": "binary"
+                  "format": "binary",
+                  "description": "Export workbook (.xlsx) for the completed job."
                 }
               }
             }
@@ -883,7 +884,20 @@
             "content": {
               "application/http-message-signatures-directory+json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "description": "JWK Set with the Shlanu Web Bot Auth Ed25519 public key.",
+                  "properties": {
+                    "keys": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "keys"
+                  ]
                 }
               }
             }
