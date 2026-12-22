@@ -2,6 +2,7 @@
 // Keyed by the Hebrew source string; merged into EN_TRANSLATIONS in ../en.ts.
 
 export const EN_SETTINGS: Record<string, string> = {
+  'בחרו את שפת הממשק': 'Choose the interface language',
   'בחרו אילו עדכונים תרצו לקבל': "Choose which updates you'd like to receive",
   'ברלין (Europe/Berlin)': 'Berlin (Europe/Berlin)',
   'ההעדפות, המשפחה והאבטחה': 'Preferences, family, and security',

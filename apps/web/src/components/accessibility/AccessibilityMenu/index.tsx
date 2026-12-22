@@ -18,6 +18,9 @@ import {
   FONT_SIZE_STEP,
 } from '../settings';
 import SwitchRow from '../../ui/Switch';
+import { useLanguage } from '../../../hooks/useLanguage';
+import { LOCALE_LABELS, SUPPORTED_LOCALES } from '../../../lib/locale';
+import type { Locale } from '../../../lib/types';
 import { t } from '../../../lib/i18n';
 
 interface AccessibilityMenuProps {
@@ -32,6 +35,7 @@ interface AccessibilityMenuProps {
  */
 const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
   ({ settings, onChange, onClose }, ref) => {
+    const { locale, changeLanguage, isPending } = useLanguage();
     const contrastIndex = CONTRAST_MODES.indexOf(settings.contrast);
 
     const cycleContrast = () => {
@@ -68,6 +72,25 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
         </div>
 
         <div className="space-y-3 overflow-y-auto p-4">
+          <div className="space-y-2">
+            <label htmlFor="accessibility-language" className="text-sm font-medium text-ink">
+              {t('שפה')}
+            </label>
+            <select
+              id="accessibility-language"
+              className="input"
+              value={locale}
+              disabled={isPending}
+              onChange={(event) => void changeLanguage(event.target.value as Locale)}
+            >
+              {SUPPORTED_LOCALES.map((option) => (
+                <option key={option} value={option} lang={option}>
+                  {LOCALE_LABELS[option]}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Font size */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">

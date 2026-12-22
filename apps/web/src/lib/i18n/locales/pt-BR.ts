@@ -3,6 +3,7 @@
  * Placeholders use `{0}`, `{1}`, … or `{name}` and must be preserved.
  */
 export const PT_BR_TRANSLATIONS: Record<string, string> = {
+  "בחרו את שפת הממשק": "Escolha o idioma da interface",
   "{0} ספרות, במכשיר הזה בלבד": "{0} dígitos, apenas neste dispositivo",
   "אבטחה": "Segurança",
   "אחרי התחברות מחדש עם סיסמת החשבון, הקוד הישן יבוטל ותוכלו להגדיר קוד חדש בהגדרות.": "Depois de entrar novamente com a senha da sua conta, o código antigo será removido e você poderá definir um novo em Configurações.",

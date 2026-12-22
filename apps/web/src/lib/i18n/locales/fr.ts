@@ -1,4 +1,5 @@
 export const FR_TRANSLATIONS: Record<string, string> = {
+  "בחרו את שפת הממשק": "Choisissez la langue de l'interface",
   "{0} ספרות, במכשיר הזה בלבד": "{0} chiffres, sur cet appareil uniquement",
   "אבטחה": "Sécurité",
   "אחרי התחברות מחדש עם סיסמת החשבון, הקוד הישן יבוטל ותוכלו להגדיר קוד חדש בהגדרות.": "Après vous être reconnecté avec le mot de passe de votre compte, l'ancien code sera supprimé et vous pourrez en définir un nouveau dans les Réglages.",

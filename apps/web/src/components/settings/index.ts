@@ -2,6 +2,7 @@ export { default as SectionCard } from './SectionCard';
 export { default as LockSection } from './LockSection';
 export { default as ProfileSection } from './ProfileSection';
 export { default as PreferencesSection } from './PreferencesSection';
+export { default as LanguageSection } from './LanguageSection';
 export { default as PushNotificationsSection } from './PushNotificationsSection';
 export { default as FamilySection } from './FamilySection';
 export { default as PasswordSection } from './PasswordSection';
