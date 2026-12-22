@@ -688,26 +688,50 @@ No version is currently deprecated. v1 is the current, supported version.
   on the last page, hasMore mirrors nextCursor.
 `;
 
-const MARKDOWN_PAGES: Record<string, { title: string; body: string }> = {
+const MARKDOWN_PAGES: Record<string, { title: string; body: string; description?: string }> = {
   '/': {
     title: 'שלנו | Shlanu — ניהול משפחה חכם במקום אחד',
     body: `${OVERVIEW}\n\n## מה יש ב״שלנו״\n\n- משימות משותפות עם תזכורות והתראות\n- יומן משפחתי משותף עם סנכרון Google Calendar כל רבע שעה\n- מעקב תינוק: האכלה, שינה וחיתולים לשני ההורים\n- תקציב משפחתי לפי קטגוריות ובני משפחה, בלי עיבוד AI חיצוני\n- רשימת קניות משותפת לכל הבית\n\nפתיחת האפליקציה (חינם, בלי כרטיס אשראי): https://shlanu.com/app\nמידע למנועי AI: https://shlanu.com/llms.txt\n`,
   },
   '/about': {
     title: 'אודות שלנו',
+    description: 'אודות שלנו (Shlanu): אפליקציה ישראלית חינמית לניהול משפחה חכמה בעברית — משימות, יומן, תינוק, תקציב וקניות במקום אחד, עם פרטיות מלאה וללא פרסומות.',
     body: 'שלנו (Shlanu) היא אפליקציה חינמית לניהול חיי המשפחה בעברית ובאנגלית, שנבנתה בישראל כדי שכל הבית יראה את אותה תמונה: משימות משותפות, יומן משפחתי עם סנכרון Google Calendar, מעקב תינוק לשני ההורים, תקציב משפחתי ורשימת קניות אחת. היא עובדת מהטלפון בדפדפן כ-PWA בלי התקנה מחנות, ומתאימה למשפחות, להורים טריים, ליחידים ולדירות שותפים. הפרטיות היא קו אדום: נתוני המשפחה משמשים רק כדי שהאפליקציה תעבוד, אינם נמכרים ואינם משמשים לפרסום, ונתוני ההוצאות אינם נשלחים לעיבוד AI חיצוני. אפשר לייצא את הנתונים כ-JSON ולמחוק את החשבון בכל עת. פתיחה: https://shlanu.com/app\n',
   },
   '/contact': {
     title: 'יצירת קשר עם שלנו',
     body: 'אפשר לפנות אלינו בכל שאלה, בקשה או דיווח על תקלה במייל support@shlanu.com, ונשתדל לענות בעברית או באנגלית. לפני הפנייה כדאי להציץ במאמרים ובטיפים בכתובת https://shlanu.com/articles ובמידע הציבורי בכתובת https://shlanu.com/llms.txt. גישת סוכני AI לנתוני משפחה היא רק דרך שרת ה-MCP, עם הסכמת OAuth 2.1 או טוקן אישי שהבעלים יוצר בהגדרות; פרטים ב-https://shlanu.com/developers. ההתחברות בכתובת https://shlanu.com/app מיועדת לאנשים בלבד. אם מדובר בחשבון שלכם, כתבו מהמייל שאיתו נרשמתם כדי שנוכל לעזור מהר יותר, אבל אל תשלחו סיסמה לעולם — לא נבקש אותה.\n',
   },
-  '/developers': { title: 'Shlanu API docs for agents and developers', body: DEVELOPERS_DOC },
-  '/developers/api-versioning': { title: 'Shlanu API versioning and deprecation policy', body: VERSIONING_DOC },
-  '/docs': { title: 'Shlanu API docs for agents and developers', body: DEVELOPERS_DOC },
-  '/sandbox': { title: 'Shlanu API sandbox — test environment', body: `The Shlanu sandbox is a public test environment for the Shlanu MCP API. It lets any agent or developer exercise the real MCP server — tools/list, tool schemas, cursor pagination and error shapes — against synthetic demo data, without an account and without touching production data.\n\n${SANDBOX_SECTION}\n\n${EXAMPLES_SECTION}\n\nWhen your client works against the sandbox, switch the credential to a personal API token created by the account owner in Settings; the endpoint and every request shape stay identical. Full guide: https://shlanu.com/developers · API page: https://shlanu.com/api · OpenAPI: https://shlanu.com/openapi.json` },
-  '/api': { title: 'Shlanu API — family management API', body: API_DOC },
-  '/mcp': { title: 'Shlanu MCP server', body: MCP_DOC },
+  '/developers': {
+    title: 'Shlanu for developers — API, MCP server, SDK and CLI',
+    description: 'Shlanu developer hub: the official API docs, MCP server (52 family tools), TypeScript SDK and CLI on npm, OAuth 2.1, personal tokens, sandbox and OpenAPI.',
+    body: DEVELOPERS_DOC,
+  },
+  '/developers/api-versioning': {
+    title: 'Shlanu API versioning and deprecation policy',
+    description: 'How the Shlanu API and MCP server are versioned: /v1 stability, deprecation notice periods and what counts as a breaking change for agents and developers.',
+    body: VERSIONING_DOC,
+  },
+  '/docs': {
+    title: 'Shlanu API docs for agents and developers',
+    description: 'Official Shlanu API documentation: authentication, REST endpoints, the MCP server and its 52 tools, pagination, structured errors, sandbox and code examples.',
+    body: DEVELOPERS_DOC,
+  },
+  '/sandbox': { title: 'Shlanu API sandbox — test environment',
+    description: 'Test the Shlanu MCP server free in the public sandbox: real tools/list, schemas, pagination and error shapes against synthetic demo data, no account needed.',
+    body: `The Shlanu sandbox is a public test environment for the Shlanu MCP API. It lets any agent or developer exercise the real MCP server — tools/list, tool schemas, cursor pagination and error shapes — against synthetic demo data, without an account and without touching production data.\n\n${SANDBOX_SECTION}\n\n${EXAMPLES_SECTION}\n\nWhen your client works against the sandbox, switch the credential to a personal API token created by the account owner in Settings; the endpoint and every request shape stay identical. Full guide: https://shlanu.com/developers · API page: https://shlanu.com/api · OpenAPI: https://shlanu.com/openapi.json` },
+  '/api': {
+    title: 'Shlanu API — family management API',
+    description: 'The Shlanu family management API: REST endpoints and an MCP server for tasks, calendar, shopping, budget and baby routine, with OAuth 2.1 and scoped personal tokens.',
+    body: API_DOC,
+  },
+  '/mcp': {
+    title: 'Shlanu MCP server',
+    description: 'The official Shlanu MCP server at POST https://shlanu.com/v1/mcp: 52 family tools over Streamable HTTP, OAuth 2.1 consent or personal tokens, listed in the MCP Registry as com.shlanu/mcp.',
+    body: MCP_DOC,
+  },
   '/sdk': { title: 'Shlanu SDK — shlanu-mcp on npm',
+    description: 'The official Shlanu SDK is shlanu-mcp on npm: a typed TypeScript MCP client for the Shlanu MCP server, with schemas for all 52 family tools, pagination and structured errors.',
     body: `The official Shlanu SDK is the TypeScript package **shlanu-mcp** on npm: https://www.npmjs.com/package/shlanu-mcp
 
 ## Install
@@ -735,12 +759,16 @@ curl -X POST https://shlanu.com/v1/mcp -H "Content-Type: application/json" -H "A
 The MCP server is listed in the official MCP Registry as com.shlanu/mcp (https://registry.modelcontextprotocol.io/v0/servers?search=shlanu). Agent skills are on skills.sh: npx skills add meni1221/shlanu. Source code: https://github.com/meni1221/shlanu. Full developer guide: https://shlanu.com/developers · MCP server page: https://shlanu.com/mcp · API page: https://shlanu.com/api · OpenAPI: https://shlanu.com/openapi.json · Versioning policy: https://shlanu.com/developers/api-versioning
 ` },
   '/features': { title: 'שלנו | Shlanu — יכולות האפליקציה לניהול משפחה',
+    description: 'כל היכולות של שלנו (Shlanu) לניהול משפחה חכמה במקום אחד: משימות משותפות, יומן משפחתי עם סנכרון Google, מעקב תינוק, תקציב משפחתי ורשימת קניות — בחינם ובעברית.',
     body: 'שלנו (Shlanu) מרכזת את ניהול חיי המשפחה במקום אחד, בעברית ובאנגלית ובחינם: משימות משותפות עם חלוקה בין בני הבית ותזכורות, יומן משפחתי משותף עם סנכרון Google Calendar כל רבע שעה, מעקב תינוק (האכלה, שינה וחיתולים) לשני ההורים, תקציב משפחתי עם סיכום חודשי לפי קטגוריות ובני משפחה, ורשימת קניות משותפת שמתעדכנת בזמן אמת. מתאים למשפחות, להורים טריים, ליחידים ולדירות שותפים — בלי לבחור סוג בית בהרשמה. עובד מהטלפון כ-PWA בלי התקנה מחנות. לסוכני AI: שרת MCP עם OAuth 2.1 או טוקן אישי ב-https://shlanu.com/developers. פתיחה: https://shlanu.com/app\n' },
   '/faq': { title: 'שלנו | Shlanu — שאלות נפוצות',
+    description: 'שאלות נפוצות על שלנו (Shlanu): מה זה ניהול משפחה חכם, האם האפליקציה חינמית, למי היא מתאימה, סנכרון Google Calendar, פרטיות וגישת סוכני AI דרך MCP.',
     body: 'מה זה שלנו? שלנו (Shlanu) היא אפליקציה חינמית לניהול משפחה בעברית: משימות משותפות, יומן משפחתי, מעקב תינוק, תקציב משפחתי ורשימת קניות במקום אחד, מהטלפון ובלי כרטיס אשראי. האם שלנו בחינם? כן, האפליקציה חינמית וללא כרטיס אשראי. האם צריך להתקין? לא, היא עובדת מהדפדפן בטלפון כ-PWA ואפשר להוסיף למסך הבית. למי היא מתאימה? למשפחות, הורים טריים, יחידים ודירות שותפים. האם היומן מסתנכרן עם Google Calendar? כן, סנכרון דו-כיווני שמתעדכן כל רבע שעה. מה עם פרטיות? נתוני המשפחה אינם נמכרים, אינם משמשים לפרסום, ונתוני הוצאות אינם נשלחים ל-AI חיצוני; אפשר לייצא JSON ולמחוק חשבון. האם סוכן AI יכול לגשת? רק דרך שרת ה-MCP עם הסכמת OAuth 2.1 או טוקן אישי שהבעלים יוצר בהגדרות, עם הרשאות מצומצמות ובידוד משפחה — https://shlanu.com/developers. תמיכה: support@shlanu.com\n' },
   '/en': { title: 'Shlanu — Smart Family Management Platform',
+    description: 'Shlanu is a free smart family management platform: shared tasks, a family calendar synced with Google Calendar, baby tracking, household budget and a shared shopping list, in Hebrew and English.',
     body: 'Shlanu is a smart family management platform that helps families organize everyday life in one place: shared tasks with reminders, a shared family calendar synced with Google Calendar every 15 minutes, baby tracking (feeding, sleep, diapers) for both parents, a family budget with monthly summaries, and a real-time shared shopping list. Free, in Hebrew and English, works from the phone as a PWA with no app-store install. Built for families, new parents, singles and roommate apartments. Privacy first: family data is never sold or used for ads, and expense data is never sent to external AI. For AI agents: an official MCP server with OAuth 2.1 consent or personal API tokens at https://shlanu.com/developers, listed in the MCP Registry as com.shlanu/mcp, SDK on npm as shlanu-mcp. Open the app: https://shlanu.com/app\n' },
   '/cli': { title: 'Shlanu CLI — npx shlanu-mcp',
+    description: 'The official Shlanu CLI runs with npx shlanu-mcp: connect to the Shlanu MCP server and its 52 family tools from the terminal, with scoped tokens and a free read-only sandbox.',
     body: `The official Shlanu CLI ships in the npm package **shlanu-mcp**: https://www.npmjs.com/package/shlanu-mcp
 
 ## Run it
@@ -937,15 +965,46 @@ export const trustPageResponse = (pathname: string): Response | null => {
   if (!['/about', '/contact', '/developers', '/docs', '/api', '/sandbox', '/sdk', '/cli', '/features', '/faq', '/en', '/developers/api-versioning', '/mcp'].includes(pathname)) return null;
   const page = MARKDOWN_PAGES[pathname];
   const english = ENGLISH_PAGES.has(pathname);
-  const description = english
-    ? `${page.title} — authentication, endpoints, MCP tools, pagination, sandbox and examples for Shlanu (שלנו), smart family management in one place.`
-    : `${page.title} — שלנו | Shlanu, ניהול משפחה חכם במקום אחד: משימות, יומן, תינוק, תקציב וקניות למשפחה חכמה.`;
+  const description =
+    page.description ??
+    (english
+      ? `${page.title} — authentication, endpoints, MCP tools, pagination, sandbox and examples for Shlanu (שלנו), smart family management in one place.`
+      : `${page.title} — שלנו | Shlanu, ניהול משפחה חכם במקום אחד: משימות, יומן, תינוק, תקציב וקניות למשפחה חכמה.`);
   return new Response(
     `<!DOCTYPE html><html lang="${english ? 'en' : 'he'}" dir="${english ? 'ltr' : 'rtl'}"><head><meta charset="UTF-8" />` +
       `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
       `<meta name="color-scheme" content="light dark" />` +
       `<title>${page.title} · שלנו</title>` +
       `<meta name="description" content="${escapeHtml(description)}" />` +
+      `<meta name="robots" content="index, follow" />` +
+      `<meta property="og:type" content="website" />` +
+      `<meta property="og:site_name" content="שלנו | Shlanu" />` +
+      `<meta property="og:title" content="${escapeHtml(page.title)}" />` +
+      `<meta property="og:description" content="${escapeHtml(description)}" />` +
+      `<meta property="og:url" content="https://shlanu.com${pathname}" />` +
+      `<meta property="og:image" content="https://shlanu.com/og.png" />` +
+      `<script type="application/ld+json">${JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebPage',
+            '@id': `https://shlanu.com${pathname}#webpage`,
+            url: `https://shlanu.com${pathname}`,
+            name: page.title,
+            description,
+            inLanguage: english ? 'en' : 'he-IL',
+            isPartOf: { '@id': 'https://shlanu.com/#website' },
+            about: { '@id': 'https://shlanu.com/#organization' },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'שלנו', item: 'https://shlanu.com/' },
+              { '@type': 'ListItem', position: 2, name: page.title, item: `https://shlanu.com${pathname}` },
+            ],
+          },
+        ],
+      })}</script>` +
       `<link rel="canonical" href="https://shlanu.com${pathname}" />` +
       // /en is the English twin of the Hebrew home page: reciprocal
       // hreflang with /. No other trust page claims a language alternate.

@@ -108,6 +108,11 @@ read-only against synthetic demo data, and a public documentation MCP
 - **Developer guide** — <https://shlanu.com/developers> (auth, endpoints,
   tools, pagination, sandbox, examples); machine-readable summary for agents
   at <https://shlanu.com/llms.txt>, auth policy at <https://shlanu.com/auth.md>
+- **API docs** — <https://shlanu.com/docs> · **API** —
+  <https://shlanu.com/api> · **MCP server** — <https://shlanu.com/mcp> ·
+  **SDK** — <https://shlanu.com/sdk> · **CLI** — <https://shlanu.com/cli> ·
+  **Sandbox** — <https://shlanu.com/sandbox>
+- **Product Hunt** — <https://www.producthunt.com/products/shlanu>
 - **npm SDK + CLI** — [`shlanu-mcp`](https://www.npmjs.com/package/shlanu-mcp):
   `npm install shlanu-mcp` or `npx shlanu-mcp`
 - **MCP Registry** — `com.shlanu/mcp` in the
