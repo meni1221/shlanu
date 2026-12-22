@@ -47,6 +47,12 @@ export default {
   scheduled,
 };
 
+
+const headOnly = (request: Request, response: Response): Response =>
+  request.method === 'HEAD'
+    ? new Response(null, { status: response.status, headers: response.headers })
+    : response;
+
 const handleFetch = async (request: Request, env: Env): Promise<Response> => {
     const url = new URL(request.url);
 
@@ -77,16 +83,17 @@ const handleFetch = async (request: Request, env: Env): Promise<Response> => {
       // Browsers and search crawlers ask for text/html: serve the indexable
       // MCP documentation page. Agents (no text/html) keep the 401 hint.
       const accept = request.headers.get('Accept') ?? '';
-      if (url.pathname === '/mcp' && request.method === 'GET' && accept.includes('text/html')) {
+      if (url.pathname === '/mcp' && accept.includes('text/html')) {
         const page = trustPageResponse('/mcp');
-        if (page) return withLinkHeaders(page, url.pathname);
+        if (page) return headOnly(request, withLinkHeaders(page, url.pathname));
       }
       return mcpUnauthorizedResponse(url.pathname);
     }
     const negotiated = negotiatedMarkdown(request, url.pathname);
     if (negotiated) return negotiated;
-    const trustPage = request.method === 'GET' ? trustPageResponse(url.pathname) : null;
-    if (trustPage) return withLinkHeaders(trustPage, url.pathname);
+    const trustPage = request.method === 'GET' || request.method === 'HEAD'
+      ? trustPageResponse(url.pathname) : null;
+    if (trustPage) return headOnly(request, withLinkHeaders(trustPage, url.pathname));
 
     // OAuth discovery/authorize/token and the auth.md claim ceremony live on
     // the API; they must win over any static asset with the same name.

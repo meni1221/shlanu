@@ -569,7 +569,7 @@
       "post": {
         "operationId": "docsMcpCall",
         "summary": "Shlanu documentation MCP (public)",
-        "description": "Search/get public documentation. No auth, no family data. search_documentation paginates with limit/cursor arguments returning {items, nextCursor, hasMore} (PaginatedItems). resources/list returns the MCP Apps ui:// resources.",
+        "description": "Search/get public documentation. No auth, no family data. search_documentation paginates with limit/cursor arguments returning {items, nextCursor, hasMore} (PaginatedItems). Rate limit 120/min per IP with RateLimit headers, Retry-After on 429. No ui:// resources here; those live on the product MCP (/v1/mcp), whose tools feed them.",
         "requestBody": {
           "required": true,
           "content": {

@@ -20,6 +20,23 @@ export class AgentController {
     private readonly mcp: McpService,
   ) {}
 
+  private applyRateLimit(res: Response, key: string) {
+    const rl = this.mcp.rateLimiter.check(key);
+    res.setHeader('X-RateLimit-Limit', String(rl.limit));
+    res.setHeader('X-RateLimit-Remaining', String(rl.remaining));
+    res.setHeader('X-RateLimit-Reset', String(Math.ceil(rl.resetAt / 1000)));
+    res.setHeader('RateLimit-Limit', String(rl.limit));
+    res.setHeader('RateLimit-Remaining', String(rl.remaining));
+    res.setHeader('RateLimit-Reset', String(Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000))));
+    res.setHeader('RateLimit-Policy', `${rl.limit};w=60`);
+    if (!rl.allowed) res.setHeader('Retry-After', String(rl.retryAfter));
+    return rl;
+  }
+
+  private rateLimited(res: Response) {
+    res.status(429).json({ jsonrpc: '2.0', id: null, error: { code: -32029, message: 'Rate limit exceeded. Retry after the Retry-After interval.' } });
+  }
+
   @Post('agent/tokens')
   async createToken(
     @Req() req: AuthenticatedRequest,
@@ -52,20 +69,8 @@ export class AgentController {
   ) {
     const bearer = authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
     const key = bearer ? createHash('sha256').update(bearer).digest('hex') : 'anonymous';
-    const rl = this.mcp.rateLimiter.check(key);
-    res.setHeader('X-RateLimit-Limit', String(rl.limit));
-    res.setHeader('X-RateLimit-Remaining', String(rl.remaining));
-    res.setHeader('X-RateLimit-Reset', String(Math.ceil(rl.resetAt / 1000)));
-    // RFC RateLimit headers alongside the X- mirrors.
-    res.setHeader('RateLimit-Limit', String(rl.limit));
-    res.setHeader('RateLimit-Remaining', String(rl.remaining));
-    res.setHeader('RateLimit-Reset', String(Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000))));
-    res.setHeader('RateLimit-Policy', `${rl.limit};w=60`);
-    if (!rl.allowed) {
-      res.setHeader('Retry-After', String(rl.retryAfter));
-      res.status(429).json({ jsonrpc: '2.0', id: null, error: { code: -32029, message: 'Rate limit exceeded. Retry after the Retry-After interval.' } });
-      return;
-    }
+    const rl = this.applyRateLimit(res, key);
+    if (!rl.allowed) { this.rateLimited(res); return; }
     const b = body as { method?: string; params?: { arguments?: Record<string, unknown> } } | null;
     if (idempotencyKey && b?.method === 'tools/call' && b.params?.arguments && !b.params.arguments.idempotencyKey)
       b.params.arguments.idempotencyKey = idempotencyKey;
@@ -87,6 +92,8 @@ export class AgentController {
   @Get('mcp')
   async mcpGet(@Headers('authorization') authorization: string | undefined, @Res() res: Response) {
     const bearer = authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
+    const rl = this.applyRateLimit(res, bearer ? createHash('sha256').update(bearer).digest('hex') : 'anonymous');
+    if (!rl.allowed) { this.rateLimited(res); return; }
     const principal = bearer && bearer !== SANDBOX_TOKEN ? await this.tokens.authenticate(bearer) : null;
     if (!bearer || (bearer !== SANDBOX_TOKEN && !principal)) {
       res.setHeader(
@@ -134,7 +141,11 @@ export class AgentController {
   /** Documentation MCP: public docs only, no token, no family data. */
   @Post('docs-mcp')
   @HttpCode(200)
-  async docsMcpEndpoint(@Body() body: unknown, @Res() res: Response) {
+  async docsMcpEndpoint(@Body() body: unknown, @Req() req: AuthenticatedRequest, @Res() res: Response) {
+    const forwarded = req.headers['x-forwarded-for'];
+    const ip = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(',')[0]?.trim() || req.ip || 'unknown';
+    const rl = this.applyRateLimit(res, `docs:${ip}`);
+    if (!rl.allowed) { this.rateLimited(res); return; }
     const { status, payload } = await this.mcp.handle(body, undefined, true);
     res.status(status).json(payload);
   }

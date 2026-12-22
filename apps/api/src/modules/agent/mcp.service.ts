@@ -482,7 +482,7 @@ export class McpService {
     const error = (code: number, message: string, status = 200) => ({ status, payload: { jsonrpc: '2.0', id, error: { code, message } } });
     const tools = docsOnly ? DOCS_TOOLS : MCP_TOOLS;
     if (req.method === 'initialize') return reply({
-      protocolVersion: '2025-03-26', capabilities: { tools: {}, resources: {} },
+      protocolVersion: '2025-03-26', capabilities: docsOnly ? { tools: {} } : { tools: {}, resources: {} },
       serverInfo: { name: docsOnly ? 'shlanu-docs' : 'shlanu', title: docsOnly ? 'Shlanu Documentation' : 'Shlanu', version: '1.2.0' },
       instructions: docsOnly
         ? 'Shlanu documentation MCP: search_documentation first, then get_documentation by id; explain_authentication covers OAuth 2.1, personal API tokens and scopes. Public documentation only, no token and no family data. Product MCP for family tools: POST https://shlanu.com/v1/mcp. Full docs: https://shlanu.com/developers'
@@ -490,10 +490,10 @@ export class McpService {
     });
     if (req.method === 'notifications/initialized' || req.method === 'ping') return reply({});
     if (req.method === 'tools/list') return reply({ tools: tools.map(({ scope: _s, ...t }) => t) });
-    if (req.method === 'resources/list') return reply({ resources: UI_RESOURCES });
+    if (req.method === 'resources/list') return reply({ resources: docsOnly ? [] : UI_RESOURCES });
     if (req.method === 'resources/read') {
       const uri = String(req.params?.uri ?? '');
-      const r = UI_RESOURCES.find((x) => x.uri === uri);
+      const r = docsOnly ? undefined : UI_RESOURCES.find((x) => x.uri === uri);
       if (!r) return error(-32602, `Unknown resource: ${uri}`);
       const tool = uri.includes('calendar') ? 'list_events' : 'list_tasks';
       return reply({ contents: [{ uri, mimeType: r.mimeType, text: uiHtml(r.name, tool) }] });
