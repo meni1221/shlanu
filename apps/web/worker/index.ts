@@ -59,13 +59,13 @@ const handleFetch = async (request: Request, env: Env): Promise<Response> => {
     if (url.pathname === '/ask') {
       const rl = checkRateLimit(request.headers.get('CF-Connecting-IP') ?? 'unknown');
       if (!rl.allowed) return rateLimitedResponse(rl);
-      return withRateLimitHeaders(await handleAsk(request, url), rl);
+      return withLinkHeaders(withRateLimitHeaders(await handleAsk(request, url), rl), url.pathname);
     }
     if (url.pathname === '/.well-known/http-message-signatures-directory') {
       return signatureDirectoryResponse(request, env.WEB_BOT_AUTH_PRIVATE_JWK);
     }
     if (url.pathname === '/.well-known/api-catalog') {
-      return apiCatalogResponse();
+      return withLinkHeaders(apiCatalogResponse(), url.pathname);
     }
     const markdownTwin = handleMarkdownTwin(url.pathname);
     if (markdownTwin) return markdownTwin;
@@ -89,7 +89,7 @@ const handleFetch = async (request: Request, env: Env): Promise<Response> => {
       }
       const rl = checkRateLimit(`mcp:${request.headers.get('CF-Connecting-IP') ?? 'unknown'}`);
       if (!rl.allowed) return rateLimitedResponse(rl);
-      return withRateLimitHeaders(mcpUnauthorizedResponse(url.pathname), rl);
+      return withLinkHeaders(withRateLimitHeaders(mcpUnauthorizedResponse(url.pathname), rl), url.pathname);
     }
     const negotiated = negotiatedMarkdown(request, url.pathname);
     if (negotiated) return negotiated;
@@ -129,7 +129,7 @@ const handleFetch = async (request: Request, env: Env): Promise<Response> => {
           return new Response(asset.body, { status: asset.status, headers });
         }
         const contentType = asset.headers.get('Content-Type') ?? '';
-        return contentType.includes('text/html')
+        return contentType.includes('text/html') || url.pathname === '/openapi.json'
           ? withLinkHeaders(asset, url.pathname)
           : asset;
       }

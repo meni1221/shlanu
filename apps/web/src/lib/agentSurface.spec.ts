@@ -296,6 +296,27 @@ describe('discoverability truthfulness (2026-12-22)', () => {
     expect(descriptions[7]).not.toContain('authentication, endpoints');
   });
 
+  it('/docs is its own reference page, not a copy of /developers', async () => {
+    const docs = (await trustPageResponse('/docs')?.text()) ?? '';
+    const developers = (await trustPageResponse('/developers')?.text()) ?? '';
+    expect(docs).not.toBe(developers);
+    expect(docs).toContain('reference documentation for the Shlanu API');
+    expect(docs).toContain('<main><article>');
+    expect(markdownFor('/docs')).toContain('## Reference');
+  });
+
+  it('openapi responses carry inline schemas, not response $refs', () => {
+    const spec = JSON.parse(
+      readFileSync(new URL('../../public/openapi.json', import.meta.url), 'utf8'),
+    ) as { paths: Record<string, Record<string, { responses: Record<string, Record<string, unknown>> }>> };
+    for (const item of Object.values(spec.paths))
+      for (const op of Object.values(item))
+        for (const response of Object.values(op.responses)) {
+          expect(response.$ref).toBeUndefined();
+          expect(response.content).toBeDefined();
+        }
+  });
+
   it('developer pages carry indexable structured data and social tags', async () => {
     const body = (await trustPageResponse('/mcp')?.text()) ?? '';
     expect(body).toContain('<meta name="robots" content="index, follow" />');

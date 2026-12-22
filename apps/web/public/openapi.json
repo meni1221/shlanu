@@ -349,6 +349,16 @@
               }
             },
             "description": "Answer with matching public pages"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid cursor"
           }
         },
         "summary": "Ask a question about Shlanu via query parameter",
@@ -389,10 +399,24 @@
             "description": "Answer with matching public pages"
           },
           "400": {
-            "$ref": "#/components/responses/BadRequest"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid JSON body or invalid cursor"
           },
           "405": {
-            "$ref": "#/components/responses/MethodNotAllowed"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Use GET or POST"
           }
         },
         "summary": "Ask a question about Shlanu (public content only)"
@@ -638,6 +662,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/JsonRpcResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["message", "error", "statusCode"],
+                  "properties": {
+                    "message": { "type": "string" },
+                    "error": { "type": "string" },
+                    "statusCode": { "type": "integer", "example": 400 }
+                  }
                 }
               }
             }
