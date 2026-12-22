@@ -261,3 +261,56 @@ describe('orank 80/90: rich docs, 401 hint, server cards, pagination, brand', ()
     expect(markdownFor('/')).toContain('משפחה חכמה');
   });
 });
+
+describe('discoverability truthfulness (2026-12-22)', () => {
+  it('/en carries reciprocal hreflang with the Hebrew home page', async () => {
+    const body = (await trustPageResponse('/en')?.text()) ?? '';
+    expect(body).toContain('<link rel="alternate" hreflang="he-IL" href="https://shlanu.com/" />');
+    expect(body).toContain('<link rel="alternate" hreflang="en" href="https://shlanu.com/en" />');
+    expect(body).toContain('OAuth 2.1');
+    const mcp = (await trustPageResponse('/mcp')?.text()) ?? '';
+    expect(mcp).not.toContain('hreflang=');
+  });
+
+  it('home hreflang points en at /en and sameAs includes Instagram', () => {
+    const index = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    expect(index).toContain('<link rel="alternate" hreflang="en" href="https://shlanu.com/en" />');
+    expect(index).toContain('https://www.instagram.com/shlanu.il/');
+    expect(index).not.toContain('קוד פתוח');
+  });
+
+  it('sitemap has no fake en alternate on Hebrew pages', () => {
+    const sitemap = readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8');
+    const enAlternates = sitemap.match(/hreflang="en" href="([^"]*)"/g) ?? [];
+    expect(enAlternates).toEqual([
+      'hreflang="en" href="https://shlanu.com/en"',
+      'hreflang="en" href="https://shlanu.com/en"',
+    ]);
+    // In-app languages without a public URL get no alternate either.
+    expect(sitemap).not.toMatch(/hreflang="(es|fr|de|ar|ru|pt-BR)"/);
+  });
+
+  it('robots.txt disallows share/oauth/agent paths for every agent', () => {
+    const robots = readFileSync(new URL('../../public/robots.txt', import.meta.url), 'utf8');
+    for (const rule of ['Disallow: /share', 'Disallow: /oauth/', 'Disallow: /agent/']) {
+      expect(robots.split(rule).length - 1).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  it('catalogs and agent card describe the real OAuth/MCP surface', () => {
+    for (const name of ['ai-catalog.json', 'ard.json']) {
+      const raw = readFileSync(
+        new URL(`../../public/.well-known/${name}`, import.meta.url),
+        'utf8',
+      );
+      expect(raw).not.toContain('no public OAuth or MCP server');
+      expect(raw).toContain('OAuth 2.1');
+    }
+    const card = readFileSync(
+      new URL('../../public/.well-known/agent-card.json', import.meta.url),
+      'utf8',
+    );
+    expect(card).not.toContain('no public API or MCP server');
+    expect(card).toContain('OAuth 2.1');
+  });
+});

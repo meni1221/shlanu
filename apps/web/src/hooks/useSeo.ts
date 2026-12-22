@@ -87,17 +87,20 @@ export const useSeo = ({
     setMeta('name', 'twitter:image:alt', OG_IMAGE_ALT);
 
     setLink('canonical', url);
-    // One URL serves every language (language is an in-app switch, there is
-    // no /en route), so the alternates name the languages this canonical
-    // URL itself is available in. Keep in step with index.html/sitemap.xml.
-    setLink('alternate', url, { hreflang: 'he-IL' });
-    setLink('alternate', url, { hreflang: 'en' });
-    setLink('alternate', url, { hreflang: 'es' });
-    setLink('alternate', url, { hreflang: 'fr' });
-    setLink('alternate', url, { hreflang: 'de' });
-    setLink('alternate', url, { hreflang: 'ar' });
-    setLink('alternate', url, { hreflang: 'ru' });
-    setLink('alternate', url, { hreflang: 'pt-BR' });
-    setLink('alternate', url, { hreflang: 'x-default' });
+    // Only the home page has a real English twin (/en), so only it carries
+    // an en alternate. Other in-app languages have no separate public URL
+    // and Hebrew-only pages must not claim one. Keep in step with
+    // index.html, prerender.mjs and sitemap.xml.
+    const pagePath = path ?? window.location.pathname;
+    setLink('alternate', pagePath === '/' ? `${SITE_URL}/` : url, { hreflang: 'he-IL' });
+    for (const lang of ['es', 'fr', 'de', 'ar', 'ru', 'pt-BR']) {
+      document.head.querySelector(`link[rel="alternate"][hreflang="${lang}"]`)?.remove();
+    }
+    if (pagePath === '/') {
+      setLink('alternate', `${SITE_URL}/en`, { hreflang: 'en' });
+    } else {
+      document.head.querySelector('link[rel="alternate"][hreflang="en"]')?.remove();
+    }
+    setLink('alternate', pagePath === '/' ? `${SITE_URL}/` : url, { hreflang: 'x-default' });
   }, [title, description, noIndex, path]);
 };

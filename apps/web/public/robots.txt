@@ -12,6 +12,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: GPTBot
 Allow: /
@@ -21,6 +24,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: OAI-SearchBot
 Allow: /
@@ -30,6 +36,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: ChatGPT-User
 Allow: /
@@ -39,6 +48,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: ClaudeBot
 Allow: /
@@ -48,6 +60,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: Claude-SearchBot
 Allow: /
@@ -57,6 +72,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: Claude-User
 Allow: /
@@ -66,6 +84,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: PerplexityBot
 Allow: /
@@ -75,6 +96,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: Perplexity-User
 Allow: /
@@ -84,6 +108,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: Google-Extended
 Allow: /
@@ -93,6 +120,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: Applebot-Extended
 Allow: /
@@ -102,6 +132,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: Meta-ExternalAgent
 Allow: /
@@ -111,6 +144,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: Amazonbot
 Allow: /
@@ -120,6 +156,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: CCBot
 Allow: /
@@ -129,6 +168,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: cohere-ai
 Allow: /
@@ -138,6 +180,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: YouBot
 Allow: /
@@ -147,6 +192,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 User-agent: DuckAssistBot
 Allow: /
@@ -156,6 +204,9 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /share
+Disallow: /oauth/
+Disallow: /agent/
 
 Sitemap: https://shlanu.com/sitemap.xml
 schemamap: https://shlanu.com/schema-feed.xml

@@ -1,8 +1,9 @@
-# Smithery listing prep for the Shlanu MCP server (remote, Streamable HTTP).
-# Publish/claim at https://smithery.ai — requires the owner's Smithery account.
+# Smithery listing for the Shlanu MCP server (remote, Streamable HTTP).
+# Status 2026-12-22: listing requested by email (no self-serve route was
+# available); this file is the ready-to-publish config if/when claimed.
 name: shlanu
 displayName: Shlanu
-description: Family management tools for AI agents — tasks, calendar, shopping and budget, with personal-token auth and family isolation.
+description: Family management tools for AI agents — tasks, calendar, shopping and budget, with OAuth 2.1 or personal-token auth and family isolation.
 homepage: https://shlanu.com/developers
 repository: https://github.com/meni1221/shlanu
 remote:
