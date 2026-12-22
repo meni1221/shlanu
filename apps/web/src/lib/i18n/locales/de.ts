@@ -1,4 +1,5 @@
 export const DE_TRANSLATIONS: Record<string, string> = {
+  "בחרו את שפת הממשק": "Wählen Sie die Sprache der Oberfläche",
   "{0} ספרות, במכשיר הזה בלבד": "{0} Ziffern, nur auf diesem Gerät",
   "אבטחה": "Sicherheit",
   "אחרי התחברות מחדש עם סיסמת החשבון, הקוד הישן יבוטל ותוכלו להגדיר קוד חדש בהגדרות.": "Nachdem du dich mit deinem Kontopasswort erneut angemeldet hast, wird der alte Code entfernt und du kannst in den Einstellungen einen neuen festlegen.",
@@ -1016,7 +1017,7 @@ export const DE_TRANSLATIONS: Record<string, string> = {
   "עזרה ופידבק — שלנו": "Hilfe & Feedback — shlanu",
   "מאמרים וטיפים": "Artikel & Tipps",
   "גישת סוכני AI": "Zugang für KI-Agenten",
-  "טוקן אישי מאפשר לסוכן AI (כמו Claude או ChatGPT) לעבוד עם כל המערכת — משימות, יומן, קניות, תקציב, תינוק, משפחה והתראות — דרך MCP, רק עם ההרשאות שתבחרו, ואפשר לבטל בכל רגע.": "Ein persönliches Token ermöglicht es einem KI-Agenten (wie Claude oder ChatGPT), über MCP mit dem gesamten System zu arbeiten – Aufgaben, Kalender, Einkäufe, Budget, Baby, Familie und Benachrichtigungen – nur mit den von dir gewählten Berechtigungen, und du kannst es jederzeit widerrufen.",
+  "טוקן אישי מאפשר לסוכן AI (כמו Claude) לעבוד עם כל המערכת — משימות, יומן, קניות, תקציב, תינוק, משפחה והתראות — דרך MCP, רק עם ההרשאות שתבחרו, ואפשר לבטל בכל רגע.": "Ein persönliches Token ermöglicht es einem KI-Agenten (wie Claude), über MCP mit dem gesamten System zu arbeiten – Aufgaben, Kalender, Einkäufe, Budget, Baby, Familie und Benachrichtigungen – nur mit den von dir gewählten Berechtigungen, und du kannst es jederzeit widerrufen.",
   "שם הטוקן": "Tokenname",
   "למשל: Claude": "Zum Beispiel: Claude",
   "מה הסוכן יכול לעשות?": "Was kann der Agent tun?",
@@ -1067,7 +1068,6 @@ export const DE_TRANSLATIONS: Record<string, string> = {
   "claude mcp add --transport http shlanu https://shlanu.com/mcp --header \"Authorization: Bearer <הטוקן שלכם>\"": "claude mcp add --transport http shlanu https://shlanu.com/mcp --header \"Authorization: Bearer <dein Token>\"",
   "Cursor וכלים עם קובץ mcp.json:": "Cursor und Tools mit einer mcp.json-Datei:",
   "{\n  \"mcpServers\": {\n    \"shlanu\": {\n      \"url\": \"https://shlanu.com/mcp\",\n      \"headers\": { \"Authorization\": \"Bearer <הטוקן שלכם>\" }\n    }\n  }\n}": "{\n  \"mcpServers\": {\n    \"shlanu\": {\n      \"url\": \"https://shlanu.com/mcp\",\n      \"headers\": { \"Authorization\": \"Bearer <dein Token>\" }\n    }\n  }\n}",
-  "ב-ChatGPT אפשר להתחבר גם בלי טוקן: מוסיפים Connector עם אותה כתובת ומתחברים עם חשבון שלנו (OAuth).": "In ChatGPT kannst du dich auch ohne Token verbinden: Füge einen Connector mit derselben Adresse hinzu und melde dich mit deinem shlanu-Konto an (OAuth).",
   "הטוקן הוא כמו סיסמה — לא משתפים אותו. אם הוא דלף, בטלו אותו כאן מיד וצרו חדש. הסוכן רואה רק את המשפחה שלכם ורק את ההרשאות שבחרתם.": "Das Token ist wie ein Passwort – teile es nicht. Wenn es durchsickert, widerrufe es hier sofort und erstelle ein neues. Der Agent sieht nur deine Familie und nur die Berechtigungen, die du gewählt hast.",
   "ביטול סימון {0} כנקנה": "Markierung von {0} als gekauft aufheben",
   "הוספת פריט לרשימת הקניות": "Artikel zur Einkaufsliste hinzufügen",

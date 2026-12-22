@@ -1,0 +1,21 @@
+.language-section {
+  &__options {
+    @apply grid grid-cols-2 gap-2 sm:grid-cols-4;
+  }
+
+  &__option {
+    @apply flex min-h-11 items-center justify-center gap-1.5 rounded-4 border border-border bg-surface px-3 py-2 text-sm text-ink transition-colors hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest disabled:opacity-60;
+
+    &--selected {
+      @apply border-forest bg-forest font-semibold text-white hover:bg-forest;
+    }
+  }
+
+  &__check {
+    @apply h-4 w-4 shrink-0;
+  }
+
+  &__error {
+    @apply mt-2 text-xs text-error;
+  }
+}
