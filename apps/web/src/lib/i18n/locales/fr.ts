@@ -546,6 +546,8 @@ export const FR_TRANSLATIONS: Record<string, string> = {
   "תחבורה": "Transport",
   "תנאי השימוש של שלנו: מה מותר ומה אסור, מה קורה לנתונים שלכם, ואיך מוחקים חשבון.": "Les conditions d'utilisation de Shlanu : ce qui est autorisé et ce qui ne l'est pas, ce qu'il advient de vos données et comment supprimer un compte.",
   "איזה מידע שלנו אוספת, למה הוא נאסף, למי הוא נמסר, ואיך אפשר לייצא או למחוק אותו.": "Quelles informations Shlanu collecte, pourquoi elles sont collectées, avec qui elles sont partagées et comment les exporter ou les supprimer.",
+  "מה זה שלנו?": "Qu'est-ce que Shlanu ?",
+  "שלנו (Shlanu) היא אפליקציה חינמית לניהול משפחה בעברית: משימות משותפות, יומן משפחתי, מעקב תינוק, תקציב משפחתי ורשימת קניות במקום אחד, מהטלפון ובלי כרטיס אשראי.": "Shlanu (שלנו) est une application gratuite de gestion familiale en hébreu : tâches partagées, calendrier familial, suivi du bébé, budget familial et liste de courses au même endroit, depuis le téléphone et sans carte de crédit.",
   "האם שלנו בחינם?": "Shlanu est-il gratuit ?",
   "לכם. הנתונים משמשים רק כדי שהאפליקציה תעבוד, ואינם נמכרים או משמשים לפרסום.": "Vous. Les données ne sont utilisées que pour faire fonctionner l'application, et ne sont jamais vendues ni utilisées pour la publicité.",
   "אפשר להשתמש לבד, בלי בן או בת זוג?": "Puis-je l'utiliser seul, sans partenaire ?",

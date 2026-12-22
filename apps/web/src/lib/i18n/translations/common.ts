@@ -105,6 +105,9 @@ export const EN_COMMON: Record<string, string> = {
     "Shlanu's terms of use: what is allowed and what is not, what happens to your data, and how to delete an account.",
   'איזה מידע שלנו אוספת, למה הוא נאסף, למי הוא נמסר, ואיך אפשר לייצא או למחוק אותו.':
     'What information Shlanu collects, why it is collected, who it is shared with, and how to export or delete it.',
+  'מה זה שלנו?': 'What is Shlanu?',
+  'שלנו (Shlanu) היא אפליקציה חינמית לניהול משפחה בעברית: משימות משותפות, יומן משפחתי, מעקב תינוק, תקציב משפחתי ורשימת קניות במקום אחד, מהטלפון ובלי כרטיס אשראי.':
+    'Shlanu (שלנו) is a free family-management app in Hebrew: shared tasks, a family calendar, baby tracking, a family budget and a shopping list in one place, from your phone and with no credit card.',
   'האם שלנו בחינם?': 'Is Shlanu free?',
   'לכם. הנתונים משמשים רק כדי שהאפליקציה תעבוד, ואינם נמכרים או משמשים לפרסום.':
     'You do. The data is used only to make the app work, and is never sold or used for advertising.',
