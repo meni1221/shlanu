@@ -992,7 +992,7 @@ export const mcpUnauthorizedResponse = (pathname: string): Response =>
       headers: {
         'WWW-Authenticate': WWW_AUTHENTICATE,
         'Access-Control-Allow-Origin': '*',
-        'Access-Control-Expose-Headers': 'WWW-Authenticate',
+        'Access-Control-Expose-Headers': 'WWW-Authenticate, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, RateLimit-Policy, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After',
       },
     },
   );
