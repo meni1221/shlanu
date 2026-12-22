@@ -9,6 +9,18 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+
+/** The slice of a (possibly remote) socket the eviction paths need. */
+interface EvictableSocket {
+  data: {
+    userId?: string;
+    familyId?: string;
+    sessionTokenHash?: string;
+  };
+  emit: (event: string, data: unknown) => unknown;
+  leave: (room: string) => Promise<void> | void;
+  disconnect: (close?: boolean) => unknown;
+}
 import { PrismaService } from '../../database/prisma.service';
 import { hashToken, sessionStore, SessionData } from '../auth/session.store';
 import { frontendOriginsFromEnv } from '../../middleware/origin';
@@ -64,6 +76,8 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
 
     client.data.userId = session.userId;
+    client.data.sessionTokenHash = session.tokenHash;
+    client.join(this.userRoomName(session.userId));
     if (session.familyId && (await this.isMember(session.userId, session.familyId))) {
       client.data.familyId = session.familyId;
       client.join(this.roomName(session.familyId));
@@ -107,6 +121,10 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
       return { ok: false };
     }
 
+    client.data.userId = session.userId;
+    client.data.sessionTokenHash = session.tokenHash;
+    client.join(this.userRoomName(session.userId));
+
     const room = this.roomName(familyId);
     for (const joined of client.rooms) {
       if (joined.startsWith('family:') && joined !== room) client.leave(joined);
@@ -117,7 +135,9 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     return { ok: true, familyId };
   }
 
-  private async resolveSession(client: Socket): Promise<SessionData | null> {
+  private async resolveSession(
+    client: Socket
+  ): Promise<(SessionData & { tokenHash: string }) | null> {
     const authToken =
       typeof client.handshake.auth?.token === 'string'
         ? client.handshake.auth.token
@@ -127,10 +147,11 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     const token = authToken ?? cookieToken;
     if (!token) return null;
 
-    const session = await sessionStore.get(hashToken(token));
+    const tokenHash = hashToken(token);
+    const session = await sessionStore.get(tokenHash);
     if (!session || session.expiresAt < Date.now()) return null;
 
-    return session;
+    return { ...session, tokenHash };
   }
 
   private async isMember(userId: string, familyId: string): Promise<boolean> {
@@ -143,6 +164,66 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
 
   private roomName(familyId: string) {
     return `family:${familyId}`;
+  }
+
+  private userRoomName(userId: string) {
+    return `user:${userId}`;
+  }
+
+  /**
+   * Removes every live socket of one user from one family room. Membership
+   * removal used to detach the HTTP session only, so an already-connected
+   * socket kept receiving the family's events until it happened to
+   * reconnect. The socket itself stays up — the person may still belong to
+   * other families — but it leaves this room immediately, and a later
+   * re-subscribe is refused by the membership check above.
+   */
+  async evictUserFromFamily(userId: string, familyId: string): Promise<void> {
+    const room = this.roomName(familyId);
+    for (const socket of await this.socketsIn(room)) {
+      if (socket.data.userId !== userId) continue;
+      socket.emit('realtime:evicted', { familyId });
+      await socket.leave(room);
+      if (socket.data.familyId === familyId) delete socket.data.familyId;
+    }
+  }
+
+  /**
+   * Disconnects every live socket of one user, optionally sparing the
+   * session that asked (a password change keeps the current device signed
+   * in and cuts off the rest). Used when the credential behind the sockets
+   * stops being valid: password change/reset and account deletion.
+   */
+  async disconnectUserSockets(userId: string, exceptTokenHash?: string): Promise<void> {
+    for (const socket of await this.socketsIn(this.userRoomName(userId))) {
+      if (exceptTokenHash && socket.data.sessionTokenHash === exceptTokenHash) continue;
+      socket.emit('realtime:session-revoked', {});
+      socket.disconnect(true);
+    }
+  }
+
+  /** Disconnects the sockets opened with one specific session (logout). */
+  async disconnectSessionSockets(userId: string, tokenHash: string): Promise<void> {
+    for (const socket of await this.socketsIn(this.userRoomName(userId))) {
+      if (socket.data.sessionTokenHash !== tokenHash) continue;
+      socket.emit('realtime:session-revoked', {});
+      socket.disconnect(true);
+    }
+  }
+
+  /**
+   * Sockets in a room, through the adapter when there is one so this also
+   * reaches sockets held by another instance. Safe to call before boot.
+   */
+  private async socketsIn(room: string): Promise<EvictableSocket[]> {
+    if (!this.server) return [];
+    try {
+      return (await this.server.in(room).fetchSockets()) as unknown as EvictableSocket[];
+    } catch {
+      return [...this.server.sockets.sockets.values()].filter((socket) =>
+        socket.rooms.has(room)
+      ) as unknown as EvictableSocket[];
+    }
   }
 
   /** Broadcasts to every member of a family. Safe to call before boot. */

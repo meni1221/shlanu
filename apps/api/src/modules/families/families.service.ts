@@ -5,6 +5,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type { CategoryKind, FamilyCategories } from './category.types';
@@ -26,6 +27,7 @@ import {
 import { FamilyInvitations } from './family-invitations';
 import { compareMembers, toMember } from './family-members';
 import { normalizeFamilyName, normalizeTimeZone } from './family-validation';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 /**
  * Families, their members and custom categories.
@@ -46,6 +48,7 @@ export class FamiliesService {
   constructor(
     private readonly prisma: PrismaService,
     mail: MailService,
+    @Optional() private readonly realtime?: RealtimeGateway,
   ) {
     this.invitations = new FamilyInvitations(prisma, mail, this.logger, (familyId, userId, message) =>
       this.assertOwner(familyId, userId, message)
@@ -328,6 +331,11 @@ export class FamiliesService {
         data: { revokedAt: new Date() },
       }),
     ]);
+
+    // Detaching the session is not enough on its own: a socket that is
+    // already connected stays in the family room and would keep receiving
+    // live events until it reconnects. Evict it now.
+    await this.realtime?.evictUserFromFamily(targetUserId, familyId);
   }
 
   async getInvitations(familyId: string) {

@@ -285,7 +285,7 @@ describe('Shlanu end-to-end journey', () => {
   });
 
   it('registers and forgets a push device', async () => {
-    const endpoint = 'https://push.example.com/send/e2e-device';
+    const endpoint = 'https://fcm.googleapis.com/fcm/send/e2e-device';
 
     const anonymous = await request('GET', '/api/v1/push/config', { cookie: '' });
     expect(anonymous.status).toBe(StatusCodes.UNAUTHORIZED);
@@ -296,15 +296,27 @@ describe('Shlanu end-to-end journey', () => {
     expect(config.status).toBe(StatusCodes.OK);
     expect(config.json).toMatchObject({ enabled: false, publicKey: null });
 
+    // Real-shaped keys: a 65-byte uncompressed P-256 point and a 16-byte
+    // auth secret, base64url — the same shape a browser hands out.
+    const keys = {
+      p256dh: Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 1)]).toString('base64url'),
+      auth: Buffer.alloc(16, 2).toString('base64url'),
+    };
+
     const insecure = await request('POST', '/api/v1/push/subscribe', {
       body: {
-        endpoint: 'http://push.example.com/send/e2e-device',
-        keys: { p256dh: 'p'.repeat(20), auth: 'a'.repeat(20) },
+        endpoint: 'http://fcm.googleapis.com/fcm/send/e2e-device',
+        keys,
       },
     });
     expect(insecure.status).toBe(StatusCodes.BAD_REQUEST);
 
-    const keys = { p256dh: 'p'.repeat(20), auth: 'a'.repeat(20) };
+    // An endpoint that is not a browser push service is refused: the server
+    // must never be pointed at an arbitrary https URL (SSRF).
+    const ssrf = await request('POST', '/api/v1/push/subscribe', {
+      body: { endpoint: 'https://push.example.com/send/e2e-device', keys },
+    });
+    expect(ssrf.status).toBe(StatusCodes.BAD_REQUEST);
     const subscribed = await request('POST', '/api/v1/push/subscribe', {
       body: { endpoint, keys },
     });

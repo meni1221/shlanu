@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { PrismaService } from '../../database/prisma.service';
-import { AGENT_SCOPES, AgentScope, isAgentScope } from '../agent/agent.constants';
+import { AGENT_SCOPES, isAgentScope } from '../agent/agent.constants';
 import {
   ACCESS_TOKEN_TTL_SECONDS,
   CLAIM_GRANT_TYPE,
@@ -491,7 +491,13 @@ export class OAuthService {
     scopes: OAuthScope[];
     resource?: string;
   }): Promise<TokenResponse> {
-    const agentScopes = input.scopes.filter(isAgentScope) as AgentScope[];
+    // The access-token row carries the agent scopes the MCP checks, plus
+    // the identity scopes `userinfo` enforces. `offline_access` stays on
+    // the refresh token only. Dropping openid/profile here (as this used
+    // to) made every userinfo call look unscoped.
+    const accessScopes = input.scopes.filter(
+      (scope) => isAgentScope(scope) || scope === 'openid' || scope === 'profile'
+    );
     const accessToken = secret('shlanu_');
     await this.prisma.apiToken.create({
       data: {
@@ -500,7 +506,7 @@ export class OAuthService {
         name: `OAuth: ${input.clientName}`.slice(0, 80),
         tokenHash: hash(accessToken),
         prefix: accessToken.slice(0, 14),
-        scopes: agentScopes,
+        scopes: accessScopes,
         expiresAt: new Date(Date.now() + ACCESS_TOKEN_TTL_SECONDS * 1000),
       },
     });
@@ -583,7 +589,23 @@ export class OAuthService {
     if (!row || row.revokedAt || (row.expiresAt && row.expiresAt < new Date())) {
       throw new OAuthError('invalid_token', 'Token is invalid, expired or revoked', 401);
     }
-    return { sub: row.userId, name: row.user.displayName, email: row.user.email };
+    // Identity is its own grant: a token minted for family data (tasks,
+    // calendar, ...) must not also hand out the account's name and email.
+    // `openid` identifies the account; `profile` adds name and email.
+    const scopes = storedScopes(row.scopes);
+    if (!scopes.includes('openid') && !scopes.includes('profile')) {
+      throw new OAuthError(
+        'insufficient_scope',
+        'userinfo requires the openid or profile scope',
+        403
+      );
+    }
+    return {
+      sub: row.userId,
+      ...(scopes.includes('profile')
+        ? { name: row.user.displayName, email: row.user.email }
+        : {}),
+    };
   }
 
   // --- auth.md service_auth claim ceremony -----------------------------------
@@ -663,6 +685,34 @@ export class OAuthService {
         expires_in: CLAIM_TTL_SECONDS,
         interval: 5,
       },
+    };
+  }
+
+  /**
+   * What the approval page shows before anyone can approve: who is asking,
+   * for what, and for which account. Approving used to be blind — a code in
+   * a link, one click, no name, no scopes, no target email — so a code
+   * forwarded by a stranger looked exactly like one the user started.
+   * Looking a claim up counts as an attempt, like completing it, so the
+   * page cannot be used to probe codes for free.
+   */
+  async previewClaim(userCode: string, userEmail: string) {
+    const row = await this.prisma.oAuthClaimAttempt.findUnique({
+      where: { userCodeHash: hash(userCode.trim()) },
+    });
+    if (!row || row.consumedAt || row.expiresAt < new Date() || row.status !== 'pending') {
+      throw new OAuthError('invalid_grant', 'הקוד אינו תקף או שפג תוקפו');
+    }
+    if (row.attempts >= 5) throw new OAuthError('invalid_grant', 'יותר מדי ניסיונות');
+    await this.prisma.oAuthClaimAttempt.update({
+      where: { id: row.id },
+      data: { attempts: { increment: 1 } },
+    });
+    return {
+      clientName: row.clientName,
+      scopes: storedScopes(row.scopes),
+      loginHint: row.loginHint,
+      emailMatches: !row.loginHint || row.loginHint === userEmail.toLowerCase(),
     };
   }
 

@@ -331,3 +331,73 @@ describe('auth.md service_auth claim ceremony', () => {
     });
   });
 });
+
+describe('claim preview and userinfo scopes', () => {
+  it('previews who is asking, for what, and for which account', async () => {
+    const { oauth } = await setup();
+    const started = await oauth.startClaim({
+      type: 'service_auth',
+      login_hint: 'user@example.com',
+      scope: 'tasks:read budget:read',
+      client_name: 'Some Agent',
+    });
+
+    const preview = await oauth.previewClaim(started.claim.user_code, 'user@example.com');
+    expect(preview).toEqual({
+      clientName: 'Some Agent',
+      scopes: ['tasks:read', 'budget:read'],
+      loginHint: 'user@example.com',
+      emailMatches: true,
+    });
+
+    const other = await oauth.previewClaim(started.claim.user_code, 'other@example.com');
+    expect(other.emailMatches).toBe(false);
+
+    await expect(oauth.previewClaim('000000', 'user@example.com')).rejects.toMatchObject({
+      error: 'invalid_grant',
+    });
+  });
+
+  it('requires openid/profile for userinfo and shapes the answer by scope', async () => {
+    const { oauth, client } = await setup();
+    const issue = async (scope: string) => {
+      const { verifier, challenge } = pkce();
+      const request = await oauth.validateAuthorize({
+        response_type: 'code',
+        client_id: client.client_id,
+        redirect_uri: 'https://chatgpt.com/connector/oauth/callback',
+        scope,
+        code_challenge: challenge,
+        code_challenge_method: 'S256',
+      });
+      const redirect = await oauth.approveAuthorize(request, 'user-1', 'family-1');
+      const code = new URL(redirect).searchParams.get('code') as string;
+      return oauth.token({
+        grant_type: 'authorization_code',
+        code,
+        code_verifier: verifier,
+        client_id: client.client_id,
+        redirect_uri: 'https://chatgpt.com/connector/oauth/callback',
+      });
+    };
+
+    // A family-data token must not hand out the account identity.
+    const dataOnly = await issue('tasks:read');
+    await expect(oauth.userinfo(dataOnly.access_token)).rejects.toMatchObject({
+      error: 'insufficient_scope',
+      status: 403,
+    });
+
+    const openidOnly = await issue('openid tasks:read');
+    await expect(oauth.userinfo(openidOnly.access_token)).resolves.toEqual({
+      sub: 'user-1',
+    });
+
+    const withProfile = await issue('openid profile tasks:read');
+    await expect(oauth.userinfo(withProfile.access_token)).resolves.toEqual({
+      sub: 'user-1',
+      name: 'Test',
+      email: 'a@b.co',
+    });
+  });
+});

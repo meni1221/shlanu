@@ -88,7 +88,7 @@ export class SettingsController {
   async changePassword(@Body() body: ChangePasswordDto, @Req() req: AuthenticatedRequest) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
-    return this.settingsService.changePassword(user.id, body);
+    return this.settingsService.changePassword(user.id, body, req.cookies?.session);
   }
 
   @Get('export')
