@@ -87,7 +87,9 @@ const handleFetch = async (request: Request, env: Env): Promise<Response> => {
         const page = trustPageResponse('/mcp');
         if (page) return headOnly(request, withLinkHeaders(page, url.pathname));
       }
-      return mcpUnauthorizedResponse(url.pathname);
+      const rl = checkRateLimit(`mcp:${request.headers.get('CF-Connecting-IP') ?? 'unknown'}`);
+      if (!rl.allowed) return rateLimitedResponse(rl);
+      return withRateLimitHeaders(mcpUnauthorizedResponse(url.pathname), rl);
     }
     const negotiated = negotiatedMarkdown(request, url.pathname);
     if (negotiated) return negotiated;
