@@ -27,7 +27,7 @@ const TIMEZONE_OPTIONS: Array<{ value: string; label: string }> = [
 const schema = z.object({
   displayName: z.string().min(2, t('שם חייב להכיל לפחות 2 תווים')),
   timezone: z.string().min(1, t('נדרש אזור זמן')),
-  preferredLocale: z.enum(['he', 'en']),
+  preferredLocale: z.enum(['he', 'en', 'es', 'fr', 'de', 'ar', 'ru', 'pt-BR']),
 });
 
 type ProfileFormData = z.infer<typeof schema>;

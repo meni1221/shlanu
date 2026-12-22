@@ -15,7 +15,7 @@ export const familySchema = z.object({
     .min(2, t('שם המשפחה חייב להכיל בין 2 ל-60 תווים'))
     .max(60, t('שם המשפחה חייב להכיל בין 2 ל-60 תווים')),
   defaultCurrency: z.enum(['ILS', 'USD', 'EUR', 'GBP']),
-  defaultLocale: z.enum(['he', 'en']),
+  defaultLocale: z.enum(['he', 'en', 'es', 'fr', 'de', 'ar', 'ru', 'pt-BR']),
   timezone: z.string().min(1, t('נדרש אזור זמן')),
 });
 

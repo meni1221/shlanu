@@ -1,4 +1,21 @@
 import { EN_TRANSLATIONS } from './en';
+import { ES_TRANSLATIONS } from './locales/es';
+import { FR_TRANSLATIONS } from './locales/fr';
+import { DE_TRANSLATIONS } from './locales/de';
+import { AR_TRANSLATIONS } from './locales/ar';
+import { RU_TRANSLATIONS } from './locales/ru';
+import { PT_BR_TRANSLATIONS } from './locales/pt-BR';
+import type { Locale } from '../types';
+
+const DICTIONARIES: Partial<Record<Locale, Record<string, string>>> = {
+  en: EN_TRANSLATIONS,
+  es: ES_TRANSLATIONS,
+  fr: FR_TRANSLATIONS,
+  de: DE_TRANSLATIONS,
+  ar: AR_TRANSLATIONS,
+  ru: RU_TRANSLATIONS,
+  'pt-BR': PT_BR_TRANSLATIONS,
+};
 
 /**
  * Minimal gettext-style translation.
@@ -16,9 +33,12 @@ import { EN_TRANSLATIONS } from './en';
  * and English plural rules differ per noun and a generic rule would be wrong
  * as often as it is right.
  */
-const activeLocale = (): string => {
+const activeLocale = (): Locale => {
   try {
-    return window.localStorage.getItem('shlanu:locale') === 'en' ? 'en' : 'he';
+    const stored = window.localStorage.getItem('shlanu:locale');
+    // Kept local to avoid an import cycle (locale -> format -> i18n).
+    if (stored && stored.toLowerCase().startsWith('pt')) return 'pt-BR';
+    return stored && stored in DICTIONARIES ? (stored as Locale) : 'he';
   } catch {
     return 'he';
   }
@@ -36,8 +56,11 @@ const interpolate = (text: string, vars?: TranslationVars): string => {
 
 /** Translates a Hebrew source string into the active UI language. */
 export const t = (source: string, vars?: TranslationVars): string => {
-  if (activeLocale() !== 'en') return interpolate(source, vars);
-  return interpolate(EN_TRANSLATIONS[source] ?? source, vars);
+  const locale = activeLocale();
+  if (locale === 'he') return interpolate(source, vars);
+  const translated =
+    DICTIONARIES[locale]?.[source] ?? EN_TRANSLATIONS[source] ?? source;
+  return interpolate(translated, vars);
 };
 
 /**
@@ -81,8 +104,9 @@ const SERVER_PATTERNS: Array<[RegExp, string]> = [
 ];
 
 export const translateServerMessage = (message: string): string => {
-  if (activeLocale() !== 'en') return message;
-  const exact = EN_TRANSLATIONS[message];
+  const locale = activeLocale();
+  if (locale === 'he') return message;
+  const exact = DICTIONARIES[locale]?.[message] ?? EN_TRANSLATIONS[message];
   if (exact) return exact;
   for (const [pattern, replacement] of SERVER_PATTERNS) {
     if (pattern.test(message)) return message.replace(pattern, replacement);

@@ -11,7 +11,7 @@
 Shlanu is a mobile-first, installable PWA for family life management. It helps
 families coordinate daily tasks, schedules, baby routines, household spending,
 and reminders through a shared, secure workspace. The interface is available in
-Hebrew (right-to-left) and English (left-to-right); the code, the API and this
+Hebrew (RTL), English, Spanish, French, German, Arabic (RTL), Russian and Brazilian Portuguese; the code, the API and this
 document are in English.
 
 - **Website** — <https://shlanu.com>
@@ -83,7 +83,7 @@ Production notes and split timings: [stories-vertical.md](docs/videos/03-stories
 - **Pocket lock** — An optional four-digit code on the device, with an on-screen keypad and keyboard support
 - **Guided tour** — The tutorial video plus a short walkthrough on the first visit, replayable from the account menu
 - **Sign in with Google** — Optional one-tap sign-in; email and password always work
-- **Multi-language** — Hebrew (RTL) and English (LTR)
+- **Multi-language** — Hebrew (RTL), English, Spanish, French, German, Arabic (RTL), Russian and Brazilian Portuguese (pick in Settings → Profile → Language)
 - **Anonymous first-party measurement** — Error counting and usage analytics are anonymous and first-party, kept on Shlanu's own server
 - **Encrypted backups** — Daily encrypted database backups
 - **Mobile / PWA focus** — Mobile-first, installable design; the bottom nav keeps the five daily screens (overview, tasks, calendar, baby, budget), with notifications in the header and settings in the account menu

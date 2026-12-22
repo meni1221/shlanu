@@ -1,7 +1,7 @@
 export const AGENT_TOKENS_TEXT = {
   title: 'גישת סוכני AI',
   description:
-    'טוקן אישי מאפשר לסוכן AI (כמו Claude או ChatGPT) לעבוד עם כל המערכת — משימות, יומן, קניות, תקציב, תינוק, משפחה והתראות — דרך MCP, רק עם ההרשאות שתבחרו, ואפשר לבטל בכל רגע.',
+    'טוקן אישי מאפשר לסוכן AI (כמו Claude) לעבוד עם כל המערכת — משימות, יומן, קניות, תקציב, תינוק, משפחה והתראות — דרך MCP, רק עם ההרשאות שתבחרו, ואפשר לבטל בכל רגע.',
   nameLabel: 'שם הטוקן',
   namePlaceholder: 'למשל: Claude',
   scopesLabel: 'מה הסוכן יכול לעשות?',
@@ -46,8 +46,6 @@ export const AGENT_TOKENS_TEXT = {
   guideCursorLabel: 'Cursor וכלים עם קובץ mcp.json:',
   guideCursor:
     '{\n  "mcpServers": {\n    "shlanu": {\n      "url": "https://shlanu.com/mcp",\n      "headers": { "Authorization": "Bearer <הטוקן שלכם>" }\n    }\n  }\n}',
-  guideChatgpt:
-    'ב-ChatGPT אפשר להתחבר גם בלי טוקן: מוסיפים Connector עם אותה כתובת ומתחברים עם חשבון שלנו (OAuth).',
   guideSecurity:
     'הטוקן הוא כמו סיסמה — לא משתפים אותו. אם הוא דלף, בטלו אותו כאן מיד וצרו חדש. הסוכן רואה רק את המשפחה שלכם ורק את ההרשאות שבחרתם.',
   scopes: [

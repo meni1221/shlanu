@@ -32,7 +32,7 @@ export const useUpdatePreferences = () => {
 
   return useMutation({
     mutationFn: (payload: {
-      preferredLocale?: 'he' | 'en';
+      preferredLocale?: 'he' | 'en' | 'es' | 'fr' | 'de' | 'ar' | 'ru' | 'pt-BR';
       timezone?: string;
       notificationPreferences?: Partial<NotificationPreferences>;
     }) => api.patch<{ data: UserProfile }>('/api/v1/settings/preferences', payload),

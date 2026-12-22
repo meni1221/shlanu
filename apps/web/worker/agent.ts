@@ -274,7 +274,7 @@ export const notFoundResponse = (request: Request, pathname: string): Response =
 const AUTH_SECTION = `## Authentication
 
 Shlanu runs a real **OAuth 2.1 authorization server** for MCP hosts
-(ChatGPT, Claude and other MCP clients), and also accepts **personal API
+(Claude and other MCP clients), and also accepts **personal API
 tokens** created by the account owner in Settings → Agent access. Never ask
 a user for their password or session cookie.
 

@@ -40,7 +40,7 @@ export class UserProfileDto {
   displayName: string;
 
   @ApiProperty({ enum: SCHEMA_ENUMS.locales, example: SCHEMA_EXAMPLES.locale })
-  preferredLocale: 'he' | 'en';
+  preferredLocale: 'he' | 'en' | 'es' | 'fr' | 'de' | 'ar' | 'ru' | 'pt-BR';
 
   @ApiProperty({ example: SCHEMA_EXAMPLES.timezone })
   timezone: string;
