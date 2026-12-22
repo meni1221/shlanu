@@ -105,7 +105,7 @@ describe('round 3: articles twins, developers, openapi, skills index', () => {
   it('developers page documents only the public /ask surface', async () => {
     const res = trustPageResponse('/developers');
     const body = (await res?.text()) ?? '';
-    expect(body).toContain('Shlanu API docs');
+    expect(body).toContain('Shlanu for developers');
     expect(body).toContain('personal API token');
   });
 
@@ -276,7 +276,32 @@ describe('discoverability truthfulness (2026-12-22)', () => {
     const index = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
     expect(index).toContain('<link rel="alternate" hreflang="en" href="https://shlanu.com/en" />');
     expect(index).toContain('https://www.instagram.com/shlanu.il/');
+    expect(index).toContain('https://www.producthunt.com/products/shlanu');
     expect(index).not.toContain('קוד פתוח');
+  });
+
+  it('developer pages carry unique search descriptions, not one template', async () => {
+    const paths = ['/developers', '/docs', '/api', '/mcp', '/sdk', '/cli', '/sandbox', '/en'];
+    const descriptions = await Promise.all(
+      paths.map(async (path) => {
+        const body = (await trustPageResponse(path)?.text()) ?? '';
+        return body.match(/<meta name="description" content="([^"]*)" \/>/)?.[1] ?? '';
+      }),
+    );
+    expect(descriptions.every(Boolean)).toBe(true);
+    expect(new Set(descriptions).size).toBe(paths.length);
+    expect(descriptions[1]).toContain('Shlanu API documentation');
+    expect(descriptions[3]).toContain('MCP server');
+    expect(descriptions[7]).not.toContain('authentication, endpoints');
+  });
+
+  it('developer pages carry indexable structured data and social tags', async () => {
+    const body = (await trustPageResponse('/mcp')?.text()) ?? '';
+    expect(body).toContain('<meta name="robots" content="index, follow" />');
+    expect(body).toContain('property="og:title"');
+    expect(body).toContain('"@type":"WebPage"');
+    expect(body).toContain('"@type":"BreadcrumbList"');
+    expect(body).toContain('https://shlanu.com/mcp#webpage');
   });
 
   it('sitemap has no fake en alternate on Hebrew pages', () => {
