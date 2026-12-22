@@ -156,11 +156,13 @@ for (const [path, page] of Object.entries(content.pages)) {
     `<link rel="alternate" hreflang="he-IL" href="${url}" />`,
     'hreflang he-IL'
   );
+  // Hebrew-only page: drop the home page's en alternate instead of
+  // pointing it at this Hebrew URL.
   html = replaceOnce(
     html,
-    /<link rel="alternate" hreflang="en" href="[^"]*"\s*\/>/,
-    `<link rel="alternate" hreflang="en" href="${url}" />`,
-    'hreflang en'
+    /\s*<link rel="alternate" hreflang="en" href="[^"]*"\s*\/>/,
+    '',
+    'hreflang en removal'
   );
   html = replaceOnce(
     html,
@@ -268,7 +270,6 @@ const featurePage = (feature, all) => {
     <meta name="theme-color" content="#21483C" />
     <link rel="canonical" href="${url}" />
     <link rel="alternate" hreflang="he-IL" href="${url}" />
-    <link rel="alternate" hreflang="en" href="${url}" />
     <link rel="alternate" hreflang="x-default" href="${url}" />
     <link rel="icon" type="image/x-icon" sizes="32x32 64x64 192x192" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
@@ -400,7 +401,6 @@ const articleShell = ({ title, description, path, ogType, graph, main }) => {
     <meta name="theme-color" content="#21483C" />
     <link rel="canonical" href="${url}" />
     <link rel="alternate" hreflang="he-IL" href="${url}" />
-    <link rel="alternate" hreflang="en" href="${url}" />
     <link rel="alternate" hreflang="x-default" href="${url}" />
     <link rel="icon" type="image/x-icon" sizes="32x32 64x64 192x192" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />

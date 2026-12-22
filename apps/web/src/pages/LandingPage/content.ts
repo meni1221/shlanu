@@ -89,8 +89,8 @@ export const ADVANTAGES: LandingItem[] = [
   },
   {
     icon: IconBrandGithub,
-    title: t('קוד פתוח ושקוף'),
-    description: t('הקוד פתוח ב-GitHub לכל מי שרוצה לבדוק איך אנחנו שומרים על הנתונים שלכם'),
+    title: t('קוד גלוי לעיון ושקוף'),
+    description: t('הקוד גלוי לעיון ב-GitHub לכל מי שרוצה לבדוק איך אנחנו שומרים על הנתונים שלכם'),
   },
 ];
 

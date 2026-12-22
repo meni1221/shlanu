@@ -103,6 +103,6 @@ export const EN_LANDING: Record<string, string> = {
   'מתחילים בחינם מהטלפון, בלי התקנה מחנות ובלי מנוי שמתחדש בשקט': 'Start free from your phone, with no app-store install and no quietly renewing subscription',
   'מוכן לעידן ה-AI': 'Ready for the AI era',
   'חיבור MCP אישי מאפשר לעוזר ה-AI שלכם לקרוא משימות ואירועים ולעזור לנהל את הבית': 'A personal MCP connection lets your AI assistant read tasks and events and help run the home',
-  'קוד פתוח ושקוף': 'Open, transparent code',
-  'הקוד פתוח ב-GitHub לכל מי שרוצה לבדוק איך אנחנו שומרים על הנתונים שלכם': 'The code is open on GitHub for anyone who wants to check how we protect your data',
+  'קוד גלוי לעיון ושקוף': 'Source visible for review, transparent',
+  'הקוד גלוי לעיון ב-GitHub לכל מי שרוצה לבדוק איך אנחנו שומרים על הנתונים שלכם': 'The source is visible for review on GitHub for anyone who wants to check how we protect your data',
 };
