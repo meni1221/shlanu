@@ -225,18 +225,16 @@ describe('orank 80: hasMore, public resources, color-scheme', () => {
     expect(JSON.stringify(tools.payload)).toContain('"hasMore"');
   });
 
-  it('docs MCP (public, no token) lists and reads ui resources with color-scheme', async () => {
+  it('docs MCP exposes no ui resources (its tools cannot feed them)', async () => {
     const { svc } = makeService(null);
     const list = await svc.handle({ id: 1, method: 'resources/list' }, undefined, true);
-    expect(JSON.stringify(list.payload)).toContain('ui://shlanu/tasks.html');
-    expect(JSON.stringify(list.payload)).toContain('ui://shlanu/calendar.html');
+    expect((list.payload as { result: { resources: unknown[] } }).result.resources).toEqual([]);
     const read = await svc.handle(
       { id: 2, method: 'resources/read', params: { uri: 'ui://shlanu/calendar.html' } }, undefined, true,
     );
-    const text = JSON.stringify(read.payload);
-    expect(text).toContain('text/html;profile=mcp-app');
-    expect(text).toContain('name=\\"color-scheme\\" content=\\"light dark\\"');
-    expect(text).toContain('<!doctype html>');
+    expect(JSON.stringify(read.payload)).toContain('Unknown resource');
+    const init = await svc.handle({ id: 3, method: 'initialize' }, undefined, true);
+    expect(JSON.stringify(init.payload)).not.toContain('"resources"');
   });
 
   it('search_documentation paginates with limit/cursor/hasMore', async () => {
