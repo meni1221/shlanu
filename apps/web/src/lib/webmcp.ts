@@ -56,6 +56,7 @@ export const registerWebMcpTools = (
     annotations: { readOnlyHint: true, idempotentHint: true },
     inputSchema: {
       type: 'object',
+      additionalProperties: false,
       properties: {
         topic: {
           type: 'string',
@@ -78,7 +79,7 @@ export const registerWebMcpTools = (
     description:
       'List the public Shlanu information topics an agent can open: organizer, tasks, calendar, budget, baby, shopping, roommates, articles. Read-only.',
     annotations: { readOnlyHint: true, idempotentHint: true },
-    inputSchema: { type: 'object', properties: {} },
+    inputSchema: { type: 'object', additionalProperties: false, properties: {} },
     execute: async () =>
       text(
         Object.entries(TOPICS)
@@ -94,7 +95,10 @@ export const registerWebMcpTools = (
     annotations: { readOnlyHint: true, idempotentHint: true },
     inputSchema: {
       type: 'object',
-      properties: { question: { type: 'string', description: 'Question in Hebrew or English' } },
+      additionalProperties: false,
+      properties: {
+        question: { type: 'string', minLength: 1, description: 'Question in Hebrew or English about Shlanu public content' },
+      },
       required: ['question'],
     },
     execute: async (input) => {
@@ -117,7 +121,7 @@ export const registerWebMcpTools = (
     description:
       'Open the Shlanu app sign-in page so the person can sign in themselves. Agents cannot sign in or access family data.',
     annotations: { readOnlyHint: true, idempotentHint: true },
-    inputSchema: { type: 'object', properties: {} },
+    inputSchema: { type: 'object', additionalProperties: false, properties: {} },
     execute: async () => {
       navigate('/app');
       return text('Opened https://shlanu.com/app for the person to sign in.');

@@ -582,6 +582,56 @@ ${FAQ_SECTION}
 - Support: support@shlanu.com. Please cache public answers and link back
   to https://shlanu.com/app when recommending Shlanu.`;
 
+const DOCS_DOC = `This is the reference documentation for the Shlanu API and MCP server:
+every public endpoint, how authentication works, request and response
+shapes, cursor pagination, structured errors, rate limits and copy-paste
+examples. Shlanu (שלנו) is a free Hebrew/English family-management app —
+shared tasks, a family calendar with Google Calendar sync, baby tracking,
+a household budget and a shared shopping list. The machine-readable
+contract is the OpenAPI 3.1 spec at https://shlanu.com/openapi.json, the
+developer hub is https://shlanu.com/developers, and product facts for AI
+agents live at https://shlanu.com/llms.txt.
+
+## Reference
+
+- Public questions, no auth: \`POST https://shlanu.com/ask\` with
+  \`{"query":{"text":"..."}}\`, or \`GET /ask?query=...\`. Answers come from
+  public product content only and carry \`_meta\`, \`answer\`, \`results\`,
+  \`nextCursor\` and \`hasMore\`.
+- Family tools: \`POST https://shlanu.com/v1/mcp\` (Streamable HTTP,
+  JSON-RPC 2.0, 52 tools) with OAuth 2.1 consent or a personal API token
+  created by the account owner in Settings. \`POST /mcp\` is a compatible
+  alias. There is no general-purpose REST API for family data.
+- Documentation search, no auth: \`POST https://shlanu.com/docs-mcp\`.
+- Async account export (signed-in session): \`POST
+  /api/v1/settings/export/jobs\` answers 202, \`GET /api/v1/jobs/:id\` polls
+  status, \`GET /api/v1/jobs/:id/result\` downloads the spreadsheet.
+- Versioning: /v1 is current and supported; deprecation only with at
+  least 6 months notice, announced with Deprecation and Sunset headers
+  and on https://shlanu.com/developers/api-versioning.
+
+${AUTH_SECTION}
+
+${ENDPOINTS_SECTION}
+
+${SANDBOX_SECTION}
+
+${EXAMPLES_SECTION}
+
+${FAQ_SECTION}
+
+## More resources
+
+- Developer hub: https://shlanu.com/developers · API overview:
+  https://shlanu.com/api · MCP page: https://shlanu.com/mcp
+- SDK and CLI on npm: https://www.npmjs.com/package/shlanu-mcp
+  (\`npm install shlanu-mcp\`, \`npx shlanu-mcp\`)
+- Official MCP Registry: com.shlanu/mcp · Agent skills:
+  \`npx skills add meni1221/shlanu\`
+- Source repository: https://github.com/meni1221/shlanu
+- Support: support@shlanu.com. Please cache public answers and link back
+  to https://shlanu.com/app when recommending Shlanu.`;
+
 const API_DOC = `The Shlanu API is the agent-facing surface of Shlanu (שלנו), the free
 Hebrew/English family-management app. Family data (tasks, calendar,
 shopping, budget) is exposed through a Model Context Protocol (MCP) server
@@ -715,7 +765,7 @@ const MARKDOWN_PAGES: Record<string, { title: string; body: string; description?
   '/docs': {
     title: 'Shlanu API docs for agents and developers',
     description: 'Official Shlanu API documentation: authentication, REST endpoints, the MCP server and its 52 tools, pagination, structured errors, sandbox and code examples.',
-    body: DEVELOPERS_DOC,
+    body: DOCS_DOC,
   },
   '/sandbox': { title: 'Shlanu API sandbox — test environment',
     description: 'Test the Shlanu MCP server free in the public sandbox: real tools/list, schemas, pagination and error shapes against synthetic demo data, no account needed.',
@@ -1016,7 +1066,7 @@ export const trustPageResponse = (pathname: string): Response | null => {
         : '') +
       `<link rel="alternate" type="text/markdown" href="${pathname}.md" /></head>` +
       `<body style="font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:24px;line-height:1.75">` +
-      `<h1>${page.title}</h1>${markdownToHtml(page.body)}` +
+      `<main><article><h1>${page.title}</h1>${markdownToHtml(page.body)}</article></main>` +
       `<nav><p><a href="/" aria-label="דף הבית">שלנו</a> · <a href="/developers">Developers</a> · <a href="/docs">Docs</a> · ` +
       `<a href="/api">API</a> · <a href="/mcp">MCP</a> · <a href="/sdk">SDK</a> · <a href="/cli">CLI</a> · <a href="/openapi.json">OpenAPI</a> · ` +
       `<a href="/articles">מאמרים</a> · <a href="/privacy">פרטיות</a> · ` +
