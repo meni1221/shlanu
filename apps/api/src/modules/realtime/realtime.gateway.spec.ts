@@ -87,7 +87,9 @@ describe('RealtimeGateway membership check', () => {
 
     await gateway.handleConnection(socket);
 
-    expect(socket.join).not.toHaveBeenCalled();
+    expect(socket.join).not.toHaveBeenCalledWith('family:fam1');
+    expect(socket.rooms.has('family:fam1')).toBe(false);
+    expect(socket.rooms.has('user:user2')).toBe(true);
     expect(socket.data.familyId).toBeUndefined();
   });
 });
