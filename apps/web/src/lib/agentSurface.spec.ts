@@ -48,6 +48,7 @@ describe('link headers, api catalog, trust pages', () => {
     expect(link).toContain('rel="sitemap"');
     expect(link).toContain('</index.md>; rel="alternate"; type="text/markdown"');
     expect(link).toContain('rel="api-catalog"');
+    expect(link).toContain('</developers/api-versioning>; rel="deprecation"');
   });
 
   it('api catalog lists only public endpoints', async () => {
