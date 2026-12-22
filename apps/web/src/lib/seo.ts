@@ -49,6 +49,7 @@ export const FAQ: FaqItem[] = seoContent.faq.map((item) => ({
 
 /** Words a family would actually type, not a list of every synonym. */
 export const SITE_KEYWORDS = [
+  t('שלנו'),
   t('ניהול משפחה'),
   t('מעקב תינוק'),
   t('תקציב משפחתי'),

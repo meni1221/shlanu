@@ -89,7 +89,7 @@ const structuredData = (path, title, description) => {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'דף הבית', item: `${site}/` },
+          { '@type': 'ListItem', position: 1, name: 'שלנו', item: `${site}/` },
           { '@type': 'ListItem', position: 2, name: title, item: url },
         ],
       },
@@ -116,7 +116,7 @@ const staticBodyFor = (page) => {
         <h1>${escapeHtml(page.title)}</h1>
 ${paragraphs}
         <p>
-          <a href="/">דף הבית של שלנו</a> · <a href="/privacy">מדיניות פרטיות</a> ·
+          <a href="/" aria-label="דף הבית">שלנו</a> · <a href="/privacy">מדיניות פרטיות</a> ·
           <a href="/terms">תנאי שימוש</a> · <a href="/accessibility">הצהרת נגישות</a> ·
           <a href="https://shlanu.com/app">פתיחת האפליקציה</a>
         </p>
@@ -219,7 +219,7 @@ const featurePage = (feature, all) => {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'דף הבית', item: `${site}/` },
+          { '@type': 'ListItem', position: 1, name: 'שלנו', item: `${site}/` },
           { '@type': 'ListItem', position: 2, name: feature.title, item: url },
         ],
       },
@@ -324,7 +324,7 @@ ${JSON.stringify(graph, null, 2)}
     <footer>
       <p>שלנו — כל מה שהמשפחה צריכה, במקום אחד.</p>
       <nav>
-        <a href="/">דף הבית</a> · <a href="/privacy">מדיניות פרטיות</a> ·
+        <a href="/" aria-label="דף הבית">שלנו</a> · <a href="/privacy">מדיניות פרטיות</a> ·
         <a href="/terms">תנאי שימוש</a> · <a href="/accessibility">הצהרת נגישות</a>
       </nav>
     </footer>
@@ -444,7 +444,7 @@ ${main}
     <footer>
       <p>שלנו — כל מה שהמשפחה צריכה, במקום אחד.</p>
       <nav>
-        <a href="/">דף הבית</a> · <a href="/articles">מאמרים</a> ·
+        <a href="/" aria-label="דף הבית">שלנו</a> · <a href="/articles">מאמרים</a> ·
         <a href="/privacy">מדיניות פרטיות</a> · <a href="/terms">תנאי שימוש</a> ·
         <a href="/accessibility">הצהרת נגישות</a>
       </nav>
@@ -497,7 +497,7 @@ if (existsSync(articlesDir)) {
           image: `${site}/og.png`,
         },
         breadcrumb([
-          ['דף הבית', `${site}/`],
+          ['שלנו', `${site}/`],
           ['מאמרים', `${site}/articles`],
           [article.title, url],
         ]),
@@ -546,7 +546,7 @@ if (existsSync(articlesDir)) {
         inLanguage: 'he-IL',
       },
       breadcrumb([
-        ['דף הבית', `${site}/`],
+        ['שלנו', `${site}/`],
         ['מאמרים', `${site}/articles`],
       ]),
     ],

@@ -258,7 +258,7 @@ export const notFoundResponse = (request: Request, pathname: string): Response =
       `<title>הדף לא נמצא · שלנו</title><meta name="robots" content="noindex" /></head>` +
       `<body style="font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:24px;line-height:1.7">` +
       `<h1>הדף לא נמצא</h1><p>הנתיב שביקשתם אינו קיים ב״שלנו״.</p>` +
-      `<p><a href="/">דף הבית</a> · <a href="/articles">מאמרים</a> · ` +
+      `<p><a href="/" aria-label="דף הבית">שלנו</a> · <a href="/articles">מאמרים</a> · ` +
       `<a href="https://shlanu.com/app">פתיחת האפליקציה</a></p></body></html>`,
     { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
   );
@@ -737,7 +737,7 @@ The MCP server is listed in the official MCP Registry as com.shlanu/mcp (https:/
   '/features': { title: 'שלנו | Shlanu — יכולות האפליקציה לניהול משפחה',
     body: 'שלנו (Shlanu) מרכזת את ניהול חיי המשפחה במקום אחד, בעברית ובאנגלית ובחינם: משימות משותפות עם חלוקה בין בני הבית ותזכורות, יומן משפחתי משותף עם סנכרון Google Calendar כל רבע שעה, מעקב תינוק (האכלה, שינה וחיתולים) לשני ההורים, תקציב משפחתי עם סיכום חודשי לפי קטגוריות ובני משפחה, ורשימת קניות משותפת שמתעדכנת בזמן אמת. מתאים למשפחות, להורים טריים, ליחידים ולדירות שותפים — בלי לבחור סוג בית בהרשמה. עובד מהטלפון כ-PWA בלי התקנה מחנות. לסוכני AI: שרת MCP עם OAuth 2.1 או טוקן אישי ב-https://shlanu.com/developers. פתיחה: https://shlanu.com/app\n' },
   '/faq': { title: 'שלנו | Shlanu — שאלות נפוצות',
-    body: 'האם שלנו בחינם? כן, האפליקציה חינמית וללא כרטיס אשראי. האם צריך להתקין? לא, היא עובדת מהדפדפן בטלפון כ-PWA ואפשר להוסיף למסך הבית. למי היא מתאימה? למשפחות, הורים טריים, יחידים ודירות שותפים. האם היומן מסתנכרן עם Google Calendar? כן, סנכרון דו-כיווני שמתעדכן כל רבע שעה. מה עם פרטיות? נתוני המשפחה אינם נמכרים, אינם משמשים לפרסום, ונתוני הוצאות אינם נשלחים ל-AI חיצוני; אפשר לייצא JSON ולמחוק חשבון. האם סוכן AI יכול לגשת? רק דרך שרת ה-MCP עם הסכמת OAuth 2.1 או טוקן אישי שהבעלים יוצר בהגדרות, עם הרשאות מצומצמות ובידוד משפחה — https://shlanu.com/developers. תמיכה: support@shlanu.com\n' },
+    body: 'מה זה שלנו? שלנו (Shlanu) היא אפליקציה חינמית לניהול משפחה בעברית: משימות משותפות, יומן משפחתי, מעקב תינוק, תקציב משפחתי ורשימת קניות במקום אחד, מהטלפון ובלי כרטיס אשראי. האם שלנו בחינם? כן, האפליקציה חינמית וללא כרטיס אשראי. האם צריך להתקין? לא, היא עובדת מהדפדפן בטלפון כ-PWA ואפשר להוסיף למסך הבית. למי היא מתאימה? למשפחות, הורים טריים, יחידים ודירות שותפים. האם היומן מסתנכרן עם Google Calendar? כן, סנכרון דו-כיווני שמתעדכן כל רבע שעה. מה עם פרטיות? נתוני המשפחה אינם נמכרים, אינם משמשים לפרסום, ונתוני הוצאות אינם נשלחים ל-AI חיצוני; אפשר לייצא JSON ולמחוק חשבון. האם סוכן AI יכול לגשת? רק דרך שרת ה-MCP עם הסכמת OAuth 2.1 או טוקן אישי שהבעלים יוצר בהגדרות, עם הרשאות מצומצמות ובידוד משפחה — https://shlanu.com/developers. תמיכה: support@shlanu.com\n' },
   '/en': { title: 'Shlanu — Smart Family Management Platform',
     body: 'Shlanu is a smart family management platform that helps families organize everyday life in one place: shared tasks with reminders, a shared family calendar synced with Google Calendar every 15 minutes, baby tracking (feeding, sleep, diapers) for both parents, a family budget with monthly summaries, and a real-time shared shopping list. Free, in Hebrew and English, works from the phone as a PWA with no app-store install. Built for families, new parents, singles and roommate apartments. Privacy first: family data is never sold or used for ads, and expense data is never sent to external AI. For AI agents: an official MCP server with OAuth 2.1 consent or personal API tokens at https://shlanu.com/developers, listed in the MCP Registry as com.shlanu/mcp, SDK on npm as shlanu-mcp. Open the app: https://shlanu.com/app\n' },
   '/cli': { title: 'Shlanu CLI — npx shlanu-mcp',
@@ -957,7 +957,7 @@ export const trustPageResponse = (pathname: string): Response | null => {
       `<link rel="alternate" type="text/markdown" href="${pathname}.md" /></head>` +
       `<body style="font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:24px;line-height:1.75">` +
       `<h1>${page.title}</h1>${markdownToHtml(page.body)}` +
-      `<nav><p><a href="/">דף הבית</a> · <a href="/developers">Developers</a> · <a href="/docs">Docs</a> · ` +
+      `<nav><p><a href="/" aria-label="דף הבית">שלנו</a> · <a href="/developers">Developers</a> · <a href="/docs">Docs</a> · ` +
       `<a href="/api">API</a> · <a href="/mcp">MCP</a> · <a href="/sdk">SDK</a> · <a href="/cli">CLI</a> · <a href="/openapi.json">OpenAPI</a> · ` +
       `<a href="/articles">מאמרים</a> · <a href="/privacy">פרטיות</a> · ` +
       `<a href="https://shlanu.com/app">פתיחת האפליקציה</a></p></nav></body></html>`,
