@@ -48,23 +48,23 @@ export const EN_SETTINGS: Record<string, string> = {
   'עזרה ופידבק — שלנו': 'Help & feedback — shlanu',
   'מאמרים וטיפים': 'Articles & tips',
   'גישת סוכני AI': 'AI agent access',
-  'טוקן אישי מאפשר לסוכן AI (כמו Claude) לעבוד עם כל המערכת — משימות, יומן, קניות, תקציב, תינוק, משפחה והתראות — דרך MCP, רק עם ההרשאות שתבחרו, ואפשר לבטל בכל רגע.':
-    'A personal token lets an AI agent (like Claude) work with the whole system — tasks, calendar, shopping, budget, baby, family and notifications — over MCP, only with the permissions you choose, and you can revoke it at any time.',
+  'טוקן אישי מאפשר לסוכן AI (כמו Claude) לעבוד עם כל המערכת — משימות, יומן, קניות, תקציב, תינוק, משפחה והתראות — דרך MCP, רק עם ההרשאות שתבחרו, ואפשר למחוק בכל רגע.':
+    'A personal token lets an AI agent (like Claude) work with the whole system — tasks, calendar, shopping, budget, baby, family and notifications — over MCP, only with the permissions you choose, and you can delete it at any time.',
   'שם הטוקן': 'Token name',
   'למשל: Claude': 'For example: Claude',
   'מה הסוכן יכול לעשות?': 'What can the agent do?',
-  'בחרו רק את מה שצריך. אפשר לבטל את הטוקן בכל רגע.':
-    'Choose only what is needed. You can revoke the token at any time.',
+  'בחרו רק את מה שצריך. אפשר למחוק את הטוקן בכל רגע.':
+    'Choose only what is needed. You can delete the token at any time.',
   'יצירת טוקן': 'Create token',
   'יוצר טוקן…': 'Creating token…',
   'יצירת הטוקן נכשלה': 'Creating the token failed',
-  'ביטול הטוקן': 'Revoke token',
-  'לבטל את הטוקן {0}? הסוכן שמשתמש בו יאבד גישה מיד.':
-    'Revoke the token {0}? The agent using it will lose access immediately.',
-  'ביטול הטוקן נכשל': 'Revoking the token failed',
-  'הטוקן בוטל': 'Token revoked',
+  'מחיקת הטוקן': 'Delete token',
+  'למחוק את הטוקן {0}? הסוכן שמשתמש בו יאבד גישה מיד.':
+    'Delete the token {0}? The agent using it will lose access immediately.',
+  'מחיקת הטוקן נכשלה': 'Deleting the token failed',
+  'הטוקן נמחק': 'Token deleted',
   פעיל: 'Active',
-  בוטל: 'Revoked',
+  נמחק: 'Deleted',
   'פג תוקף': 'Expired',
   'ההעתקה נכשלה': 'Copying failed',
   'הטוקן נוצר': 'Token created',
@@ -74,6 +74,11 @@ export const EN_SETTINGS: Record<string, string> = {
   'כתובת ה-MCP לחיבור הסוכן': 'MCP address for connecting the agent',
   'כתובת ה-MCP': 'MCP address',
   'הטוקנים שלי': 'My tokens',
+  "מטעמי אבטחה אי אפשר להציג שוב טוקן קיים. לא שמרתם אותו? צרו טוקן חדש להעתקה עם אותן הרשאות, ומחקו את הישן.": "For security, an existing token cannot be shown again. Didn't save it? Create a new token to copy with the same permissions, then delete the old one.",
+  "טוקן חדש להעתקה": "New token to copy",
+  "יצירת טוקן חדש להעתקה": "Create a new token to copy",
+  "ייווצר טוקן חדש עם אותן הרשאות של {0}, והוא יוצג כאן להעתקה. הטוקן הישן יישאר פעיל עד שתמחקו אותו.": "A new token will be created with the same permissions as {0} and shown here to copy. The old token stays active until you delete it.",
+  "יצירת טוקן חדש": "Create new token",
   'עדיין אין טוקנים. צרו אחד כדי לחבר סוכן AI למשפחה.':
     'No tokens yet. Create one to connect an AI agent to your family.',
   'שימוש אחרון: {0}': 'Last used: {0}',
@@ -110,6 +115,6 @@ export const EN_SETTINGS: Record<string, string> = {
   'Cursor וכלים עם קובץ mcp.json:': 'Cursor and tools with an mcp.json file:',
   '{\n  "mcpServers": {\n    "shlanu": {\n      "url": "https://shlanu.com/mcp",\n      "headers": { "Authorization": "Bearer <הטוקן שלכם>" }\n    }\n  }\n}':
     '{\n  "mcpServers": {\n    "shlanu": {\n      "url": "https://shlanu.com/mcp",\n      "headers": { "Authorization": "Bearer <your token>" }\n    }\n  }\n}',
-  'הטוקן הוא כמו סיסמה — לא משתפים אותו. אם הוא דלף, בטלו אותו כאן מיד וצרו חדש. הסוכן רואה רק את המשפחה שלכם ורק את ההרשאות שבחרתם.':
-    'The token is like a password — do not share it. If it leaks, revoke it here immediately and create a new one. The agent sees only your family and only the permissions you chose.',
+  'הטוקן הוא כמו סיסמה — לא משתפים אותו. אם הוא דלף, מחקו אותו כאן מיד וצרו חדש. הסוכן רואה רק את המשפחה שלכם ורק את ההרשאות שבחרתם.':
+    'The token is like a password — do not share it. If it leaks, delete it here immediately and create a new one. The agent sees only your family and only the permissions you chose.',
 };
