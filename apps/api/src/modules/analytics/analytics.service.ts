@@ -39,30 +39,147 @@ export class AnalyticsService {
   }
   async mcpStats() {
     const now = new Date();
+    const dayAgo = new Date(now.getTime() - 86_400_000);
+    const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
+    const monthAgo = new Date(now.getTime() - 30 * 86_400_000);
     const activeToken = { revokedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
-    const [registeredUsers, activeTokens, tokenUsers, usedTokenUsers, oauthUsers, activeOauthUsers] =
-      await Promise.all([
-        this.prisma.user.count(),
-        this.prisma.apiToken.count({ where: activeToken }),
-        this.prisma.apiToken.groupBy({ by: ['userId'], where: activeToken }),
-        this.prisma.apiToken.groupBy({
-          by: ['userId'],
-          where: { ...activeToken, lastUsedAt: { not: null } },
-        }),
-        this.prisma.oAuthRefreshToken.groupBy({ by: ['userId'] }),
-        this.prisma.oAuthRefreshToken.groupBy({
-          by: ['userId'],
-          where: { revokedAt: null, rotatedAt: null, expiresAt: { gt: now } },
-        }),
-      ]);
+    const [
+      registeredUsers,
+      newUsersLast24Hours,
+      newUsersLast7Days,
+      sessionUsers7Days,
+      sessionUsers30Days,
+      totalFamilies,
+      familyMemberships,
+      membershipsByFamily,
+      pendingInvitations,
+      acceptedInvitations,
+      tasksTotal,
+      tasksCompleted,
+      shoppingItemsTotal,
+      shoppingItemsBought,
+      calendarEventsTotal,
+      expensesTotal,
+      babyProfilesTotal,
+      babyLogsTotal,
+      notificationsTotal,
+      pushSubscriptionsTotal,
+      pushUsers,
+      googleCalendarConnections,
+      googleCalendarUsers,
+      activeTokens,
+      tokenUsers,
+      usedTokenUsers,
+      oauthUsers,
+      activeOauthUsers,
+    ] = await Promise.all([
+      this.prisma.user.count(),
+      this.prisma.user.count({ where: { createdAt: { gte: dayAgo } } }),
+      this.prisma.user.count({ where: { createdAt: { gte: weekAgo } } }),
+      this.prisma.session.groupBy({ by: ['userId'], where: { createdAt: { gte: weekAgo } } }),
+      this.prisma.session.groupBy({ by: ['userId'], where: { createdAt: { gte: monthAgo } } }),
+      this.prisma.family.count(),
+      this.prisma.familyMembership.count(),
+      this.prisma.familyMembership.groupBy({ by: ['familyId'], _count: { _all: true } }),
+      this.prisma.familyInvitation.count({
+        where: { acceptedAt: null, revokedAt: null, expiresAt: { gt: now } },
+      }),
+      this.prisma.familyInvitation.count({ where: { acceptedAt: { not: null } } }),
+      this.prisma.task.count(),
+      this.prisma.task.count({ where: { status: 'COMPLETED' } }),
+      this.prisma.shoppingItem.count(),
+      this.prisma.shoppingItem.count({ where: { isBought: true } }),
+      this.prisma.calendarEvent.count(),
+      this.prisma.expense.count(),
+      this.prisma.babyProfile.count(),
+      this.prisma.babyLog.count(),
+      this.prisma.notification.count(),
+      this.prisma.pushSubscription.count(),
+      this.prisma.pushSubscription.groupBy({ by: ['userId'] }),
+      this.prisma.googleCalendarConnection.count(),
+      this.prisma.googleCalendarConnection.groupBy({
+        by: ['connectedByUserId'],
+        where: { connectedByUserId: { not: null } },
+      }),
+      this.prisma.apiToken.count({ where: activeToken }),
+      this.prisma.apiToken.groupBy({ by: ['userId'], where: activeToken }),
+      this.prisma.apiToken.groupBy({
+        by: ['userId'],
+        where: { ...activeToken, lastUsedAt: { not: null } },
+      }),
+      this.prisma.oAuthRefreshToken.groupBy({ by: ['userId'] }),
+      this.prisma.oAuthRefreshToken.groupBy({
+        by: ['userId'],
+        where: { revokedAt: null, rotatedAt: null, expiresAt: { gt: now } },
+      }),
+    ]);
 
     return {
       registeredUsers,
+      newUsersLast24Hours,
+      newUsersLast7Days,
+      usersWithSessionLast7Days: sessionUsers7Days.length,
+      usersWithSessionLast30Days: sessionUsers30Days.length,
+      totalFamilies,
+      familiesWithMultipleMembers: membershipsByFamily.filter((row) => row._count._all >= 2)
+        .length,
+      familyMemberships,
+      averageFamilyMembers:
+        totalFamilies === 0 ? 0 : Math.round((familyMemberships / totalFamilies) * 100) / 100,
+      pendingInvitations,
+      acceptedInvitations,
+      tasksTotal,
+      tasksCompleted,
+      shoppingItemsTotal,
+      shoppingItemsBought,
+      calendarEventsTotal,
+      expensesTotal,
+      babyProfilesTotal,
+      babyLogsTotal,
+      notificationsTotal,
+      pushSubscriptionsTotal,
+      usersWithPushSubscription: pushUsers.length,
+      googleCalendarConnections,
+      familiesWithGoogleCalendar: googleCalendarConnections,
+      usersWhoConnectedGoogleCalendar: googleCalendarUsers.length,
       activeTokens,
       usersWithToken: tokenUsers.length,
       usersWhoUsedToken: usedTokenUsers.length,
       usersWithOauth: oauthUsers.length,
       usersWithActiveOauth: activeOauthUsers.length,
+    };
+  }
+
+  async users() {
+    const now = new Date();
+    const activeToken = { revokedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
+    const [users, tokenUsers, googleCalendarUsers] = await Promise.all([
+      this.prisma.user.findMany({
+        select: {
+          id: true,
+          displayName: true,
+          createdAt: true,
+          _count: { select: { memberships: true } },
+        },
+        orderBy: { createdAt: 'asc' },
+      }),
+      this.prisma.apiToken.groupBy({ by: ['userId'], where: activeToken }),
+      this.prisma.googleCalendarConnection.groupBy({
+        by: ['connectedByUserId'],
+        where: { connectedByUserId: { not: null } },
+      }),
+    ]);
+    const withToken = new Set(tokenUsers.map((row) => row.userId));
+    const withGoogleCalendar = new Set(googleCalendarUsers.map((row) => row.connectedByUserId));
+
+    return {
+      users: users.map((user) => ({
+        displayName: user.displayName,
+        createdAt: user.createdAt.toISOString(),
+        familyCount: user._count.memberships,
+        hasActiveMcpToken: withToken.has(user.id),
+        googleCalendarConnected: withGoogleCalendar.has(user.id),
+      })),
     };
   }
 }

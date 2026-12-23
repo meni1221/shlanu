@@ -45,9 +45,9 @@ export class AnalyticsController {
 
   @Get('mcp-stats')
   @ApiOperation({
-    summary: 'Aggregate registered-user and MCP connection counts',
+    summary: 'Aggregate user, family, activity and MCP connection counts',
     description:
-      'Operator view with counts only: registered users, active personal tokens, distinct users with a token, distinct users who used one, and distinct users with OAuth connections. No names, content or per-user data. Guarded by the same shared secret as the scheduler routes.',
+      'Operator view with counts only: registered and new users, recent sessions, families and memberships, invitations, content volume, push and Google Calendar connections, and MCP/OAuth connections. No names, content or per-user data. Guarded by the same shared secret as the scheduler routes.',
   })
   @ApiHeader({
     name: 'x-digest-secret',
@@ -62,5 +62,26 @@ export class AnalyticsController {
     }
 
     return this.analytics.mcpStats();
+  }
+
+  @Get('users')
+  @ApiOperation({
+    summary: 'Private operator list of registered user names',
+    description:
+      'Operator view guarded by the shared secret: display name, signup date, family count, active MCP token and Google Calendar connection flags only. No email addresses, ids or family content.',
+  })
+  @ApiHeader({
+    name: 'x-digest-secret',
+    required: false,
+    description: 'The shared secret from `DIGEST_SECRET`. Required only when the deployment sets it.',
+  })
+  async users(@Headers('x-digest-secret') secret?: string) {
+    if (!isDigestRequestAuthorized(secret)) {
+      throw new ForbiddenException({
+        error: { code: 'DIGEST_FORBIDDEN', message: 'מפתח התזמון שגוי' },
+      });
+    }
+
+    return this.analytics.users();
   }
 }
