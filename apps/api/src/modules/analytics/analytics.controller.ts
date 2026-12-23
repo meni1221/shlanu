@@ -45,9 +45,9 @@ export class AnalyticsController {
 
   @Get('mcp-stats')
   @ApiOperation({
-    summary: 'Aggregate MCP connection counts',
+    summary: 'Aggregate registered-user and MCP connection counts',
     description:
-      'Operator view with counts only: active personal tokens, distinct users with a token, distinct users who used one, and distinct users with OAuth connections. No names, content or per-user data. Guarded by the same shared secret as the scheduler routes.',
+      'Operator view with counts only: registered users, active personal tokens, distinct users with a token, distinct users who used one, and distinct users with OAuth connections. No names, content or per-user data. Guarded by the same shared secret as the scheduler routes.',
   })
   @ApiHeader({
     name: 'x-digest-secret',

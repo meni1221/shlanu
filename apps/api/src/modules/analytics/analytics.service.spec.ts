@@ -8,6 +8,7 @@ const makeService = () => {
     { day: new Date('2026-12-18T00:00:00Z'), name: 'page_landing', count: 7 },
   ]);
   const prisma = {
+    user: { count: vi.fn().mockResolvedValue(34) },
     analyticsDailyCount: { upsert, findMany },
     apiToken: {
       count: vi.fn().mockResolvedValue(3),
@@ -59,6 +60,7 @@ describe('AnalyticsService', () => {
     const { service } = makeService();
 
     await expect(service.mcpStats()).resolves.toEqual({
+      registeredUsers: 34,
       activeTokens: 3,
       usersWithToken: 2,
       usersWhoUsedToken: 1,
