@@ -37,4 +37,30 @@ export class AnalyticsService {
       })),
     };
   }
+  async mcpStats() {
+    const now = new Date();
+    const activeToken = { revokedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
+    const [activeTokens, tokenUsers, usedTokenUsers, oauthUsers, activeOauthUsers] =
+      await Promise.all([
+        this.prisma.apiToken.count({ where: activeToken }),
+        this.prisma.apiToken.groupBy({ by: ['userId'], where: activeToken }),
+        this.prisma.apiToken.groupBy({
+          by: ['userId'],
+          where: { ...activeToken, lastUsedAt: { not: null } },
+        }),
+        this.prisma.oAuthRefreshToken.groupBy({ by: ['userId'] }),
+        this.prisma.oAuthRefreshToken.groupBy({
+          by: ['userId'],
+          where: { revokedAt: null, rotatedAt: null, expiresAt: { gt: now } },
+        }),
+      ]);
+
+    return {
+      activeTokens,
+      usersWithToken: tokenUsers.length,
+      usersWhoUsedToken: usedTokenUsers.length,
+      usersWithOauth: oauthUsers.length,
+      usersWithActiveOauth: activeOauthUsers.length,
+    };
+  }
 }
