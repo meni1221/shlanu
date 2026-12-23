@@ -1079,6 +1079,15 @@ export const trustPageResponse = (pathname: string): Response | null => {
 export const WWW_AUTHENTICATE =
   'Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource"';
 
+export const wantsMcpDocsPage = (request: Request): boolean => {
+  if (request.headers.get('Mcp-Session-Id') || request.headers.get('MCP-Protocol-Version')) {
+    return false;
+  }
+  const accept = (request.headers.get('Accept') ?? '').toLowerCase();
+  if (accept.includes('text/event-stream') || accept.includes('application/json')) return false;
+  return accept.trim() === '' || accept.includes('*/*') || accept.includes('text/html');
+};
+
 /**
  * Unauthenticated GET/HEAD on the MCP endpoints: 401 with the
  * WWW-Authenticate resource-metadata hint (MCP itself is POST + Bearer).
