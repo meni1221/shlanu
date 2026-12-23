@@ -42,4 +42,25 @@ export class AnalyticsController {
 
     return this.analytics.summary();
   }
+
+  @Get('mcp-stats')
+  @ApiOperation({
+    summary: 'Aggregate MCP connection counts',
+    description:
+      'Operator view with counts only: active personal tokens, distinct users with a token, distinct users who used one, and distinct users with OAuth connections. No names, content or per-user data. Guarded by the same shared secret as the scheduler routes.',
+  })
+  @ApiHeader({
+    name: 'x-digest-secret',
+    required: false,
+    description: 'The shared secret from `DIGEST_SECRET`. Required only when the deployment sets it.',
+  })
+  async mcpStats(@Headers('x-digest-secret') secret?: string) {
+    if (!isDigestRequestAuthorized(secret)) {
+      throw new ForbiddenException({
+        error: { code: 'DIGEST_FORBIDDEN', message: 'מפתח התזמון שגוי' },
+      });
+    }
+
+    return this.analytics.mcpStats();
+  }
 }

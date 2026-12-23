@@ -7,7 +7,22 @@ const makeService = () => {
   const findMany = vi.fn().mockResolvedValue([
     { day: new Date('2026-12-18T00:00:00Z'), name: 'page_landing', count: 7 },
   ]);
-  const prisma = { analyticsDailyCount: { upsert, findMany } } as unknown as PrismaService;
+  const prisma = {
+    analyticsDailyCount: { upsert, findMany },
+    apiToken: {
+      count: vi.fn().mockResolvedValue(3),
+      groupBy: vi
+        .fn()
+        .mockResolvedValueOnce([{ userId: 'a' }, { userId: 'b' }])
+        .mockResolvedValueOnce([{ userId: 'a' }]),
+    },
+    oAuthRefreshToken: {
+      groupBy: vi
+        .fn()
+        .mockResolvedValueOnce([{ userId: 'a' }, { userId: 'c' }])
+        .mockResolvedValueOnce([{ userId: 'c' }]),
+    },
+  } as unknown as PrismaService;
   return { service: new AnalyticsService(prisma), upsert, findMany };
 };
 
@@ -38,6 +53,17 @@ describe('AnalyticsService', () => {
     await expect(service.summary()).resolves.toEqual({
       days: 30,
       rows: [{ day: '2026-12-18', name: 'page_landing', count: 7 }],
+    });
+  });
+  it('returns aggregate MCP counts only', async () => {
+    const { service } = makeService();
+
+    await expect(service.mcpStats()).resolves.toEqual({
+      activeTokens: 3,
+      usersWithToken: 2,
+      usersWhoUsedToken: 1,
+      usersWithOauth: 2,
+      usersWithActiveOauth: 1,
     });
   });
 });
