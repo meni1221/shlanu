@@ -35,6 +35,7 @@ import {
 import { errorResponse, isBackendPath, proxy } from './proxy';
 import { checkRateLimit, rateLimitedResponse, withRateLimitHeaders } from './rateLimit';
 import { scheduled } from './scheduled';
+import { statsResponse } from './stats';
 import { withSecurityHeaders } from './securityHeaders';
 import { signatureDirectoryResponse } from './webBotAuth';
 import type { Env } from './types';
@@ -56,6 +57,11 @@ const headOnly = (request: Request, response: Response): Response =>
 const handleFetch = async (request: Request, env: Env): Promise<Response> => {
     const url = new URL(request.url);
 
+    if (url.pathname === '/stats.json' && (request.method === 'GET' || request.method === 'HEAD')) {
+      const rl = checkRateLimit(`stats:${request.headers.get('CF-Connecting-IP') ?? 'unknown'}`);
+      if (!rl.allowed) return rateLimitedResponse(rl);
+      return headOnly(request, withRateLimitHeaders(await statsResponse(env), rl));
+    }
     if (url.pathname === '/ask') {
       const rl = checkRateLimit(request.headers.get('CF-Connecting-IP') ?? 'unknown');
       if (!rl.allowed) return rateLimitedResponse(rl);
