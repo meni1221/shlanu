@@ -38,7 +38,6 @@ const ExpenseFormModal = ({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
       category: '',
-      amount: 0,
       currency: defaultCurrency,
       occurredAt: toDateInputValue(),
       description: '',
@@ -62,8 +61,7 @@ const ExpenseFormModal = ({
     } else {
       form.reset({
         category: '',
-        amount: 0,
-        currency: defaultCurrency,
+          currency: defaultCurrency,
         occurredAt: toDateInputValue(),
         description: '',
         spentByUserId: members.find((member) => member.isYou)?.id ?? '',
@@ -121,6 +119,7 @@ const ExpenseFormModal = ({
               min={0}
               step="0.01"
               inputMode="decimal"
+              placeholder="0"
               className={`input text-numeric ${form.formState.errors.amount ? 'input-error' : ''}`}
               {...form.register('amount')}
             />

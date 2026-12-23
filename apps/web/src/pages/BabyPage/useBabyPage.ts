@@ -5,6 +5,7 @@ import { errorMessage } from '../../lib/errorMessage';
 import { useToast } from '../../hooks/useToast';
 import type { BabyLog, Page } from '../../lib/types';
 import { profileAge } from '../../components/baby/profileAge';
+import { toDateTimeInputValue } from '../../lib/format';
 import type { LogFormData } from './schemas';
 import { useBabyProfiles } from '../../hooks/useBabyProfiles';
 import { t } from '../../lib/i18n';
@@ -39,6 +40,7 @@ export const useBabyPage = () => {
   const openAddFromLink = useCallback(() => setActiveTab('add'), []);
   useConsumeNewParam('1', openAddFromLink);
   const [isManagerOpen, setIsManagerOpen] = useState(false);
+  const [editingLog, setEditingLog] = useState<BabyLog | null>(null);
   const [selected, setSelected] = useState('all');
 
   const {
@@ -81,14 +83,19 @@ export const useBabyPage = () => {
     void client.invalidateQueries({ queryKey: ['dashboard'] });
   };
 
+  const logDetails = (values: LogFormData): Record<string, unknown> => {
+    const details: Record<string, unknown> = {};
+    if (values.type === 'FEEDING' && values.amountMl) details.amountMl = Number(values.amountMl);
+    if (values.type === 'SLEEP' && values.durationMinutes) {
+      details.durationMinutes = Number(values.durationMinutes);
+    }
+    if (values.type === 'DIAPER' && values.diaperType) details.diaperType = values.diaperType;
+    return details;
+  };
+
   const createLog = useMutation({
     mutationFn: (values: LogFormData) => {
-      const details: Record<string, unknown> = {};
-      if (values.type === 'FEEDING' && values.amountMl) details.amountMl = Number(values.amountMl);
-      if (values.type === 'SLEEP' && values.durationMinutes) {
-        details.durationMinutes = Number(values.durationMinutes);
-      }
-      if (values.type === 'DIAPER' && values.diaperType) details.diaperType = values.diaperType;
+      const details = logDetails(values);
 
       return api.post('/api/v1/baby/logs', {
         type: values.type,
@@ -106,6 +113,56 @@ export const useBabyPage = () => {
     },
     onError: (error) => toast.error(t('הוספת הרשומה נכשלה'), errorMessage(error)),
   });
+
+  const updateLog = useMutation({
+    mutationFn: ({ id, values }: { id: string; values: LogFormData }) =>
+      api.patch(`/api/v1/baby/logs/${id}`, {
+        type: values.type,
+        occurredAt: new Date(values.occurredAt).toISOString(),
+        note: values.note?.trim() ?? '',
+        details: logDetails(values),
+      }),
+    onSuccess: () => {
+      invalidate();
+      setEditingLog(null);
+      setActiveTab('timeline');
+      toast.success(t('הרשומה עודכנה'));
+    },
+    onError: (error) => toast.error(t('עדכון הרשומה נכשל'), errorMessage(error)),
+  });
+
+  const startEditLog = (log: BabyLog) => {
+    setEditingLog(log);
+    setActiveTab('add');
+  };
+
+  const cancelEditLog = () => {
+    setEditingLog(null);
+    setActiveTab('timeline');
+  };
+
+  const editingValues: LogFormData | undefined = editingLog
+    ? {
+        type: editingLog.type,
+        babyProfileId: editingLog.babyProfileId,
+        occurredAt: toDateTimeInputValue(new Date(editingLog.occurredAt)),
+        amountMl:
+          typeof editingLog.details?.amountMl === 'number'
+            ? String(editingLog.details.amountMl)
+            : undefined,
+        durationMinutes:
+          typeof editingLog.details?.durationMinutes === 'number'
+            ? String(editingLog.details.durationMinutes)
+            : undefined,
+        diaperType:
+          editingLog.details?.diaperType === 'WET' ||
+          editingLog.details?.diaperType === 'DIRTY' ||
+          editingLog.details?.diaperType === 'BOTH'
+            ? editingLog.details.diaperType
+            : '',
+        note: editingLog.note ?? '',
+      }
+    : undefined;
 
   const deleteLog = useMutation({
     mutationFn: (id: string) => api.del(`/api/v1/baby/logs/${id}`),
@@ -157,6 +214,11 @@ export const useBabyPage = () => {
     hasNextPage,
     isFetchingNextPage,
     createLog,
+    updateLog,
+    editingLog,
+    editingValues,
+    startEditLog,
+    cancelEditLog,
     deleteLog,
     saveProfile,
     deleteProfile,

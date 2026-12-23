@@ -34,7 +34,6 @@ const BudgetFormModal = ({
     resolver: zodResolver(budgetSchema),
     defaultValues: {
       name: '',
-      amount: 0,
       period: 'MONTHLY',
       currency: defaultCurrency,
       memberUserId: '',
@@ -46,8 +45,7 @@ const BudgetFormModal = ({
     if (open) {
       form.reset({
         name: '',
-        amount: 0,
-        period: 'MONTHLY',
+          period: 'MONTHLY',
         currency: defaultCurrency,
         memberUserId: '',
       });
@@ -105,6 +103,7 @@ const BudgetFormModal = ({
               min={0}
               step="0.01"
               inputMode="decimal"
+              placeholder="0"
               className={`input text-numeric ${form.formState.errors.amount ? 'input-error' : ''}`}
               {...form.register('amount')}
             />
