@@ -38,6 +38,7 @@ const AgentTokensSection = () => {
   const [copied, setCopied] = useState<'token' | 'mcp' | null>(null);
   const [creating, setCreating] = useState(false);
   const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [recreatingId, setRecreatingId] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
 
   const load = useCallback(async () => {
@@ -64,6 +65,31 @@ const AgentTokensSection = () => {
       toast.error(t(AGENT_TOKENS_TEXT.createFailed), errorMessage(error));
     } finally {
       setCreating(false);
+    }
+  };
+
+  const recreate = async (token: TokenRow) => {
+    const confirmed = await confirm({
+      title: t(AGENT_TOKENS_TEXT.recreateTitle),
+      description: t(AGENT_TOKENS_TEXT.recreateDescription, [token.name]),
+      confirmLabel: t(AGENT_TOKENS_TEXT.recreateConfirm),
+      cancelLabel: t('ביטול'),
+    });
+    if (!confirmed) return;
+
+    setRecreatingId(token.id);
+    setCopied(null);
+    try {
+      const result = await api.post<{ token: string }>('/api/v1/agent/tokens', {
+        name: token.name,
+        scopes: token.scopes,
+      });
+      setCreated(result.token);
+      await load();
+    } catch (error) {
+      toast.error(t(AGENT_TOKENS_TEXT.createFailed), errorMessage(error));
+    } finally {
+      setRecreatingId(null);
     }
   };
 
@@ -210,6 +236,7 @@ const AgentTokensSection = () => {
       </div>
 
       <h3 className="agent-tokens__list-title">{t(AGENT_TOKENS_TEXT.listTitle)}</h3>
+      <p className="agent-tokens__hint">{t(AGENT_TOKENS_TEXT.copyAgainHint)}</p>
       {tokens === null ? (
         <p className="text-sm text-ink-secondary">{t(AGENT_TOKENS_TEXT.loading)}</p>
       ) : tokens.length === 0 ? (
@@ -254,6 +281,17 @@ const AgentTokensSection = () => {
                     ))}
                   </span>
                 </span>
+                {!inactive && (
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm shrink-0"
+                    disabled={recreatingId === token.id}
+                    onClick={() => void recreate(token)}
+                  >
+                    <IconCopy className="h-4 w-4" />
+                    {t(AGENT_TOKENS_TEXT.recreate)}
+                  </button>
+                )}
                 {!inactive && (
                   <button
                     type="button"
