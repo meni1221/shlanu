@@ -19,7 +19,13 @@ import {
   PERIODIC_SYNC_STALE_MS,
   STATE_TTL_MS,
 } from './google-calendar.constants';
-import { signOAuthState, verifyOAuthState } from './google-calendar.crypto';
+import {
+  createOAuthNonce,
+  hashOAuthNonce,
+  oauthNonceMatches,
+  signOAuthState,
+  verifyOAuthState,
+} from './google-calendar.crypto';
 import { GoogleCalendarSyncEngine } from './google-calendar.sync';
 import type { GoogleCalendarConnection } from '@prisma/client';
 import type {
@@ -28,7 +34,7 @@ import type {
   GoogleSignupTokens,
 } from './google-calendar.types';
 
-export { PERIODIC_SYNC_BATCH, PERIODIC_SYNC_STALE_MS } from './google-calendar.constants';
+export { PERIODIC_SYNC_BATCH, PERIODIC_SYNC_STALE_MS, STATE_NONCE_COOKIE, STATE_TTL_MS } from './google-calendar.constants';
 export type {
   GoogleCalendarPeriodicSyncResult,
   GoogleCalendarSyncResult,
@@ -93,8 +99,9 @@ export class GoogleCalendarService {
     }
     await this.assertOwner(familyId, userId);
 
+    const nonce = createOAuthNonce();
     const state = signOAuthState(
-      { familyId, userId, exp: Date.now() + STATE_TTL_MS },
+      { familyId, userId, exp: Date.now() + STATE_TTL_MS, nonceHash: hashOAuthNonce(nonce) },
       oauth.clientSecret
     );
     const params = new URLSearchParams({
@@ -108,11 +115,11 @@ export class GoogleCalendarService {
       state,
     });
 
-    return { data: { url: `${GOOGLE_AUTH_URL}?${params.toString()}` } };
+    return { data: { url: `${GOOGLE_AUTH_URL}?${params.toString()}` }, nonce };
   }
 
   /** Handles Google's redirect and always returns the frontend URL to land on. */
-  async handleCallback(code: string | undefined, state: string | undefined, error?: string): Promise<string> {
+  async handleCallback(code: string | undefined, state: string | undefined, error?: string, nonce?: string): Promise<string> {
     const target = (query: Record<string, string>) =>
       `${frontendUrl()}/app/calendar?${new URLSearchParams(query).toString()}`;
 
@@ -123,7 +130,9 @@ export class GoogleCalendarService {
     if (!oauth) return target({ google: 'error', reason: 'not_configured' });
 
     const verified = verifyOAuthState(state, oauth.clientSecret);
-    if (!verified) return target({ google: 'error', reason: 'invalid_state' });
+    if (!verified || !oauthNonceMatches(nonce, verified.nonceHash)) {
+      return target({ google: 'error', reason: 'invalid_state' });
+    }
 
     try {
       await this.assertOwner(verified.familyId, verified.userId);

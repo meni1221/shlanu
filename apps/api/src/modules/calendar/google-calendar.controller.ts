@@ -14,7 +14,7 @@ import {
 import type { Response } from 'express';
 import { ApiHeader, ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { StatusCodes } from 'http-status-codes';
-import { GoogleCalendarService } from './google-calendar.service';
+import { GoogleCalendarService, STATE_NONCE_COOKIE, STATE_TTL_MS } from './google-calendar.service';
 import { isSchedulerRequestAuthorized } from '../digest/digest-secret';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
 import {
@@ -48,10 +48,18 @@ export class GoogleCalendarController {
   @ApiOperation({ summary: 'Start the Google Calendar OAuth flow (owner only)' })
   @ApiResponse({ status: StatusCodes.FORBIDDEN, description: 'Only the family owner can connect.' })
   @ApiResponse({ status: StatusCodes.SERVICE_UNAVAILABLE, description: 'Google Calendar is not configured on this server.' })
-  async connect(@Req() req: AuthenticatedRequest) {
+  async connect(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response) {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
-    return this.googleCalendarService.beginConnect(user.familyId, user.id);
+    const { data, nonce } = await this.googleCalendarService.beginConnect(user.familyId, user.id);
+    res.cookie(STATE_NONCE_COOKIE, nonce, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/api/v1/calendar/google/callback',
+      maxAge: STATE_TTL_MS,
+    });
+    return { data };
   }
 
   @Post('sync')
@@ -111,9 +119,14 @@ export class GoogleCalendarController {
     @Query('code') code: string | undefined,
     @Query('state') state: string | undefined,
     @Query('error') error: string | undefined,
+    @Req() req: AuthenticatedRequest,
     @Res() res: Response
   ) {
-    const url = await this.googleCalendarService.handleCallback(code, state, error);
+    const nonce = (req as AuthenticatedRequest & { cookies?: Record<string, string> }).cookies?.[
+      STATE_NONCE_COOKIE
+    ];
+    const url = await this.googleCalendarService.handleCallback(code, state, error, nonce);
+    res.clearCookie(STATE_NONCE_COOKIE, { path: '/api/v1/calendar/google/callback' });
     res.redirect(StatusCodes.MOVED_TEMPORARILY, url);
   }
 }

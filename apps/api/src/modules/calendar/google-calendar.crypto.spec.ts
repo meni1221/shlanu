@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createOAuthNonce,
   decryptToken,
   encryptToken,
+  hashOAuthNonce,
+  oauthNonceMatches,
   signOAuthState,
   verifyOAuthState,
 } from './google-calendar.crypto';
@@ -38,18 +41,18 @@ describe('Google Calendar OAuth state', () => {
 
   it('signs and verifies a fresh state', () => {
     const state = signOAuthState(
-      { familyId: 'fam-1', userId: 'user-1', exp: now + 60_000 },
+      { familyId: 'fam-1', userId: 'user-1', exp: now + 60_000, nonceHash: hashOAuthNonce('nonce-1') },
       SECRET
     );
 
     expect(
       verifyOAuthState(state, SECRET, now)
-    ).toEqual({ familyId: 'fam-1', userId: 'user-1', exp: now + 60_000 });
+    ).toEqual({ familyId: 'fam-1', userId: 'user-1', exp: now + 60_000, nonceHash: hashOAuthNonce('nonce-1') });
   });
 
   it('rejects expired, tampered, wrong-secret and malformed states', () => {
     const state = signOAuthState(
-      { familyId: 'fam-1', userId: 'user-1', exp: now + 60_000 },
+      { familyId: 'fam-1', userId: 'user-1', exp: now + 60_000, nonceHash: hashOAuthNonce('nonce-1') },
       SECRET
     );
 
@@ -70,5 +73,15 @@ describe('Google Calendar OAuth state', () => {
       'utf8'
     ).toString('base64url');
     expect(verifyOAuthState(`${forgedBody}.${signature}`, SECRET, now)).toBeNull();
+  });
+
+  it('binds the state to the initiating browser nonce', () => {
+    const nonce = createOAuthNonce();
+    const nonceHash = hashOAuthNonce(nonce);
+
+    expect(nonce).not.toBe(createOAuthNonce());
+    expect(oauthNonceMatches(nonce, nonceHash)).toBe(true);
+    expect(oauthNonceMatches('another-nonce', nonceHash)).toBe(false);
+    expect(oauthNonceMatches(undefined, nonceHash)).toBe(false);
   });
 });
