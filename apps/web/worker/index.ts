@@ -30,6 +30,7 @@ import {
   negotiatedMarkdown,
   notFoundResponse,
   trustPageResponse,
+  wantsMcpDocsPage,
   withLinkHeaders,
 } from './agent';
 import { errorResponse, isBackendPath, proxy } from './proxy';
@@ -86,10 +87,7 @@ const handleFetch = async (request: Request, env: Env): Promise<Response> => {
       (request.method === 'GET' || request.method === 'HEAD') &&
       !request.headers.get('Authorization')
     ) {
-      // Browsers and search crawlers ask for text/html: serve the indexable
-      // MCP documentation page. Agents (no text/html) keep the 401 hint.
-      const accept = request.headers.get('Accept') ?? '';
-      if (url.pathname === '/mcp' && accept.includes('text/html')) {
+      if (url.pathname === '/mcp' && wantsMcpDocsPage(request)) {
         const page = trustPageResponse('/mcp');
         if (page) return headOnly(request, withLinkHeaders(page, url.pathname));
       }
