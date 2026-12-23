@@ -8,6 +8,7 @@ export const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/calendar.events ope
 export const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
 
 export const STATE_TTL_MS = 10 * 60 * 1000;
+export const STATE_NONCE_COOKIE = 'gcal_oauth_nonce';
 export const REQUEST_TIMEOUT_MS = 15_000;
 export const REQUEST_RETRY_MS = 1000;
 export const SYNC_PAST_DAYS = 180;

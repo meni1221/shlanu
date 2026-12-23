@@ -41,7 +41,20 @@ export interface GoogleOAuthState {
   familyId: string;
   userId: string;
   exp: number;
+  nonceHash: string;
 }
+
+export const createOAuthNonce = (): string => randomBytes(32).toString('base64url');
+
+export const hashOAuthNonce = (nonce: string): string =>
+  createHash('sha256').update(`shlanu-google-calendar-nonce:${nonce}`).digest('base64url');
+
+export const oauthNonceMatches = (nonce: string | undefined, nonceHash: string): boolean => {
+  if (!nonce) return false;
+  const expected = Buffer.from(nonceHash);
+  const actual = Buffer.from(hashOAuthNonce(nonce));
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+};
 
 const stateSignature = (body: string, secret: string): string =>
   createHmac('sha256', secret).update(`shlanu-google-calendar-state:${body}`).digest('base64url');
@@ -67,11 +80,18 @@ export const verifyOAuthState = (state: string, secret: string, now = Date.now()
       typeof parsed.familyId !== 'string' ||
       typeof parsed.userId !== 'string' ||
       typeof parsed.exp !== 'number' ||
-      parsed.exp <= now
+      parsed.exp <= now ||
+      typeof parsed.nonceHash !== 'string' ||
+      !parsed.nonceHash
     ) {
       return null;
     }
-    return { familyId: parsed.familyId, userId: parsed.userId, exp: parsed.exp };
+    return {
+      familyId: parsed.familyId,
+      userId: parsed.userId,
+      exp: parsed.exp,
+      nonceHash: parsed.nonceHash,
+    };
   } catch {
     return null;
   }

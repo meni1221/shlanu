@@ -2,12 +2,27 @@ import { Injectable, NestMiddleware, Logger } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import rateLimit from 'express-rate-limit';
 
-const STRICT_AUTH_PATHS = [
+const STRICT_PATHS = [
   '/api/v1/auth/register',
   '/api/v1/auth/login',
+  '/api/v1/auth/google',
+  '/api/v1/auth/google/code',
   '/api/v1/auth/forgot-password',
   '/api/v1/auth/reset-password',
+  '/api/v1/settings/password',
+  '/api/v1/families/invitations/accept',
+  '/api/v1/agent/tokens',
+  '/oauth/token',
+  '/oauth/register',
+  '/oauth/revoke',
+  '/oauth/introspect',
+  '/agent/identity',
+  '/agent/identity/claim',
+  '/agent/claim',
 ];
+
+export const isStrictRateLimitPath = (method: string, path: string): boolean =>
+  method === 'POST' && STRICT_PATHS.some((strictPath) => path === strictPath);
 
 
 const rateLimitHandler = (code: string, message: string) => (req: Request, res: Response) => {
@@ -38,11 +53,7 @@ export class RateLimitMiddleware implements NestMiddleware {
   });
 
   use(req: Request, res: Response, next: NextFunction) {
-    const path = req.path;
-    const isStrictAuthPath =
-      req.method === 'POST' && STRICT_AUTH_PATHS.some((p) => path.startsWith(p));
-
-    if (isStrictAuthPath) {
+    if (isStrictRateLimitPath(req.method, req.path)) {
       return this.authLimiter(req, res, next);
     }
 
