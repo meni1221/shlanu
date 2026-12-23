@@ -35,6 +35,11 @@ const BabyPage = () => {
     hasNextPage,
     isFetchingNextPage,
     createLog,
+    updateLog,
+    editingLog,
+    editingValues,
+    startEditLog,
+    cancelEditLog,
     deleteLog,
     saveProfile,
     deleteProfile,
@@ -57,7 +62,7 @@ const BabyPage = () => {
           <button
             type="button"
             className="btn-primary btn-sm"
-            onClick={() => setActiveTab(activeTab === 'add' ? 'timeline' : 'add')}
+            onClick={() => (activeTab === 'add' ? cancelEditLog() : setActiveTab('add'))}
           >
             <IconPlus className="h-4 w-4" />
             {activeTab === 'add' ? t('חזרה לציר הזמן') : t('רשום פעילות')}
@@ -84,12 +89,18 @@ const BabyPage = () => {
           <BabyLogForm
             // A form keyed by the baby it starts on: switching babies gets a
             // fresh one rather than a stale default hiding in the select.
-            key={activeId ?? 'all'}
+            key={editingLog?.id ?? activeId ?? 'all'}
             profiles={profiles}
             defaultBabyProfileId={activeId ?? profiles[0]?.id ?? ''}
-            isPending={createLog.isPending}
-            error={createLog.error}
-            onSubmit={(values) => createLog.mutateAsync(values)}
+            initialValues={editingValues}
+            onCancel={editingLog ? cancelEditLog : undefined}
+            isPending={editingLog ? updateLog.isPending : createLog.isPending}
+            error={editingLog ? updateLog.error : createLog.error}
+            onSubmit={(values) =>
+              editingLog
+                ? updateLog.mutateAsync({ id: editingLog.id, values })
+                : createLog.mutateAsync(values)
+            }
           />
         ) : (
           <BabyTimeline
@@ -100,6 +111,7 @@ const BabyPage = () => {
             isLoading={logsLoading}
             isDeleting={deleteLog.isPending}
             onDelete={(id) => deleteLog.mutate(id)}
+            onEdit={startEditLog}
           />
         )}
 

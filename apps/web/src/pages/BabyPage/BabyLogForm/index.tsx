@@ -16,6 +16,8 @@ interface BabyLogFormProps {
   error: unknown;
   /** Resolves on success; the form clears itself only then. */
   onSubmit: (values: LogFormData) => Promise<unknown>;
+  initialValues?: LogFormData;
+  onCancel?: () => void;
 }
 
 /** Records one event: feeding, sleep, diaper or a plain note. */
@@ -25,6 +27,8 @@ const BabyLogForm = ({
   isPending,
   error,
   onSubmit,
+  initialValues,
+  onCancel,
 }: BabyLogFormProps) => {
   const emptyForm = (): LogFormData => ({
     type: 'FEEDING',
@@ -34,20 +38,20 @@ const BabyLogForm = ({
 
   const form = useForm<LogFormData>({
     resolver: zodResolver(logSchema),
-    defaultValues: emptyForm(),
+    defaultValues: initialValues ?? emptyForm(),
   });
 
   const submit = async (values: LogFormData) => {
     await onSubmit(values);
-    form.reset(emptyForm());
+    if (!initialValues) form.reset(emptyForm());
   };
 
   return (
     <div className="card">
-      <h2 className="section-title mb-4">{t('רשום פעילות חדשה')}</h2>
+      <h2 className="section-title mb-4">{initialValues ? t('עריכת רשומה') : t('רשום פעילות חדשה')}</h2>
       <form onSubmit={form.handleSubmit(submit)} className="space-y-4">
         {/* With one baby there is nothing to choose; with twins there is. */}
-        {profiles.length > 0 && (
+        {!initialValues && profiles.length > 0 && (
           <div>
             <label htmlFor="log-baby" className="label">
               {t('תינוק/ת')}
@@ -160,9 +164,16 @@ const BabyLogForm = ({
           </p>
         )}
 
-        <button type="submit" className="btn-primary btn-sm" disabled={isPending}>
-          {isPending ? t('שומר…') : t('שמירת רשומה')}
-        </button>
+        <div className="flex gap-2">
+          <button type="submit" className="btn-primary btn-sm" disabled={isPending}>
+            {isPending ? t('שומר…') : t('שמירת רשומה')}
+          </button>
+          {onCancel && (
+            <button type="button" className="btn-secondary btn-sm" onClick={onCancel}>
+              {t('ביטול')}
+            </button>
+          )}
+        </div>
       </form>
     </div>
   );

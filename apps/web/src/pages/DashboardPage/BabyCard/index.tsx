@@ -55,8 +55,8 @@ const BabyCard = ({ babyLogs }: BabyCardProps) => {
       <ul className="space-y-2">
         {recent.slice(0, 3).map((log) => (
           <li key={log.id} className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-sage" aria-hidden="true" />
-            <span className="truncate text-sm text-ink">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-sage" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate text-sm text-ink">
               {formatDate(log.occurredAt)} · {formatTime(log.occurredAt)}
               {log.note ? ` · ${log.note}` : ''}
             </span>

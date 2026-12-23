@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { IconBabyBottle, IconFile } from '@tabler/icons-react';
+import { IconBabyBottle, IconFile, IconPencil } from '@tabler/icons-react';
 import DeleteButton from '../../../components/ui/DeleteButton';
 import EmptyState from '../../../components/ui/EmptyState';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
@@ -22,6 +22,7 @@ interface BabyTimelineProps {
   /** A deletion is in flight, so every delete button waits. */
   isDeleting: boolean;
   onDelete: (id: string) => void;
+  onEdit: (log: BabyLog) => void;
 }
 
 /** The recorded activity, grouped by day, newest first. */
@@ -33,6 +34,7 @@ const BabyTimeline = ({
   isLoading,
   isDeleting,
   onDelete,
+  onEdit,
 }: BabyTimelineProps) => {
   const groupedLogs = useMemo(() => {
     const groups = new Map<string, BabyLog[]>();
@@ -122,6 +124,15 @@ const BabyTimeline = ({
                     )}
                   </div>
 
+                  <button
+                    type="button"
+                    className="btn-ghost btn-sm shrink-0"
+                    onClick={() => onEdit(log)}
+                    aria-label={t(t('עריכת הרשומה מ-{0}'), [formatTime(log.occurredAt)])}
+                  >
+                    <IconPencil className="h-4 w-4" />
+                    {t('עריכה')}
+                  </button>
                   <DeleteButton
                     itemLabel={t(t('הרשומה מ-{0}'), [formatTime(log.occurredAt)])}
                     disabled={isDeleting}

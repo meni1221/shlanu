@@ -14,7 +14,7 @@ interface DashboardCardProps {
 /** One dashboard card: a title, a link to the full screen, and its content. */
 const DashboardCard = ({ title, to, className = '', children }: DashboardCardProps) => {
   return (
-    <div className={`card ${className}`.trim()}>
+    <div className={`card min-w-0 ${className}`.trim()}>
       <div className="card-header">
         <h2 className="card-title">{title}</h2>
         <Link to={to} className="text-xs text-forest hover:underline">
