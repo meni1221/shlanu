@@ -317,6 +317,20 @@ describe('discoverability truthfulness (2026-12-22)', () => {
         }
   });
 
+  it('openapi documents 401 on every secured operation', () => {
+    const spec = JSON.parse(
+      readFileSync(new URL('../../public/openapi.json', import.meta.url), 'utf8'),
+    ) as {
+      paths: Record<
+        string,
+        Record<string, { security?: unknown[]; responses: Record<string, unknown> }>
+      >;
+    };
+    for (const item of Object.values(spec.paths))
+      for (const op of Object.values(item))
+        if (op.security?.length) expect(op.responses['401']).toBeDefined();
+  });
+
   it('developer pages carry indexable structured data and social tags', async () => {
     const body = (await trustPageResponse('/mcp')?.text()) ?? '';
     expect(body).toContain('<meta name="robots" content="index, follow" />');
