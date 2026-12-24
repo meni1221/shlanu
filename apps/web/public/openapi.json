@@ -845,6 +845,16 @@
               }
             }
           },
+          "401": {
+            "description": "Sign-in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Job not found or expired",
             "content": {
@@ -887,6 +897,16 @@
                   "type": "string",
                   "format": "binary",
                   "description": "Export workbook (.xlsx) for the completed job."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
