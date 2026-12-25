@@ -12,16 +12,11 @@ interface ContactLinkProps {
 }
 
 const linkClassName =
-  'inline-flex items-center gap-1.5 font-medium text-forest hover:underline';
+  'inline-flex items-center gap-1.5 py-1 font-medium text-forest hover:underline';
 
-/**
- * The tappable support email and phone number shown wherever a person
- * might look for help: the landing footer, under the FAQ, in Settings
- * and on the legal pages. The details themselves live in lib/contact.
- */
 const ContactLink = ({ className = '' }: ContactLinkProps) => (
   <span
-    className={`inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1 ${className}`}
+    className={`inline-flex flex-col items-center gap-1.5 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-4 sm:gap-y-1 ${className}`}
   >
     <a
       href={CONTACT_EMAIL_HREF}

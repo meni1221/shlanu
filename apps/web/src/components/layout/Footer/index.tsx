@@ -3,10 +3,6 @@ import BrandLogo from '../../ui/BrandLogo';
 import ContactLink from '../../ui/ContactLink';
 import { t } from '../../../lib/i18n';
 
-/**
- * The marketing footer for the public pages — landing and legal alike.
- * Inside the app there is no footer; the legal links live in Settings.
- */
 const Footer = () => {
   const year = new Date().getFullYear();
 
@@ -17,9 +13,10 @@ const Footer = () => {
 
         <p>{t('כל מה שהמשפחה צריכה, במקום אחד')}</p>
 
-        <p>
-          {t('צריכים עזרה או יש שאלה? אפשר לפנות אלינו:')} <ContactLink />
-        </p>
+        <div className="flex flex-col items-center gap-1.5">
+          <p>{t('צריכים עזרה או יש שאלה? אפשר לפנות אלינו:')}</p>
+          <ContactLink />
+        </div>
 
         <nav
           aria-label={t('יכולות האפליקציה')}
