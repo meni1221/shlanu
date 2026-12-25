@@ -12,7 +12,7 @@ interface ContactLinkProps {
 }
 
 const linkClassName =
-  'inline-flex items-center gap-1.5 py-1 font-medium text-forest-text hover:underline';
+  'inline-flex items-center gap-1.5 font-medium text-forest-text hover:underline';
 
 const ContactLink = ({ className = '' }: ContactLinkProps) => (
   <span
@@ -21,7 +21,7 @@ const ContactLink = ({ className = '' }: ContactLinkProps) => (
     <a
       href={CONTACT_EMAIL_HREF}
       aria-label={t('שליחת דוא״ל אלינו: {0}', [CONTACT_EMAIL])}
-      className={linkClassName}
+      className={`${linkClassName} py-1`}
     >
       <IconMail className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span dir="ltr">{CONTACT_EMAIL}</span>
@@ -29,7 +29,7 @@ const ContactLink = ({ className = '' }: ContactLinkProps) => (
     <a
       href={CONTACT_PHONE_HREF}
       aria-label={t('חיוג אלינו: {0}', [CONTACT_PHONE_DISPLAY])}
-      className={linkClassName}
+      className={`${linkClassName} py-1`}
     >
       <IconPhone className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span dir="ltr">{CONTACT_PHONE_DISPLAY}</span>
