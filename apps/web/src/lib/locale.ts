@@ -35,6 +35,17 @@ export const LOCALE_LABELS: Record<Locale, string> = {
   'pt-BR': 'Português (Brasil)',
 };
 
+export const LOCALE_SHORT_LABELS: Record<Locale, string> = {
+  he: 'עב',
+  en: 'EN',
+  es: 'ES',
+  fr: 'FR',
+  de: 'DE',
+  ar: 'عر',
+  ru: 'RU',
+  'pt-BR': 'PT',
+};
+
 export const RTL_LOCALES: ReadonlySet<Locale> = new Set(['he', 'ar']);
 
 const FORMAT_LOCALES: Record<Locale, string> = {
