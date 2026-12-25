@@ -12,7 +12,7 @@ interface ContactLinkProps {
 }
 
 const linkClassName =
-  'inline-flex items-center gap-1.5 py-1 font-medium text-forest hover:underline';
+  'inline-flex items-center gap-1.5 py-1 font-medium text-forest-text hover:underline';
 
 const ContactLink = ({ className = '' }: ContactLinkProps) => (
   <span
