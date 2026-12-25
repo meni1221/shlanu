@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import {
   LOCALE_LABELS,
+  LOCALE_SHORT_LABELS,
   RTL_LOCALES,
   SUPPORTED_LOCALES,
   applyLocale,
@@ -14,6 +15,7 @@ describe('normalizeLocale', () => {
     for (const locale of SUPPORTED_LOCALES) {
       expect(normalizeLocale(locale)).toBe(locale);
       expect(LOCALE_LABELS[locale]).toBeTruthy();
+      expect(LOCALE_SHORT_LABELS[locale]).toBeTruthy();
     }
   });
 
