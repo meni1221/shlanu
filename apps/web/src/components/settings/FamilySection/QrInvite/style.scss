@@ -1,7 +1,7 @@
 .qr-invite {
   @apply mb-3 flex flex-col items-center gap-2 border bg-sage-light px-3 py-4 text-center;
   border-radius: 1rem;
-  border-color: rgb(47 93 80 / 0.3);
+  border-color: color-mix(in srgb, var(--color-forest-text) 30%, transparent);
 
   &__image {
     @apply bg-white p-2;

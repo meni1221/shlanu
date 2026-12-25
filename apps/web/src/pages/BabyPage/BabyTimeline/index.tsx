@@ -90,7 +90,7 @@ const BabyTimeline = ({
               return (
                 <li key={log.id} className="card flex flex-wrap items-center gap-3 py-3">
                   <span
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-light text-forest"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-light text-forest-text"
                     aria-hidden="true"
                   >
                     <Icon className="h-5 w-5" />

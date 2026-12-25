@@ -1170,4 +1170,8 @@ export const FR_TRANSLATIONS: Record<string, string> = {
   "שם המשימה": "Nom de la tâche",
   "שמירת המשימה נכשלה": "Échec de l'enregistrement de la tâche",
   "תאריך יעד": "Date d'échéance",
+  "מראה": "Apparence",
+  "בהיר": "Clair",
+  "לפי המערכת": "Selon le système",
+  "בהיר, כהה או לפי המערכת": "Clair, sombre ou selon le système",
 };

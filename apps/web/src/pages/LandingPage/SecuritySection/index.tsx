@@ -24,7 +24,7 @@ const SecuritySection = () => {
               className="flex gap-4 rounded-12 border border-border/70 bg-canvas/50 p-5"
             >
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-4 bg-sage-light">
-                <benefit.icon className="h-5 w-5 text-forest" aria-hidden="true" />
+                <benefit.icon className="h-5 w-5 text-forest-text" aria-hidden="true" />
               </div>
               <div>
                 <h3 className="mb-1 text-base font-semibold text-ink">{benefit.title}</h3>

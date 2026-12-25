@@ -73,7 +73,7 @@ const ShoppingCard = () => {
     <div className="card">
       <div className="card-header">
         <h2 className="card-title flex items-center gap-2">
-          <IconShoppingCart className="h-5 w-5 text-forest" aria-hidden="true" />
+          <IconShoppingCart className="h-5 w-5 text-forest-text" aria-hidden="true" />
           {t('רשימת קניות')}
         </h2>
         {boughtCount > 0 && (
@@ -81,7 +81,7 @@ const ShoppingCard = () => {
             type="button"
             onClick={() => clearBought.mutate()}
             disabled={isBusy}
-            className="text-xs text-forest hover:underline disabled:opacity-50"
+            className="text-xs text-forest-text hover:underline disabled:opacity-50"
           >
             {t('ניקוי שנקנו ({0})', [boughtCount])}
           </button>

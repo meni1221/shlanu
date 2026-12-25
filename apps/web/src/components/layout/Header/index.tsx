@@ -73,7 +73,7 @@ const Header = () => {
         >
           <IconBell className="h-[20px] w-[20px]" />
           {unreadCount > 0 && (
-            <span className="absolute -top-[4px] -end-[4px] flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-error px-[4px] text-[11px] font-semibold text-white">
+            <span className="absolute -top-[4px] -end-[4px] flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-error-solid px-[4px] text-[11px] font-semibold text-white">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}
@@ -99,7 +99,7 @@ const Header = () => {
             aria-haspopup="menu"
             aria-label={t('חשבון: {0}', [user?.displayName ?? t('משתמש')])}
             title={user?.displayName ?? t('החשבון שלי')}
-            className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-sage-light text-[16px] font-semibold text-forest transition-colors hover:bg-sand"
+            className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-sage-light text-[16px] font-semibold text-forest-text transition-colors hover:bg-sand"
           >
             {user?.displayName?.charAt(0) ?? '?'}
           </button>

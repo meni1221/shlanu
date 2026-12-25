@@ -29,7 +29,7 @@ const VARIANT_STYLES: Record<ToastVariant, VariantStyle> = {
   info: {
     icon: IconInfoCircle,
     shell: 'border-border bg-surface',
-    iconClass: 'text-forest',
+    iconClass: 'text-forest-text',
   },
 };
 

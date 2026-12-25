@@ -117,7 +117,7 @@ const ResetPasswordPage = () => {
       </form>
 
       <p className="mt-4 text-center text-sm text-ink-secondary">
-        <Link to="/forgot-password" className="font-medium text-forest hover:underline">
+        <Link to="/forgot-password" className="font-medium text-forest-text hover:underline">
           {t('בקשת קישור חדש')}
         </Link>
       </p>

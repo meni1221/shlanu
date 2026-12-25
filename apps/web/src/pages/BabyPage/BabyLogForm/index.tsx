@@ -77,7 +77,7 @@ const BabyLogForm = ({
                 aria-pressed={isActive}
                 className={`flex flex-col items-center gap-2 rounded-8 border p-4 transition-colors ${
                   isActive
-                    ? 'border-forest bg-sage-light text-forest'
+                    ? 'border-forest-text bg-sage-light text-forest-text'
                     : 'border-border bg-surface text-ink hover:bg-cream'
                 }`}
               >

@@ -96,7 +96,7 @@
 
   /* Keyboard focus ring and the toast entrance. */
   *:focus-visible {
-    @apply outline-none ring-2 ring-forest ring-offset-2 ring-offset-canvas;
+    @apply outline-none ring-2 ring-forest-text ring-offset-2 ring-offset-canvas;
   }
 
   @keyframes toast-in {
@@ -111,41 +111,10 @@
   }
 
   ::selection {
-    @apply bg-sage-light text-forest-deep;
+    @apply bg-sage-light text-forest-text;
   }
 
-  /* Reduced motion */
-  [data-contrast='dark'] {
-    --color-canvas: #1a1a1a;
-    --color-surface: #2d2d2d;
-    --color-ink: #e0e0e0;
-    --color-ink-secondary: #a0a0a0;
-    --color-border: #404040;
-    --color-forest: #4a7c59;
-    --color-gold: #d9a05f;
-  }
 
-  [data-contrast='high'] {
-    --color-canvas: #ffffff;
-    --color-surface: #ffffff;
-    --color-ink: #000000;
-    --color-ink-secondary: #000000;
-    --color-border: #000000;
-    --color-forest: #006400;
-    --color-gold: #ffd700;
-  }
-
-  [data-contrast='monochrome'] {
-    --color-canvas: #ffffff;
-    --color-surface: #f0f0f0;
-    --color-ink: #000000;
-    --color-ink-secondary: #333333;
-    --color-border: #666666;
-    --color-forest: #000000;
-    --color-gold: #000000;
-  }
-
-  /* Reduced motion */
   [data-contrast='dark'] body,
   [data-contrast='high'] body,
   [data-contrast='monochrome'] body {
@@ -191,7 +160,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-4 font-medium transition-all duration-150 focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-4 font-medium transition-all duration-150 focus-visible:ring-2 focus-visible:ring-forest-text focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
     min-height: 2.75rem;
     padding: 0 1rem;
   }
@@ -205,11 +174,11 @@
   }
 
   .btn-ghost {
-    @apply btn text-forest hover:bg-sage-light active:bg-sage-light;
+    @apply btn text-forest-text hover:bg-sage-light active:bg-sage-light;
   }
 
   .btn-danger {
-    @apply btn bg-error text-white hover:bg-red-800 active:bg-red-800;
+    @apply btn bg-error-solid text-white hover:brightness-95 active:brightness-95;
   }
 
   .btn-sm {
@@ -219,7 +188,7 @@
   }
 
   .input {
-    @apply w-full rounded-4 border border-border bg-surface px-3 text-ink placeholder:text-ink-secondary focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest transition-colors duration-150;
+    @apply w-full rounded-4 border border-border bg-surface px-3 text-ink placeholder:text-ink-secondary focus:border-forest-text focus:outline-none focus:ring-1 focus:ring-forest-text transition-colors duration-150;
     min-height: 2.75rem;
     font-size: 0.875rem;
   }
@@ -283,7 +252,7 @@
   }
 
   .nav-item-active {
-    @apply bg-sage-light text-forest font-semibold;
+    @apply bg-sage-light text-forest-text font-semibold;
   }
 
   .page-header {

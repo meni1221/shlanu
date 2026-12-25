@@ -18,7 +18,7 @@ const BabySwitcher = ({ profiles, selected, onSelect }: BabySwitcherProps) => {
   const chipClass = (isActive: boolean) =>
     `flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors ${
       isActive
-        ? 'border-forest bg-sage-light font-medium text-forest'
+        ? 'border-forest-text bg-sage-light font-medium text-forest-text'
         : 'border-border bg-surface text-ink hover:bg-cream'
     }`;
 

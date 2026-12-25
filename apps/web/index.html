@@ -55,6 +55,21 @@
     <meta name="robots" content="index, follow" />
     <meta name="author" content="שלנו" />
     <meta name="theme-color" content="#21483C" />
+    <script>
+      (function () {
+        try {
+          var preference = window.localStorage.getItem('shlanu:theme');
+          var dark =
+            preference === 'dark' ||
+            (preference !== 'light' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+          document.documentElement.style.backgroundColor = dark ? '#12211B' : '#FAF7F0';
+          var themeColor = document.querySelector('meta[name="theme-color"]');
+          if (themeColor) themeColor.content = dark ? '#12211B' : '#21483C';
+        } catch (error) {}
+      })();
+    </script>
     <link rel="canonical" href="https://shlanu.com/" />
     <!--
       The home page has a real English twin at /en, so the alternates point

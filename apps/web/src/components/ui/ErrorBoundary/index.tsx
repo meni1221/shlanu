@@ -61,7 +61,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             }`}
           >
             {staleVersion ? (
-              <IconRefresh className="h-7 w-7 text-forest" aria-hidden="true" />
+              <IconRefresh className="h-7 w-7 text-forest-text" aria-hidden="true" />
             ) : (
               <IconAlertTriangle className="h-7 w-7 text-error" aria-hidden="true" />
             )}

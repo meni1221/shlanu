@@ -24,10 +24,10 @@ const ShoppingItemRow = ({ item, isBusy, onToggle, onDelete }: ShoppingItemRowPr
             ? t('ביטול סימון {0} כנקנה', [item.name])
             : t('סימון {0} כנקנה', [item.name])
         }
-        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-4 border transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 disabled:opacity-50 ${
+        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-4 border transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-forest-text focus-visible:ring-offset-2 disabled:opacity-50 ${
           item.isBought
-            ? 'border-forest bg-forest text-white'
-            : 'border-border bg-surface text-transparent hover:border-forest'
+            ? 'border-forest-text bg-forest text-white'
+            : 'border-border bg-surface text-transparent hover:border-forest-text'
         }`}
       >
         <IconCheck className="h-4 w-4" />

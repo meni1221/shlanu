@@ -90,7 +90,7 @@ const Footer = () => {
             href="https://levi-tec.menilevi0533011599.workers.dev/"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-forest hover:underline"
+            className="font-medium text-forest-text hover:underline"
           >
             levi-tec
           </a>

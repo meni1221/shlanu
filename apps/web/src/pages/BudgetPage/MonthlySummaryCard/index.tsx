@@ -16,7 +16,7 @@ interface MonthlySummaryCardProps {
 const MonthlySummaryCard = ({ lastMonth, currency }: MonthlySummaryCardProps) => (
   <section className="card mb-6" aria-label={t('סיכום החודש שעבר')}>
     <h2 className="section-title mb-3 flex items-center gap-2">
-      <IconChartPie className="h-5 w-5 text-forest" />
+      <IconChartPie className="h-5 w-5 text-forest-text" />
       {t('סיכום החודש שעבר')}
     </h2>
     <DonutChart

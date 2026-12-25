@@ -1,0 +1,13 @@
+.appearance-section {
+  &__options {
+    @apply grid grid-cols-3 gap-1 rounded-8 bg-cream p-1;
+  }
+
+  &__option {
+    @apply flex min-h-11 items-center justify-center rounded-4 px-2 py-2 text-sm font-medium text-ink-secondary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-text;
+
+    &--selected {
+      @apply bg-forest font-semibold text-white hover:text-white;
+    }
+  }
+}

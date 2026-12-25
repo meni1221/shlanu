@@ -124,7 +124,7 @@ const LoginPage = () => {
           />
           {errors.password && <p className="mt-1 text-xs text-error">{errors.password.message}</p>}
           <div className="mt-1 text-end">
-            <Link to="/forgot-password" className="text-xs font-medium text-forest hover:underline">
+            <Link to="/forgot-password" className="text-xs font-medium text-forest-text hover:underline">
               {t('שכחתי סיסמה')}
             </Link>
           </div>
@@ -137,7 +137,7 @@ const LoginPage = () => {
 
       <p className="mt-4 text-center text-sm text-ink-secondary">
         {t('אין לכם חשבון?')}{' '}
-        <Link to={registerLink()} className="font-medium text-forest hover:underline">
+        <Link to={registerLink()} className="font-medium text-forest-text hover:underline">
           {t('הירשמו')}
         </Link>
       </p>

@@ -50,7 +50,7 @@ const MobileNav = () => {
           end={item.end}
           className={({ isActive }) =>
             `flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2 text-[11px] transition-colors ${
-              isActive ? 'font-bold text-forest' : 'font-medium text-ink-secondary'
+              isActive ? 'font-bold text-forest-text' : 'font-medium text-ink-secondary'
             }`
           }
         >

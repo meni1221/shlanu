@@ -1,0 +1,52 @@
+import { useState } from 'react';
+import { IconMoon } from '@tabler/icons-react';
+import SectionCard from '../SectionCard';
+import { APPEARANCE_TEXT, THEME_OPTION_LABELS } from './constants';
+import {
+  THEME_PREFERENCES,
+  loadThemePreference,
+  setThemePreference,
+  type ThemePreference,
+} from '../../../lib/theme';
+import { t } from '../../../lib/i18n';
+import './style.scss';
+
+const AppearanceSection = () => {
+  const [preference, setPreference] = useState<ThemePreference>(loadThemePreference);
+
+  const choose = (option: ThemePreference) => {
+    setPreference(option);
+    setThemePreference(option);
+  };
+
+  return (
+    <SectionCard
+      title={t(APPEARANCE_TEXT.title)}
+      description={t(APPEARANCE_TEXT.description)}
+      icon={IconMoon}
+    >
+      <div
+        className="appearance-section__options"
+        role="group"
+        aria-label={t(APPEARANCE_TEXT.title)}
+      >
+        {THEME_PREFERENCES.map((option) => {
+          const selected = option === preference;
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => choose(option)}
+              className={`appearance-section__option${selected ? ' appearance-section__option--selected' : ''}`}
+            >
+              {t(THEME_OPTION_LABELS[option])}
+            </button>
+          );
+        })}
+      </div>
+    </SectionCard>
+  );
+};
+
+export default AppearanceSection;

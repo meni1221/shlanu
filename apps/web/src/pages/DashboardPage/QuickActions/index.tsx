@@ -87,7 +87,7 @@ const QuickActions = () => {
           onClick={() => setMenuOpen((open) => !open)}
           aria-expanded={menuOpen}
           aria-haspopup="menu"
-          className={`btn-ghost w-full bg-cream text-forest hover:bg-sand ${chipClass}`}
+          className={`btn-ghost w-full bg-cream text-forest-text hover:bg-sand ${chipClass}`}
         >
           {t('עוד')}
           <IconChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -104,7 +104,7 @@ const QuickActions = () => {
               onClick={() => setMenuOpen(false)}
               className="flex items-center gap-3 px-4 py-3 text-sm text-ink transition-colors hover:bg-cream"
             >
-              <IconCalendar className="h-5 w-5 text-forest" aria-hidden="true" />
+              <IconCalendar className="h-5 w-5 text-forest-text" aria-hidden="true" />
               {t('הוסף אירוע')}
             </Link>
             <Link
@@ -113,7 +113,7 @@ const QuickActions = () => {
               onClick={() => setMenuOpen(false)}
               className="flex items-center gap-3 border-t border-border px-4 py-3 text-sm text-ink transition-colors hover:bg-cream"
             >
-              <IconBabyBottle className="h-5 w-5 text-forest" aria-hidden="true" />
+              <IconBabyBottle className="h-5 w-5 text-forest-text" aria-hidden="true" />
               {t('רשום פעילות')}
             </Link>
           </div>

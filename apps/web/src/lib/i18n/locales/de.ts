@@ -1170,4 +1170,8 @@ export const DE_TRANSLATIONS: Record<string, string> = {
   "שם המשימה": "Aufgabenname",
   "שמירת המשימה נכשלה": "Die Aufgabe konnte nicht gespeichert werden",
   "תאריך יעד": "Fälligkeitsdatum",
+  "מראה": "Darstellung",
+  "בהיר": "Hell",
+  "לפי המערכת": "Systemeinstellung",
+  "בהיר, כהה או לפי המערכת": "Hell, dunkel oder Systemeinstellung",
 };

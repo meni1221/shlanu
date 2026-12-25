@@ -8,6 +8,7 @@ import {
   loadAccessibilitySettings,
 } from './components/accessibility/settings';
 import { queryClient } from './lib/queryClient';
+import { initTheme } from './lib/theme';
 import { registerServiceWorker } from './lib/push';
 import { initSentry } from './lib/sentry';
 import { registerWebMcpTools } from './lib/webmcp';
@@ -25,6 +26,7 @@ const ROUTER_FUTURE_FLAGS = {
 // Apply the saved accessibility preferences before the first render, so a
 // non-default root font size does not visibly rescale the app after load.
 applyAccessibilitySettings(loadAccessibilitySettings());
+initTheme();
 
 // No-op unless VITE_SENTRY_DSN was set for this build (see lib/sentry.ts).
 initSentry();

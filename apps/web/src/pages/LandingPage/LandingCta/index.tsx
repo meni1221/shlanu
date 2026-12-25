@@ -28,7 +28,7 @@ const LandingCta = () => {
             </p>
             <Link
               to="/register"
-              className="inline-flex items-center justify-center rounded-4 bg-gold px-6 py-3 text-sm font-semibold text-forest-deep transition-colors duration-150 hover:bg-gold-light"
+              className="inline-flex items-center justify-center rounded-4 bg-gold px-6 py-3 text-sm font-semibold text-forest-deep transition-colors duration-150 hover:brightness-110"
             >
               {t('צרו משפחה חינם')}
             </Link>
