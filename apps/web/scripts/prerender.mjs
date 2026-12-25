@@ -34,6 +34,21 @@ const gaTag = `<!-- Google tag (gtag.js) -->
       gtag('js', new Date());
       gtag('config', 'G-RP1KH9QFH8');
     </script>`;
+const themeInitScript = `    <script>
+      (function () {
+        try {
+          var preference = window.localStorage.getItem('shlanu:theme');
+          var dark =
+            preference === 'dark' ||
+            (preference !== 'light' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+          document.documentElement.style.backgroundColor = dark ? '#12211B' : '#FAF7F0';
+          var themeColor = document.querySelector('meta[name="theme-color"]');
+          if (themeColor) themeColor.content = dark ? '#12211B' : '#21483C';
+        } catch (error) {}
+      })();
+    </script>`;
 const homeHtml = readFileSync(join(distDir, 'index.html'), 'utf8');
 
 /*
@@ -268,6 +283,7 @@ const featurePage = (feature, all) => {
     <meta name="description" content="${escapeHtml(feature.description)}" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#21483C" />
+    ${themeInitScript}
     <link rel="canonical" href="${url}" />
     <link rel="alternate" hreflang="he-IL" href="${url}" />
     <link rel="alternate" hreflang="x-default" href="${url}" />
@@ -301,6 +317,10 @@ ${JSON.stringify(graph, null, 2)}
       ul{padding-inline-start:22px}
       footer{border-top:1px solid #ddd;font-size:14px}
       footer a{color:#21483C}
+      [data-theme='dark'] body{background:#12211B;color:#F2EFE6}
+      [data-theme='dark'] header a,[data-theme='dark'] h1,[data-theme='dark'] h2,[data-theme='dark'] h3,[data-theme='dark'] main a,[data-theme='dark'] footer a{color:#8FD0AC}
+      [data-theme='dark'] .cta{background:#2E6B52;color:#fff}
+      [data-theme='dark'] footer{border-top-color:#364C40}
     </style>
   </head>
   <body>
@@ -399,6 +419,7 @@ const articleShell = ({ title, description, path, ogType, graph, main }) => {
     <meta name="description" content="${escapeHtml(description)}" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#21483C" />
+    ${themeInitScript}
     <link rel="canonical" href="${url}" />
     <link rel="alternate" hreflang="he-IL" href="${url}" />
     <link rel="alternate" hreflang="x-default" href="${url}" />
@@ -434,6 +455,10 @@ ${JSON.stringify(graph, null, 2)}
       ul{padding-inline-start:22px}
       footer{border-top:1px solid #ddd;font-size:14px}
       footer a{color:#21483C}
+      [data-theme='dark'] body{background:#12211B;color:#F2EFE6}
+      [data-theme='dark'] header a,[data-theme='dark'] h1,[data-theme='dark'] h2,[data-theme='dark'] h3,[data-theme='dark'] main a,[data-theme='dark'] footer a{color:#8FD0AC}
+      [data-theme='dark'] .cta{background:#2E6B52;color:#fff}
+      [data-theme='dark'] footer{border-top-color:#364C40}
     </style>
   </head>
   <body>

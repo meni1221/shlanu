@@ -48,7 +48,7 @@ const ForgotPasswordPage = () => {
           {t('הקישור תקף לשעה אחת ומתבטל לאחר השימוש. אם הוא לא הגיע, בדקו את תיקיית הספאם או')}{' '}
           <button
             type="button"
-            className="font-medium text-forest hover:underline"
+            className="font-medium text-forest-text hover:underline"
             onClick={() => setSent(false)}
           >
             {t('נסו שוב')}
@@ -93,7 +93,7 @@ const ForgotPasswordPage = () => {
 
       <p className="mt-4 text-center text-sm text-ink-secondary">
         {t('נזכרתם?')}{' '}
-        <Link to="/login" className="font-medium text-forest hover:underline">
+        <Link to="/login" className="font-medium text-forest-text hover:underline">
           {t('חזרה להתחברות')}
         </Link>
       </p>

@@ -47,7 +47,7 @@ const LandingHero = () => {
         <div>
           <p
             data-hero="eyebrow"
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-caption font-medium text-forest"
+            className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-caption font-medium text-forest-text"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
             {t('ניהול משפחה בעברית · בחינם')}
@@ -84,7 +84,7 @@ const LandingHero = () => {
           >
             {TRUST.map((item) => (
               <li key={item} className="flex items-center gap-1.5">
-                <IconCheck className="h-3.5 w-3.5 text-forest" aria-hidden="true" />
+                <IconCheck className="h-3.5 w-3.5 text-forest-text" aria-hidden="true" />
                 {item}
               </li>
             ))}

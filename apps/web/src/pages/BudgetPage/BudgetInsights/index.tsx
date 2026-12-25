@@ -22,7 +22,7 @@ const TONE_CLASS = {
 const BudgetInsights = ({ insights }: { insights: BudgetInsight[] }) => (
   <section className="card mb-6" aria-label={t('תובנות תקציב')}>
     <h2 className="section-title mb-3 flex items-center gap-2">
-      <IconBulb className="h-5 w-5 text-forest" />
+      <IconBulb className="h-5 w-5 text-forest-text" />
       {t('תובנות התקציב')}
     </h2>
     {insights.length === 0 ? (

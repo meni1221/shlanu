@@ -3,6 +3,10 @@
 
 export const EN_SETTINGS: Record<string, string> = {
   'בחרו את שפת הממשק': 'Choose the interface language',
+  'מראה': 'Appearance',
+  'בהיר': 'Light',
+  'לפי המערכת': 'Match system',
+  'בהיר, כהה או לפי המערכת': 'Light, dark, or match your system',
   'בחרו אילו עדכונים תרצו לקבל': "Choose which updates you'd like to receive",
   'ברלין (Europe/Berlin)': 'Berlin (Europe/Berlin)',
   'ההעדפות, המשפחה והאבטחה': 'Preferences, family, and security',

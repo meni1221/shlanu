@@ -10,7 +10,7 @@ const SectionHeading = ({ title, subtitle, eyebrow }: SectionHeadingProps) => {
   return (
     <div className="mb-12 text-center">
       {eyebrow && (
-        <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-canvas px-3 py-1 text-caption font-medium text-forest">
+        <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-canvas px-3 py-1 text-caption font-medium text-forest-text">
           <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
           {eyebrow}
         </p>

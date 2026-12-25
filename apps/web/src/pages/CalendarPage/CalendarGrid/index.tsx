@@ -64,14 +64,14 @@ const CalendarGrid = ({
       <div
         key={key}
         className={`flex min-h-[4.5rem] flex-col gap-1 rounded-4 border p-1 text-xs ${
-          isToday ? 'border-forest bg-sage-light' : 'border-border bg-surface'
+          isToday ? 'border-forest-text bg-sage-light' : 'border-border bg-surface'
         }`}
       >
         <button
           type="button"
           onClick={() => onSelectDay(date)}
           className={`self-start rounded-4 px-1.5 py-0.5 font-medium transition-colors hover:bg-cream ${
-            isToday ? 'text-forest' : 'text-ink'
+            isToday ? 'text-forest-text' : 'text-ink'
           }`}
           aria-label={t('הוספת אירוע ב-{0}', [date.toLocaleDateString('he-IL')])}
         >

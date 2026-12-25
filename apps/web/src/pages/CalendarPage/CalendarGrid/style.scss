@@ -1,6 +1,6 @@
 .calendar-grid {
   &__event {
-    @apply w-full truncate rounded-4 px-1 py-0.5 text-start text-[11px] text-forest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest;
+    @apply w-full truncate rounded-4 px-1 py-0.5 text-start text-[11px] text-forest-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-text;
     // Tailwind cannot @apply an opacity modifier on a CSS-variable color.
     background-color: color-mix(in srgb, var(--color-forest) 10%, transparent);
 

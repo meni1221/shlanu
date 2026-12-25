@@ -118,7 +118,7 @@ const AppTour = () => {
         {step === 0 && <TourVideo />}
 
         {step > 0 && (
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-light text-forest">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-light text-forest-text">
             <current.icon className="h-6 w-6" />
           </span>
         )}

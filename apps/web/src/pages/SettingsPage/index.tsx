@@ -1,5 +1,6 @@
 import {
   AgentTokensSection,
+  AppearanceSection,
   BabySection,
   FamilySection,
   HelpFeedbackSection,
@@ -23,6 +24,7 @@ const SettingsPage = () => {
       <div className="space-y-4">
         <InvitationBanner />
         <LanguageSection />
+        <AppearanceSection />
         <HelpFeedbackSection />
         <PreferencesSection />
         <PushNotificationsSection />

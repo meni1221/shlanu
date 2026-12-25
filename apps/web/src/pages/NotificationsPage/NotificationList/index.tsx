@@ -43,7 +43,7 @@ const NotificationList = ({ notifications, isMarking, onMarkRead }: Notification
           <>
             <span
               className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                isUnread ? 'bg-sage-light text-forest' : 'bg-cream text-ink-secondary'
+                isUnread ? 'bg-sage-light text-forest-text' : 'bg-cream text-ink-secondary'
               }`}
               aria-hidden="true"
             >
@@ -51,7 +51,7 @@ const NotificationList = ({ notifications, isMarking, onMarkRead }: Notification
             </span>
 
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-ink group-hover:text-forest">
+              <p className="text-sm font-medium text-ink group-hover:text-forest-text">
                 {translateServerMessage(notification.title)}
               </p>
               {notification.message && (
@@ -69,7 +69,7 @@ const NotificationList = ({ notifications, isMarking, onMarkRead }: Notification
         return (
           <li
             key={notification.id}
-            className={`card flex items-start gap-3 py-3 ${isUnread ? 'border-forest/40' : ''}`}
+            className={`card flex items-start gap-3 py-3 ${isUnread ? 'border-forest-text/40' : ''}`}
           >
             {href ? (
               <Link

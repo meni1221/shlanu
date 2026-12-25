@@ -13,7 +13,7 @@ const LoadingSpinner = ({ size = 'md', className = '' }: LoadingSpinnerProps) =>
 
   return (
     <div
-      className={`animate-spin rounded-full border-forest border-t-transparent ${sizeClasses[size]} ${className}`}
+      className={`animate-spin rounded-full border-forest-text border-t-transparent ${sizeClasses[size]} ${className}`}
       role="status"
       aria-label={t('טוען')}
     />

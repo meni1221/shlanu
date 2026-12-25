@@ -168,11 +168,11 @@ const RegisterPage = () => {
           top of the card), so consent is on screen before either is used. */}
       <p className="mt-4 text-center text-xs leading-relaxed text-ink-secondary">
         {t('בהרשמה אתם מאשרים את')}{' '}
-        <Link to="/terms" className="font-medium text-forest hover:underline">
+        <Link to="/terms" className="font-medium text-forest-text hover:underline">
           {t('תנאי השימוש')}
         </Link>{' '}
         {t('ואת')}{' '}
-        <Link to="/privacy" className="font-medium text-forest hover:underline">
+        <Link to="/privacy" className="font-medium text-forest-text hover:underline">
           {t('מדיניות הפרטיות')}
         </Link>
         .
@@ -180,7 +180,7 @@ const RegisterPage = () => {
 
       <p className="mt-4 text-center text-sm text-ink-secondary">
         {t('כבר יש לכם חשבון?')}{' '}
-        <Link to={loginLink()} className="font-medium text-forest hover:underline">
+        <Link to={loginLink()} className="font-medium text-forest-text hover:underline">
           {t('התחברו')}
         </Link>
       </p>

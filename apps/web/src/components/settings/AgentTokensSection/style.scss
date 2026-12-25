@@ -12,10 +12,10 @@
   }
 
   &__scope {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-ink transition-colors hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-ink transition-colors hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-text;
 
     &--selected {
-      @apply border-forest bg-sage-light font-medium text-forest hover:bg-sage-light;
+      @apply border-forest-text bg-sage-light font-medium text-forest-text hover:bg-sage-light;
     }
   }
 
@@ -29,11 +29,11 @@
 
   &__created {
     @apply mt-3 rounded-4 border bg-sage-light px-3 py-2;
-    border-color: rgb(47 93 80 / 0.3);
+    border-color: color-mix(in srgb, var(--color-forest-text) 30%, transparent);
   }
 
   &__created-title {
-    @apply text-xs font-medium text-forest;
+    @apply text-xs font-medium text-forest-text;
   }
 
   &__created-hint {
@@ -74,7 +74,7 @@
   }
 
   &__item-icon {
-    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage-light text-forest;
+    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage-light text-forest-text;
   }
 
   &__item-main {
@@ -107,7 +107,7 @@
   }
 
   &__guide-toggle {
-    @apply mt-4 flex w-full items-center justify-between border-t border-border pt-3 text-sm font-semibold text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest;
+    @apply mt-4 flex w-full items-center justify-between border-t border-border pt-3 text-sm font-semibold text-forest-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-text;
   }
 
   &__guide-chevron {

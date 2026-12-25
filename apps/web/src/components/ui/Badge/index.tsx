@@ -8,9 +8,9 @@ interface BadgeProps {
 
 const Badge = ({ variant = 'neutral', children, className }: BadgeProps) => {
   const variantClasses = {
-    success: 'bg-green-100 text-success',
-    warning: 'bg-amber-100 text-warning',
-    error: 'bg-red-100 text-error',
+    success: 'bg-success-light text-success',
+    warning: 'bg-warning-light text-warning',
+    error: 'bg-error-light text-error',
     neutral: 'bg-cream text-ink-secondary',
   };
 

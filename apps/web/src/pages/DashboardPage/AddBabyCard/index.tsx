@@ -40,7 +40,7 @@ const AddBabyCard = () => {
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-4 bg-sand"
           aria-hidden="true"
         >
-          <IconBabyBottle className="h-5 w-5 text-forest" />
+          <IconBabyBottle className="h-5 w-5 text-forest-text" />
         </span>
         <div className="min-w-0">
           <h2 className="card-title">{t('יש תינוק בבית?')}</h2>

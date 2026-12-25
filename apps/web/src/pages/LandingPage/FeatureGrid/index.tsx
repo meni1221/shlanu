@@ -24,7 +24,7 @@ const FeatureGrid = () => {
               className="card transition-transform duration-200 ease-out hover:-translate-y-1"
             >
               <div className="mb-4 inline-flex rounded-4 bg-sage-light p-3">
-                <feature.icon className="h-5 w-5 text-forest" aria-hidden="true" />
+                <feature.icon className="h-5 w-5 text-forest-text" aria-hidden="true" />
               </div>
               <h3 className="mb-2 text-base font-semibold text-ink">{feature.title}</h3>
               <p className="text-sm leading-relaxed text-ink-secondary">{feature.description}</p>

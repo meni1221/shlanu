@@ -85,7 +85,7 @@ const JewishDayBanner = () => {
       role="status"
       className="mb-3 flex items-center gap-2.5 rounded-12 border border-border bg-sage-light px-3 py-2"
     >
-      <IconSparkles className="h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
+      <IconSparkles className="h-4 w-4 shrink-0 text-forest-text" aria-hidden="true" />
       <p className="min-w-0 flex-1 text-sm text-ink">
         <span className="font-semibold">{greeting}</span>
         {notes.length > 0 && (

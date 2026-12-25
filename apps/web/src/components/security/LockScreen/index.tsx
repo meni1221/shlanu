@@ -99,7 +99,7 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
       aria-modal="true"
       aria-labelledby="lock-title"
     >
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-light text-forest">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-light text-forest-text">
         <IconLock className="h-6 w-6" />
       </span>
 

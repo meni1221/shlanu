@@ -34,9 +34,9 @@ const InvitationBanner = () => {
   };
 
   return (
-    <div className="card border-forest/40 bg-sage-light">
+    <div className="card border-forest-text/40 bg-sage-light">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-forest">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-forest-text">
           <IconUserPlus className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">

@@ -36,7 +36,7 @@ const AuthCard = ({ title, subtitle, error, children }: AuthCardProps) => {
           <h1 className="mb-1 text-center text-xl font-bold text-ink">{title}</h1>
           <p className="mb-6 text-center text-sm text-ink-secondary">{subtitle}</p>
           {error && (
-            <div className="mb-4 rounded-4 bg-red-50 p-3 text-sm text-error">
+            <div className="mb-4 rounded-4 bg-error-light p-3 text-sm text-error">
               {translateServerMessage(error)}
             </div>
           )}

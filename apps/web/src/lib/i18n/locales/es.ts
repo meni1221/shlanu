@@ -1170,4 +1170,8 @@ export const ES_TRANSLATIONS: Record<string, string> = {
   "שם המשימה": "Nombre de la tarea",
   "שמירת המשימה נכשלה": "No se pudo guardar la tarea",
   "תאריך יעד": "Fecha de vencimiento",
+  "מראה": "Apariencia",
+  "בהיר": "Claro",
+  "לפי המערכת": "Según el sistema",
+  "בהיר, כהה או לפי המערכת": "Claro, oscuro o según el sistema",
 };

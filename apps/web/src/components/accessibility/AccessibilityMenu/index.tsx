@@ -121,7 +121,7 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
               <button
                 type="button"
                 onClick={() => onChange({ fontSize: 100 })}
-                className="ms-auto rounded-4 px-2 py-1 text-xs text-forest transition-colors hover:bg-cream"
+                className="ms-auto rounded-4 px-2 py-1 text-xs text-forest-text transition-colors hover:bg-cream"
               >
                 {t('איפוס')}
               </button>
@@ -171,7 +171,7 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
           <Link
             to="/accessibility"
             onClick={onClose}
-            className="text-xs font-medium text-forest hover:underline"
+            className="text-xs font-medium text-forest-text hover:underline"
           >
             {t('להצהרת הנגישות המלאה')}
           </Link>

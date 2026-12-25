@@ -140,8 +140,8 @@ const InviteForm = ({ canInvite }: InviteFormProps) => {
       )}
 
       {mode === 'email' && inviteUrl && (
-        <div className="mb-3 rounded-4 border border-forest/30 bg-sage-light px-3 py-2">
-          <p className="text-xs font-medium text-forest">
+        <div className="mb-3 rounded-4 border border-forest-text/30 bg-sage-light px-3 py-2">
+          <p className="text-xs font-medium text-forest-text">
             {emailSent ? t('ההזמנה נשלחה באימייל') : t('קישור ההזמנה נוצר')}
           </p>
           <p className="mb-2 text-xs text-ink-secondary">

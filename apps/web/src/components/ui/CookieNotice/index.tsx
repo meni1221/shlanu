@@ -85,7 +85,7 @@ const CookieNotice = () => {
           className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage-light sm:flex"
           aria-hidden="true"
         >
-          <IconCookie className="h-4 w-4 text-forest" />
+          <IconCookie className="h-4 w-4 text-forest-text" />
         </span>
 
         <p className="flex-1 text-xs leading-relaxed text-ink-secondary">
@@ -93,7 +93,7 @@ const CookieNotice = () => {
           {t('שלנו שומרת עוגיית התחברות חיונית, ובדפים הציבוריים בלבד גם מדידת כניסות של Google Analytics. בלי פרסום. פרטים ב')}
           <Link
             to="/privacy"
-            className="text-forest underline underline-offset-2 hover:text-forest-deep"
+            className="text-forest-text underline underline-offset-2 hover:text-forest-text"
           >
             {t('מדיניות הפרטיות')}
           </Link>

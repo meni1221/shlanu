@@ -54,7 +54,7 @@ const HeroPreview = () => {
             >
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                  task.done ? 'border-forest bg-forest text-white' : 'border-sand bg-surface'
+                  task.done ? 'border-forest-text bg-forest text-white' : 'border-sand bg-surface'
                 }`}
               >
                 {task.done && <IconCheck className="h-3 w-3" />}

@@ -86,7 +86,7 @@ const MemberList = ({ members, canEditRoles }: MemberListProps) => {
           key={member.id}
           className="flex items-center gap-3 rounded-4 border border-border px-3 py-2"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-light text-sm font-semibold text-forest">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-light text-sm font-semibold text-forest-text">
             {member.displayName.charAt(0) || '?'}
           </span>
           <span className="min-w-0 flex-1">

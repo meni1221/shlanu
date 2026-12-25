@@ -17,7 +17,7 @@ const DashboardCard = ({ title, to, className = '', children }: DashboardCardPro
     <div className={`card min-w-0 ${className}`.trim()}>
       <div className="card-header">
         <h2 className="card-title">{title}</h2>
-        <Link to={to} className="text-xs text-forest hover:underline">
+        <Link to={to} className="text-xs text-forest-text hover:underline">
           {t('הצג הכל')}
         </Link>
       </div>

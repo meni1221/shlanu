@@ -10,6 +10,7 @@ export default {
         ink: 'var(--color-ink)',
         'ink-secondary': 'var(--color-ink-secondary)',
         forest: 'var(--color-forest)',
+        'forest-text': 'var(--color-forest-text)',
         'forest-deep': 'var(--color-forest-deep)',
         sage: 'var(--color-sage)',
         'sage-light': 'var(--color-sage-light)',
@@ -24,6 +25,7 @@ export default {
         'warning-light': 'var(--color-warning-light)',
         error: 'var(--color-error)',
         'error-light': 'var(--color-error-light)',
+        'error-solid': 'var(--color-error-solid)',
       },
       fontFamily: {
         sans: ['Heebo', 'system-ui', 'sans-serif'],

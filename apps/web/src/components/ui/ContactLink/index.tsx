@@ -12,7 +12,7 @@ interface ContactLinkProps {
 }
 
 const linkClassName =
-  'inline-flex items-center gap-1.5 font-medium text-forest hover:underline';
+  'inline-flex items-center gap-1.5 font-medium text-forest-text hover:underline';
 
 /**
  * The tappable support email and phone number shown wherever a person

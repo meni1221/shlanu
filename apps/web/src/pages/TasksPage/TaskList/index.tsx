@@ -77,7 +77,7 @@ const TaskList = ({
                 key={task.id}
                 ref={isFocused ? focusedRef : undefined}
                 className={`card flex flex-wrap items-center gap-3 py-3 ${
-                  isFocused ? 'border-forest ring-2 ring-forest/30' : ''
+                  isFocused ? 'border-forest-text ring-2 ring-forest-text/30' : ''
                 }`}
               >
                 {selectionMode && (
@@ -102,8 +102,8 @@ const TaskList = ({
                   aria-pressed={isCompleted}
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                     isCompleted
-                      ? 'border-forest bg-forest text-white'
-                      : 'border-border hover:border-forest'
+                      ? 'border-forest-text bg-forest text-white'
+                      : 'border-border hover:border-forest-text'
                   }`}
                 >
                   {isCompleted && <IconCheck className="h-3 w-3" />}
