@@ -22,6 +22,7 @@
 
 import {
   apiCatalogResponse,
+  canonicalDocsRedirect,
   handleAsk,
   handleMarkdownTwin,
   isSpaRoute,
@@ -32,6 +33,7 @@ import {
   trustPageResponse,
   wantsMcpDocsPage,
   withLinkHeaders,
+  withStaticDocsFallback,
 } from './agent';
 import { errorResponse, isBackendPath, proxy } from './proxy';
 import { checkRateLimit, rateLimitedResponse, withRateLimitHeaders } from './rateLimit';
@@ -57,6 +59,11 @@ const headOnly = (request: Request, response: Response): Response =>
 
 const handleFetch = async (request: Request, env: Env): Promise<Response> => {
     const url = new URL(request.url);
+
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const canonical = canonicalDocsRedirect(url);
+      if (canonical) return canonical;
+    }
 
     if (url.pathname === '/stats.json' && (request.method === 'GET' || request.method === 'HEAD')) {
       const rl = checkRateLimit(`stats:${request.headers.get('CF-Connecting-IP') ?? 'unknown'}`);
@@ -159,5 +166,22 @@ const handleFetch = async (request: Request, env: Env): Promise<Response> => {
       );
     }
 
-    return proxy(request, env.API_ORIGIN, url);
+    const proxied = await proxy(request, env.API_ORIGIN, url);
+    // Swagger UI at /api/docs is a JavaScript shell; give no-JS readers the
+    // static summary with links to the full documentation (see agent.ts).
+    if (
+      url.pathname === '/api/docs' &&
+      request.method === 'GET' &&
+      proxied.status === 200 &&
+      (proxied.headers.get('Content-Type') ?? '').includes('text/html')
+    ) {
+      const headers = new Headers(proxied.headers);
+      headers.delete('Content-Length');
+      headers.delete('Content-Encoding');
+      return new Response(withStaticDocsFallback(await proxied.text()), {
+        status: proxied.status,
+        headers,
+      });
+    }
+    return proxied;
   };
