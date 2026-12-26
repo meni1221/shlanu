@@ -131,7 +131,7 @@ const staticBodyFor = (page) => {
         <h1>${escapeHtml(page.title)}</h1>
 ${paragraphs}
         <p>
-          <a href="/" aria-label="דף הבית">שלנו</a> · <a href="/privacy">מדיניות פרטיות</a> ·
+          <a href="/">שלנו — ניהול משפחה חכם</a> · <a href="/privacy">מדיניות פרטיות</a> ·
           <a href="/terms">תנאי שימוש</a> · <a href="/accessibility">הצהרת נגישות</a> ·
           <a href="https://shlanu.com/app">פתיחת האפליקציה</a>
         </p>
@@ -226,6 +226,7 @@ const featurePage = (feature, all) => {
         url,
         name: fullTitle,
         description: feature.description,
+        keywords: feature.keywords,
         isPartOf: { '@id': `${site}/#website` },
         about: { '@id': `${site}/#organization` },
         inLanguage: 'he-IL',
@@ -281,6 +282,7 @@ const featurePage = (feature, all) => {
     ${gaTag}
     <title>${escapeHtml(fullTitle)}</title>
     <meta name="description" content="${escapeHtml(feature.description)}" />
+    <meta name="keywords" content="${escapeHtml(feature.keywords)}" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#21483C" />
     ${themeInitScript}
@@ -344,7 +346,7 @@ ${JSON.stringify(graph, null, 2)}
     <footer>
       <p>שלנו — כל מה שהמשפחה צריכה, במקום אחד.</p>
       <nav>
-        <a href="/" aria-label="דף הבית">שלנו</a> · <a href="/privacy">מדיניות פרטיות</a> ·
+        <a href="/">שלנו — ניהול משפחה חכם</a> · <a href="/privacy">מדיניות פרטיות</a> ·
         <a href="/terms">תנאי שימוש</a> · <a href="/accessibility">הצהרת נגישות</a>
       </nav>
     </footer>
@@ -406,7 +408,7 @@ const articleBody = (body) =>
     })
     .join('\n      ');
 
-const articleShell = ({ title, description, path, ogType, graph, main }) => {
+const articleShell = ({ title, description, keywords, path, ogType, graph, main }) => {
   const url = pageUrl(path);
   const fullTitle = `${title} · שלנו`;
   return `<!DOCTYPE html>
@@ -417,7 +419,7 @@ const articleShell = ({ title, description, path, ogType, graph, main }) => {
     ${gaTag}
     <title>${escapeHtml(fullTitle)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
-    <meta name="robots" content="index, follow" />
+${keywords ? `    <meta name="keywords" content="${escapeHtml(keywords)}" />\n` : ''}    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#21483C" />
     ${themeInitScript}
     <link rel="canonical" href="${url}" />
@@ -469,7 +471,7 @@ ${main}
     <footer>
       <p>שלנו — כל מה שהמשפחה צריכה, במקום אחד.</p>
       <nav>
-        <a href="/" aria-label="דף הבית">שלנו</a> · <a href="/articles">מאמרים</a> ·
+        <a href="/">שלנו — ניהול משפחה חכם</a> · <a href="/articles">מאמרים</a> ·
         <a href="/privacy">מדיניות פרטיות</a> · <a href="/terms">תנאי שימוש</a> ·
         <a href="/accessibility">הצהרת נגישות</a>
       </nav>
@@ -514,6 +516,7 @@ if (existsSync(articlesDir)) {
           url,
           headline: article.title,
           description: article.description,
+          ...(article.keywords ? { keywords: article.keywords } : {}),
           inLanguage: 'he-IL',
           ...(article.published ? { datePublished: article.published } : {}),
           author: { '@id': `${site}/#organization` },
@@ -552,6 +555,8 @@ if (existsSync(articlesDir)) {
   const indexTitle = 'מאמרים על ניהול משפחה ובית';
   const indexDescription =
     'מדריכים מעשיים לניהול משפחה: יומן משפחתי משותף, חלוקת מטלות בית, עומס מנטלי וארגון השבוע המשפחתי.';
+  const indexKeywords =
+    'ניהול משפחה, משפחה חכמה, יומן משפחתי משותף, חלוקת מטלות בית, עומס מנטלי, שלנו';
   const items = articles
     .map(
       (item) =>
@@ -567,6 +572,7 @@ if (existsSync(articlesDir)) {
         url: `${site}/articles`,
         name: indexTitle,
         description: indexDescription,
+        keywords: indexKeywords,
         isPartOf: { '@id': `${site}/#website` },
         inLanguage: 'he-IL',
       },
@@ -588,6 +594,7 @@ if (existsSync(articlesDir)) {
     articleShell({
       title: indexTitle,
       description: indexDescription,
+      keywords: indexKeywords,
       path: '/articles',
       ogType: 'website',
       graph: indexGraph,
