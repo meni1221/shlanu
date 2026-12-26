@@ -144,11 +144,23 @@ describe('Phase 2: tool quality, pagination, docs MCP, rate limit', () => {
     const list = await svc.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, undefined);
     const tools = (list.payload as { result: { tools: Array<Record<string, never>> } }).result.tools;
     expect(tools).toHaveLength(52);
+    expect(JSON.stringify(tools).length).toBeLessThan(50000);
+    const expectDescribed = (schema: Record<string, unknown>): void => {
+      const props = (schema.properties ?? {}) as Record<string, Record<string, unknown>>;
+      for (const prop of Object.values(props)) {
+        expect(prop.description).toBeTruthy();
+        expectDescribed(prop);
+      }
+      const items = schema.items as Record<string, unknown> | undefined;
+      if (items) {
+        expect(items.description).toBeTruthy();
+        expectDescribed(items);
+      }
+    };
     for (const t of tools) {
       expect(String(t.description).length).toBeGreaterThanOrEqual(80);
       expect((t.outputSchema as {type:string}).type).toBe('object');
-      for (const prop of Object.values((t.inputSchema as {properties:Record<string,unknown>}).properties) as Array<Record<string, unknown>>)
-        expect(prop.description).toBeTruthy();
+      expectDescribed(t.inputSchema as Record<string, unknown>);
     }
   });
   it('structuredContent matches output shape and paginates with cursor', async () => {

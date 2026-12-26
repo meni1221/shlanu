@@ -127,10 +127,12 @@ describe('registerAppWebMcpTools', () => {
         (tool) =>
           !tool.annotations.readOnlyHint &&
           !tool.annotations.destructiveHint &&
-          !tool.annotations.idempotentHint &&
           !tool.annotations.openWorldHint,
       ),
     ).toBe(true);
+    expect(toolByName(signedIn.tools, 'create_shlanu_task').annotations.idempotentHint).toBe(false);
+    expect(toolByName(signedIn.tools, 'add_shlanu_shopping_item').annotations.idempotentHint).toBe(false);
+    expect(toolByName(signedIn.tools, 'update_shlanu_task').annotations.idempotentHint).toBe(true);
   });
 
   it('creates a task through the authenticated API only after confirmation', async () => {
