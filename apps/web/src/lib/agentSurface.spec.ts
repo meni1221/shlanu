@@ -331,6 +331,68 @@ describe('discoverability truthfulness (2026-12-22)', () => {
         if (op.security?.length) expect(op.responses['401']).toBeDefined();
   });
 
+  it('openapi response schemas match what the endpoints really return', () => {
+    const spec = JSON.parse(
+      readFileSync(new URL('../../public/openapi.json', import.meta.url), 'utf8'),
+    ) as {
+      components: {
+        schemas: Record<
+          string,
+          { properties?: Record<string, unknown>; required?: string[] }
+        >;
+      };
+      paths: Record<
+        string,
+        Record<
+          string,
+          {
+            responses: Record<
+              string,
+              { content: Record<string, { schema: Record<string, unknown> }> }
+            >;
+          }
+        >
+      >;
+    };
+    const schemaRef = (path: string, method: string, status: string) =>
+      spec.paths[path][method].responses[status].content['application/json'].schema.$ref;
+    for (const item of Object.values(spec.paths))
+      for (const op of Object.values(item))
+        for (const response of Object.values(op.responses))
+          for (const media of Object.values(response.content))
+            expect(media.schema).toBeDefined();
+    expect(Object.keys(spec.components.schemas.ApiError.properties ?? {})).toEqual([
+      'statusCode',
+      'message',
+      'error',
+    ]);
+    expect(schemaRef('/api/v1/settings/export/jobs', 'post', '401')).toBe(
+      '#/components/schemas/ApiError',
+    );
+    expect(schemaRef('/api/v1/jobs/{id}', 'get', '404')).toBe(
+      '#/components/schemas/ApiError',
+    );
+    expect(schemaRef('/api/v1/jobs/{id}/result', 'get', '409')).toBe(
+      '#/components/schemas/ApiError',
+    );
+    expect(schemaRef('/docs-mcp', 'post', '400')).toBe('#/components/schemas/ApiError');
+    expect(schemaRef('/ask', 'get', '400')).toBe('#/components/schemas/Error');
+    expect(spec.components.schemas.ExportJob.required).toContain('links');
+    expect(spec.components.schemas.ExportJob.properties).toHaveProperty('error');
+    expect(
+      spec.paths['/ask'].get.responses['200'].content['text/event-stream'].schema,
+    ).toEqual({ type: 'string' });
+    expect(
+      Object.keys(spec.paths['/api/v1/jobs/{id}/result'].get.responses['200'].content),
+    ).toEqual(['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+    expect(
+      Object.keys(
+        spec.paths['/.well-known/http-message-signatures-directory'].get.responses['200']
+          .content,
+      ),
+    ).toEqual(['application/http-message-signatures-directory+json']);
+  });
+
   it('developer pages carry indexable structured data and social tags', async () => {
     const body = (await trustPageResponse('/mcp')?.text()) ?? '';
     expect(body).toContain('<meta name="robots" content="index, follow" />');
