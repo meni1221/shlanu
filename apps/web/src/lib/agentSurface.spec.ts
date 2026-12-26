@@ -261,6 +261,16 @@ describe('orank 80/90: rich docs, 401 hint, server cards, pagination, brand', ()
     expect(markdownFor('/')).toContain('# שלנו | Shlanu — ניהול משפחה חכם במקום אחד');
     expect(markdownFor('/')).toContain('משפחה חכמה');
   });
+
+  it('home markdown twin links the public API docs with a real example', () => {
+    const home = markdownFor('/') ?? '';
+    expect(home).toContain('[Developer hub](https://shlanu.com/developers)');
+    expect(home).toContain('[API documentation](https://shlanu.com/docs)');
+    expect(home).toContain('[API overview](https://shlanu.com/api)');
+    expect(home).toContain('curl -X POST https://shlanu.com/v1/mcp');
+    expect(home).toContain('Authorization: Bearer shlanu_sandbox_demo');
+    expect(home).toContain('"name":"list_tasks"');
+  });
 });
 
 describe('discoverability truthfulness (2026-12-22)', () => {
