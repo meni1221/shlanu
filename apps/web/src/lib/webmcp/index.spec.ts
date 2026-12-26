@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   isAppPath,
@@ -301,5 +302,14 @@ describe('registerAppWebMcpTools', () => {
     expect(confirm).not.toHaveBeenCalled();
     expect(client.post).not.toHaveBeenCalled();
     expect(client.patch).not.toHaveBeenCalled();
+  });
+
+  it('keeps literal registerTool calls readable in the bundle source', () => {
+    const source = ['publicTools.ts', 'appTools.ts']
+      .map((file) => readFileSync(new URL(file, import.meta.url), 'utf8'))
+      .join('\n');
+    const calls = source.match(/modelContext\.registerTool\(\{\s*name: '[a-z_]+',\s*description: '/g);
+    expect(calls).toHaveLength(7);
+    expect(source).not.toContain('registerToolOnce');
   });
 });

@@ -1,19 +1,7 @@
 import { api } from '../api';
 import { queryClient } from '../queryClient';
-import {
-  TASK_PRIORITIES,
-  TASK_STATUSES,
-  WEBMCP_API,
-  WEBMCP_LIMITS,
-  WEBMCP_TEXT,
-} from './constants';
-import {
-  getModelContext,
-  isAppPath,
-  registerToolOnce,
-  text,
-  writeAnnotations,
-} from './modelContext';
+import { WEBMCP_API, WEBMCP_TEXT } from './constants';
+import { claimTool, getModelContext, isAppPath, text } from './modelContext';
 import {
   isTaskStatus,
   parseAddShoppingItem,
@@ -80,10 +68,10 @@ export const registerAppWebMcpTools = (options: RegisterAppWebMcpToolsOptions): 
   const confirmAction = (heading: string, summary: string[]): boolean =>
     confirm([`${heading}?`, ...summary].join('\n'));
 
-  registerToolOnce(modelContext, {
+  if (claimTool(modelContext, 'create_shlanu_task')) modelContext.registerTool({
     name: 'create_shlanu_task',
-    description: WEBMCP_TEXT.createTaskDescription,
-    annotations: writeAnnotations,
+    description: 'Create a task in the signed-in user family through the authenticated app API. Available only inside /app; the user must confirm in the browser before anything is created.',
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -91,28 +79,28 @@ export const registerAppWebMcpTools = (options: RegisterAppWebMcpToolsOptions): 
         title: {
           type: 'string',
           minLength: 1,
-          maxLength: WEBMCP_LIMITS.taskTitle,
-          description: WEBMCP_TEXT.taskTitleInputDescription,
+          maxLength: 500,
+          description: 'Task title',
         },
         description: {
           type: 'string',
-          maxLength: WEBMCP_LIMITS.taskDescription,
-          description: WEBMCP_TEXT.taskDescriptionInputDescription,
+          maxLength: 5000,
+          description: 'Optional task description',
         },
         priority: {
           type: 'string',
-          enum: [...TASK_PRIORITIES],
-          description: WEBMCP_TEXT.taskPriorityInputDescription,
+          enum: ['LOW', 'MEDIUM', 'HIGH', 'URGENT'],
+          description: 'Task priority: LOW, MEDIUM, HIGH or URGENT',
         },
         category: {
           type: 'string',
-          maxLength: WEBMCP_LIMITS.taskCategory,
-          description: WEBMCP_TEXT.taskCategoryInputDescription,
+          maxLength: 120,
+          description: 'Optional task category',
         },
         dueAt: {
           type: 'string',
           format: 'date-time',
-          description: WEBMCP_TEXT.taskDueAtInputDescription,
+          description: 'Optional due date-time in ISO 8601 format',
         },
       },
       required: ['title'],
@@ -135,10 +123,10 @@ export const registerAppWebMcpTools = (options: RegisterAppWebMcpToolsOptions): 
     },
   });
 
-  registerToolOnce(modelContext, {
+  if (claimTool(modelContext, 'add_shlanu_shopping_item')) modelContext.registerTool({
     name: 'add_shlanu_shopping_item',
-    description: WEBMCP_TEXT.addShoppingItemDescription,
-    annotations: writeAnnotations,
+    description: 'Add an item to the signed-in user shopping list through the authenticated app API. Available only inside /app; the user must confirm in the browser before anything is added.',
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -146,13 +134,13 @@ export const registerAppWebMcpTools = (options: RegisterAppWebMcpToolsOptions): 
         name: {
           type: 'string',
           minLength: 1,
-          maxLength: WEBMCP_LIMITS.shoppingName,
-          description: WEBMCP_TEXT.shoppingNameInputDescription,
+          maxLength: 120,
+          description: 'Shopping item name',
         },
         quantity: {
           type: 'string',
-          maxLength: WEBMCP_LIMITS.shoppingQuantity,
-          description: WEBMCP_TEXT.shoppingQuantityInputDescription,
+          maxLength: 40,
+          description: 'Optional free-text quantity, for example 2, a pack, or 1 kg',
         },
       },
       required: ['name'],
@@ -177,10 +165,10 @@ export const registerAppWebMcpTools = (options: RegisterAppWebMcpToolsOptions): 
     },
   });
 
-  registerToolOnce(modelContext, {
+  if (claimTool(modelContext, 'update_shlanu_task')) modelContext.registerTool({
     name: 'update_shlanu_task',
-    description: WEBMCP_TEXT.updateTaskDescription,
-    annotations: writeAnnotations,
+    description: 'Update or move an existing Shlanu task by id, including marking it COMPLETED, through the authenticated app API. Available only inside /app; the user must confirm in the browser before anything changes.',
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -188,39 +176,39 @@ export const registerAppWebMcpTools = (options: RegisterAppWebMcpToolsOptions): 
         taskId: {
           type: 'string',
           minLength: 1,
-          maxLength: WEBMCP_LIMITS.taskId,
-          description: WEBMCP_TEXT.taskIdInputDescription,
+          maxLength: 128,
+          description: 'Id of an existing task in the signed-in user family',
         },
         title: {
           type: 'string',
           minLength: 1,
-          maxLength: WEBMCP_LIMITS.taskTitle,
-          description: WEBMCP_TEXT.taskTitleInputDescription,
+          maxLength: 500,
+          description: 'Task title',
         },
         description: {
           type: ['string', 'null'],
-          maxLength: WEBMCP_LIMITS.taskDescription,
-          description: WEBMCP_TEXT.taskDescriptionInputDescription,
+          maxLength: 5000,
+          description: 'Optional task description',
         },
         status: {
           type: 'string',
-          enum: [...TASK_STATUSES],
-          description: WEBMCP_TEXT.taskStatusInputDescription,
+          enum: ['OPEN', 'IN_PROGRESS', 'COMPLETED'],
+          description: 'New task status: OPEN, IN_PROGRESS or COMPLETED',
         },
         priority: {
           type: 'string',
-          enum: [...TASK_PRIORITIES],
-          description: WEBMCP_TEXT.taskPriorityInputDescription,
+          enum: ['LOW', 'MEDIUM', 'HIGH', 'URGENT'],
+          description: 'Task priority: LOW, MEDIUM, HIGH or URGENT',
         },
         category: {
           type: ['string', 'null'],
-          maxLength: WEBMCP_LIMITS.taskCategory,
-          description: WEBMCP_TEXT.taskCategoryInputDescription,
+          maxLength: 120,
+          description: 'Optional task category',
         },
         dueAt: {
           type: ['string', 'null'],
           format: 'date-time',
-          description: WEBMCP_TEXT.taskDueAtInputDescription,
+          description: 'Optional due date-time in ISO 8601 format',
         },
       },
       required: ['taskId'],

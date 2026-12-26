@@ -33,32 +33,6 @@ export const WEBMCP_API = {
 } as const;
 
 export const WEBMCP_TEXT = {
-  openTopicDescription:
-    'Open a public Shlanu information page about a topic: organizer, tasks, calendar, budget, baby, shopping, roommates or articles. Read-only; no account data.',
-  openTopicInputDescription:
-    'Public topic page to open: organizer, tasks, calendar, budget, baby, shopping, roommates or articles.',
-  listTopicsDescription:
-    'List the public Shlanu information topics an agent can open: organizer, tasks, calendar, budget, baby, shopping, roommates, articles. Read-only.',
-  askDescription:
-    'Ask a question about Shlanu and get an answer from public product content only (POST /ask). No account or family data is ever returned.',
-  askInputDescription: 'Question in Hebrew or English about Shlanu public content',
-  openAppDescription:
-    'Open the Shlanu app sign-in page so the person can sign in themselves. Agents cannot sign in or access family data.',
-  createTaskDescription:
-    'Create a task in the signed-in user\'s Shlanu family through the authenticated app API. Available only inside /app; the user must confirm in the browser before anything is created.',
-  addShoppingItemDescription:
-    'Add an item to the signed-in user\'s Shlanu shopping list through the authenticated app API. Available only inside /app; the user must confirm in the browser before anything is added.',
-  updateTaskDescription:
-    'Update or move an existing Shlanu task by id, including marking it COMPLETED, through the authenticated app API. Available only inside /app; the user must confirm in the browser before anything changes.',
-  taskTitleInputDescription: 'Task title',
-  taskDescriptionInputDescription: 'Optional task description',
-  taskPriorityInputDescription: 'Task priority: LOW, MEDIUM, HIGH or URGENT',
-  taskCategoryInputDescription: 'Optional task category',
-  taskDueAtInputDescription: 'Optional due date-time in ISO 8601 format',
-  taskIdInputDescription: 'Id of an existing task in the signed-in user\'s family',
-  taskStatusInputDescription: 'New task status: OPEN, IN_PROGRESS or COMPLETED',
-  shoppingNameInputDescription: 'Shopping item name',
-  shoppingQuantityInputDescription: 'Optional free-text quantity, for example 2, a pack, or 1 kg',
   unknownTopic: (topics: string) => `Unknown topic. Use one of: ${topics}`,
   openedTopic: (title: string, path: string) => `Opened ${title}: https://shlanu.com${path}`,
   topicLine: (key: string, title: string, path: string) =>

@@ -1,5 +1,5 @@
 import { PUBLIC_PATHS } from './constants';
-import type { ModelContext, ModelContextTool } from './types';
+import type { ModelContext } from './types';
 
 const registeredTools = new WeakMap<ModelContext, Set<string>>();
 
@@ -25,24 +25,11 @@ export const getModelContext = (): ModelContext | undefined => {
   return nav?.registerTool ? nav : undefined;
 };
 
-export const registerToolOnce = (modelContext: ModelContext, tool: ModelContextTool): void => {
+export const claimTool = (modelContext: ModelContext, name: string): boolean => {
   const names = registeredTools.get(modelContext) ?? new Set<string>();
-  if (names.has(tool.name)) return;
-  modelContext.registerTool(tool);
-  names.add(tool.name);
+  if (names.has(name)) return false;
+  names.add(name);
   registeredTools.set(modelContext, names);
+  return true;
 };
 
-export const readOnlyAnnotations = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: false,
-};
-
-export const writeAnnotations = {
-  readOnlyHint: false,
-  destructiveHint: false,
-  idempotentHint: false,
-  openWorldHint: false,
-};
