@@ -194,12 +194,17 @@ describe('orank 80/90: rich docs, 401 hint, server cards, pagination, brand', ()
     expect(markdownFor('/developers/api-versioning')).toContain('## Deprecation and sunset timeline');
   });
 
-  it('unauthenticated MCP GET is 401 with the resource-metadata hint', async () => {
+  it('unauthenticated MCP GET is 401 with the per-path resource-metadata hint', async () => {
     for (const path of ['/mcp', '/v1/mcp']) {
       const res = mcpUnauthorizedResponse(path);
       expect(res.status).toBe(401);
       expect(res.headers.get('WWW-Authenticate')).toBe(
-        'Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource"',
+        `Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource${path}"`,
+      );
+      const body = (await res.json()) as { resource: string; resource_metadata: string };
+      expect(body.resource).toBe(`https://shlanu.com${path}`);
+      expect(body.resource_metadata).toBe(
+        `https://shlanu.com/.well-known/oauth-protected-resource${path}`,
       );
     }
   });
