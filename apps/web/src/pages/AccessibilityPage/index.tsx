@@ -45,6 +45,14 @@ const AccessibilityPage = () => {
           </section>
 
           <section>
+            <p className="text-body">
+              {t(
+                'מומלץ להשתמש בגרסאות עדכניות של Chrome, Safari, Edge או Firefox. תוכן שהוזן על ידי משתמשים ותכנים של צדדים שלישיים עשויים שלא להיות נגישים במלואם; אם נתקלתם בקושי, פנו אלינו ונסייע.',
+              )}
+            </p>
+          </section>
+
+          <section>
             <h2 className="section-title mb-2">{t('תפריט הנגישות באתר')}</h2>
             <p className="text-body mb-3">
               {t(
@@ -93,6 +101,11 @@ const AccessibilityPage = () => {
             <p className="text-body mb-3">
               {t('לפניות, הבהרות ובקשות בנושא נגישות ניתן לפנות אלינו:')}
             </p>
+            <p className="text-body mb-3">
+              {t(
+                'איש הקשר לנושא נגישות הוא Meni Levi, ואפשר לפנות אליו בדוא״ל support@shlanu.com או בטלפון המופיע למטה. השירות מקוון בלבד ואין קבלת קהל פיזית.',
+              )}
+            </p>
             <div className="text-body space-y-1">
               <p>
                 {t('דוא״ל וטלפון:')} <ContactLink />
@@ -100,7 +113,7 @@ const AccessibilityPage = () => {
             </div>
           </section>
 
-          <p className="text-caption">{t('עודכן לאחרונה: 19 בדצמבר 2026')}</p>
+          <p className="text-caption">{t('עודכן לאחרונה: 27 בדצמבר 2026')}</p>
         </div>
       </div>
     </LegalPage>
