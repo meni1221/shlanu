@@ -738,10 +738,28 @@ No version is currently deprecated. v1 is the current, supported version.
   on the last page, hasMore mirrors nextCursor.
 `;
 
+const HOME_DEVELOPER_SECTION = `## For developers and AI agents — API and docs
+
+Shlanu has a public API for developers and AI agents: an MCP server with 52 family tools (tasks, calendar, shopping, budget, baby, family, notifications, profile) over Streamable HTTP, with OAuth 2.1 consent or scoped personal API tokens, plus public endpoints that need no token.
+
+- [Developer hub](https://shlanu.com/developers) — authentication, endpoints, MCP tools, sandbox and copy-paste examples.
+- [API documentation](https://shlanu.com/docs) — reference docs: auth, request and response shapes, pagination, errors and rate limits.
+- [API overview](https://shlanu.com/api) — what the Shlanu API exposes and how access works; the machine-readable OpenAPI 3.1 contract is at https://shlanu.com/openapi.json.
+
+One real example — list tasks in the public read-only sandbox (synthetic demo data, no account needed):
+
+\`\`\`bash
+curl -X POST https://shlanu.com/v1/mcp \\
+  -H "Authorization: Bearer shlanu_sandbox_demo" \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_tasks","arguments":{"status":"open","limit":20}}}'
+\`\`\`
+`;
+
 const MARKDOWN_PAGES: Record<string, { title: string; body: string; description?: string }> = {
   '/': {
     title: 'שלנו | Shlanu — ניהול משפחה חכם במקום אחד',
-    body: `${OVERVIEW}\n\n## מה יש ב״שלנו״\n\n- משימות משותפות עם תזכורות והתראות\n- יומן משפחתי משותף עם סנכרון Google Calendar כל רבע שעה\n- מעקב תינוק: האכלה, שינה וחיתולים לשני ההורים\n- תקציב משפחתי לפי קטגוריות ובני משפחה, בלי עיבוד AI חיצוני\n- רשימת קניות משותפת לכל הבית\n\nפתיחת האפליקציה (חינם, בלי כרטיס אשראי): https://shlanu.com/app\nמידע למנועי AI: https://shlanu.com/llms.txt\n`,
+    body: `${OVERVIEW}\n\n## מה יש ב״שלנו״\n\n- משימות משותפות עם תזכורות והתראות\n- יומן משפחתי משותף עם סנכרון Google Calendar כל רבע שעה\n- מעקב תינוק: האכלה, שינה וחיתולים לשני ההורים\n- תקציב משפחתי לפי קטגוריות ובני משפחה, בלי עיבוד AI חיצוני\n- רשימת קניות משותפת לכל הבית\n\nפתיחת האפליקציה (חינם, בלי כרטיס אשראי): https://shlanu.com/app\nמידע למנועי AI: https://shlanu.com/llms.txt\n\n${HOME_DEVELOPER_SECTION}`,
   },
   '/about': {
     title: 'אודות שלנו',
