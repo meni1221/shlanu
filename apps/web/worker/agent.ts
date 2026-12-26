@@ -95,6 +95,18 @@ const PUBLIC_PAGES: Array<{ path: string; title: string; keywords: string[]; sum
     summary: 'העברת הזיכרון המשפחתי מהראש של אדם אחד למערכת משותפת שכולם רואים ומעדכנים.',
   },
   {
+    path: '/articles/smart-family',
+    title: 'משפחה חכמה: מה זה אומר ואיך Shlanu עוזרת לבית להתנהל יחד',
+    keywords: ['משפחה חכמה', 'Shlanu', 'smart family'],
+    summary: 'משפחה חכמה מנהלת משימות, יומן, קניות, תקציב ושגרת תינוק יחד במקום אחד ב-Shlanu.',
+  },
+  {
+    path: '/articles/family-management-ai',
+    title: 'ניהול משפחה עם AI: איך Shlanu מחברת את הבית לעוזר החכם',
+    keywords: ['ניהול משפחה', 'Shlanu', 'MCP', 'AI'],
+    summary: 'חיבור ניהול המשפחה ב-Shlanu לעוזרי AI דרך MCP עם טוקן אישי, בלי לוותר על פרטיות.',
+  },
+  {
     path: '/articles/organize-family-week',
     title: 'איך לארגן את השבוע המשפחתי ב־20 דקות',
     keywords: ['ארגון השבוע', 'תכנון שבוע משפחתי'],
