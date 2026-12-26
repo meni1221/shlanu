@@ -23,6 +23,37 @@
       }
     },
     "schemas": {
+      "ApiError": {
+        "type": "object",
+        "description": "Error shape returned by the NestJS API (jobs and docs-mcp endpoints).",
+        "required": [
+          "statusCode",
+          "message"
+        ],
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "example": 404
+          },
+          "message": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "error": {
+            "type": "string",
+            "example": "Not Found"
+          }
+        }
+      },
       "AskRequest": {
         "properties": {
           "prefer": {
@@ -160,6 +191,66 @@
           "error"
         ],
         "type": "object"
+      },
+      "ExportJob": {
+        "type": "object",
+        "description": "Async account-export job as serialized by serializeExportJob; error is present only when status is failed, links.result only when succeeded.",
+        "required": [
+          "id",
+          "type",
+          "status",
+          "createdAt",
+          "expiresAt",
+          "links"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "account-export"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "succeeded",
+              "failed"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "error": {
+            "type": "string",
+            "description": "Failure message; present only when status is failed."
+          },
+          "links": {
+            "type": "object",
+            "required": [
+              "self"
+            ],
+            "properties": {
+              "self": {
+                "type": "string"
+              },
+              "result": {
+                "type": "string",
+                "description": "Download URL; present only when status is succeeded."
+              }
+            }
+          }
+        }
       },
       "JsonRpcResponse": {
         "type": "object",
@@ -346,6 +437,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/AskResponse"
                 }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
               }
             },
             "description": "Answer with matching public pages"
@@ -362,7 +458,7 @@
           }
         },
         "summary": "Ask a question about Shlanu via query parameter",
-        "description": "Public product answers with cursor pagination over results: limit (1-100, default 50) and opaque cursor query parameters; the response carries nextCursor and hasMore."
+        "description": "Public product answers with cursor pagination over results: limit (1-100, default 50) and opaque cursor query parameters; the response carries nextCursor and hasMore. Set streaming=true or Accept: text/event-stream for SSE events (start, result, complete)."
       },
       "post": {
         "description": "NLWeb-style endpoint. Answers in Hebrew from public product facts and returns matching public pages. Set prefer.streaming=true or Accept: text/event-stream for SSE events (start, result, complete). Cursor pagination over results: body cursor/limit, response nextCursor/hasMore.",
@@ -671,13 +767,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": ["message", "error", "statusCode"],
-                  "properties": {
-                    "message": { "type": "string" },
-                    "error": { "type": "string" },
-                    "statusCode": { "type": "integer", "example": 400 }
-                  }
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -711,47 +801,12 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": [
+                    "data"
+                  ],
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "type": {
-                          "type": "string",
-                          "example": "account-export"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "pending",
-                            "running",
-                            "succeeded",
-                            "failed"
-                          ]
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        "expiresAt": {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        "links": {
-                          "type": "object",
-                          "properties": {
-                            "self": {
-                              "type": "string"
-                            },
-                            "result": {
-                              "type": "string"
-                            }
-                          }
-                        }
-                      }
+                      "$ref": "#/components/schemas/ExportJob"
                     }
                   }
                 }
@@ -763,7 +818,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -798,47 +853,12 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": [
+                    "data"
+                  ],
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "type": {
-                          "type": "string",
-                          "example": "account-export"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "pending",
-                            "running",
-                            "succeeded",
-                            "failed"
-                          ]
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        "expiresAt": {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        "links": {
-                          "type": "object",
-                          "properties": {
-                            "self": {
-                              "type": "string"
-                            },
-                            "result": {
-                              "type": "string"
-                            }
-                          }
-                        }
-                      }
+                      "$ref": "#/components/schemas/ExportJob"
                     }
                   }
                 }
@@ -850,7 +870,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -860,7 +880,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -906,7 +926,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -916,7 +936,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -926,7 +946,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -951,7 +971,45 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "additionalProperties": true
+                        "description": "Ed25519 public JWK published by the Worker (WEB_BOT_AUTH_PUBLIC_JWK).",
+                        "required": [
+                          "kty",
+                          "crv",
+                          "x",
+                          "kid",
+                          "nbf",
+                          "exp"
+                        ],
+                        "properties": {
+                          "kty": {
+                            "type": "string",
+                            "enum": [
+                              "OKP"
+                            ]
+                          },
+                          "crv": {
+                            "type": "string",
+                            "enum": [
+                              "Ed25519"
+                            ]
+                          },
+                          "x": {
+                            "type": "string",
+                            "description": "Base64url-encoded public key."
+                          },
+                          "kid": {
+                            "type": "string",
+                            "description": "Key id used in Signature-Input."
+                          },
+                          "nbf": {
+                            "type": "integer",
+                            "description": "Not-before time, seconds since epoch."
+                          },
+                          "exp": {
+                            "type": "integer",
+                            "description": "Expiry time, seconds since epoch."
+                          }
+                        }
                       }
                     }
                   },
