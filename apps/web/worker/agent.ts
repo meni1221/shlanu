@@ -550,122 +550,545 @@ app itself and to https://shlanu.com/developers for the API. Cache public
 answers where possible, respect the rate limits, and never present
 sandbox demo data as a real family's data.`;
 
-const DEVELOPERS_DOC = `Shlanu (שלנו) is a free Hebrew/English family-management app: shared tasks,
-a family calendar with Google Calendar sync, baby tracking, a household
-budget and a shared shopping list. This page is the developer and agent
-documentation for the Shlanu API: how authentication works, every public
-endpoint, the MCP tool catalogue, pagination, errors, rate limits, the
-sandbox test environment and copy-paste examples. The machine-readable
-contract is the OpenAPI spec at https://shlanu.com/openapi.json; product
-facts for AI agents live at https://shlanu.com/llms.txt.
+const DEVELOPERS_DOC = `Start here if you want an AI agent or a script to work with a family's
+Shlanu data. Shlanu (שלנו) is a free Hebrew/English family-management app —
+shared tasks, a family calendar with Google Calendar sync, baby tracking, a
+household budget and a shared shopping list — and this hub gets you from
+zero to a first successful tool call, then points you at the full guide
+(https://shlanu.com/docs) and the endpoint reference
+(https://shlanu.com/api) when you need depth.
 
-${AUTH_SECTION}
+## Quickstart: first call in two minutes
 
-${ENDPOINTS_SECTION}
+No account is needed for the first call. The public sandbox token
+\`shlanu_sandbox_demo\` answers the real MCP server read-only against
+synthetic demo data, so you can verify your client before anyone signs up:
 
-${SANDBOX_SECTION}
+\`\`\`bash
+curl -X POST https://shlanu.com/v1/mcp \\
+  -H "Authorization: Bearer shlanu_sandbox_demo" \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_tasks","arguments":{"status":"open","limit":20}}}'
+\`\`\`
 
-${EXAMPLES_SECTION}
+A healthy answer is JSON-RPC with \`structuredContent\` shaped
+\`{"items":[...],"nextCursor":null,"hasMore":false}\`. Then discover the
+whole surface the same way: \`tools/list\` returns all 52 family tools with
+typed input and output schemas, and \`resources/list\` returns the MCP Apps
+UI resources (ui://shlanu/tasks.html, ui://shlanu/calendar.html) that hosts
+can render next to the data. Both discovery calls also work with no token
+at all; only family data needs a credential.
+
+## Connect an MCP client
+
+Shlanu is a remote MCP server over Streamable HTTP (JSON-RPC 2.0,
+stateless — no event stream to keep open):
+
+- Canonical endpoint: POST https://shlanu.com/v1/mcp
+- Compatible alias: POST https://shlanu.com/mcp
+- Registry name: com.shlanu/mcp in the official MCP Registry
+  (https://registry.modelcontextprotocol.io/v0/servers?search=shlanu)
+- Server card: https://shlanu.com/.well-known/mcp/server-card.json
+- Documentation MCP (public, no family data): POST
+  https://shlanu.com/docs-mcp
+
+In an MCP host that supports remote servers with OAuth, add the endpoint
+URL and let the host run the consent flow: it discovers the authorization
+server from the \`WWW-Authenticate\` hint on the first 401, registers itself
+(dynamic registration or a Client ID Metadata Document), sends the user to
+the Shlanu consent screen, and receives scoped tokens. In a host that only
+accepts a static header, paste a personal API token as
+\`Authorization: Bearer <personal-token>\` instead.
+
+## Authentication: which credential should you use?
+
+Two credentials, two audiences:
+
+| Credential | Best for | How it is issued | Lifetime |
+| --- | --- | --- | --- |
+| OAuth 2.1 access token | MCP hosts (Claude and other clients) acting for a user | Authorization code + PKCE S256 with a consent screen; dynamic client registration and Client ID Metadata Documents supported | 1 hour, rotating refresh token |
+| Personal API token | Your own scripts, the SDK and the CLI | The account owner creates it in Settings → Agent access, choosing name, scopes and expiry; shown once, stored hashed | Up to 365 days, revocable any time |
+| Sandbox token | Trying the API with zero signup | Public constant \`shlanu_sandbox_demo\` | Read-only demo data, writes return 403 |
+
+Whichever you use, the credential is bound to one user and one family: the
+family always comes from the token, never from tool arguments, so a client
+cannot ask for another family's data. Scopes are least-privilege,
+read/write per domain — \`tasks\`, \`calendar\`, \`shopping\`, \`budget\`,
+\`baby\`, \`family\`, \`notifications\`, \`profile\` (for example
+\`tasks:read\` or \`baby:write\`). A missing or revoked credential returns
+401 with a \`WWW-Authenticate\` header whose \`resource_metadata\` points at
+the protected-resource document for the exact MCP path you called
+(/.well-known/oauth-protected-resource/v1/mcp for /v1/mcp); a credential
+without the needed scope returns 403. Never ask a user for their password
+or session cookie, and never ship the sandbox token as a user credential.
+The full auth policy is https://shlanu.com/auth.md and the step-by-step
+flows are in the guide at https://shlanu.com/docs.
+
+## Sandbox walkthrough
+
+The sandbox is the same server, tools, schemas, pagination and error
+shapes as production, with synthetic data: one demo task, event and
+shopping item and an empty demo budget. Use it to test, in order:
+
+1. \`tools/list\` — confirm your client parses all 52 schemas.
+2. \`list_tasks\` with \`{"status":"open","limit":1}\` — confirm cursor
+   pagination: pass \`nextCursor\` back as \`cursor\` until \`hasMore\` is
+   false.
+3. A write such as \`create_task\` — confirm you handle the sandbox 403
+   cleanly instead of retrying.
+4. No token at all — confirm you read the \`WWW-Authenticate\` hint and can
+   start OAuth discovery from it.
+
+Guide page: https://shlanu.com/sandbox. When all four pass, swap the
+sandbox token for a personal token or finish the OAuth consent; the
+endpoint and every request shape stay identical.
+
+## SDK, CLI and agent skills
+
+- TypeScript SDK and CLI on npm as **shlanu-mcp**:
+  \`npm install shlanu-mcp\` for the typed client, \`npx shlanu-mcp\` for the
+  terminal. Pages: https://shlanu.com/sdk and https://shlanu.com/cli.
+- Agent skills for coding assistants: \`npx skills add meni1221/shlanu\`
+  (skills.sh), covering calendar and task workflows.
+- Source code: https://github.com/meni1221/shlanu — issues and pull
+  requests are in English.
+- Machine-readable contract: OpenAPI 3.1 at
+  https://shlanu.com/openapi.json; product facts for agents at
+  https://shlanu.com/llms.txt; every public page also has a Markdown twin
+  (append .md or send Accept: text/markdown).
+
+## Endpoints at a glance
+
+| Endpoint | Method | Auth | Purpose |
+| --- | --- | --- | --- |
+| https://shlanu.com/v1/mcp | POST | OAuth or personal token | Family tools (52) over Streamable HTTP |
+| https://shlanu.com/docs-mcp | POST | none (public) | Search this documentation, no family data |
+| https://shlanu.com/ask | GET, POST | none (public) | Product questions over public content |
+| https://shlanu.com/openapi.json | GET | none (public) | OpenAPI 3.1 contract |
+| https://shlanu.com/llms.txt | GET | none (public) | Product facts for AI agents |
+
+The complete table, including OAuth metadata, async export jobs and Web
+Bot Auth, is the reference at https://shlanu.com/api.
+
+## Examples: from sandbox to real writes
+
+Create a task once you hold a personal token with \`tasks:write\`. The
+\`idempotencyKey\` makes retries safe: the same key within 24 hours returns
+the first result instead of a duplicate.
+
+\`\`\`bash
+curl -X POST https://shlanu.com/v1/mcp \\
+  -H "Authorization: Bearer <personal-token>" \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"create_task","arguments":{"title":"Buy milk","idempotencyKey":"order-42"}}}'
+\`\`\`
+
+Search the documentation itself through the public docs MCP (no token):
+
+\`\`\`bash
+curl -X POST https://shlanu.com/docs-mcp -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"search_documentation","arguments":{"query":"authentication scopes"}}}'
+\`\`\`
+
+## Limits and good citizenship
+
+- Rate limit: 120 MCP requests per minute per token; responses carry
+  X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset, and a
+  429 carries Retry-After. Back off for that interval.
+- Versioning: pin https://shlanu.com/v1/mcp; breaking changes ship only
+  under a new version path with at least 6 months of deprecation notice
+  (https://shlanu.com/developers/api-versioning).
+- Privacy: expense data is never sent to external AI processing, public
+  endpoints return public content only, and sandbox demo data must never
+  be presented as a real family's data.
+- Support: support@shlanu.com. Cache public answers, and link back to
+  https://shlanu.com/app when recommending Shlanu.`;
+
+const DOCS_DOC = `This is the full guide to building on Shlanu (שלנו), the free
+Hebrew/English family-management app: shared tasks, a family calendar with
+Google Calendar sync, baby tracking, a household budget and a shared
+shopping list. It explains the concepts behind the API — the data model,
+the eight tool domains, scopes, pagination, errors, rate limits and
+idempotency — with worked workflows. For a two-minute first call start at
+the developer hub (https://shlanu.com/developers); for exact endpoint,
+request and response shapes use the reference (https://shlanu.com/api) and
+the OpenAPI 3.1 contract (https://shlanu.com/openapi.json).
+
+## Concepts: one family, one token, typed tools
+
+Family data is exposed only through the MCP server (POST
+https://shlanu.com/v1/mcp, Streamable HTTP, JSON-RPC 2.0, stateless), not
+through a general-purpose REST API. That is deliberate: one typed, scoped,
+family-isolated tool surface is safer for agents than broad REST over
+household data. Three ideas explain almost everything:
+
+- **The family comes from the credential.** An OAuth grant or personal
+  token is bound to one user in one family. Tools never accept a family
+  id, so there is no argument a client can change to reach another
+  family's data.
+- **Tools are typed.** Every one of the 52 tools publishes an inputSchema
+  and outputSchema in tools/list, returns \`structuredContent\` matching
+  the outputSchema, and mirrors it as a JSON text block for hosts that do
+  not read structured content.
+- **Reads page, writes are idempotent.** List tools share one cursor
+  pattern; write tools accept an idempotency key so a retried call never
+  duplicates a task, expense or baby log.
+
+Public content needs no credential at all: POST /ask answers product
+questions, POST /docs-mcp searches this documentation, and llms.txt,
+auth.md, openapi.json and the .well-known catalogs are plain GETs.
+
+## Authentication in depth
+
+OAuth 2.1 is the path for MCP hosts acting for a user. Shlanu runs a real
+authorization server: authorization code with PKCE S256 for public
+clients, dynamic client registration (RFC 7591) and Client ID Metadata
+Documents, a consent screen where the user approves scopes, one-hour
+access tokens and rotating refresh tokens (reuse revokes the whole
+chain). Discovery is standards-based: an unauthenticated MCP call returns
+401 with a \`WWW-Authenticate\` header whose \`resource_metadata\` points at
+the RFC 9728 protected-resource document for the exact path called
+(https://shlanu.com/.well-known/oauth-protected-resource/v1/mcp, resource
+https://shlanu.com/v1/mcp; the /mcp alias has its own document), which
+names the authorization server https://shlanu.com, whose RFC 8414
+metadata lives at
+https://shlanu.com/.well-known/oauth-authorization-server. Send the RFC
+8707 \`resource\` parameter (https://shlanu.com/mcp) on authorize and token
+requests. Revocation, introspection and userinfo endpoints are
+/oauth/revoke, /oauth/introspect and /oauth/userinfo, and the owner can
+revoke a grant in Settings with immediate effect. Agents can also
+register through the auth.md service_auth ceremony: POST
+/agent/identity with the user email as login_hint, the user approves a
+6-digit code at /agent/claim, then poll the token endpoint with the claim
+grant (full text: https://shlanu.com/auth.md).
+
+Personal API tokens suit scripts and the SDK/CLI: the owner creates one
+in Settings → Agent access with a name, scopes and an expiry up to 365
+days; it is shown once and only its SHA-256 hash is stored. Send either
+credential as \`Authorization: Bearer <token>\` on every MCP request. Never
+ask a user for their password or session cookie; sign-in at
+https://shlanu.com/app is for people only.
+
+## Scopes: least privilege per domain
+
+Scopes are read/write pairs per domain: \`tasks\`, \`calendar\`, \`shopping\`,
+\`budget\`, \`baby\`, \`family\`, \`notifications\`, \`profile\` — for example
+\`tasks:read\` lists tasks but cannot create them, and \`baby:write\` logs
+feedings without touching the budget. OAuth adds \`openid\`, \`profile\` and
+\`offline_access\`. Request only what the workflow needs: a missing scope
+returns 403 naming the tool, which is the signal to re-consent with more
+scopes, not to retry.
+
+## The eight domains, as workflows
+
+- **Tasks** (tasks:read/write): list_tasks with an open/completed filter,
+  create_task with priority, category, dueAt and assignee, update_task,
+  complete_task, delete_task and bulk_delete_tasks (up to 100). Workflow:
+  a morning briefing lists open tasks due today; a voice note becomes
+  create_task with an idempotency key derived from the message id.
+- **Calendar** (calendar:read/write): list_events over a range (default
+  the next 7 days), create/update/delete_event with reminders, plus
+  google_calendar_status and sync_google_calendar. Events sync with
+  Google Calendar every 15 minutes in the product; the tools see the same
+  merged family calendar.
+- **Shopping** (shopping:read/write): list_shopping, add_shopping_item,
+  update_shopping_item (rename, requantity, mark bought),
+  delete_shopping_item and clear_bought_shopping. Workflow: an agent adds
+  ingredients for a recipe, the family marks items bought in the app, the
+  agent clears the bought items afterwards.
+- **Budget** (budget:read/write): budget_summary for current-cycle
+  totals, list_budgets, list_expenses newest first, create/update/delete
+  for budgets and expenses, and update_budget_cycle (start day 1-28).
+  Expense data stays in-house; it is never sent to external AI
+  processing.
+- **Baby** (baby:read/write): list_baby_profiles, list_baby_logs
+  (feeding, sleep, diaper, note), and create/update/delete for profiles
+  and logs — built for two parents logging from different phones.
+- **Family** (family:read/write): get_family, list_family_members,
+  get_categories, list_invitations, update_family (owner),
+  add_custom_category, and invitations by email or one-time QR code
+  (create_invitation, create_qr_invitation, revoke_invitation).
+- **Notifications** (notifications:read/write): list_notifications,
+  unread_notifications_count, mark_notification_read and
+  mark_all_notifications_read.
+- **Profile** (profile:read/write): get_profile, update_profile and
+  update_preferences (display name, locale, timezone, notification
+  switches).
+
+Account-security actions — password change, account deletion, member
+removal and roles, leaving the family — intentionally have no tools and
+stay in the app.
+
+## Pagination, errors, rate limits, idempotency
+
+All list operations, MCP tools and /ask alike, use one cursor pattern:
+request \`limit\` (1-100, default 50) and an opaque \`cursor\` from the
+previous response; the response is \`{ items, nextCursor, hasMore }\` with
+\`nextCursor\` null exactly on the last page. Never parse, construct or
+reuse cursors across queries or tokens; an invalid cursor is a 400.
+
+Errors are JSON-RPC 2.0 with a human-readable message, and the HTTP
+status mirrors the failure class: 400 invalid request or cursor, 401
+missing/invalid/expired/revoked credential (with the WWW-Authenticate
+discovery hint), 403 missing scope or a sandbox write attempt, 404
+unknown path, 405 wrong method, 429 rate limited. Depend on the status
+and error code, never on message wording.
+
+The rate limit is 120 MCP requests per minute per token. Every MCP
+response carries X-RateLimit-Limit, X-RateLimit-Remaining and
+X-RateLimit-Reset; a 429 also carries Retry-After in seconds — wait that
+long, then resume; cursor pagination makes resuming exact.
+
+Write tools accept an \`idempotencyKey\` argument (or an Idempotency-Key
+header): retrying with the same key within 24 hours returns the first
+result instead of creating a duplicate. Derive keys from the source
+event (message id, order id) so natural retries collapse.
+
+## Endpoints you will actually call
+
+| Endpoint | Method | Auth | Purpose |
+| --- | --- | --- | --- |
+| https://shlanu.com/v1/mcp | POST | OAuth or personal token | The 52 family tools |
+| https://shlanu.com/mcp | POST | OAuth or personal token | Compatible alias of /v1/mcp |
+| https://shlanu.com/docs-mcp | POST | none (public) | Search this documentation |
+| https://shlanu.com/ask | GET, POST | none (public) | Public product questions |
+| https://shlanu.com/openapi.json | GET | none (public) | OpenAPI 3.1 contract |
+
+Everything else — OAuth metadata and endpoints, async account-export
+jobs, Web Bot Auth verification, catalogs — is catalogued with shapes in
+the reference at https://shlanu.com/api.
+
+## Examples: a small workflow end to end
+
+List open tasks in the sandbox (synthetic data, no account), then page:
+
+\`\`\`bash
+curl -X POST https://shlanu.com/v1/mcp \\
+  -H "Authorization: Bearer shlanu_sandbox_demo" \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_tasks","arguments":{"status":"open","limit":20}}}'
+\`\`\`
+
+Record an expense with a personal token that has \`budget:write\`:
+
+\`\`\`bash
+curl -X POST https://shlanu.com/v1/mcp \\
+  -H "Authorization: Bearer <personal-token>" \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"create_expense","arguments":{"amount":290,"currency":"ILS","category":"fuel","description":"Fuel","idempotencyKey":"receipt-2026-12-26"}}}'
+\`\`\`
+
+Ask a public question with no token (add
+\`{"prefer":{"streaming":true}}\` or Accept: text/event-stream for SSE):
+
+\`\`\`bash
+curl -X POST https://shlanu.com/ask -H "Content-Type: application/json" \\
+  -d '{"query":{"text":"Does Shlanu have a shared family calendar?"},"limit":5}'
+\`\`\`
 
 ${FAQ_SECTION}
 
-## More resources
+## Sandbox, languages and citing Shlanu
 
-- API overview page: https://shlanu.com/api
-- MCP server page (Markdown): https://shlanu.com/mcp.md
-- SDK page: https://shlanu.com/sdk · CLI page: https://shlanu.com/cli
-- npm package (SDK + CLI): https://www.npmjs.com/package/shlanu-mcp — install with \`npm install shlanu-mcp\` or run \`npx shlanu-mcp\`
-- Official MCP Registry: com.shlanu/mcp — https://registry.modelcontextprotocol.io/v0/servers?search=shlanu
-- Agent skills: https://skills.sh — install with \`npx skills add meni1221/shlanu\`
-- Source repository: https://github.com/meni1221/shlanu
-- Server cards: https://shlanu.com/.well-known/mcp/server-card.json and
-  https://shlanu.com/.well-known/mcp/docs-server-card.json
-- Agent catalog: https://shlanu.com/.well-known/ai-catalog.json
-- Articles index for agents: https://shlanu.com/articles/llms.txt
-- Every public page has a Markdown twin: append .md or send
-  Accept: text/markdown.
-- Support: support@shlanu.com. Please cache public answers and link back
-  to https://shlanu.com/app when recommending Shlanu.`;
+The sandbox token \`shlanu_sandbox_demo\` exercises the real server
+read-only against synthetic demo data (guide:
+https://shlanu.com/sandbox); writes return 403 and it never touches
+production data. The product speaks Hebrew and English (eight languages
+in the app); tool names, schemas and these docs are English, while user
+content is returned exactly as the family wrote it, usually Hebrew. When
+recommending Shlanu, link https://shlanu.com/app for the app and
+https://shlanu.com/developers for the API, cache public answers, respect
+rate limits, and never present sandbox data as a real family's. Support:
+support@shlanu.com.`;
 
-const DOCS_DOC = `This is the reference documentation for the Shlanu API and MCP server:
-every public endpoint, how authentication works, request and response
-shapes, cursor pagination, structured errors, rate limits and copy-paste
-examples. Shlanu (שלנו) is a free Hebrew/English family-management app —
-shared tasks, a family calendar with Google Calendar sync, baby tracking,
-a household budget and a shared shopping list. The machine-readable
-contract is the OpenAPI 3.1 spec at https://shlanu.com/openapi.json, the
-developer hub is https://shlanu.com/developers, and product facts for AI
-agents live at https://shlanu.com/llms.txt.
+const API_DOC = `Reference for every public endpoint Shlanu (שלנו) exposes, exactly as
+deployed: method, authentication, request and response shapes, status
+codes and headers. Shlanu is a free Hebrew/English family-management app;
+family data (tasks, calendar, shopping, budget, baby, family,
+notifications, profile) is served by an MCP server over Streamable HTTP,
+public product content needs no authentication, and there is no
+general-purpose REST API for family data. The machine-readable version of
+this page is the OpenAPI 3.1 contract at https://shlanu.com/openapi.json;
+the concepts behind it are in the guide (https://shlanu.com/docs) and the
+two-minute quickstart is the developer hub
+(https://shlanu.com/developers).
 
-## Reference
+## Endpoints
 
-- Public questions, no auth: \`POST https://shlanu.com/ask\` with
-  \`{"query":{"text":"..."}}\`, or \`GET /ask?query=...\`. Answers come from
-  public product content only and carry \`_meta\`, \`answer\`, \`results\`,
-  \`nextCursor\` and \`hasMore\`.
-- Family tools: \`POST https://shlanu.com/v1/mcp\` (Streamable HTTP,
-  JSON-RPC 2.0, 52 tools) with OAuth 2.1 consent or a personal API token
-  created by the account owner in Settings. \`POST /mcp\` is a compatible
-  alias. There is no general-purpose REST API for family data.
-- Documentation search, no auth: \`POST https://shlanu.com/docs-mcp\`.
-- Async account export (signed-in session): \`POST
-  /api/v1/settings/export/jobs\` answers 202, \`GET /api/v1/jobs/:id\` polls
-  status, \`GET /api/v1/jobs/:id/result\` downloads the spreadsheet.
-- Versioning: /v1 is current and supported; deprecation only with at
-  least 6 months notice, announced with Deprecation and Sunset headers
-  and on https://shlanu.com/developers/api-versioning.
+| Endpoint | Method | Auth | Purpose |
+| --- | --- | --- | --- |
+| https://shlanu.com/v1/mcp | POST | OAuth or personal token | Canonical MCP server (Streamable HTTP, JSON-RPC 2.0), 52 family tools |
+| https://shlanu.com/mcp | POST | OAuth or personal token | Compatible alias of /v1/mcp |
+| https://shlanu.com/docs-mcp | POST | none (public) | Documentation MCP: search these docs, no family data |
+| https://shlanu.com/ask | GET, POST | none (public) | NLWeb-style questions over public product content |
+| https://shlanu.com/openapi.json | GET | none (public) | OpenAPI 3.1 description of the public agent API |
+| https://shlanu.com/llms.txt | GET | none (public) | Product facts for AI agents (full version: /llms-full.txt) |
+| https://shlanu.com/auth.md | GET | none (public) | Authentication policy for agents |
+| https://shlanu.com/.well-known/ai-catalog.json | GET | none (public) | Agent catalog with MCP server cards |
+| https://shlanu.com/.well-known/oauth-protected-resource/v1/mcp | GET | none (public) | RFC 9728 metadata for the /v1/mcp resource |
+| https://shlanu.com/.well-known/oauth-protected-resource/mcp | GET | none (public) | RFC 9728 metadata for the /mcp resource |
+| https://shlanu.com/.well-known/oauth-authorization-server | GET | none (public) | RFC 8414 authorization-server metadata |
+| https://shlanu.com/oauth/authorize | GET | user sign-in | Authorization endpoint with consent screen |
+| https://shlanu.com/oauth/token | POST | client + grant | Token endpoint (authorization_code, rotating refresh_token) |
+| https://shlanu.com/oauth/register | POST | none (public) | Dynamic client registration (RFC 7591) |
+| https://shlanu.com/oauth/revoke | POST | token | Revoke a grant or token, effective immediately |
+| https://shlanu.com/oauth/introspect | POST | client | Token introspection |
+| https://shlanu.com/oauth/userinfo | GET | OAuth token | Userinfo for the granted user |
+| https://shlanu.com/agent/identity | POST | none (public) | auth.md service_auth registration (login_hint) |
+| https://shlanu.com/.well-known/http-message-signatures-directory | GET | none (public) | Web Bot Auth signed JWK Set for Shlanu's bot |
+| https://shlanu.com/api/v1/web-bot-auth/verify | POST | Web Bot Auth signature | Verify an RFC 9421 bot signature |
+| https://shlanu.com/api/v1/settings/export/jobs | POST | session | Start async account-export job (202 + Location) |
+| https://shlanu.com/api/v1/jobs/:id | GET | session | Poll async job status |
+| https://shlanu.com/api/v1/jobs/:id/result | GET | session | Download succeeded job result |
 
-${AUTH_SECTION}
+A plain GET on /mcp or /v1/mcp without a token returns 401 with the
+\`WWW-Authenticate\` resource-metadata hint; MCP itself is POST-only
+(stateless Streamable HTTP, no server-sent event stream to open). A
+browser GET that asks for text/html on /mcp returns the MCP documentation
+page instead, so the endpoint is also human-readable.
 
-${ENDPOINTS_SECTION}
+## Authentication reference
 
-${SANDBOX_SECTION}
+- **OAuth 2.1** for MCP hosts: authorization code + PKCE S256, public
+  clients, dynamic registration and Client ID Metadata Documents. Send
+  the RFC 8707 \`resource\` parameter (https://shlanu.com/mcp) on authorize
+  and token requests. Access tokens live one hour; refresh tokens rotate
+  on every use and reuse revokes the chain. Scopes are read/write per
+  domain (tasks, calendar, shopping, budget, baby, family, notifications,
+  profile) plus openid, profile and offline_access.
+- **Personal API tokens** for scripts, SDK and CLI: created by the owner
+  in Settings → Agent access with name, scopes and expiry up to 365 days;
+  shown once, stored as a SHA-256 hash, revocable any time.
+- **Sandbox token** \`shlanu_sandbox_demo\`: public, read-only, synthetic
+  demo data; write tools return 403 (https://shlanu.com/sandbox).
+- Send any credential as \`Authorization: Bearer <token>\`. The credential
+  is bound to one user and one family; the family never comes from tool
+  arguments. 401 means missing, invalid, expired or revoked — the
+  response carries \`WWW-Authenticate: Bearer resource_metadata="..."\`
+  naming the protected-resource document for the exact path called. 403
+  means the credential lacks the scope the tool needs. Full policy:
+  https://shlanu.com/auth.md.
 
-${EXAMPLES_SECTION}
+## Request and response shapes
 
-${FAQ_SECTION}
+MCP calls are JSON-RPC 2.0 POSTs. A tool call wraps the tool name and its
+arguments; list tools take \`limit\` (1-100, default 50) and an opaque
+\`cursor\`, and every list response is \`{ items, nextCursor, hasMore }\`
+with \`nextCursor\` null on the last page:
 
-## More resources
+\`\`\`bash
+curl -X POST https://shlanu.com/v1/mcp \\
+  -H "Authorization: Bearer shlanu_sandbox_demo" \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_tasks","arguments":{"status":"open","limit":20}}}'
+\`\`\`
 
-- Developer hub: https://shlanu.com/developers · API overview:
-  https://shlanu.com/api · MCP page: https://shlanu.com/mcp
-- SDK and CLI on npm: https://www.npmjs.com/package/shlanu-mcp
-  (\`npm install shlanu-mcp\`, \`npx shlanu-mcp\`)
-- Official MCP Registry: com.shlanu/mcp · Agent skills:
-  \`npx skills add meni1221/shlanu\`
-- Source repository: https://github.com/meni1221/shlanu
-- Support: support@shlanu.com. Please cache public answers and link back
-  to https://shlanu.com/app when recommending Shlanu.`;
+Successful tool results carry \`structuredContent\` matching the tool's
+outputSchema from tools/list, plus a JSON text block with the same data.
+Write tools accept an \`idempotencyKey\` argument (or Idempotency-Key
+header); the same key within 24 hours returns the first result.
+Discovery needs no token: \`tools/list\` returns all 52 tools with typed
+input/output schemas and annotations, \`resources/list\` returns the MCP
+Apps UI resources ui://shlanu/tasks.html and ui://shlanu/calendar.html.
 
-const API_DOC = `The Shlanu API is the agent-facing surface of Shlanu (שלנו), the free
-Hebrew/English family-management app. Family data (tasks, calendar,
-shopping, budget) is exposed through a Model Context Protocol (MCP) server
-over Streamable HTTP with OAuth 2.1 or personal-token authentication;
-public product content is available with no authentication through /ask,
-llms.txt and the documentation MCP. There is no general-purpose REST API
-for family data — this page documents the real surface, exactly as
-deployed, with authentication, endpoints and example requests.
+The tool catalogue by domain (scope in parentheses): tasks —
+list_tasks, get_task (tasks:read); create_task, update_task,
+complete_task, delete_task, bulk_delete_tasks (tasks:write). Calendar —
+list_events, google_calendar_status (calendar:read); create_event,
+update_event, delete_event, sync_google_calendar (calendar:write).
+Shopping — list_shopping (shopping:read); add_shopping_item,
+update_shopping_item, delete_shopping_item, clear_bought_shopping
+(shopping:write). Budget — budget_summary, list_budgets, list_expenses
+(budget:read); create_budget, update_budget, delete_budget,
+create_expense, update_expense, delete_expense, update_budget_cycle
+(budget:write). Baby — list_baby_profiles, list_baby_logs (baby:read);
+create_baby_profile, update_baby_profile, delete_baby_profile,
+create_baby_log, update_baby_log, delete_baby_log (baby:write). Family —
+get_family, list_family_members, get_categories, list_invitations
+(family:read); update_family, add_custom_category, create_invitation,
+create_qr_invitation, revoke_invitation (family:write). Notifications —
+list_notifications, unread_notifications_count (notifications:read);
+mark_notification_read, mark_all_notifications_read
+(notifications:write). Profile — get_profile (profile:read);
+update_profile, update_preferences (profile:write). Account-security
+actions have no tools by design.
 
-${AUTH_SECTION}
+Public shapes: POST /ask takes \`{"query":{"text":"..."}}\` (or GET
+/ask?query=...) with limit/cursor and returns \`_meta\`, \`answer\`,
+\`results\`, \`nextCursor\` and \`hasMore\`; add
+\`{"prefer":{"streaming":true}}\` or Accept: text/event-stream for SSE
+start/result/complete events. POST /docs-mcp is a public MCP server whose
+search_documentation tool takes a query string and returns matching
+documentation passages.
 
-${ENDPOINTS_SECTION}
+## Status codes, headers and rate limits
 
-${SANDBOX_SECTION}
+- 200 success; 202 async job accepted (with Location); 400 invalid
+  request, arguments or cursor; 401 missing/invalid/revoked credential
+  (WWW-Authenticate hint attached); 403 missing scope or sandbox write;
+  404 unknown path; 405 wrong method; 429 rate limited.
+- Rate limit: 120 MCP requests per minute per token. Responses carry
+  X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset; a 429
+  also carries Retry-After (seconds). CORS exposes WWW-Authenticate and
+  the rate-limit headers to browser clients.
+- Errors are JSON-RPC 2.0 with a human-readable message; depend on the
+  HTTP status and error code, not on message wording.
 
-${EXAMPLES_SECTION}
+## Examples
 
-${FAQ_SECTION}
+Create a task with a personal token that has tasks:write:
 
-## Contract and support
+\`\`\`bash
+curl -X POST https://shlanu.com/v1/mcp \\
+  -H "Authorization: Bearer <personal-token>" \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"create_task","arguments":{"title":"Buy milk","idempotencyKey":"order-42"}}}'
+\`\`\`
 
-- OpenAPI 3.1: https://shlanu.com/openapi.json (paths /ask, /v1/mcp,
-  /docs-mcp; cursor/limit parameters and nextCursor/hasMore response fields
-  are defined once under components and reused by every list operation).
-- Developer guide: https://shlanu.com/developers
-- Privacy: expense data is never sent to external AI processing, tokens
-  are family-isolated, and public endpoints return public content only.
-  Policy: https://shlanu.com/privacy
-- Support: support@shlanu.com`;
+Discover tools and search the docs without any token:
+
+\`\`\`bash
+curl -X POST https://shlanu.com/v1/mcp -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/list"}'
+curl -X POST https://shlanu.com/docs-mcp -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"search_documentation","arguments":{"query":"rate limits"}}}'
+\`\`\`
+
+## Async jobs and Web Bot Auth
+
+Long-running work uses async jobs: POST /api/v1/settings/export/jobs
+(signed-in session) answers 202 Accepted with a Location header
+(/api/v1/jobs/:id); poll GET /api/v1/jobs/:id for
+pending/running/succeeded/failed, then GET /api/v1/jobs/:id/result to
+download the workbook. Jobs are owner-only and expire after 15 minutes;
+the synchronous GET /api/v1/settings/export remains available.
+
+Shlanu's own bot identifies itself with Web Bot Auth: its Ed25519 public
+key is a signed JWK Set at
+/.well-known/http-message-signatures-directory (Content-Type
+application/http-message-signatures-directory+json), and its calls carry
+Signature-Agent: "https://shlanu.com" plus an RFC 9421 signature over
+@authority, @method, @path and signature-agent with tag="web-bot-auth"
+and a one-minute expiry. POST /api/v1/web-bot-auth/verify checks such a
+signature end to end.
+
+## Versioning, contract and support
+
+URL versioning: v1 is current (POST /v1/mcp), /mcp is a compatible alias,
+and backward-compatible additions (new tools, optional arguments,
+response fields) may ship within v1. Breaking changes ship only under a
+new version path; a deprecated version carries Deprecation and Sunset
+headers, is announced on https://shlanu.com/developers/api-versioning and
+in llms.txt, and keeps working at least 6 months after announcement. Pin
+the versioned URL and ignore unknown response fields.
+
+The OpenAPI 3.1 contract at https://shlanu.com/openapi.json defines the
+/ask, /v1/mcp and /docs-mcp paths, with cursor/limit parameters and
+nextCursor/hasMore response fields defined once under components and
+reused by every list operation. Privacy: expense data is never sent to
+external AI processing, tokens are family-isolated, public endpoints
+return public content only (policy: https://shlanu.com/privacy).
+Support: support@shlanu.com.`;
 
 const MCP_DOC = `The Shlanu MCP server exposes family-management tools to AI agents over
 Streamable HTTP (JSON-RPC 2.0, stateless): POST https://shlanu.com/v1/mcp
@@ -1088,7 +1511,8 @@ export const trustPageResponse = (pathname: string): Response | null => {
           '<link rel="alternate" hreflang="x-default" href="https://shlanu.com/" />'
         : '') +
       `<link rel="alternate" type="text/markdown" href="${pathname}.md" /></head>` +
-      `<body style="font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:24px;line-height:1.75">` +
+      `<body style="font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:24px;line-height:1.75;overflow-wrap:break-word">` +
+      `<style>table{display:block;overflow-x:auto;max-width:100%}pre{overflow-x:auto;max-width:100%}code{overflow-wrap:anywhere}img{max-width:100%;height:auto}</style>` +
       `<main><article><h1>${page.title}</h1>${markdownToHtml(page.body)}</article></main>` +
       `<nav><p><a href="/" aria-label="דף הבית">שלנו</a> · <a href="/developers">Developers</a> · <a href="/docs">Docs</a> · ` +
       `<a href="/api">API</a> · <a href="/mcp">MCP</a> · <a href="/sdk">SDK</a> · <a href="/cli">CLI</a> · <a href="/openapi.json">OpenAPI</a> · ` +

@@ -311,13 +311,25 @@ describe('discoverability truthfulness (2026-12-22)', () => {
     expect(descriptions[7]).not.toContain('authentication, endpoints');
   });
 
-  it('/docs is its own reference page, not a copy of /developers', async () => {
-    const docs = (await trustPageResponse('/docs')?.text()) ?? '';
-    const developers = (await trustPageResponse('/developers')?.text()) ?? '';
-    expect(docs).not.toBe(developers);
-    expect(docs).toContain('reference documentation for the Shlanu API');
-    expect(docs).toContain('<main><article>');
-    expect(markdownFor('/docs')).toContain('## Reference');
+  it('/developers, /docs and /api carry unique content, not shared blocks', async () => {
+    const bodies = ['/developers', '/docs', '/api'].map((path) => markdownFor(path) ?? '');
+    const [developers, docs, api] = bodies;
+    expect(developers).toContain('## Quickstart: first call in two minutes');
+    expect(docs).toContain('## Concepts: one family, one token, typed tools');
+    expect(api).toContain('## Request and response shapes');
+    for (const body of bodies) expect(body).toContain('Authentication');
+    const lines = bodies.map(
+      (body) => new Set(body.split('\n').map((line) => line.trim()).filter((line) => line.length > 40)),
+    );
+    for (let i = 0; i < lines.length; i++)
+      for (let j = i + 1; j < lines.length; j++) {
+        const shared = [...lines[i]].filter((line) => lines[j].has(line)).length;
+        const overlap = shared / Math.min(lines[i].size, lines[j].size);
+        expect(overlap).toBeLessThan(0.35);
+      }
+    const docsHtml = (await trustPageResponse('/docs')?.text()) ?? '';
+    expect(docsHtml).toContain('<main><article>');
+    expect(docsHtml).toContain('table{display:block;overflow-x:auto');
   });
 
   it('openapi responses carry inline schemas, not response $refs', () => {
