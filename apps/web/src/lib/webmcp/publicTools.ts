@@ -1,11 +1,5 @@
 import { TOPICS, WEBMCP_API, WEBMCP_TEXT } from './constants';
-import {
-  getModelContext,
-  isPublicPath,
-  readOnlyAnnotations,
-  registerToolOnce,
-  text,
-} from './modelContext';
+import { claimTool, getModelContext, isPublicPath, text } from './modelContext';
 
 export const registerWebMcpTools = (
   navigate: (path: string) => void = (path) => window.location.assign(path),
@@ -14,18 +8,18 @@ export const registerWebMcpTools = (
   const modelContext = getModelContext();
   if (!modelContext) return false;
 
-  registerToolOnce(modelContext, {
+  if (claimTool(modelContext, 'open_shlanu_topic')) modelContext.registerTool({
     name: 'open_shlanu_topic',
-    description: WEBMCP_TEXT.openTopicDescription,
-    annotations: readOnlyAnnotations,
+    description: 'Open a public Shlanu information page about a topic: organizer, tasks, calendar, budget, baby, shopping, roommates or articles. Read-only; no account data.',
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: 'object',
       additionalProperties: false,
       properties: {
         topic: {
           type: 'string',
-          enum: Object.keys(TOPICS),
-          description: WEBMCP_TEXT.openTopicInputDescription,
+          enum: ['organizer', 'tasks', 'calendar', 'budget', 'baby', 'shopping', 'roommates', 'articles'],
+          description: 'Public topic page to open: organizer, tasks, calendar, budget, baby, shopping, roommates or articles.',
         },
       },
       required: ['topic'],
@@ -38,10 +32,10 @@ export const registerWebMcpTools = (
     },
   });
 
-  registerToolOnce(modelContext, {
+  if (claimTool(modelContext, 'list_shlanu_topics')) modelContext.registerTool({
     name: 'list_shlanu_topics',
-    description: WEBMCP_TEXT.listTopicsDescription,
-    annotations: readOnlyAnnotations,
+    description: 'List the public Shlanu information topics an agent can open: organizer, tasks, calendar, budget, baby, shopping, roommates, articles. Read-only.',
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: 'object', additionalProperties: false, properties: {} },
     execute: async () =>
       text(
@@ -51,10 +45,10 @@ export const registerWebMcpTools = (
       ),
   });
 
-  registerToolOnce(modelContext, {
+  if (claimTool(modelContext, 'ask_shlanu')) modelContext.registerTool({
     name: 'ask_shlanu',
-    description: WEBMCP_TEXT.askDescription,
-    annotations: readOnlyAnnotations,
+    description: 'Ask a question about Shlanu and get an answer from public product content only (POST /ask). No account or family data is ever returned.',
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -62,7 +56,7 @@ export const registerWebMcpTools = (
         question: {
           type: 'string',
           minLength: 1,
-          description: WEBMCP_TEXT.askInputDescription,
+          description: 'Question in Hebrew or English about Shlanu public content',
         },
       },
       required: ['question'],
@@ -82,10 +76,10 @@ export const registerWebMcpTools = (
     },
   });
 
-  registerToolOnce(modelContext, {
+  if (claimTool(modelContext, 'open_shlanu_app')) modelContext.registerTool({
     name: 'open_shlanu_app',
-    description: WEBMCP_TEXT.openAppDescription,
-    annotations: readOnlyAnnotations,
+    description: 'Open the Shlanu app sign-in page so the person can sign in themselves. Agents cannot sign in or access family data.',
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: 'object', additionalProperties: false, properties: {} },
     execute: async () => {
       navigate('/app');
