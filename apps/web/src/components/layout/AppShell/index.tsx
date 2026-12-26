@@ -13,6 +13,7 @@ import { SkipLink } from '../../accessibility';
 import { useSeo } from '../../../hooks/useSeo';
 import { useAppLock } from '../../../hooks/useAppLock';
 import { hasSeenTour, startTour } from '../../../lib/tour';
+import { registerAppWebMcpTools, setWebMcpAppAccessEnabled } from '../../../lib/webmcp';
 import { t } from '../../../lib/i18n';
 
 /** Screen names, so the browser history and the tab title say where you are. */
@@ -49,6 +50,12 @@ const AppShell = () => {
     const timer = window.setTimeout(startTour, TOUR_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    setWebMcpAppAccessEnabled(!locked);
+    if (!locked) registerAppWebMcpTools({ isAuthenticated: true });
+    return () => setWebMcpAppAccessEnabled(false);
+  }, [locked]);
 
   return (
     <>
