@@ -92,7 +92,7 @@ const Footer = () => {
             rel="noopener noreferrer"
             className="font-medium text-forest-text hover:underline"
           >
-            levi-tec
+            Meni Levi
           </a>
         </p>
 
