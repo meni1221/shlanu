@@ -280,9 +280,11 @@ a user for their password or session cookie.
 
 OAuth 2.1 (authorization code + PKCE S256, public clients):
 
-- Protected-resource metadata (RFC 9728):
-  https://shlanu.com/.well-known/oauth-protected-resource
-  (resource https://shlanu.com/mcp, authorization server https://shlanu.com)
+- Protected-resource metadata (RFC 9728), one document per MCP path:
+  https://shlanu.com/.well-known/oauth-protected-resource/v1/mcp
+  (resource https://shlanu.com/v1/mcp) and
+  https://shlanu.com/.well-known/oauth-protected-resource/mcp
+  (resource https://shlanu.com/mcp); authorization server https://shlanu.com
 - Authorization-server metadata (RFC 8414):
   https://shlanu.com/.well-known/oauth-authorization-server
 - Authorization endpoint: https://shlanu.com/oauth/authorize — the user
@@ -316,8 +318,11 @@ Personal API tokens (for scripts and the SDK/CLI):
   (e.g. \`tasks:read\`, \`baby:write\`; plus \`openid\`, \`profile\`,
   \`offline_access\` on the OAuth flow).
 - Errors: \`401\` for a missing, invalid, expired or revoked token — the
-  response carries \`WWW-Authenticate: Bearer <redacted>"https://shlanu.com/.well-known/oauth-protected-resource"\`
-  so an agent can discover the auth requirements from a single request.
+  response carries a \`WWW-Authenticate\` header whose \`resource_metadata\`
+  points at the protected-resource document for the exact MCP path that was
+  called (\`/.well-known/oauth-protected-resource/v1/mcp\` for \`/v1/mcp\`,
+  \`/.well-known/oauth-protected-resource/mcp\` for \`/mcp\`), so an agent can
+  discover the auth requirements from a single request.
   \`403\` when the token lacks the scope a tool needs.
 - Full auth policy for agents: https://shlanu.com/auth.md
 - Sign-in at https://shlanu.com/app is for people only.`;
@@ -1094,8 +1099,16 @@ export const trustPageResponse = (pathname: string): Response | null => {
 };
 
 /** RFC 9728 discovery hint carried by every unauthenticated MCP 401. */
-export const WWW_AUTHENTICATE =
-  'Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource"';
+export const MCP_RESOURCE_PATHS = ['/mcp', '/v1/mcp'] as const;
+
+export const mcpResourcePath = (pathname: string): (typeof MCP_RESOURCE_PATHS)[number] =>
+  pathname === '/mcp' ? '/mcp' : '/v1/mcp';
+
+export const resourceMetadataUrl = (pathname: string): string =>
+  `https://shlanu.com/.well-known/oauth-protected-resource${mcpResourcePath(pathname)}`;
+
+export const wwwAuthenticate = (pathname: string): string =>
+  `Bearer resource_metadata="${resourceMetadataUrl(pathname)}"`;
 
 export const wantsMcpDocsPage = (request: Request): boolean => {
   if (request.headers.get('Mcp-Session-Id') || request.headers.get('MCP-Protocol-Version')) {
@@ -1121,13 +1134,13 @@ export const mcpUnauthorizedResponse = (pathname: string): Response =>
           'Unauthorized: POST JSON-RPC to this MCP endpoint with Authorization: Bearer <personal API token>. ' +
           'Sandbox test token: Bearer shlanu_sandbox_demo (read-only demo data). Docs: https://shlanu.com/developers',
       },
-      resource: `https://shlanu.com${pathname}`,
-      resource_metadata: 'https://shlanu.com/.well-known/oauth-protected-resource',
+      resource: `https://shlanu.com${mcpResourcePath(pathname)}`,
+      resource_metadata: resourceMetadataUrl(pathname),
     },
     {
       status: 401,
       headers: {
-        'WWW-Authenticate': WWW_AUTHENTICATE,
+        'WWW-Authenticate': wwwAuthenticate(pathname),
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Expose-Headers': 'WWW-Authenticate, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, RateLimit-Policy, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After',
       },

@@ -5,7 +5,8 @@ import type { Response } from 'express';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
 import { ApiTokensService } from './api-tokens.service';
 import { McpService } from './mcp.service';
-import { SANDBOX_TOKEN } from './agent.constants';
+import { MCP_ORIGINAL_PATH_HEADER, SANDBOX_TOKEN, mcpResourcePath } from './agent.constants';
+import { OAUTH_ISSUER } from '../oauth/oauth.constants';
 import { createHash } from 'node:crypto';
 import { verifyWebBotAuth } from './web-bot-auth';
 
@@ -31,6 +32,13 @@ export class AgentController {
     res.setHeader('RateLimit-Policy', `${rl.limit};w=60`);
     if (!rl.allowed) res.setHeader('Retry-After', String(rl.retryAfter));
     return rl;
+  }
+
+  private setWwwAuthenticate(res: Response, originalPath: string | undefined) {
+    res.setHeader(
+      'WWW-Authenticate',
+      `Bearer resource_metadata="${OAUTH_ISSUER}/.well-known/oauth-protected-resource${mcpResourcePath(originalPath)}"`,
+    );
   }
 
   private rateLimited(res: Response) {
@@ -64,6 +72,7 @@ export class AgentController {
   async mcpEndpoint(
     @Body() body: unknown,
     @Headers('authorization') authorization: string | undefined,
+    @Headers(MCP_ORIGINAL_PATH_HEADER) originalPath: string | undefined,
     @Headers('idempotency-key') idempotencyKey: string | undefined,
     @Res() res: Response,
   ) {
@@ -75,12 +84,7 @@ export class AgentController {
     if (idempotencyKey && b?.method === 'tools/call' && b.params?.arguments && !b.params.arguments.idempotencyKey)
       b.params.arguments.idempotencyKey = idempotencyKey;
     const { status, payload } = await this.mcp.handle(body, bearer);
-    if (status === 401) {
-      res.setHeader(
-        'WWW-Authenticate',
-        'Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource"',
-      );
-    }
+    if (status === 401) this.setWwwAuthenticate(res, originalPath);
     res.status(status).json(payload);
   }
 
@@ -90,16 +94,17 @@ export class AgentController {
    * Streamable HTTP — there is no SSE stream to open, use POST).
    */
   @Get('mcp')
-  async mcpGet(@Headers('authorization') authorization: string | undefined, @Res() res: Response) {
+  async mcpGet(
+    @Headers('authorization') authorization: string | undefined,
+    @Headers(MCP_ORIGINAL_PATH_HEADER) originalPath: string | undefined,
+    @Res() res: Response,
+  ) {
     const bearer = authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
     const rl = this.applyRateLimit(res, bearer ? createHash('sha256').update(bearer).digest('hex') : 'anonymous');
     if (!rl.allowed) { this.rateLimited(res); return; }
     const principal = bearer && bearer !== SANDBOX_TOKEN ? await this.tokens.authenticate(bearer) : null;
     if (!bearer || (bearer !== SANDBOX_TOKEN && !principal)) {
-      res.setHeader(
-        'WWW-Authenticate',
-        'Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource"',
-      );
+      this.setWwwAuthenticate(res, originalPath);
       res.status(401).json({
         jsonrpc: '2.0', id: null,
         error: { code: -32001, message: 'Unauthorized: POST JSON-RPC with Authorization: Bearer <personal API token>. Docs: https://shlanu.com/developers' },

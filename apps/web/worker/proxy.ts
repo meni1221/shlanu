@@ -1,3 +1,5 @@
+export const MCP_ORIGINAL_PATH_HEADER = 'X-Shlanu-Mcp-Path';
+
 export const isBackendPath = (pathname: string): boolean =>
   pathname === '/health' ||
   pathname.startsWith('/.well-known/oauth-') ||
@@ -29,6 +31,11 @@ export const proxy = (request: Request, apiOrigin: string, requestUrl: URL): Pro
   // including the `Upgrade` handshake that Socket.IO needs. Sec-WebSocket-*
   // headers are left to the runtime.
   const forwarded = new Request(target, request);
+  if (requestUrl.pathname === '/mcp' || requestUrl.pathname === '/v1/mcp') {
+    forwarded.headers.set(MCP_ORIGINAL_PATH_HEADER, requestUrl.pathname);
+  } else {
+    forwarded.headers.delete(MCP_ORIGINAL_PATH_HEADER);
+  }
   forwarded.headers.set('X-Forwarded-Host', requestUrl.host);
   forwarded.headers.set('X-Forwarded-Proto', requestUrl.protocol.replace(':', ''));
 

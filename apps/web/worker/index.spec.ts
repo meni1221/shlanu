@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import worker from './index';
 import type { Env } from './types';
 
@@ -36,17 +36,48 @@ describe('unauthenticated GET/HEAD on the MCP endpoints', () => {
   ])('keeps the 401 hint on /mcp for protocol-style GET with %s', async (_label, headers) => {
     const res = await fetchWorker('/mcp', { headers });
     expect(res.status).toBe(401);
-    expect(res.headers.get('WWW-Authenticate')).toContain('oauth-protected-resource');
+    expect(res.headers.get('WWW-Authenticate')).toBe(
+      'Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource/mcp"',
+    );
   });
 
   it.each(['text/html', '*/*'])('keeps the 401 hint on /v1/mcp for %s', async (accept) => {
     const res = await fetchWorker('/v1/mcp', { headers: { Accept: accept } });
     expect(res.status).toBe(401);
-    expect(res.headers.get('WWW-Authenticate')).toContain('oauth-protected-resource');
+    expect(res.headers.get('WWW-Authenticate')).toBe(
+      'Bearer resource_metadata="https://shlanu.com/.well-known/oauth-protected-resource/v1/mcp"',
+    );
   });
 
   it('leaves POST /mcp to the API instead of answering in the Worker', async () => {
     const res = await fetchWorker('/mcp', { method: 'POST', headers: { Accept: '*/*' } });
     expect(res.status).toBe(503);
+  });
+});
+
+describe('MCP proxy original-path forwarding', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it.each(['/mcp', '/v1/mcp'])('forwards POST %s to the API with its original path', async (path) => {
+    const forwarded: Request[] = [];
+    vi.stubGlobal('fetch', async (request: Request) => {
+      forwarded.push(request);
+      return new Response('{}', { status: 401 });
+    });
+    const apiEnv: Env = { ...env, API_ORIGIN: 'https://api.example.test' };
+    const res = await worker.fetch(
+      new Request(`https://shlanu.com${path}`, {
+        method: 'POST',
+        headers: { 'X-Shlanu-Mcp-Path': '/spoofed' },
+        body: '{}',
+      }),
+      apiEnv,
+    );
+    expect(res.status).toBe(401);
+    expect(forwarded).toHaveLength(1);
+    expect(new URL(forwarded[0].url).pathname).toBe('/api/v1/mcp');
+    expect(forwarded[0].headers.get('X-Shlanu-Mcp-Path')).toBe(path);
   });
 });

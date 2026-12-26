@@ -29,3 +29,11 @@ export const SANDBOX_SCOPES: AgentScope[] = [
   'tasks:read', 'calendar:read', 'shopping:read', 'budget:read',
   'baby:read', 'family:read', 'notifications:read', 'profile:read',
 ];
+
+export const MCP_ORIGINAL_PATH_HEADER = 'x-shlanu-mcp-path';
+
+export const MCP_RESOURCE_PATHS = ['/mcp', '/v1/mcp'] as const;
+
+export const mcpResourcePath = (
+  originalPath: string | undefined,
+): (typeof MCP_RESOURCE_PATHS)[number] => (originalPath === '/mcp' ? '/mcp' : '/v1/mcp');

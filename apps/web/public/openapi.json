@@ -647,7 +647,7 @@
       "get": {
         "operationId": "mcpGetUnauthorized",
         "summary": "MCP endpoint is POST-only; unauthenticated GET returns 401 with WWW-Authenticate hint",
-        "description": "A GET without a Bearer token returns 401 carrying WWW-Authenticate: Bearer resource_metadata=\"https://shlanu.com/.well-known/oauth-protected-resource\". With a valid token it returns 405 (stateless Streamable HTTP, no SSE stream). Use POST for MCP calls.",
+        "description": "A GET without a Bearer token returns 401 carrying WWW-Authenticate: Bearer resource_metadata=\"https://shlanu.com/.well-known/oauth-protected-resource/v1/mcp\". With a valid token it returns 405 (stateless Streamable HTTP, no SSE stream). Use POST for MCP calls.",
         "security": [
           {
             "bearerAuth": []
@@ -658,7 +658,7 @@
             "description": "Missing/invalid token; WWW-Authenticate points to protected-resource metadata",
             "headers": {
               "WWW-Authenticate": {
-                "description": "Bearer resource_metadata=\"https://shlanu.com/.well-known/oauth-protected-resource\"",
+                "description": "Bearer resource_metadata=\"https://shlanu.com/.well-known/oauth-protected-resource/v1/mcp\"",
                 "schema": {
                   "type": "string"
                 }
