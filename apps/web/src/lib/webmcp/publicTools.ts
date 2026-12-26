@@ -1,12 +1,14 @@
 import { TOPICS, WEBMCP_API, WEBMCP_TEXT } from './constants';
-import { claimTool, getModelContext, isPublicPath, text } from './modelContext';
+import { claimTool, isPublicPath, text } from './modelContext';
 
 export const registerWebMcpTools = (
   navigate: (path: string) => void = (path) => window.location.assign(path),
 ): boolean => {
   if (typeof window === 'undefined' || !isPublicPath(window.location.pathname)) return false;
-  const modelContext = getModelContext();
-  if (!modelContext) return false;
+  const modelContext = document.modelContext?.registerTool
+    ? document.modelContext
+    : navigator.modelContext;
+  if (!modelContext?.registerTool) return false;
 
   if (claimTool(modelContext, 'open_shlanu_topic')) modelContext.registerTool({
     name: 'open_shlanu_topic',

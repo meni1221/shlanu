@@ -17,6 +17,16 @@ export interface ModelContext {
   registerTool: (tool: ModelContextTool) => void;
 }
 
+declare global {
+  interface Document {
+    modelContext?: ModelContext;
+  }
+
+  interface Navigator {
+    modelContext?: ModelContext;
+  }
+}
+
 export interface WebMcpApiClient {
   get: (path: string) => Promise<unknown>;
   post: (path: string, body?: unknown) => Promise<unknown>;

@@ -306,6 +306,24 @@ describe('registerAppWebMcpTools', () => {
     expect(client.patch).not.toHaveBeenCalled();
   });
 
+  it('registers app write tools through document.modelContext, not the navigator alias', () => {
+    const documentContext = collectingContext();
+    const navigatorContext = collectingContext();
+    stubPage('/app/tasks', documentContext.modelContext, navigatorContext.modelContext);
+
+    expect(registerAppWebMcpTools({ isAuthenticated: true })).toBe(true);
+    expect(navigatorContext.tools).toEqual([]);
+    expect(documentContext.tools).toHaveLength(3);
+  });
+
+  it('uses navigator.modelContext for app write tools only as a fallback', () => {
+    const navigatorContext = collectingContext();
+    stubPage('/app/tasks', undefined, navigatorContext.modelContext);
+
+    expect(registerAppWebMcpTools({ isAuthenticated: true })).toBe(true);
+    expect(navigatorContext.tools).toHaveLength(3);
+  });
+
   it('keeps literal registerTool calls readable in the bundle source', () => {
     const source = ['publicTools.ts', 'appTools.ts']
       .map((file) => readFileSync(new URL(file, import.meta.url), 'utf8'))
@@ -313,5 +331,13 @@ describe('registerAppWebMcpTools', () => {
     const calls = source.match(/modelContext\.registerTool\(\{\s*name: '[a-z_]+',\s*description: '/g);
     expect(calls).toHaveLength(7);
     expect(source).not.toContain('registerToolOnce');
+    expect(source).not.toContain('getModelContext');
+    for (const file of ['publicTools.ts', 'appTools.ts']) {
+      const entryPoint = readFileSync(new URL(file, import.meta.url), 'utf8');
+      expect(entryPoint.indexOf('document.modelContext')).toBeGreaterThanOrEqual(0);
+      expect(entryPoint.indexOf('document.modelContext')).toBeLessThan(
+        entryPoint.indexOf('navigator.modelContext'),
+      );
+    }
   });
 });

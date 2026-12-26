@@ -11,20 +11,6 @@ export const isPublicPath = (pathname: string): boolean =>
 export const isAppPath = (pathname: string): boolean =>
   pathname === '/app' || pathname.startsWith('/app/');
 
-export const getModelContext = (): ModelContext | undefined => {
-  if (typeof window === 'undefined') return undefined;
-  const doc =
-    typeof document === 'undefined'
-      ? undefined
-      : (document as Document & { modelContext?: ModelContext }).modelContext;
-  if (doc?.registerTool) return doc;
-  const nav =
-    typeof navigator === 'undefined'
-      ? undefined
-      : (navigator as Navigator & { modelContext?: ModelContext }).modelContext;
-  return nav?.registerTool ? nav : undefined;
-};
-
 export const claimTool = (modelContext: ModelContext, name: string): boolean => {
   const names = registeredTools.get(modelContext) ?? new Set<string>();
   if (names.has(name)) return false;

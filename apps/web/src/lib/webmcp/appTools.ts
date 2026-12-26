@@ -1,7 +1,7 @@
 import { api } from '../api';
 import { queryClient } from '../queryClient';
 import { WEBMCP_API, WEBMCP_TEXT } from './constants';
-import { claimTool, getModelContext, isAppPath, text } from './modelContext';
+import { claimTool, isAppPath, text } from './modelContext';
 import {
   isTaskStatus,
   parseAddShoppingItem,
@@ -48,8 +48,10 @@ export const registerAppWebMcpTools = (options: RegisterAppWebMcpToolsOptions): 
   ) {
     return false;
   }
-  const modelContext = getModelContext();
-  if (!modelContext) return false;
+  const modelContext = document.modelContext?.registerTool
+    ? document.modelContext
+    : navigator.modelContext;
+  if (!modelContext?.registerTool) return false;
 
   const client: WebMcpApiClient = options.client ?? api;
   const confirm = options.confirm ?? ((message: string) => window.confirm(message));
