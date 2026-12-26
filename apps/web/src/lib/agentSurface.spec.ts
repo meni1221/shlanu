@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   apiCatalogResponse,
+  canonicalDocsRedirect,
   handleAsk,
   handleMarkdownTwin,
   markdownFor,
@@ -13,6 +14,7 @@ import {
   trustPageResponse,
   wantsMarkdown,
   withLinkHeaders,
+  withStaticDocsFallback,
 } from '../../worker/agent';
 
 describe('markdown twins and negotiation', () => {
@@ -49,6 +51,52 @@ describe('link headers, api catalog, trust pages', () => {
     expect(link).toContain('</index.md>; rel="alternate"; type="text/markdown"');
     expect(link).toContain('rel="api-catalog"');
     expect(link).toContain('</developers/api-versioning>; rel="deprecation"');
+    expect(link).toContain('</developers>; rel="service-doc"; type="text/html"');
+    expect(link).toContain('</docs>; rel="service-doc"; type="text/html"');
+    expect(link).toContain('</api>; rel="service-doc"; type="text/html"');
+    expect(link).toContain('</openapi.json>; rel="service-desc"');
+  });
+
+  it('docs pages and markdown twins revalidate instead of going stale', () => {
+    for (const path of ['/developers', '/docs', '/api']) {
+      expect(trustPageResponse(path)?.headers.get('Cache-Control')).toBe(
+        'public, max-age=0, must-revalidate',
+      );
+      expect(handleMarkdownTwin(`${path}.md`)?.headers.get('Cache-Control')).toBe(
+        'public, max-age=0, must-revalidate',
+      );
+    }
+  });
+
+  it('trailing-slash docs URLs redirect to the canonical page, not 404', () => {
+    for (const path of ['/developers', '/docs', '/api', '/api/docs']) {
+      const res = canonicalDocsRedirect(new URL(`https://shlanu.com${path}/`));
+      expect(res?.status).toBe(301);
+      expect(res?.headers.get('Location')).toBe(path);
+    }
+    expect(canonicalDocsRedirect(new URL('https://shlanu.com/developers'))).toBeNull();
+    expect(canonicalDocsRedirect(new URL('https://shlanu.com/'))).toBeNull();
+    expect(canonicalDocsRedirect(new URL('https://shlanu.com/nope/'))).toBeNull();
+  });
+
+  it('homepage static HTML links the API docs from the main content', () => {
+    const home = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    const main = home.slice(home.indexOf('<main'), home.indexOf('</main>'));
+    for (const href of ['/developers', '/docs', '/api', '/openapi.json']) {
+      expect(main).toContain(`href="${href}"`);
+    }
+    expect(main).toContain('API ותיעוד');
+  });
+
+  it('swagger shell gains a static no-JS docs summary exactly once', () => {
+    const shell = '<html><head><title>Shlanu API</title></head><body><div id="swagger-ui"></div></body></html>';
+    const once = withStaticDocsFallback(shell);
+    expect(once).toContain('<noscript>');
+    expect(once).toContain('https://shlanu.com/developers');
+    expect(once).toContain('https://shlanu.com/docs');
+    expect(once).toContain('https://shlanu.com/api');
+    expect(once).toContain('https://shlanu.com/openapi.json');
+    expect(withStaticDocsFallback(once)).toBe(once);
   });
 
   it('api catalog lists only public endpoints', async () => {

@@ -1307,10 +1307,14 @@ export const markdownFor = (pathname: string): string | null => {
   return page ? `# ${page.title}\n\n${page.body}` : null;
 };
 
+/** Same revalidation policy as the static homepage: always fresh, never stale. */
+export const PUBLIC_PAGE_CACHE = 'public, max-age=0, must-revalidate';
+
 const markdownResponse = (body: string): Response =>
   new Response(body, {
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
+      'Cache-Control': PUBLIC_PAGE_CACHE,
       Vary: 'Accept, User-Agent',
       'Access-Control-Allow-Origin': '*',
     },
@@ -1348,6 +1352,10 @@ export const withLinkHeaders = (response: Response, pathname: string): Response 
     '</developers/api-versioning>; rel="deprecation"; type="text/html"',
     '</.well-known/ard.json>; rel="ard"; type="application/json"',
     '</.well-known/api-catalog>; rel="api-catalog"',
+    '</developers>; rel="service-doc"; type="text/html"',
+    '</docs>; rel="service-doc"; type="text/html"',
+    '</api>; rel="service-doc"; type="text/html"',
+    '</openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json"',
   ];
   if (markdownFor(pathname)) links.push(`<${md}>; rel="alternate"; type="text/markdown"`);
   headers.set('Link', links.join(', '));
@@ -1518,7 +1526,7 @@ export const trustPageResponse = (pathname: string): Response | null => {
       `<a href="/api">API</a> · <a href="/mcp">MCP</a> · <a href="/sdk">SDK</a> · <a href="/cli">CLI</a> · <a href="/openapi.json">OpenAPI</a> · ` +
       `<a href="/articles">מאמרים</a> · <a href="/privacy">פרטיות</a> · ` +
       `<a href="https://shlanu.com/app">פתיחת האפליקציה</a></p></nav></body></html>`,
-    { headers: { 'Content-Type': 'text/html; charset=utf-8' } },
+    { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': PUBLIC_PAGE_CACHE } },
   );
 };
 
@@ -1616,4 +1624,68 @@ export const serverCardResponse = (pathname: string): Response | null => {
   return Response.json(card, {
     headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=3600' },
   });
+};
+
+/**
+ * Canonical form of the public documentation pages has no trailing slash.
+ * Scanners and link normalizers commonly probe `/developers/` or `/docs/`;
+ * answer with a permanent redirect to the canonical URL instead of a 404.
+ */
+const CANONICAL_DOC_PATHS = new Set([
+  '/developers',
+  '/developers/api-versioning',
+  '/docs',
+  '/api',
+  '/api/docs',
+  '/mcp',
+  '/sdk',
+  '/cli',
+  '/sandbox',
+  '/about',
+  '/contact',
+  '/features',
+  '/faq',
+  '/en',
+]);
+
+export const canonicalDocsRedirect = (url: URL): Response | null => {
+  if (!url.pathname.endsWith('/') || url.pathname === '/') return null;
+  const clean = url.pathname.replace(/\/+$/, '');
+  if (!CANONICAL_DOC_PATHS.has(clean)) return null;
+  return new Response(null, {
+    status: 301,
+    headers: {
+      Location: `${clean}${url.search}`,
+      'Cache-Control': PUBLIC_PAGE_CACHE,
+    },
+  });
+};
+
+/**
+ * `/api/docs` is the interactive Swagger UI, which is an empty shell without
+ * JavaScript. Inject a static, no-JS summary (real links to the full static
+ * documentation and the OpenAPI contract) so crawlers and agents that run no
+ * JavaScript still read what the API is instead of a blank page.
+ */
+export const withStaticDocsFallback = (html: string): string => {
+  if (html.includes('id="shlanu-static-api-docs"')) return html;
+  const fallback =
+    '<noscript><main id="shlanu-static-api-docs">' +
+    '<h1>Shlanu API documentation</h1>' +
+    '<p>Shlanu (שלנו) is a free family-management app. Its public API surface is an MCP server ' +
+    '(52 family tools: tasks, calendar, shopping, budget, baby, family, notifications, profile) ' +
+    'over Streamable HTTP with OAuth 2.1 consent or scoped personal API tokens, plus public ' +
+    'endpoints that need no token. This page is the interactive Swagger UI and needs JavaScript; ' +
+    'the full documentation is static HTML and Markdown, readable without JavaScript:</p>' +
+    '<ul>' +
+    '<li><a href="https://shlanu.com/developers">Developer hub and quickstart</a></li>' +
+    '<li><a href="https://shlanu.com/docs">API documentation guide</a></li>' +
+    '<li><a href="https://shlanu.com/api">API endpoint reference</a></li>' +
+    '<li><a href="https://shlanu.com/openapi.json">OpenAPI 3.1 contract (JSON)</a></li>' +
+    '<li><a href="https://shlanu.com/llms.txt">Product facts for AI agents (llms.txt)</a></li>' +
+    '<li><a href="https://shlanu.com/sandbox">Public read-only sandbox</a></li>' +
+    '</ul></main></noscript>';
+  return html.includes('</body>')
+    ? html.replace('</body>', `${fallback}</body>`)
+    : `${html}${fallback}`;
 };

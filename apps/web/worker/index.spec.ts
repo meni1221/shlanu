@@ -81,3 +81,18 @@ describe('MCP proxy original-path forwarding', () => {
     expect(forwarded[0].headers.get('X-Shlanu-Mcp-Path')).toBe(path);
   });
 });
+
+describe('public API docs reachability', () => {
+  it.each(['/developers/', '/docs/', '/api/'])('redirects %s to the canonical page', async (path) => {
+    const res = await fetchWorker(path);
+    expect(res.status).toBe(301);
+    expect(res.headers.get('Location')).toBe(path.slice(0, -1));
+  });
+
+  it('serves /developers with revalidation cache headers and service-doc links', async () => {
+    const res = await fetchWorker('/developers');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=0, must-revalidate');
+    expect(res.headers.get('Link')).toContain('</docs>; rel="service-doc"');
+  });
+});
