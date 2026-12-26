@@ -38,8 +38,12 @@ export class JobsController {
 
   @Get(':id/result')
   @ApiOperation({ summary: 'Download a succeeded job result' })
-  @ApiProduces('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-  @ApiResponse({ status: StatusCodes.OK, description: 'The export workbook (.xlsx).' })
+  @ApiProduces('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/json')
+  @ApiResponse({
+    status: StatusCodes.OK,
+    description:
+      'The export workbook (.xlsx), or JSON result metadata when the client sends Accept: application/json.',
+  })
   @ApiResponse({ status: StatusCodes.CONFLICT, description: 'The job has not succeeded yet.' })
   async getJobResult(
     @Req() req: AuthenticatedRequest,
@@ -52,6 +56,20 @@ export class JobsController {
     if (!job) throw new NotFoundException('המשימה לא נמצאה או שפג תוקפה');
     if (job.status !== 'succeeded' || !job.result) {
       throw new ConflictException(`המשימה עדיין לא הסתיימה (${job.status})`);
+    }
+    const accept = req.headers.accept ?? '';
+    if (accept.includes('application/json') && !accept.includes('spreadsheetml')) {
+      res.setHeader('Content-Type', 'application/json');
+      res.json({
+        data: {
+          ...serializeExportJob(job),
+          filename: job.filename ?? 'shlanu-export.xlsx',
+          contentType:
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          sizeBytes: job.result.length,
+        },
+      });
+      return;
     }
     res.setHeader(
       'Content-Type',

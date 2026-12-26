@@ -399,13 +399,19 @@ describe('discoverability truthfulness (2026-12-22)', () => {
     ).toEqual({ type: 'string' });
     expect(
       Object.keys(spec.paths['/api/v1/jobs/{id}/result'].get.responses['200'].content),
-    ).toEqual(['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+    ).toEqual([
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/json',
+    ]);
     expect(
       Object.keys(
         spec.paths['/.well-known/http-message-signatures-directory'].get.responses['200']
           .content,
       ),
-    ).toEqual(['application/http-message-signatures-directory+json']);
+    ).toEqual([
+      'application/http-message-signatures-directory+json',
+      'application/json',
+    ]);
   });
 
   it('developer pages carry indexable structured data and social tags', async () => {

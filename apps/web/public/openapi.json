@@ -349,6 +349,86 @@
             "description": "Maximum items per page (1-100, default 50)."
           }
         }
+      },
+      "ExportJobResultMetadata": {
+        "type": "object",
+        "description": "JSON metadata for a succeeded export job result, returned instead of the workbook when the client sends Accept: application/json.",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "type",
+              "status",
+              "createdAt",
+              "expiresAt",
+              "links",
+              "filename",
+              "contentType",
+              "sizeBytes"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "account-export"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "succeeded"
+                ]
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "links": {
+                "type": "object",
+                "required": [
+                  "self",
+                  "result"
+                ],
+                "properties": {
+                  "self": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "type": "string",
+                    "description": "Download URL for the .xlsx workbook."
+                  }
+                }
+              },
+              "filename": {
+                "type": "string",
+                "description": "Workbook filename."
+              },
+              "contentType": {
+                "type": "string",
+                "enum": [
+                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ]
+              },
+              "sizeBytes": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Workbook size in bytes."
+              }
+            }
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -910,13 +990,18 @@
         ],
         "responses": {
           "200": {
-            "description": "Export workbook",
+            "description": "Export workbook, or JSON result metadata when Accept: application/json",
             "content": {
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
                 "schema": {
                   "type": "string",
                   "format": "binary",
                   "description": "Export workbook (.xlsx) for the completed job."
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportJobResultMetadata"
                 }
               }
             }
@@ -960,9 +1045,65 @@
         "summary": "Web Bot Auth signed JWK Set",
         "responses": {
           "200": {
-            "description": "Ed25519 public keys with kid, nbf and exp",
+            "description": "Ed25519 public keys with kid, nbf and exp; application/json when the client sends Accept: application/json",
             "content": {
               "application/http-message-signatures-directory+json": {
+                "schema": {
+                  "type": "object",
+                  "description": "JWK Set with the Shlanu Web Bot Auth Ed25519 public key.",
+                  "properties": {
+                    "keys": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "description": "Ed25519 public JWK published by the Worker (WEB_BOT_AUTH_PUBLIC_JWK).",
+                        "required": [
+                          "kty",
+                          "crv",
+                          "x",
+                          "kid",
+                          "nbf",
+                          "exp"
+                        ],
+                        "properties": {
+                          "kty": {
+                            "type": "string",
+                            "enum": [
+                              "OKP"
+                            ]
+                          },
+                          "crv": {
+                            "type": "string",
+                            "enum": [
+                              "Ed25519"
+                            ]
+                          },
+                          "x": {
+                            "type": "string",
+                            "description": "Base64url-encoded public key."
+                          },
+                          "kid": {
+                            "type": "string",
+                            "description": "Key id used in Signature-Input."
+                          },
+                          "nbf": {
+                            "type": "integer",
+                            "description": "Not-before time, seconds since epoch."
+                          },
+                          "exp": {
+                            "type": "integer",
+                            "description": "Expiry time, seconds since epoch."
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "keys"
+                  ]
+                }
+              },
+              "application/json": {
                 "schema": {
                   "type": "object",
                   "description": "JWK Set with the Shlanu Web Bot Auth Ed25519 public key.",

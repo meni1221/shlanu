@@ -62,8 +62,14 @@ export const signatureDirectoryResponse = async (
   privateJwkJson?: string,
 ): Promise<Response> => {
   const body = JSON.stringify({ keys: [WEB_BOT_AUTH_PUBLIC_JWK] });
+  const accept = request.headers.get('Accept') ?? '';
+  const wantsJson =
+    accept.includes('application/json') &&
+    !accept.includes('application/http-message-signatures-directory+json');
   const headers = new Headers({
-    'Content-Type': 'application/http-message-signatures-directory+json',
+    'Content-Type': wantsJson
+      ? 'application/json'
+      : 'application/http-message-signatures-directory+json',
     'Access-Control-Allow-Origin': '*',
     'Cache-Control': 'public, max-age=3600',
   });
