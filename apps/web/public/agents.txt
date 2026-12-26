@@ -1,0 +1,40 @@
+# Shlanu (שלנו) — agent access policy
+# https://shlanu.com
+
+Shlanu is a free family-management app (Hebrew/RTL first, 8 languages):
+shared tasks, family calendar, baby tracking, household budget and shared
+shopping. Public pages are meant to be found, read and cited by AI agents.
+
+## Allowed without an account
+
+- Read and cite public pages: https://shlanu.com/ and its Markdown twins
+  (append .md or send Accept: text/markdown; application/json and
+  text/plain representations are also available on public pages).
+- Product facts: https://shlanu.com/llms.txt and https://shlanu.com/llms-full.txt
+- Skill file: https://shlanu.com/skill.md
+- Public question endpoint: POST https://shlanu.com/ask (public content only)
+- Developer documentation: https://shlanu.com/developers, https://shlanu.com/docs,
+  https://shlanu.com/api, OpenAPI at https://shlanu.com/openapi.json
+- Agent catalogs: https://shlanu.com/.well-known/ard.json,
+  https://shlanu.com/.well-known/agent-card.json,
+  https://shlanu.com/.well-known/api-catalog,
+  https://shlanu.com/.well-known/webmcp.json
+- Public aggregate statistics only: https://shlanu.com/stats.json
+
+## Family data requires the owner's approval
+
+Family data is never public. Access it only through the MCP server
+(POST https://shlanu.com/v1/mcp) with OAuth 2.1 consent from the account
+owner, or with a personal API token the owner created. See
+https://shlanu.com/auth.md. Do not sign in at /app as a user, do not scrape
+authenticated pages, and do not attempt to reach another family's data.
+
+## Rate limits
+
+Public agent endpoints are rate limited per IP and answer with RateLimit
+headers. Back off on HTTP 429 and honor Retry-After when present. Prefer
+llms.txt and the Markdown twins over crawling HTML.
+
+## Contact
+
+support@shlanu.com

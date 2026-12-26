@@ -25,10 +25,11 @@ import {
   canonicalDocsRedirect,
   handleAsk,
   handleMarkdownTwin,
+  httpsRedirect,
   isSpaRoute,
   mcpUnauthorizedResponse,
   serverCardResponse,
-  negotiatedMarkdown,
+  negotiatedRepresentation,
   notFoundResponse,
   trustPageResponse,
   wantsMcpDocsPage,
@@ -59,6 +60,9 @@ const headOnly = (request: Request, response: Response): Response =>
 
 const handleFetch = async (request: Request, env: Env): Promise<Response> => {
     const url = new URL(request.url);
+
+    const secure = httpsRedirect(request, url);
+    if (secure) return secure;
 
     if (request.method === 'GET' || request.method === 'HEAD') {
       const canonical = canonicalDocsRedirect(url);
@@ -102,8 +106,10 @@ const handleFetch = async (request: Request, env: Env): Promise<Response> => {
       if (!rl.allowed) return rateLimitedResponse(rl);
       return withLinkHeaders(withRateLimitHeaders(mcpUnauthorizedResponse(url.pathname), rl), url.pathname);
     }
-    const negotiated = negotiatedMarkdown(request, url.pathname);
-    if (negotiated) return negotiated;
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const negotiated = negotiatedRepresentation(request, url.pathname);
+      if (negotiated) return headOnly(request, withLinkHeaders(negotiated, url.pathname));
+    }
     const trustPage = request.method === 'GET' || request.method === 'HEAD'
       ? trustPageResponse(url.pathname) : null;
     if (trustPage) return headOnly(request, withLinkHeaders(trustPage, url.pathname));
@@ -118,10 +124,17 @@ const handleFetch = async (request: Request, env: Env): Promise<Response> => {
     if (!oauthPath && !isBackendPath(url.pathname)) {
       const asset = await env.ASSETS.fetch(request);
       if (asset.status !== 404) {
-        // auth.md must be Markdown, whatever the asset layer guessed.
-        if (url.pathname === '/auth.md') {
+        // auth.md and skill.md must be Markdown, whatever the asset layer guessed.
+        if (url.pathname === '/auth.md' || url.pathname === '/skill.md') {
           const headers = new Headers(asset.headers);
           headers.set('Content-Type', 'text/markdown; charset=utf-8');
+          headers.set('Access-Control-Allow-Origin', '*');
+          return new Response(asset.body, { status: asset.status, headers });
+        }
+        if (url.pathname === '/agents.txt') {
+          const headers = new Headers(asset.headers);
+          headers.set('Content-Type', 'text/plain; charset=utf-8');
+          headers.set('Access-Control-Allow-Origin', '*');
           return new Response(asset.body, { status: asset.status, headers });
         }
         // Agent catalogs must be JSON with CORS, whatever the asset layer guessed.
@@ -132,7 +145,8 @@ const handleFetch = async (request: Request, env: Env): Promise<Response> => {
           url.pathname === '/.well-known/agent-skills/index.json' ||
           url.pathname === '/.well-known/oauth-protected-resource' ||
           url.pathname === '/.well-known/mcp/server-card.json' ||
-          url.pathname === '/.well-known/mcp/docs-server-card.json'
+          url.pathname === '/.well-known/mcp/docs-server-card.json' ||
+          url.pathname === '/.well-known/webmcp.json'
         ) {
           const headers = new Headers(asset.headers);
           headers.set('Content-Type', 'application/json; charset=utf-8');

@@ -96,3 +96,68 @@ describe('public API docs reachability', () => {
     expect(res.headers.get('Link')).toContain('</docs>; rel="service-doc"');
   });
 });
+
+describe('HTTPS redirect and content negotiation', () => {
+  it('redirects http to https on the production hosts only', async () => {
+    const res = await worker.fetch(new Request('http://shlanu.com/developers?x=1'), env);
+    expect(res.status).toBe(301);
+    expect(res.headers.get('Location')).toBe('https://shlanu.com/developers?x=1');
+
+    const post = await worker.fetch(
+      new Request('http://www.shlanu.com/ask', { method: 'POST', body: '{}' }),
+      env,
+    );
+    expect(post.status).toBe(308);
+    expect(post.headers.get('Location')).toBe('https://www.shlanu.com/ask');
+
+    const preview = await worker.fetch(new Request('http://preview.example.test/'), env);
+    expect(preview.status).not.toBe(301);
+  });
+
+  it.each([
+    ['application/json', 'application/json'],
+    ['text/plain', 'text/plain'],
+    ['text/markdown, text/html', 'text/markdown'],
+  ])('serves %s on the homepage', async (accept, contentType) => {
+    const res = await fetchWorker('/', { headers: { Accept: accept } });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toContain(contentType);
+    expect(res.headers.get('Vary')).toContain('Accept');
+    expect(res.headers.get('Link')).toContain('</skill.md>');
+  });
+
+  it('keeps HTML for browsers and does not negotiate POST', async () => {
+    const browser = await fetchWorker('/', {
+      headers: { Accept: 'text/html,application/xhtml+xml,*/*;q=0.8' },
+    });
+    expect(browser.headers.get('Content-Type') ?? '').not.toContain('application/json');
+
+    const post = await fetchWorker('/', {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: '{}',
+    });
+    expect(post.headers.get('Content-Type') ?? '').not.toContain('application/json');
+  });
+
+  it('serves skill.md, agents.txt and the WebMCP manifest with agent content types', async () => {
+    const assetEnv: Env = {
+      ASSETS: {
+        fetch: async () =>
+          new Response('asset', { headers: { 'Content-Type': 'application/octet-stream' } }),
+      },
+    };
+    const skill = await worker.fetch(new Request('https://shlanu.com/skill.md'), assetEnv);
+    expect(skill.headers.get('Content-Type')).toContain('text/markdown');
+
+    const agents = await worker.fetch(new Request('https://shlanu.com/agents.txt'), assetEnv);
+    expect(agents.headers.get('Content-Type')).toContain('text/plain');
+
+    const manifest = await worker.fetch(
+      new Request('https://shlanu.com/.well-known/webmcp.json'),
+      assetEnv,
+    );
+    expect(manifest.headers.get('Content-Type')).toContain('application/json');
+    expect(manifest.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
+});
