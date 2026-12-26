@@ -411,7 +411,7 @@ describe('P0 validation: invalid params are -32602', () => {
     expect(errorCodeOf(res)).toBeUndefined();
     expect(calendar.createEvent).toHaveBeenCalledWith('f1', 'u1',
       expect.objectContaining({ reminderMinutes: 15 }));
-    expect(calendar.createEvent.mock.calls[0][2]).not.toHaveProperty('reminderMinutesBefore');
+    expect((calendar.createEvent.mock.calls[0] as unknown[])[2]).not.toHaveProperty('reminderMinutesBefore');
   });
 
   it('rejects malformed cursors instead of silently paging from 0', async () => {
