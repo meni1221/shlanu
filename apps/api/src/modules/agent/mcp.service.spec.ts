@@ -163,6 +163,14 @@ describe('Phase 2: tool quality, pagination, docs MCP, rate limit', () => {
       expect((t.outputSchema as {type:string}).type).toBe('object');
       expectDescribed(t.inputSchema as Record<string, unknown>);
       expectDescribed(t.outputSchema as Record<string, unknown>);
+      const out = JSON.stringify(t.outputSchema);
+      for (const generic of ['"Result."', '"Items."', '"Item."']) expect(out).not.toContain(generic);
+    }
+    const words = (d: string) => new Set(d.toLowerCase().match(/[a-z]+/g) ?? []);
+    for (let i = 0; i < tools.length; i++) for (let j = i + 1; j < tools.length; j++) {
+      const a = words(String(tools[i].description)); const b = words(String(tools[j].description));
+      const shared = [...a].filter((w) => b.has(w)).length;
+      expect(shared / Math.max(a.size, b.size)).toBeLessThan(0.62);
     }
   });
   it('structuredContent matches output shape and paginates with cursor', async () => {
