@@ -11,6 +11,8 @@
  *   for one, instead of the SPA shell with a 200 (soft-404).
  */
 
+import { matchQuality, parseAccept, preferredRepresentation } from './negotiation';
+
 const PUBLIC_PAGES: Array<{ path: string; title: string; keywords: string[]; summary: string }> = [
   {
     path: '/family-organizer',
@@ -1330,17 +1332,78 @@ export const handleMarkdownTwin = (pathname: string): Response | null => {
 
 const BOT_UA = /ChatGPT-User|Claude-User|Perplexity-User/i;
 
-/** Content negotiation: Markdown when asked, or for AI fetchers accepting anything. */
+const representationResponse = (body: string, contentType: string): Response =>
+  new Response(body, {
+    headers: {
+      'Content-Type': contentType,
+      'Cache-Control': PUBLIC_PAGE_CACHE,
+      Vary: 'Accept, User-Agent',
+      'Access-Control-Allow-Origin': '*',
+    },
+  });
+
+const plainTextFor = (markdown: string): string =>
+  markdown
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1 ($2)');
+
+const jsonFor = (pathname: string, markdown: string): string => {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  const title = markdown.match(/^#\s+(.+)$/m)?.[1] ?? BRAND_LINE;
+  return JSON.stringify(
+    {
+      name: 'Shlanu',
+      title,
+      url: `https://shlanu.com${clean === '/' ? '/' : clean}`,
+      description:
+        'Shlanu (שלנו) is a free family-management app in Hebrew (RTL) and 7 more languages: shared tasks, family calendar, baby tracking, household budget and shared shopping, as a PWA with MCP access for AI agents.',
+      markdown,
+      links: {
+        app: 'https://shlanu.com/app',
+        llms: 'https://shlanu.com/llms.txt',
+        llmsFull: 'https://shlanu.com/llms-full.txt',
+        skill: 'https://shlanu.com/skill.md',
+        agents: 'https://shlanu.com/agents.txt',
+        developers: 'https://shlanu.com/developers',
+        openapi: 'https://shlanu.com/openapi.json',
+        mcp: 'https://shlanu.com/v1/mcp',
+        webmcp: 'https://shlanu.com/.well-known/webmcp.json',
+      },
+    },
+    null,
+    2,
+  );
+};
+
 export const wantsMarkdown = (request: Request, pathname: string): boolean => {
   if (!markdownFor(pathname)) return false;
-  const accept = request.headers.get('Accept') ?? '';
-  if (accept.includes('text/markdown')) return true;
-  if (accept.includes('text/html')) return false;
+  const accept = request.headers.get('Accept');
+  if (preferredRepresentation(accept) === 'text/markdown') return true;
+  if (preferredRepresentation(accept) !== 'text/html') return false;
+  const entries = parseAccept(accept);
+  if (matchQuality(entries, 'text/markdown').quality === 0) return false;
+  if (entries.some((entry) => entry.type === 'text/html' && entry.quality > 0)) return false;
   return BOT_UA.test(request.headers.get('User-Agent') ?? '');
 };
 
-export const negotiatedMarkdown = (request: Request, pathname: string): Response | null =>
-  wantsMarkdown(request, pathname) ? markdownResponse(markdownFor(pathname) as string) : null;
+export const negotiatedRepresentation = (
+  request: Request,
+  pathname: string,
+): Response | null => {
+  const markdown = markdownFor(pathname);
+  if (!markdown) return null;
+  const preferred = preferredRepresentation(request.headers.get('Accept'));
+  if (preferred === 'text/markdown') return markdownResponse(markdown);
+  if (preferred === 'text/plain') {
+    return representationResponse(plainTextFor(markdown), 'text/plain; charset=utf-8');
+  }
+  if (preferred === 'application/json') {
+    return representationResponse(jsonFor(pathname, markdown), 'application/json; charset=utf-8');
+  }
+  return wantsMarkdown(request, pathname) ? markdownResponse(markdown) : null;
+};
 
 /** RFC 8288 Link headers advertising the agent surface on public HTML. */
 export const withLinkHeaders = (response: Response, pathname: string): Response => {
@@ -1349,6 +1412,10 @@ export const withLinkHeaders = (response: Response, pathname: string): Response 
   const links = [
     '</sitemap.xml>; rel="sitemap"',
     '</llms.txt>; rel="alternate"; type="text/plain"',
+    '</llms-full.txt>; rel="alternate"; type="text/plain"',
+    '</skill.md>; rel="alternate"; type="text/markdown"',
+    '</agents.txt>; rel="alternate"; type="text/plain"',
+    '</.well-known/webmcp.json>; rel="webmcp"; type="application/json"',
     '</developers/api-versioning>; rel="deprecation"; type="text/html"',
     '</.well-known/ard.json>; rel="ard"; type="application/json"',
     '</.well-known/api-catalog>; rel="api-catalog"',
@@ -1656,6 +1723,21 @@ export const canonicalDocsRedirect = (url: URL): Response | null => {
     status: 301,
     headers: {
       Location: `${clean}${url.search}`,
+      'Cache-Control': PUBLIC_PAGE_CACHE,
+    },
+  });
+};
+
+const HTTPS_HOSTS = new Set(['shlanu.com', 'www.shlanu.com']);
+
+export const httpsRedirect = (request: Request, url: URL): Response | null => {
+  if (url.protocol !== 'http:' || !HTTPS_HOSTS.has(url.hostname)) return null;
+  const target = new URL(url);
+  target.protocol = 'https:';
+  return new Response(null, {
+    status: request.method === 'GET' || request.method === 'HEAD' ? 301 : 308,
+    headers: {
+      Location: target.toString(),
       'Cache-Control': PUBLIC_PAGE_CACHE,
     },
   });

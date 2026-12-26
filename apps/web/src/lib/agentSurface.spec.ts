@@ -9,7 +9,7 @@ import {
   markdownFor,
   mcpUnauthorizedResponse,
   serverCardResponse,
-  negotiatedMarkdown,
+  negotiatedRepresentation,
   notFoundResponse,
   trustPageResponse,
   wantsMarkdown,
@@ -38,8 +38,62 @@ describe('markdown twins and negotiation', () => {
       headers: { Accept: 'text/html', 'User-Agent': 'Claude-User/1.0' },
     });
     expect(wantsMarkdown(html, '/')).toBe(false);
-    expect(negotiatedMarkdown(html, '/')).toBeNull();
+    expect(negotiatedRepresentation(html, '/')).toBeNull();
     expect(markdownFor('/app')).toBeNull();
+  });
+
+  it('negotiates JSON and plain text on public pages, honoring order and q-values', async () => {
+    const json = negotiatedRepresentation(
+      new Request('https://shlanu.com/', { headers: { Accept: 'application/json' } }),
+      '/',
+    );
+    expect(json?.headers.get('Content-Type')).toContain('application/json');
+    expect(json?.headers.get('Vary')).toContain('Accept');
+    const body = JSON.parse((await json?.text()) ?? '{}');
+    expect(body.error).toBeUndefined();
+    expect(body.name).toBe('Shlanu');
+    expect(body.url).toBe('https://shlanu.com/');
+    expect(body.markdown).toContain('משפחה חכמה');
+    expect(body.links.skill).toBe('https://shlanu.com/skill.md');
+
+    const plain = negotiatedRepresentation(
+      new Request('https://shlanu.com/', { headers: { Accept: 'text/plain' } }),
+      '/',
+    );
+    expect(plain?.headers.get('Content-Type')).toContain('text/plain');
+    const plainBody = (await plain?.text()) ?? '';
+    expect(plainBody.length).toBeGreaterThan(20);
+    expect(plainBody.startsWith('#')).toBe(false);
+
+    const htmlFirst = negotiatedRepresentation(
+      new Request('https://shlanu.com/', {
+        headers: { Accept: 'text/html, text/markdown' },
+      }),
+      '/',
+    );
+    expect(htmlFirst).toBeNull();
+
+    const markdownFirst = negotiatedRepresentation(
+      new Request('https://shlanu.com/', {
+        headers: { Accept: 'text/markdown, text/html' },
+      }),
+      '/',
+    );
+    expect(markdownFirst?.headers.get('Content-Type')).toContain('text/markdown');
+
+    const lowQualityMarkdown = negotiatedRepresentation(
+      new Request('https://shlanu.com/', {
+        headers: { Accept: 'text/markdown;q=0.5, text/html;q=1.0' },
+      }),
+      '/',
+    );
+    expect(lowQualityMarkdown).toBeNull();
+
+    const appJson = negotiatedRepresentation(
+      new Request('https://shlanu.com/app', { headers: { Accept: 'application/json' } }),
+      '/app',
+    );
+    expect(appJson).toBeNull();
   });
 });
 
