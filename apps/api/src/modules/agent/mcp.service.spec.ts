@@ -144,7 +144,8 @@ describe('Phase 2: tool quality, pagination, docs MCP, rate limit', () => {
     const list = await svc.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, undefined);
     const tools = (list.payload as { result: { tools: Array<Record<string, never>> } }).result.tools;
     expect(tools).toHaveLength(52);
-    expect(JSON.stringify(tools).length).toBeLessThan(50000);
+    // ~44.7k chars keeps tools/list under the 10,000-token budget.
+    expect(JSON.stringify(tools).length).toBeLessThan(45000);
     const expectDescribed = (schema: Record<string, unknown>): void => {
       const props = (schema.properties ?? {}) as Record<string, Record<string, unknown>>;
       for (const prop of Object.values(props)) {
@@ -161,6 +162,7 @@ describe('Phase 2: tool quality, pagination, docs MCP, rate limit', () => {
       expect(String(t.description).length).toBeGreaterThanOrEqual(80);
       expect((t.outputSchema as {type:string}).type).toBe('object');
       expectDescribed(t.inputSchema as Record<string, unknown>);
+      expectDescribed(t.outputSchema as Record<string, unknown>);
     }
   });
   it('structuredContent matches output shape and paginates with cursor', async () => {
@@ -402,6 +404,16 @@ describe('P0 validation: invalid params are -32602', () => {
     expect(errorCodeOf(ok)).toBeUndefined();
   });
 
+  it('maps reminderMinutesBefore to the calendar service reminderMinutes', async () => {
+    const { svc, calendar } = makeService(principal);
+    const res = await svc.handle(call('create_event',
+      { title: 'x', startsAt: '2026-12-23T17:00:00Z', endsAt: '2026-12-23T18:00:00Z', reminderMinutesBefore: 15 }), 'shlanu_ok');
+    expect(errorCodeOf(res)).toBeUndefined();
+    expect(calendar.createEvent).toHaveBeenCalledWith('f1', 'u1',
+      expect.objectContaining({ reminderMinutes: 15 }));
+    expect((calendar.createEvent.mock.calls[0] as unknown[])[2]).not.toHaveProperty('reminderMinutesBefore');
+  });
+
   it('rejects malformed cursors instead of silently paging from 0', async () => {
     const { svc } = makeService(principal);
     for (const cursor of ['', '!!!', 'abc', Buffer.from('-1').toString('base64url'),
@@ -477,6 +489,16 @@ describe('tool annotations', () => {
     expect(byName.get('list_tasks')).toEqual(
       { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
     expect(byName.get('create_task')?.idempotentHint).toBe(false);
+    // Repeating a delete/revoke has no additional effect; creating a QR
+    // code revokes the previous one and a sync can pull new external
+    // changes, so those two stay non-idempotent.
+    for (const name of ['delete_task', 'bulk_delete_tasks', 'delete_event', 'delete_shopping_item',
+      'clear_bought_shopping', 'delete_budget', 'delete_expense', 'delete_baby_profile',
+      'delete_baby_log', 'revoke_invitation', 'add_custom_category'])
+      expect(byName.get(name)?.idempotentHint, name).toBe(true);
+    expect(byName.get('create_qr_invitation')).toEqual(
+      { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false });
+    expect(byName.get('sync_google_calendar')?.idempotentHint).toBe(false);
     expect(byName.get('update_task')?.idempotentHint).toBe(true);
     expect(byName.get('complete_task')?.idempotentHint).toBe(true);
   });
