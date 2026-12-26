@@ -18,7 +18,7 @@ describe('isPublicPath', () => {
 
 describe('registerWebMcpTools', () => {
   it('registers read-only navigation tools on a public page', async () => {
-    const tools: Array<{ name: string; execute: (i: Record<string, unknown>) => Promise<unknown> }> =
+    const tools: Array<{ name: string; annotations?: Record<string, boolean>; execute: (i: Record<string, unknown>) => Promise<unknown> }> =
       [];
     vi.stubGlobal('window', { location: { pathname: '/' } });
     vi.stubGlobal('document', {
@@ -34,6 +34,11 @@ describe('registerWebMcpTools', () => {
       'ask_shlanu',
       'open_shlanu_app',
     ]);
+
+    for (const tool of tools) {
+      expect(tool.annotations).toEqual(
+        { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+    }
 
     await tools[0].execute({ topic: 'calendar' });
     expect(navigate).toHaveBeenCalledWith('/family-calendar');

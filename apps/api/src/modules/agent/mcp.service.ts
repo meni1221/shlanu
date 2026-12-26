@@ -18,12 +18,13 @@ interface ToolDef {
   scope: AgentScope | null;
   inputSchema: Record<string, unknown>;
   outputSchema: Record<string, unknown>;
-  annotations: { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean };
+  annotations: { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean };
   _meta?: Record<string, unknown>;
 }
-const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
-const WR = { readOnlyHint: false, destructiveHint: false, idempotentHint: false };
-const DEL = { readOnlyHint: false, destructiveHint: true, idempotentHint: false };
+const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const WR = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
+const UPD = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const DEL = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
 const str = (description: string, extra: Record<string, unknown> = {}) => ({ type: 'string', description, ...extra });
 const num = (description: string, extra: Record<string, unknown> = {}) => ({ type: 'number', description, ...extra });
 const bool = (description: string) => ({ type: 'boolean', description });
@@ -121,10 +122,10 @@ export const MCP_TOOLS: ToolDef[] = [
   tool('create_task', 'Create a family task', 'tasks:write', WR,
     'Use to add a household or family task. Creates it only and returns {item} with the created task including its id. Confirm the title with the user before calling.',
     { ...taskFields, ...idem }, ['title']),
-  tool('update_task', 'Update a family task', 'tasks:write', WR,
+  tool('update_task', 'Update a family task', 'tasks:write', UPD,
     'Use to change a family task title, details, priority, category, due date, assignee or status. Updates only the given fields of the task id from list_tasks,,; returns {item}.',
     { id: idProp('Task'), ...taskFields, status: str('Optional new status.', { enum: ['OPEN', 'IN_PROGRESS', 'COMPLETED'] }), ...idem }, ['id']),
-  tool('complete_task', 'Complete a family task', 'tasks:write', WR,
+  tool('complete_task', 'Complete a family task', 'tasks:write', UPD,
     'Use when the user says a specific family task is done. Marks it completed by id within only; returns {item}. Get the id from list_tasks first; never guess ids.',
     { id: idProp('Task'), ...idem }, ['id']),
   tool('delete_task', 'Delete a family task', 'tasks:write', DEL,
@@ -142,7 +143,7 @@ export const MCP_TOOLS: ToolDef[] = [
   tool('create_event', 'Create a calendar event', 'calendar:write', WR,
     'Use to add an appointment or event to the family calendar. Creates it only and returns {item} with the created event including its id. Confirm title and times with the user before calling.',
     { ...eventFields, ...idem }, ['title', 'startsAt', 'endsAt']),
-  tool('update_event', 'Update a calendar event', 'calendar:write', WR,
+  tool('update_event', 'Update a calendar event', 'calendar:write', UPD,
     'Use to move or change a family calendar event. Updates only the given fields of the event id from list_events,,; returns {item}. Confirm new times with the user before calling.',
     { id: idProp('Event'), ...eventFields, ...idem }, ['id']),
   tool('delete_event', 'Delete a calendar event', 'calendar:write', DEL,
@@ -151,7 +152,8 @@ export const MCP_TOOLS: ToolDef[] = [
   tool('google_calendar_status', 'Google Calendar connection status', 'calendar:read', RO,
     'Use when asked whether Google Calendar is connected to the family calendar or when it last synced. Returns {item} with the connection status of the token user and family only; connecting itself happens in the app.',
     {}),
-  tool('sync_google_calendar', 'Sync Google Calendar now', 'calendar:write', WR,
+  tool('sync_google_calendar', 'Sync Google Calendar now', 'calendar:write',
+    { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
     'Use to sync the family calendar with their connected Google Calendar right now instead of waiting for the periodic sync. Runs one sync for the token user and family and returns {item} with the sync result.',
     { ...idem }),
   // Shopping
@@ -160,14 +162,14 @@ export const MCP_TOOLS: ToolDef[] = [
   tool('add_shopping_item', 'Add a shopping item', 'shopping:write', WR,
     'Use to add something to the shared shopping list. Adds it to list only and returns {item} created. Confirm the item name with the user before calling.',
     { name: str('Item name, e.g. milk. Required, non-empty.'), quantity: str('Optional quantity as free text, e.g. "2".'), ...idem }, ['name']),
-  tool('update_shopping_item', 'Update a shopping item', 'shopping:write', WR,
+  tool('update_shopping_item', 'Update a shopping item', 'shopping:write', UPD,
     'Use when the user says an item was bought, or asks to rename it or change its quantity. Updates the shopping item id from list_shopping (isBought true marks it bought); returns {item}.',
     { id: idProp('Shopping item'), name: str('Optional new item name.'), quantity: str('Optional new quantity as free text.'), isBought: bool('Optional: true marks the item bought, false puts it back on the list.'), ...idem }, ['id']),
   tool('delete_shopping_item', 'Delete a shopping item', 'shopping:write', DEL,
     'Use only on explicit request to remove a specific item from the shared shopping list. Permanently deletes the item id from list_shopping; returns {item}. Confirm before calling.',
     { id: idProp('Shopping item'), ...idem }, ['id']),
   tool('clear_bought_shopping', 'Clear bought shopping items', 'shopping:write',
-    { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+    { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     'Use to clear everything already bought from the shared shopping list. Permanently deletes all bought items and returns {item} with how many were cleared. Confirm with the user before calling.',
     { ...idem }),
   // Budget
@@ -180,7 +182,7 @@ export const MCP_TOOLS: ToolDef[] = [
   tool('create_budget', 'Create a family budget', 'budget:write', WR,
     'Use to set a new household budget with a name and amount. Creates it for only (optionally for one member) and returns {item} with the created budget including its id. Confirm name and amount first.',
     { ...budgetFields, ...idem }, ['name', 'amount']),
-  tool('update_budget', 'Update a family budget', 'budget:write', WR,
+  tool('update_budget', 'Update a family budget', 'budget:write', UPD,
     'Use to change a budget name, amount, currency, period or owning member. Updates only the given fields of the budget id from list_budgets,,; returns {item}.',
     { id: idProp('Budget'), ...budgetFields, ...idem }, ['id']),
   tool('delete_budget', 'Delete a family budget', 'budget:write', DEL,
@@ -191,13 +193,13 @@ export const MCP_TOOLS: ToolDef[] = [
   tool('create_expense', 'Add a family expense', 'budget:write', WR,
     'Use when the user reports a purchase or asks to record an expense for the household. Adds it to only and returns {item} with the created expense including its id. Confirm amount, category and date with the user first.',
     { ...expenseFields, ...idem }, ['amount', 'category', 'occurredAt']),
-  tool('update_expense', 'Update a family expense', 'budget:write', WR,
+  tool('update_expense', 'Update a family expense', 'budget:write', UPD,
     'Use to correct an expense amount, category, description, date or who paid. Updates only the given fields of the expense id from list_expenses,,; returns {item}.',
     { id: idProp('Expense'), ...expenseFields, ...idem }, ['id']),
   tool('delete_expense', 'Delete a family expense', 'budget:write', DEL,
     'Use only on explicit request to delete a specific recorded expense. Permanently deletes the expense id from list_expenses; returns {item}. Confirm with the user before calling; this cannot be undone.',
     { id: idProp('Expense'), ...idem }, ['id']),
-  tool('update_budget_cycle', 'Set budget cycle start day', 'budget:write', WR,
+  tool('update_budget_cycle', 'Set budget cycle start day', 'budget:write', UPD,
     'Use to change the day of the month the family budget cycle starts, e.g. salary day. Sets the start day (1-28) for and returns {item} with the updated cycle settings. Confirm the day first.',
     { budgetStartDay: { type: 'integer', minimum: 1, maximum: 28, description: 'Day of month the budget cycle starts, 1-28. Required.' }, ...idem }, ['budgetStartDay']),
   // Baby
@@ -206,7 +208,7 @@ export const MCP_TOOLS: ToolDef[] = [
   tool('create_baby_profile', 'Create a baby profile', 'baby:write', WR,
     'Use to start tracking a baby in the family app. Creates a baby profile for only and returns {item} with the created profile including its id. Confirm the name with the user before calling.',
     { ...babyProfileFields, ...idem }, ['displayName']),
-  tool('update_baby_profile', 'Update a baby profile', 'baby:write', WR,
+  tool('update_baby_profile', 'Update a baby profile', 'baby:write', UPD,
     'Use to change a baby profile name, date of birth, color or tracking switch. Updates only the given fields of the profile id from list_baby_profiles,,; returns {item}.',
     { id: idProp('Baby profile'), ...babyProfileFields, ...idem }, ['id']),
   tool('delete_baby_profile', 'Delete a baby profile', 'baby:write', DEL,
@@ -218,7 +220,7 @@ export const MCP_TOOLS: ToolDef[] = [
   tool('create_baby_log', 'Log baby activity', 'baby:write', WR,
     'Use when the user reports a feeding, sleep, diaper change or note for the baby and asks to record it. Adds the log to only and returns {item} with the created log including its id. Confirm type and time first.',
     { ...babyLogFields, babyProfileId: str('Optional baby profile id from list_baby_profiles; defaults to the family baby.'), ...idem }, ['type', 'occurredAt']),
-  tool('update_baby_log', 'Update a baby log', 'baby:write', WR,
+  tool('update_baby_log', 'Update a baby log', 'baby:write', UPD,
     'Use to correct a baby log type, time, end time, note or details. Updates only the given fields of the log id from list_baby_logs,,; returns {item}.',
     { id: idProp('Baby log'), ...babyLogFields, ...idem }, ['id']),
   tool('delete_baby_log', 'Delete a baby log', 'baby:write', DEL,
@@ -228,7 +230,7 @@ export const MCP_TOOLS: ToolDef[] = [
   tool('get_family', 'Get family details', 'family:read', RO,
     'Use when asked about their family space: its name, default currency, locale, timezone or member count. Returns {item} with details only; the family always comes from the token, never from arguments.',
     {}),
-  tool('update_family', 'Update family details', 'family:write', WR,
+  tool('update_family', 'Update family details', 'family:write', UPD,
     'Use when the family owner asks to rename the family space or change its default currency, locale or timezone. Owner-only; updates only the given fields; returns {item}. Confirm changes with the user first.',
     { name: str('Optional new family name.'), defaultCurrency: str('Optional default currency.', { enum: ['ILS', 'USD', 'EUR', 'GBP'] }),
       defaultLocale: str('Optional default locale.', { enum: ['he', 'en'] }), timezone: str('Optional IANA timezone, e.g. Asia/Jerusalem.'), ...idem }),
@@ -237,16 +239,17 @@ export const MCP_TOOLS: ToolDef[] = [
   tool('get_categories', 'Get custom categories', 'family:read', RO,
     'Use when asked which custom categories the family defined for tasks, events or expenses, or before creating items with a category. Returns {item} with custom categories grouped by kind.',
     {}),
-  tool('add_custom_category', 'Add a custom category', 'family:write', WR,
+  tool('add_custom_category', 'Add a custom category', 'family:write', UPD,
     'Use to add a new category for tasks, events or expenses in the family space. Adds it to only and returns {item} with all custom categories grouped by kind. Confirm kind and name first.',
     { kind: str('Category kind.', { enum: ['task', 'event', 'expense'] }), name: str('Category name. Required, non-empty.'), ...idem }, ['kind', 'name']),
   listTool('list_invitations', 'List family invitations', 'family:read',
     'Use when the family owner asks who was invited to the family space and which invitations are still pending. Returns invitations as {items, nextCursor, hasMore}; use ids with revoke_invitation.'),
-  tool('create_invitation', 'Invite by email', 'family:write', WR,
+  tool('create_invitation', 'Invite by email', 'family:write',
+    { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     'Use when the family owner asks to invite a partner or family member by email to the family space. Owner-only; sends an invitation to that exact email for and returns {item}. Confirm the email address with the user first.',
     { email: str('Email address to invite. Required; the invitation only works for this address.', { format: 'email' }),
       role: str('Optional role for the invited member.', { enum: ['OWNER', 'MEMBER'] }), ...idem }, ['email']),
-  tool('create_qr_invitation', 'Create QR scan invitation', 'family:write', WR,
+  tool('create_qr_invitation', 'Create QR scan invitation', 'family:write', DEL,
     'Use when the family owner wants a partner to join by scanning a QR code instead of email. Owner-only; creates a one-time 15-minute join code for and returns {item} with the join link to show as QR.',
     { ...idem }),
   tool('revoke_invitation', 'Revoke a family invitation', 'family:write', DEL,
@@ -258,22 +261,21 @@ export const MCP_TOOLS: ToolDef[] = [
   tool('unread_notifications_count', 'Unread notifications count', 'notifications:read', RO,
     'Use when asked how many unread notifications they have in the family app. Returns {item} with the unread count for the token user in their family only; pair with list_notifications to show them.',
     {}),
-  tool('mark_notification_read', 'Mark notification as read', 'notifications:write', WR,
+  tool('mark_notification_read', 'Mark notification as read', 'notifications:write', UPD,
     'Use when the user says a specific notification was seen or asks to mark it read. Marks the notification id from list_notifications as read for the token user; returns {item}.',
     { id: idProp('Notification'), ...idem }, ['id']),
-  tool('mark_all_notifications_read', 'Mark all notifications as read', 'notifications:write',
-    { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+  tool('mark_all_notifications_read', 'Mark all notifications as read', 'notifications:write', UPD,
     'Use to clear or mark all their family-app notifications as read at once. Marks every unread notification of the token user in their family as read and returns {item} with how many were updated.',
     { ...idem }),
   // Profile
   tool('get_profile', 'Get my profile', 'profile:read', RO,
     'Use when asked about their own account profile, display name, locale, timezone or notification preferences. Returns {item} with the token user profile only; never returns another member profile or credentials.',
     {}),
-  tool('update_profile', 'Update my profile', 'profile:write', WR,
+  tool('update_profile', 'Update my profile', 'profile:write', UPD,
     'Use to change their display name, preferred locale or timezone in the app. Updates only the given fields of the token user profile; returns {item}. Confirm the new values with the user before calling.',
     { displayName: str('Optional new display name.'), preferredLocale: str('Optional preferred locale.', { enum: ['he', 'en'] }),
       timezone: str('Optional IANA timezone, e.g. Asia/Jerusalem.'), ...idem }),
-  tool('update_preferences', 'Update my preferences', 'profile:write', WR,
+  tool('update_preferences', 'Update my preferences', 'profile:write', UPD,
     'Use to change notification switches, preferred locale or timezone. Merges the given notificationPreferences switches into the token user settings (others keep their values) and returns {item} with the updated profile.',
     { preferredLocale: str('Optional preferred locale.', { enum: ['he', 'en'] }), timezone: str('Optional IANA timezone, e.g. Asia/Jerusalem.'),
       notificationPreferences: { type: 'object', additionalProperties: false,

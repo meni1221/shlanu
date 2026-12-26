@@ -432,3 +432,40 @@ describe('P0 validation: invalid params are -32602', () => {
     expect(text).not.toContain('No OAuth authorization server exists');
   });
 });
+
+describe('tool annotations', () => {
+  type Annotated = { name: string; annotations: Record<string, boolean> };
+  const listTools = async (docsOnly = false) => {
+    const { svc } = makeService(null);
+    const list = await svc.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, undefined, docsOnly);
+    return (list.payload as { result: { tools: Annotated[] } }).result.tools;
+  };
+
+  it('every family and docs tool publishes all four hints', async () => {
+    const tools = [...await listTools(), ...await listTools(true)];
+    expect(tools).toHaveLength(55);
+    for (const t of tools) {
+      expect(Object.keys(t.annotations).sort()).toEqual(
+        ['destructiveHint', 'idempotentHint', 'openWorldHint', 'readOnlyHint']);
+      for (const hint of Object.values(t.annotations)) expect(typeof hint).toBe('boolean');
+      if (t.annotations.readOnlyHint) expect(t.annotations.destructiveHint).toBe(false);
+    }
+  });
+
+  it('destructive and open-world hints match real behavior', async () => {
+    const byName = new Map((await listTools()).map((t) => [t.name, t.annotations]));
+    const destructive = [...byName].filter(([, a]) => a.destructiveHint).map(([n]) => n).sort();
+    expect(destructive).toEqual([
+      'bulk_delete_tasks', 'clear_bought_shopping', 'create_qr_invitation', 'delete_baby_log',
+      'delete_baby_profile', 'delete_budget', 'delete_event', 'delete_expense',
+      'delete_shopping_item', 'delete_task', 'revoke_invitation', 'sync_google_calendar',
+    ]);
+    const openWorld = [...byName].filter(([, a]) => a.openWorldHint).map(([n]) => n).sort();
+    expect(openWorld).toEqual(['create_invitation', 'sync_google_calendar']);
+    expect(byName.get('list_tasks')).toEqual(
+      { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+    expect(byName.get('create_task')?.idempotentHint).toBe(false);
+    expect(byName.get('update_task')?.idempotentHint).toBe(true);
+    expect(byName.get('complete_task')?.idempotentHint).toBe(true);
+  });
+});
