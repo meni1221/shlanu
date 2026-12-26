@@ -168,7 +168,7 @@ export const registerAppWebMcpTools = (options: RegisterAppWebMcpToolsOptions): 
   if (claimTool(modelContext, 'update_shlanu_task')) modelContext.registerTool({
     name: 'update_shlanu_task',
     description: 'Update or move an existing Shlanu task by id, including marking it COMPLETED, through the authenticated app API. Available only inside /app; the user must confirm in the browser before anything changes.',
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: 'object',
       additionalProperties: false,
