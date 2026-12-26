@@ -55,6 +55,8 @@ export const EN_LANDING: Record<string, string> = {
     'Manage expenses and income with summaries by category',
   'ניהול משימות משותף עם הקצאת אחריות, עדיפויות ותאריכי יעד':
     'Shared task management with assignment, priorities, and due dates',
+  'משפחה חכמה': 'smart family',
+  'ניהול משפחה חכם': 'smart family management',
   'ניהול משפחה': 'Family management',
   'ניהול משפחה בעברית · בחינם': 'Family management in Hebrew · Free',
   'ניווט ראשי': 'Main navigation',

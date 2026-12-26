@@ -774,6 +774,8 @@ export const DE_TRANSLATIONS: Record<string, string> = {
   "מתחילים": "Loslegen",
   "ניהול הוצאות והכנסות עם סיכומים לפי קטגוריות": "Verwalte Ausgaben und Einnahmen mit Zusammenfassungen nach Kategorie",
   "ניהול משימות משותף עם הקצאת אחריות, עדיפויות ותאריכי יעד": "Gemeinsame Aufgabenverwaltung mit Zuweisung, Prioritäten und Fälligkeitsdaten",
+  "משפחה חכמה": "smarte Familie",
+  "ניהול משפחה חכם": "smarte Familienverwaltung",
   "ניהול משפחה": "Familienverwaltung",
   "ניהול משפחה בעברית · בחינם": "Familienverwaltung auf Hebräisch · Kostenlos",
   "ניווט ראשי": "Hauptnavigation",

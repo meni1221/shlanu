@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import seoContent from '../seo/content.json';
 import { APP_URL, DEFAULT_DESCRIPTION, OG_IMAGE, SITE_KEYWORDS, SITE_URL } from './seo';
 
 /**
@@ -24,5 +26,29 @@ describe('seo constants', () => {
       expect(SITE_KEYWORDS).toContain(phrase);
       expect(DEFAULT_DESCRIPTION).toContain(phrase);
     }
+  });
+
+  it('keeps the brand phrases in the runtime keywords', () => {
+    expect(SITE_KEYWORDS).toContain('משפחה חכמה');
+    expect(SITE_KEYWORDS).toContain('ניהול משפחה חכם');
+  });
+
+  it('gives every feature landing page its own keywords', () => {
+    for (const feature of seoContent.features) {
+      expect(feature.keywords).toContain('שלנו');
+      expect(feature.keywords.length).toBeGreaterThan(10);
+    }
+  });
+
+  it('declares knowsAbout and a Service with serviceType on the home page', () => {
+    const index = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    const match = index.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    const graph = JSON.parse(match?.[1] ?? '{}')['@graph'] as Record<string, unknown>[];
+    const organization = graph.find((node) => node['@type'] === 'Organization');
+    const service = graph.find((node) => node['@type'] === 'Service');
+    expect(organization?.knowsAbout).toContain('משפחה חכמה');
+    expect(organization?.knowsAbout).toContain('ניהול משפחה');
+    expect(service?.serviceType).toContain('ניהול משפחה');
+    expect(service?.serviceType).toContain('אפליקציה למשפחה חכמה');
   });
 });

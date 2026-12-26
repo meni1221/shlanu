@@ -774,6 +774,8 @@ export const FR_TRANSLATIONS: Record<string, string> = {
   "מתחילים": "Commencer",
   "ניהול הוצאות והכנסות עם סיכומים לפי קטגוריות": "Gérez les dépenses et les revenus avec des résumés par catégorie",
   "ניהול משימות משותף עם הקצאת אחריות, עדיפויות ותאריכי יעד": "Gestion partagée des tâches avec attribution, priorités et dates d'échéance",
+  "משפחה חכמה": "famille intelligente",
+  "ניהול משפחה חכם": "gestion familiale intelligente",
   "ניהול משפחה": "Gestion familiale",
   "ניהול משפחה בעברית · בחינם": "Gestion familiale en hébreu · Gratuit",
   "ניווט ראשי": "Navigation principale",
