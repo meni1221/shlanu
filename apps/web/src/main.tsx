@@ -45,5 +45,4 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 // what can show a notification while every tab is closed.
 void registerServiceWorker();
 
-// Read-only WebMCP navigation tools for browser agents, public pages only.
 registerWebMcpTools();
