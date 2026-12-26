@@ -7,5 +7,7 @@
 - [חלוקת מטלות בית](https://shlanu.com/articles/divide-household-tasks): בין בני הזוג בלי ויכוחים
 - [העומס המנטלי בבית](https://shlanu.com/articles/reduce-mental-load): איך מפסיקים לזכור הכול בשביל כולם
 - [ארגון השבוע המשפחתי](https://shlanu.com/articles/organize-family-week): ב-20 דקות
+- [משפחה חכמה](https://shlanu.com/articles/smart-family): מה זה אומר ואיך Shlanu עוזרת לבית להתנהל יחד
+- [ניהול משפחה עם AI](https://shlanu.com/articles/family-management-ai): חיבור הבית לעוזר החכם דרך MCP
 
 האפליקציה עצמה (חינם): https://shlanu.com/app · מידע מלא: https://shlanu.com/llms.txt
