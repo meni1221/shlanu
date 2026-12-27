@@ -121,4 +121,17 @@ export const EN_SETTINGS: Record<string, string> = {
     '{\n  "mcpServers": {\n    "shlanu": {\n      "url": "https://shlanu.com/mcp",\n      "headers": { "Authorization": "Bearer <your token>" }\n    }\n  }\n}',
   'הטוקן הוא כמו סיסמה — לא משתפים אותו. אם הוא דלף, מחקו אותו כאן מיד וצרו חדש. הסוכן רואה רק את המשפחה שלכם ורק את ההרשאות שבחרתם.':
     'The token is like a password — do not share it. If it leaks, delete it here immediately and create a new one. The agent sees only your family and only the permissions you chose.',
+  "הרשאות": "Permissions",
+  "מה אישרתם במכשיר ובחשבון הזה": "What you approved on this device and account",
+  "מיקום": "Location",
+  "רק לסל הזול, מעוגל לכ־1 ק״מ ולא נשמר בשרת": "Only for the cheapest basket, rounded to about 1 km and never stored on the server",
+  "מאושר": "Allowed",
+  "נדחה": "Denied",
+  "טרם נשאל": "Not asked yet",
+  "לא נתמך בדפדפן הזה": "Not supported in this browser",
+  "בקשת הרשאה": "Request permission",
+  "כדי לאפשר שוב: סמל המנעול ליד הכתובת ← מיקום": "To allow again: lock icon next to the address → Location",
+  "מנוהל למטה בהגדרות האלה": "Managed below in these settings",
+  "טוקן פעיל": "Active token",
+  "אין טוקן פעיל": "No active token",
 };

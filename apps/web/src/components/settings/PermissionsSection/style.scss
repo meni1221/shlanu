@@ -1,0 +1,9 @@
+.permissions-section {
+  &__rows { @apply space-y-3; }
+  &__row { @apply flex min-h-11 items-center gap-3; }
+  &__icon { @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-4 bg-sand text-ink-secondary; }
+  &__body { @apply min-w-0 flex-1; }
+  &__label { @apply text-sm font-medium; }
+  &__note { @apply text-xs text-ink-secondary; }
+  &__status { @apply shrink-0 text-xs font-semibold text-ink-secondary; }
+}
