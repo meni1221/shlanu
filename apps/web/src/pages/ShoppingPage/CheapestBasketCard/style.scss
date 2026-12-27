@@ -1,0 +1,7 @@
+.cheapest-basket { background: #21483c; color: #fff; border-radius: 1rem; padding: 1rem; margin-bottom: 1rem; }
+.cheapest-basket h2 { font-size: 1.05rem; font-weight: 700; }
+.cheapest-basket p { font-size: .875rem; opacity: .92; margin-top: .35rem; }
+.cheapest-basket button, .cheapest-basket a { display: inline-block; margin-top: .75rem; background: #fff; color: #21483c; border-radius: 999px; padding: .5rem 1rem; font-weight: 700; }
+.cheapest-basket .total { font-size: 1.6rem; font-weight: 800; }
+.cheapest-basket .others { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .5rem; font-size: .85rem; }
+@media (max-width: 390px) { .cheapest-basket { padding: .85rem; } }

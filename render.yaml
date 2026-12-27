@@ -53,6 +53,9 @@ services:
         sync: false
       - key: RESEND_API_KEY
         sync: false
+      # Optional cheapest-basket stores JSON (official PriceFull file URLs); unset keeps the card unavailable.
+      - key: CHEAPEST_BASKET_STORES_JSON
+        sync: false
       - key: MAIL_FROM
         value: 'שלנו <no-reply@shlanu.app>'
       - key: SMTP_FROM

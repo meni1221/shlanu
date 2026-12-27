@@ -1,5 +1,6 @@
 import PageHeader from '../../components/ui/PageHeader';
 import ShoppingCard from '../DashboardPage/ShoppingCard';
+import CheapestBasketCard from './CheapestBasketCard';
 import { t } from '../../lib/i18n';
 
 /**
@@ -11,6 +12,7 @@ const ShoppingPage = () => {
   return (
     <div>
       <PageHeader title={t('קניות')} subtitle={t('רשימת הקניות המשותפת של הבית')} />
+      <CheapestBasketCard />
       <ShoppingCard />
     </div>
   );

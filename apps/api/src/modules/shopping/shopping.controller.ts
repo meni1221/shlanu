@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
 import { ShoppingService } from './shopping.service';
+import { CheapestBasketService } from './cheapest-basket.service';
 import { AuthenticatedRequest } from '../../middleware/authenticated-request';
 import {
   ApiCreatedData,
@@ -30,7 +31,7 @@ import { CreateShoppingItemDto, UpdateShoppingItemDto } from './dto/index';
 @ApiStandardErrors()
 @Controller('api/v1/shopping')
 export class ShoppingController {
-  constructor(private readonly shoppingService: ShoppingService) {}
+  constructor(private readonly shoppingService: ShoppingService, private readonly cheapestBasket: CheapestBasketService) {}
 
   @Get()
   @ApiOperation({
@@ -52,6 +53,19 @@ export class ShoppingController {
     const user = req.user;
     if (!user) throw new UnauthorizedException('נדרשת התחברות');
     return this.shoppingService.createItem(user.familyId, user.id, body);
+  }
+
+  @Post('cheapest-basket')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Compare the unbought list at nearby Israeli stores from official price files' })
+  async cheapestBasketCompare(@Body() body: { latitude?: number; longitude?: number }, @Req() req: AuthenticatedRequest) {
+    const user = req.user;
+    if (!user) throw new UnauthorizedException('נדרשת התחברות');
+    const { latitude, longitude } = body ?? {};
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude! < 29 || latitude! > 34 || longitude! < 34 || longitude! > 36.5) {
+      return { data: { available: false, reason: 'outside-israel', stores: [] } };
+    }
+    return this.cheapestBasket.compare(user.familyId, latitude!, longitude!);
   }
 
   // Declared before `:id` so "clear-bought" is never read as an item id.

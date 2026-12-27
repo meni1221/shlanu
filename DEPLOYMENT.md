@@ -67,6 +67,8 @@ LOG_FORMAT=json
 RESEND_API_KEY=re_CHANGE_ME
 MAIL_FROM="שלנו <no-reply@shlanu.app>"
 # SMTP נשאר נתמך כגיבוי, ונמצא בשימוש רק כשאין RESEND_API_KEY.
+# Cheapest basket (Israel): JSON array of stores with official PriceFull URLs, refreshed in memory every 12h.
+# CHEAPEST_BASKET_STORES_JSON=[{"chain":"...","store":"...","address":"...","latitude":32.08,"longitude":34.83,"priceFileUrl":"https://.../PriceFull....gz"}]
 # SMTP_HOST=smtp.example.com
 # SMTP_PORT=587
 # SMTP_SECURE=false
