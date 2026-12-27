@@ -1,5 +1,5 @@
-import { IsString, MinLength, MaxLength } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsString, MinLength, MaxLength, IsOptional } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 /**
  * The `credential` Google Identity Services hands to the page after the user
@@ -12,4 +12,14 @@ export class GoogleLoginDto {
   @MinLength(20, { message: 'אסימון Google חסר או קצר מדי' })
   @MaxLength(4096, { message: 'אסימון Google ארוך מדי' })
   credential: string;
+
+  @ApiPropertyOptional({
+    example: 'Asia/Jerusalem',
+    description:
+      'The device IANA timezone. Only the coarse country derived from it is kept, for aggregate operator statistics.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  timezone?: string;
 }

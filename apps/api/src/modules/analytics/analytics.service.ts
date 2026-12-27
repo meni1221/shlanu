@@ -72,6 +72,7 @@ export class AnalyticsService {
       usedTokenUsers,
       oauthUsers,
       activeOauthUsers,
+      usersByCountry,
     ] = await Promise.all([
       this.prisma.user.count(),
       this.prisma.user.count({ where: { createdAt: { gte: dayAgo } } }),
@@ -112,6 +113,7 @@ export class AnalyticsService {
         by: ['userId'],
         where: { revokedAt: null, rotatedAt: null, expiresAt: { gt: now } },
       }),
+      this.prisma.user.groupBy({ by: ['countryCode'], _count: { _all: true } }),
     ]);
 
     return {
@@ -147,6 +149,14 @@ export class AnalyticsService {
       usersWhoUsedToken: usedTokenUsers.length,
       usersWithOauth: oauthUsers.length,
       usersWithActiveOauth: activeOauthUsers.length,
+      // Operator-only (this endpoint is secret-guarded and the public
+      // /stats.json allowlist does not carry it): coarse country counts,
+      // derived from the device timezone at sign-up or first sign-in.
+      // Accounts from before the field existed read as 'unknown' until
+      // their next sign-in. Counts only, never per-user rows.
+      usersByCountry: usersByCountry
+        .map((row) => ({ countryCode: row.countryCode ?? 'unknown', users: row._count._all }))
+        .sort((a, b) => b.users - a.users || a.countryCode.localeCompare(b.countryCode)),
     };
   }
 

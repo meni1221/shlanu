@@ -1,5 +1,5 @@
-import { IsString, MinLength, MaxLength } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsString, MinLength, MaxLength, IsOptional } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 /**
  * The one-time authorization code Google Identity Services hands to the
@@ -13,4 +13,14 @@ export class GoogleCodeDto {
   @MinLength(10, { message: 'קוד Google חסר או קצר מדי' })
   @MaxLength(2048, { message: 'קוד Google ארוך מדי' })
   code: string;
+
+  @ApiPropertyOptional({
+    example: 'Asia/Jerusalem',
+    description:
+      'The device IANA timezone. Only the coarse country derived from it is kept, for aggregate operator statistics.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  timezone?: string;
 }
