@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { IconBrandApple, IconBrandGoogleMaps, IconBrandWaze } from '@tabler/icons-react';
+import type { ListResponse, ShoppingItem } from '../../../lib/types';
 import Modal from '../../../components/ui/Modal';
 import { api } from '../../../lib/api';
 import { t } from '../../../lib/i18n';
@@ -9,25 +12,63 @@ interface BasketItemPrice { name: string; matchedName: string | null; price: num
 interface StoreBasket { chain: string; store: string; address: string; distanceKm: number; total: number; matchedItems: number; totalItems: number; navigationUrl: string; items: BasketItemPrice[]; }
 interface BasketResponse { data: { available: boolean; stores: StoreBasket[] } }
 
+const NAV_ICONS = { Waze: IconBrandWaze, 'Google Maps': IconBrandGoogleMaps, 'Apple Maps': IconBrandApple } as const;
+
+const fetchItems = async (): Promise<ShoppingItem[]> => {
+  const response = await api.get<ListResponse<ShoppingItem>>('/api/v1/shopping');
+  return response.data;
+};
+
 const CheapestBasketCard = () => {
   const [state, setState] = useState<'idle' | 'loading' | 'denied' | 'unavailable' | 'done'>('idle');
   const [stores, setStores] = useState<StoreBasket[]>([]);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const startedRef = useRef(false);
-  const check = useCallback(() => {
+  const sequenceRef = useRef(0);
+  const hasCheckedRef = useRef(false);
+  const checkedSignatureRef = useRef<string | null>(null);
+  const { data: items } = useQuery({ queryKey: ['shopping'], queryFn: fetchItems });
+  const signature = items
+    ? items.filter((item) => !item.isBought).map((item) => `${item.id}:${item.name}:${item.quantity ?? ''}`).join('|')
+    : null;
+  const signatureRef = useRef<string | null>(null);
+  signatureRef.current = signature;
+  const check = useCallback((silent = false) => {
     if (!navigator.geolocation) { setState('denied'); return; }
-    setState('loading');
+    const sequence = ++sequenceRef.current;
+    const signatureAtStart = signatureRef.current;
+    if (silent) setRefreshing(true); else setState('loading');
     navigator.geolocation.getCurrentPosition(async (position) => {
       try {
         const latitude = Math.round(position.coords.latitude * 100) / 100;
         const longitude = Math.round(position.coords.longitude * 100) / 100;
         const response = await api.post<BasketResponse>('/api/v1/shopping/cheapest-basket', { latitude, longitude });
+        if (sequence !== sequenceRef.current) return;
+        hasCheckedRef.current = true;
+        checkedSignatureRef.current = signatureAtStart;
         setStores(response.data.stores);
         setState(response.data.available ? 'done' : 'unavailable');
-      } catch { setState('unavailable'); }
-    }, () => setState('denied'), { timeout: 10000 });
+      } catch {
+        if (sequence !== sequenceRef.current) return;
+        if (!silent) setState('unavailable');
+      } finally {
+        if (sequence === sequenceRef.current) setRefreshing(false);
+      }
+    }, () => {
+      if (sequence !== sequenceRef.current) return;
+      setRefreshing(false);
+      setState('denied');
+    }, { timeout: 10000, maximumAge: 60000 });
   }, []);
+  useEffect(() => {
+    if (signature === null || !hasCheckedRef.current) return;
+    if (signature === checkedSignatureRef.current) return;
+    if (state !== 'done' && state !== 'unavailable') return;
+    const timer = window.setTimeout(() => check(true), 700);
+    return () => window.clearTimeout(timer);
+  }, [signature, state, check]);
   useEffect(() => {
     if (startedRef.current || !navigator.permissions) return;
     startedRef.current = true;
@@ -48,7 +89,7 @@ const CheapestBasketCard = () => {
       {state === 'done' && best ? (<>
         <p>{best.chain} {best.store} · {best.address} · {best.distanceKm} {t('ק״מ')}</p>
         <p className="total">₪{best.total.toFixed(0)} <small>{t(best.matchedItems === best.totalItems ? TEXT.total : TEXT.partialTotal)}</small></p>
-        <p>{t(TEXT.matched, [best.matchedItems, best.totalItems])} · {t(TEXT.updated)}</p>
+        <p>{t(TEXT.matched, [best.matchedItems, best.totalItems])} · {refreshing ? t(TEXT.loading) : t(TEXT.updated)}</p>
         <div className="others">{stores.slice(1, 3).map((s) => <span key={`${s.chain}-${s.store}`}>{s.chain} ₪{s.total.toFixed(0)} ({s.matchedItems}/{s.totalItems})</span>)}</div>
         <div className="actions">
           <button type="button" onClick={(event) => { event.stopPropagation(); setNavOpen(true); }}>{t(TEXT.navigate)}</button>
@@ -56,7 +97,7 @@ const CheapestBasketCard = () => {
         </div>
       </>) : (<>
         <p>{state === 'denied' ? t(TEXT.denied) : state === 'unavailable' ? t(TEXT.unavailable) : t(TEXT.prompt)}</p>
-        <button type="button" onClick={check} disabled={state === 'loading'}>{state === 'loading' ? t(TEXT.loading) : t(TEXT.button)}</button>
+        <button type="button" onClick={() => check()} disabled={state === 'loading'}>{state === 'loading' ? t(TEXT.loading) : t(TEXT.button)}</button>
       </>)}
       <div onClick={(event) => event.stopPropagation()}><Modal open={detailsOpen} title={t(TEXT.details)} onClose={() => setDetailsOpen(false)}>
         <div className="basket-details">
@@ -81,9 +122,15 @@ const CheapestBasketCard = () => {
       </Modal></div>
       <div onClick={(event) => event.stopPropagation()}><Modal open={navOpen} title={t(TEXT.navigateWith)} onClose={() => setNavOpen(false)}>
         <div className="nav-apps">
-          {NAV_APPS.map((app) => (
-            <a key={app.name} href={app.url(navQuery)} target="_blank" rel="noreferrer" onClick={() => setNavOpen(false)}>{app.name}</a>
-          ))}
+          {NAV_APPS.map((app) => {
+            const Icon = NAV_ICONS[app.name];
+            return (
+              <a key={app.name} href={app.url(navQuery)} target="_blank" rel="noreferrer" onClick={() => setNavOpen(false)}>
+                <Icon size={22} aria-hidden="true" />
+                <span>{app.name}</span>
+              </a>
+            );
+          })}
         </div>
       </Modal></div>
     </section>

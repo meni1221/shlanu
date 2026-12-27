@@ -1,6 +1,6 @@
 import { gzipSync } from 'node:zlib';
 import { matchCatalogItem, parsePriceFile, parseStoreConfig, rankBaskets } from './cheapest-basket';
-import { CHAIN_FEEDS, latestPriceFullName, nearestStores, parseStoresXml } from './cheapest-basket-feeds';
+import { CHAIN_FEEDS, latestChainPriceFullName, latestPriceFullName, nearestStores, parseStoresXml } from './cheapest-basket-feeds';
 
 describe('cheapest basket', () => {
   it('matches Hebrew item names and ranks by coverage then total', () => {
@@ -56,6 +56,7 @@ describe('cheapest basket', () => {
   it('picks the latest PriceFull file for a store', () => {
     const store = { chainKey: 'rami-levy', chain: 'רמי לוי', store: 'x', address: 'y', latitude: 32, longitude: 34, priceFileUrl: '', storeId: '016', subChainId: '001' };
     expect(latestPriceFullName(['PriceFull7290058140886-001-016-20261226-001009.gz', 'PriceFull7290058140886-001-016-20261227-001009.gz', 'PriceFull7290058140886-001-017-20261227-001009.gz'], store)).toContain('20261227');
+    expect(latestChainPriceFullName(['Stores7290103152017-000-20261227-153538.xml', 'PriceFull7290103152017-001-030-20261227-140501.gz'])).toContain('-030-');
   });
   it('rejects invalid store config', () => {
     expect(parseStoreConfig('nope')).toEqual([]);

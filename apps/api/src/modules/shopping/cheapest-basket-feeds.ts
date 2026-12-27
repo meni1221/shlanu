@@ -112,6 +112,9 @@ export const latestPriceFullName = (names: string[], store: DiscoveredStore): st
   return matches.sort().at(-1) ?? null;
 };
 
+export const latestChainPriceFullName = (names: string[]): string | null =>
+  names.filter((name) => /^PriceFull\d+-\d+-\d+-/.test(name)).sort().at(-1) ?? null;
+
 const fetchText = async (url: string, init?: RequestInit): Promise<string> => {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(30000), headers: { 'User-Agent': 'Mozilla/5.0', ...(init?.headers ?? {}) } });
   if (!response.ok) throw new Error(`feed ${response.status}`);
@@ -206,7 +209,8 @@ export const fetchStoreCatalogBuffer = async (store: DiscoveredStore): Promise<B
       return latest ? downloadUrl(byName.get(latest)!) : null;
     }
     const session = await cerberusLogin(feed.username!);
-    const latest = latestPriceFullName(await cerberusList(session, 'PriceFull'), store);
+    const names = await cerberusList(session, 'PriceFull');
+    const latest = latestPriceFullName(names, store) ?? latestChainPriceFullName(names);
     return latest ? cerberusDownload(session, latest) : null;
   } catch {
     return null;

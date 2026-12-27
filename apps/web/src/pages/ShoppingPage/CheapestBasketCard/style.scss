@@ -14,5 +14,5 @@
 .cheapest-basket .basket-details li { display: flex; justify-content: space-between; gap: .75rem; font-size: .875rem; }
 .cheapest-basket .basket-details li small { display: block; opacity: .65; }
 .cheapest-basket .nav-apps { display: flex; flex-direction: column; gap: .5rem; }
-.cheapest-basket .nav-apps a { margin-top: 0; text-align: center; border: 1px solid #21483c; }
+.cheapest-basket .nav-apps a { margin-top: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; border: 1px solid #21483c; }
 @media (max-width: 390px) { .cheapest-basket { padding: .85rem; } }
