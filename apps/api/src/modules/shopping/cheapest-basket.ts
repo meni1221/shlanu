@@ -42,7 +42,8 @@ export const parsePriceFullXml = (xml: string): CatalogItem[] => {
 };
 export const parsePriceFile = (buffer: Buffer): CatalogItem[] => {
   const raw = buffer[0] === 0x1f && buffer[1] === 0x8b ? gunzipSync(buffer) : buffer;
-  return parsePriceFullXml(raw.toString('utf8'));
+  const xml = raw[1] === 0 && raw[3] === 0 ? raw.toString('utf16le') : raw.toString('utf8');
+  return parsePriceFullXml(xml);
 };
 export const parseStoreConfig = (raw: string | undefined): BasketStoreConfig[] => {
   if (!raw) return [];

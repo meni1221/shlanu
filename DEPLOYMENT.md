@@ -67,7 +67,10 @@ LOG_FORMAT=json
 RESEND_API_KEY=re_CHANGE_ME
 MAIL_FROM="שלנו <no-reply@shlanu.app>"
 # SMTP נשאר נתמך כגיבוי, ונמצא בשימוש רק כשאין RESEND_API_KEY.
-# Cheapest basket (Israel): JSON array of stores with official PriceFull URLs, refreshed in memory every 12h.
+# Cheapest basket (Israel): stores are discovered nationwide from the chains'
+# official price-transparency Stores/PriceFull files by the user's rounded
+# location; no configuration is needed. CHEAPEST_BASKET_STORES_JSON remains an
+# optional manual override (JSON array with official PriceFull URLs).
 # CHEAPEST_BASKET_STORES_JSON=[{"chain":"...","store":"...","address":"...","latitude":32.08,"longitude":34.83,"priceFileUrl":"https://.../PriceFull....gz"}]
 # SMTP_HOST=smtp.example.com
 # SMTP_PORT=587
