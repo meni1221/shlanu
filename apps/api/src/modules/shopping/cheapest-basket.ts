@@ -3,20 +3,34 @@ import { gunzipSync } from 'node:zlib';
 export interface BasketStoreConfig { chain: string; store: string; address: string; latitude: number; longitude: number; priceFileUrl: string; }
 export interface CatalogItem { name: string; price: number; }
 export interface BasketItemInput { name: string; quantity?: string | null; }
-export interface StoreBasket { chain: string; store: string; address: string; distanceKm: number; total: number; matchedItems: number; totalItems: number; updatedAt: string; navigationUrl: string; items: { name: string; matchedName: string; price: number }[]; }
+export interface StoreBasket { chain: string; store: string; address: string; distanceKm: number; total: number; matchedItems: number; totalItems: number; updatedAt: string; navigationUrl: string; items: { name: string; matchedName: string | null; price: number | null }[]; }
 
 export const normalizeName = (value: string): string => value.toLowerCase().replace(/["'׳״]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const tokens = (value: string): string[] => normalizeName(value).split(' ').filter((t) => t.length > 1);
+const STOP_WORDS = new Set(['של', 'את', 'עם', 'על', 'אל', 'מן', 'מה', 'זה', 'או', 'גם', 'לא', 'כל', 'יש', 'אין']);
+const DERIVED_WORDS = new Set(['רוטב', 'מרק', 'סלט', 'מחית', 'דייסה', 'דייסת', 'חטיף', 'קמח', 'מגבוני', 'מגבונים', 'אטריות', 'פירורי', 'מועך', 'מברשת', 'שקיות', 'קופון', 'תמצית', 'נקטר', 'מיץ', 'רסק', 'מרוסקות', 'חתוכות', 'מיובשות', 'ריבה', 'ריבת', 'שוקולד', 'עוגיות', 'עוגת', 'סירופ', 'ידיים', 'לידיים', 'לאסלה', 'אסלה', 'תפוחים', 'יין', 'שמפו', 'ביצי']);
+const tokens = (value: string): string[] => normalizeName(value).split(' ').filter((t) => t.length > 1 && !STOP_WORDS.has(t));
+const commonPrefix = (a: string, b: string): number => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i += 1; return i; };
+const tokenMatches = (a: string, b: string): boolean => a === b || (commonPrefix(a, b) >= 4 && commonPrefix(a, b) >= Math.min(a.length, b.length) - 2);
 export const matchCatalogItem = (wanted: string, catalog: CatalogItem[]): CatalogItem | null => {
   const wantedTokens = tokens(wanted);
   if (!wantedTokens.length) return null;
-  let best: CatalogItem | null = null; let bestScore = 0;
+  const candidates: { item: CatalogItem; matched: number; derived: number; starts: number }[] = [];
   for (const item of catalog) {
-    const name = normalizeName(item.name);
-    const score = wantedTokens.filter((t) => name.split(' ').some((p) => p.startsWith(t) || t.startsWith(p))).length / wantedTokens.length;
-    if (score > bestScore || (score === bestScore && best && item.price < best.price)) { best = item; bestScore = score; }
+    if (item.price < 1) continue;
+    const catalogTokens = tokens(item.name);
+    if (catalogTokens.includes('קופון')) continue;
+    const matched = wantedTokens.filter((t) => catalogTokens.some((c) => tokenMatches(t, c))).length;
+    const firstMatched = catalogTokens.some((c) => tokenMatches(wantedTokens[0], c));
+    if (!matched || (!firstMatched && matched / wantedTokens.length < 0.5)) continue;
+    const derived = catalogTokens.some((c) => DERIVED_WORDS.has(c) && !wantedTokens.includes(c)) ? 1 : 0;
+    const starts = catalogTokens.length && tokenMatches(wantedTokens[0], catalogTokens[0]) ? 1 : 0;
+    candidates.push({ item, matched, derived, starts });
   }
-  return bestScore >= 0.5 ? best : null;
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => b.matched - a.matched || a.derived - b.derived || b.starts - a.starts);
+  const top = candidates.filter((c) => c.matched === candidates[0].matched && c.derived === candidates[0].derived && c.starts === candidates[0].starts);
+  top.sort((a, b) => a.item.price - b.item.price);
+  return top[Math.floor((top.length - 1) / 2)].item;
 };
 export const distanceKm = (aLat: number, aLng: number, bLat: number, bLng: number): number => {
   const rad = (d: number) => (d * Math.PI) / 180;
@@ -26,8 +40,9 @@ export const distanceKm = (aLat: number, aLng: number, bLat: number, bLng: numbe
 };
 export const rankBaskets = (stores: { config: BasketStoreConfig; catalog: CatalogItem[]; updatedAt: string }[], items: BasketItemInput[], latitude: number, longitude: number): StoreBasket[] =>
   stores.map(({ config, catalog, updatedAt }) => {
-    const matched = items.flatMap((item) => { const hit = matchCatalogItem(item.name, catalog); return hit ? [{ name: item.name, matchedName: hit.name, price: hit.price }] : []; });
-    return { chain: config.chain, store: config.store, address: config.address, distanceKm: distanceKm(latitude, longitude, config.latitude, config.longitude), total: Math.round(matched.reduce((s, i) => s + i.price, 0) * 100) / 100, matchedItems: matched.length, totalItems: items.length, updatedAt, navigationUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${config.chain} ${config.store} ${config.address}`)}`, items: matched };
+    const priced = items.map((item) => { const hit = matchCatalogItem(item.name, catalog); return { name: item.name, matchedName: hit?.name ?? null, price: hit?.price ?? null }; });
+    const matched = priced.filter((i) => i.price !== null);
+    return { chain: config.chain, store: config.store, address: config.address, distanceKm: distanceKm(latitude, longitude, config.latitude, config.longitude), total: Math.round(matched.reduce((s, i) => s + (i.price ?? 0), 0) * 100) / 100, matchedItems: matched.length, totalItems: items.length, updatedAt, navigationUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${config.chain} ${config.store} ${config.address}`)}`, items: priced };
   }).filter((s) => s.matchedItems > 0).sort((a, b) => b.matchedItems - a.matchedItems || a.total - b.total || a.distanceKm - b.distanceKm);
 
 const decodeXml = (value: string): string => value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
