@@ -35,7 +35,7 @@ export class SecurityHeadersMiddleware implements NestMiddleware {
     // Permissions policy
     res.setHeader(
       'Permissions-Policy',
-      'camera=(), microphone=(), geolocation=(), payment=()'
+      'camera=(), microphone=(), geolocation=(self), payment=()'
     );
 
     // X-XSS-Protection (legacy, for older browsers)
