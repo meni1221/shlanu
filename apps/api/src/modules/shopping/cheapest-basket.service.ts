@@ -27,7 +27,7 @@ export class CheapestBasketService {
         const buffer = 'chainKey' in config
           ? await fetchStoreCatalogBuffer(config)
           : await fetch(config.priceFileUrl, { signal: AbortSignal.timeout(30000) }).then(async (r) => (r.ok ? Buffer.from(await r.arrayBuffer()) : null));
-        if (!buffer) return null;
+        if (!buffer) return hit ? { config, catalog: hit.catalog, updatedAt: hit.updatedAt } : null;
         const catalog = parsePriceFile(buffer);
         if (!catalog.length) return null;
         const updatedAt = new Date().toISOString();
