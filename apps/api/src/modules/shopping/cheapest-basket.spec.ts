@@ -1,5 +1,6 @@
 import { gzipSync } from 'node:zlib';
 import { matchCatalogItem, parsePriceFile, parseStoreConfig, rankBaskets } from './cheapest-basket';
+import { CHAIN_FEEDS, latestPriceFullName, nearestStores, parseStoresXml } from './cheapest-basket-feeds';
 
 describe('cheapest basket', () => {
   it('matches Hebrew item names and ranks by coverage then total', () => {
@@ -15,6 +16,23 @@ describe('cheapest basket', () => {
   it('parses gzipped PriceFull XML', () => {
     const xml = '<Root><Items><Item><ItemName>חלב &amp; גבינה</ItemName><ItemPrice>9.90</ItemPrice></Item></Items></Root>';
     expect(parsePriceFile(gzipSync(xml))).toEqual([{ name: 'חלב & גבינה', price: 9.9 }]);
+  });
+  it('discovers stores nationwide from a Stores file and picks the nearest per chain', () => {
+    const feed = CHAIN_FEEDS[0];
+    const xml = `<Chain><SubChains><SubChain><SubChainID>1</SubChainID><Stores>
+      <Store><StoreID>10</StoreID><StoreType>1</StoreType><StoreName>בני ברק</StoreName><Address>כהנמן 10</Address><City>6100</City></Store>
+      <Store><StoreID>11</StoreID><StoreType>1</StoreType><StoreName>חיפה</StoreName><Address>הרצל 1</Address><City>4000</City></Store>
+      <Store><StoreID>12</StoreID><StoreType>2</StoreType><StoreName>אונליין</StoreName><Address>x</Address><City>6100</City></Store>
+    </Stores></SubChain></SubChains></Chain>`;
+    const stores = parseStoresXml(xml, feed);
+    expect(stores).toHaveLength(2);
+    expect(stores[0].address).toContain('בני ברק');
+    const nearest = nearestStores(stores, 32.09, 34.83);
+    expect(nearest[0].storeId).toBe('010');
+  });
+  it('picks the latest PriceFull file for a store', () => {
+    const store = { chainKey: 'rami-levy', chain: 'רמי לוי', store: 'x', address: 'y', latitude: 32, longitude: 34, priceFileUrl: '', storeId: '016', subChainId: '001' };
+    expect(latestPriceFullName(['PriceFull7290058140886-001-016-20261226-001009.gz', 'PriceFull7290058140886-001-016-20261227-001009.gz', 'PriceFull7290058140886-001-017-20261227-001009.gz'], store)).toContain('20261227');
   });
   it('rejects invalid store config', () => {
     expect(parseStoreConfig('nope')).toEqual([]);
