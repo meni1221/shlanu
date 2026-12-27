@@ -7,10 +7,14 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/Node.js-20%2B-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-proprietary-21483C?style=flat-square)](LICENSE)
+[![Ora agent readiness](https://img.shields.io/badge/Ora-96%2F100%20A%2B%20%C2%B7%20%2386%20worldwide-21483C?style=flat-square)](https://ora.ai/score/shlanu.com)
+[![AgentGrade](https://img.shields.io/badge/AgentGrade-100%2F100%20A%2B-21483C?style=flat-square)](https://shlanu.com/developers)
 
 Shlanu is a mobile-first, installable PWA for family life management. It helps
 families coordinate daily tasks, schedules, baby routines, household spending,
-and reminders through a shared, secure workspace. The interface is available in
+and reminders through a shared, secure workspace, in light or dark mode
+(or following the system), and — with the owner's authorization — through
+an AI assistant connected over MCP. The interface is available in
 Hebrew (RTL), English, Spanish, French, German, Arabic (RTL), Russian and Brazilian Portuguese; the code, the API and this
 document are in English.
 
@@ -19,6 +23,37 @@ document are in English.
 - **Support** — [support@shlanu.com](mailto:support@shlanu.com)
 - **API** — <https://shlanu.onrender.com> · [interactive API docs](https://shlanu.onrender.com/api/docs) · [health](https://shlanu.onrender.com/health)
 - **Built by** — [levi-tec](https://levi-tec.menilevi0533011599.workers.dev/)
+
+## What's new (December 2026)
+
+- **Agent-ready, measured** — [Ora](https://ora.ai/score/shlanu.com) scores
+  shlanu.com **96/100, grade A+ (Leading), #86 worldwide** out of more than
+  308,000 scanned sites, and AgentGrade scores it **100/100, A+ (53/53
+  checks)**. The only scored Ora gap left is brand-name search visibility.
+- **AI / MCP connection** — connect Muse, ChatGPT (manual connector) or any
+  MCP client to your own family workspace: ask "what's on tomorrow?" or add
+  shopping items, tasks and baby logs in plain conversation. OAuth 2.1 or a
+  personal token, scoped and revocable; see *AI agents and developers* below.
+- **Dark mode** — full dark palette with a Settings → Appearance choice:
+  light, dark, or follow the system, synced across tabs with no white flash.
+- **8 full languages** — Hebrew (RTL), English, Spanish, French, German,
+  Arabic (RTL), Russian and Brazilian Portuguese, including the legal pages.
+- **Demo videos in every language** — a 24-second vertical (1080×1920)
+  walkthrough of the calendar, live shopping list, baby tracker and QR
+  partner invite, produced in all 8 supported languages for community posts.
+- **Operator country segmentation** — the operator-only statistics endpoint
+  breaks registered users down by coarse country (derived from the device
+  timezone, two-letter code only — no IP, no precise location, no user
+  content). Public stats stay aggregate-only; see
+  [https://shlanu.com/stats.json](https://shlanu.com/stats.json).
+- **Legal and accessibility completed** — operator details, expanded
+  privacy policy (subprocessors, retention, children, cookies), terms
+  (age, responsibility for data about others, Israeli law) and a full
+  accessibility statement (Israeli Standard 5568 AA / WCAG 2.0), updated
+  27 December 2026 in all 8 languages.
+
+Try it: **<https://shlanu.com/app>** — a website/PWA, added to the home
+screen as a shortcut; no store download needed.
 
 The API runs on Render's free tier; a periodic keep-alive ping from the
 Cloudflare Worker (see *API keep-alive* below) keeps it from sleeping between
@@ -66,6 +101,15 @@ Vertical `1080×1920` versions are ready for Instagram, WhatsApp, Facebook and T
 | [Guided tour — part 3](docs/videos/stories/shlanu-tutorial-story-part-3.mp4) | 0:21 | Baby tracker, budget |
 | [Guided tour — part 4](docs/videos/stories/shlanu-tutorial-story-part-4.mp4) | 0:16 | Settings, pocket lock, end card |
 
+### Demo walkthroughs in 8 languages
+
+A 24-second vertical (1080×1920) demo — family calendar, live shopping list
+with an item ticked off, baby routine, and the QR partner invite — produced
+in Hebrew, English, Spanish, French, German, Arabic, Russian and Brazilian
+Portuguese, music and on-screen text only, ending at
+<https://shlanu.com/app>. These are the cuts used for community and group
+posts; the renders are kept out of the repository.
+
 Production notes and split timings: [stories-vertical.md](docs/videos/03-stories-vertical.md). A newer phone-call promo (parents' stressed call, then the app) is described in [04-promo-call.md](docs/videos/04-promo-call.md); its render is kept out of the repository.
 
 ## Features
@@ -86,7 +130,9 @@ Production notes and split timings: [stories-vertical.md](docs/videos/03-stories
 - **Pocket lock** — An optional four-digit code on the device, with an on-screen keypad and keyboard support
 - **Guided tour** — The tutorial video plus a short walkthrough on the first visit, replayable from the account menu
 - **Sign in with Google** — Optional one-tap sign-in; email and password always work
+- **Dark mode** — Light, dark, or follow-the-system appearance (Settings → Appearance), applied instantly across tabs
 - **Multi-language** — Hebrew (RTL), English, Spanish, French, German, Arabic (RTL), Russian and Brazilian Portuguese (pick in Settings → Profile → Language)
+- **Operator country segmentation** — Registered users broken down by coarse country for the operator only (timezone-derived code, no IP or precise location); public stats remain aggregate counts
 - **Anonymous first-party measurement** — Error counting and usage analytics are anonymous and first-party, kept on Shlanu's own server
 - **Encrypted backups** — Daily encrypted database backups
 - **Mobile / PWA focus** — Mobile-first, installable design; the bottom nav keeps the five daily screens (overview, tasks, calendar, baby, budget), with notifications in the header and settings in the account menu
@@ -119,6 +165,11 @@ read-only against synthetic demo data, and a public documentation MCP
   [official registry](https://registry.modelcontextprotocol.io/v0/servers?search=shlanu)
 - **Agent skills** — `npx skills add meni1221/shlanu` (skills.sh; sources in
   [`skills/`](skills/))
+
+Independent agent-readiness checks, sampled 27 December 2026:
+[Ora](https://ora.ai/score/shlanu.com) **96/100, A+ Leading, #86 worldwide**
+(Discovery 16/20, Access 30/30, Usability 40/40; the remaining scored gap is
+brand-name search) and AgentGrade **100/100, A+, 53/53 checks**.
 
 The tools cover the product surface — tasks, calendar, shopping, budget,
 baby tracking, family, notifications and profile — with cursor pagination
