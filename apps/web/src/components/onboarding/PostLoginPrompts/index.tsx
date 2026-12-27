@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import InstallPrompt from './InstallPrompt';
+import PartnerInvitePrompt from './PartnerInvitePrompt';
+import { clearPartnerInvitePending, hasPartnerInvitePending } from '../../../lib/partnerInvite';
 import NotificationsPrompt from './NotificationsPrompt';
 import { usePostLoginPrompts } from './usePostLoginPrompts';
 
@@ -27,6 +30,18 @@ const PostLoginPrompts = () => {
     dismissNotifications,
     enableNotifications,
   } = usePostLoginPrompts();
+  const [showPartnerInvite, setShowPartnerInvite] = useState(hasPartnerInvitePending);
+
+  if (showPartnerInvite) {
+    return (
+      <PartnerInvitePrompt
+        onDone={() => {
+          clearPartnerInvitePending();
+          setShowPartnerInvite(false);
+        }}
+      />
+    );
+  }
 
   if (step === 'install') {
     return (
