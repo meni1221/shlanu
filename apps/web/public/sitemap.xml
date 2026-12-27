@@ -90,7 +90,7 @@
     <loc>https://shlanu.com/family-shopping</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/family-shopping" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/family-shopping" />
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -114,7 +114,7 @@
     <loc>https://shlanu.com/articles</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles" />
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -173,6 +173,22 @@
     <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shlanu.com/articles/cheapest-basket</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles/cheapest-basket" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles/cheapest-basket" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shlanu.com/articles/save-on-groceries</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://shlanu.com/articles/save-on-groceries" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shlanu.com/articles/save-on-groceries" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url><loc>https://shlanu.com/about</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://shlanu.com/contact</loc><lastmod>2026-12-22</lastmod></url>

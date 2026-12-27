@@ -9,5 +9,7 @@
 - [ארגון השבוע המשפחתי](https://shlanu.com/articles/organize-family-week): ב-20 דקות
 - [משפחה חכמה](https://shlanu.com/articles/smart-family): מה זה אומר ואיך Shlanu עוזרת לבית להתנהל יחד
 - [ניהול משפחה עם AI](https://shlanu.com/articles/family-management-ai): חיבור הבית לעוזר החכם דרך MCP
+- [הסל הכי זול בסביבה](https://shlanu.com/articles/cheapest-basket): השוואת מחירי סופר לפי רשימת הקניות שלכם בישראל
+- [איך לחסוך בקניות בסופר](https://shlanu.com/articles/save-on-groceries): בלי לרדוף אחרי מבצעים
 
 האפליקציה עצמה (חינם): https://shlanu.com/app · מידע מלא: https://shlanu.com/llms.txt
