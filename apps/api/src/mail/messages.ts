@@ -98,3 +98,54 @@ export const invitationMessage = ({
     `.trim(),
   };
 };
+
+export interface WelcomeMessageInput {
+  displayName: string;
+  inviteLink: string;
+  appLink: string;
+}
+
+export const welcomeMessage = ({
+  displayName,
+  inviteLink,
+  appLink,
+}: WelcomeMessageInput): MailMessage => {
+  const name = escapeHtml(displayName);
+
+  return {
+    subject: 'ברוכים הבאים ל־shlanu',
+    text: [
+      `שלום ${displayName}, ברוכים הבאים ל־shlanu.`,
+      '',
+      'shlanu מרכז את ניהול הבית במקום אחד: יומן משפחתי משותף, רשימת קניות שמתעדכנת בזמן אמת, משימות, תקציב ביתי ומעקב אחר שגרת התינוק.',
+      '',
+      'המערכת עובדת הכי טוב יחד. זה קישור ההזמנה האישי שלכם להזמנת בן או בת הזוג למשפחה:',
+      inviteLink,
+      'הקישור חד־פעמי ותקף שבעה ימים. אל תעבירו אותו לאדם אחר.',
+      '',
+      'לכניסה למערכת:',
+      appLink,
+      '',
+      'שאלות? אפשר לכתוב לנו ל־support@shlanu.com.',
+      'ההודעה נשלחה כי נפתח חשבון בכתובת זו. זו הודעת שירות חד־פעמית, לא דיוור שיווקי.',
+    ].join('\n'),
+    html: `
+      <div dir="rtl" lang="he" style="font-family: Heebo, Arial, sans-serif; color: #26352F; line-height: 1.7;">
+        <p>שלום ${name}, ברוכים הבאים ל־shlanu.</p>
+        <p>shlanu מרכז את ניהול הבית במקום אחד: יומן משפחתי משותף, רשימת קניות שמתעדכנת בזמן אמת, משימות, תקציב ביתי ומעקב אחר שגרת התינוק.</p>
+        <p>המערכת עובדת הכי טוב יחד. הזמינו את בן או בת הזוג למשפחה:</p>
+        <p>
+          <a href="${inviteLink}" style="display: inline-block; background: #21483C; color: #FAF7F0; padding: 10px 22px; border-radius: 8px; text-decoration: none;">
+            הזמנת בן או בת הזוג
+          </a>
+        </p>
+        <p style="color: #6b7269; font-size: 13px;">
+          הקישור חד־פעמי ותקף שבעה ימים. אל תעבירו אותו לאדם אחר.<br />
+          לכניסה למערכת: <a href="${appLink}">${appLink}</a><br />
+          שאלות? support@shlanu.com<br />
+          ההודעה נשלחה כי נפתח חשבון בכתובת זו. זו הודעת שירות חד־פעמית, לא דיוור שיווקי.
+        </p>
+      </div>
+    `.trim(),
+  };
+};
