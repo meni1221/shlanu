@@ -9,6 +9,7 @@ import {
   LegalLinks,
   LockSection,
   PreferencesSection,
+  PermissionsSection,
   PushNotificationsSection,
 } from '../../components/settings';
 import GoogleCalendarCard from '../../components/GoogleCalendarCard';
@@ -27,6 +28,7 @@ const SettingsPage = () => {
         <AppearanceSection />
         <HelpFeedbackSection />
         <PreferencesSection />
+        <PermissionsSection />
         <PushNotificationsSection />
         <LockSection />
         <FamilySection />
