@@ -12,6 +12,7 @@ import { api, ApiError } from '../../lib/api';
 import { isServerDestination, postAuthDestination } from '../../lib/postAuth';
 import { completePinResetAfterSignIn } from '../../lib/appLock';
 import { deviceTimezone } from '../../lib/deviceTimezone';
+import { markPartnerInvitePending } from '../../lib/partnerInvite';
 import { useToast } from '../../hooks/useToast';
 import type { AuthUser } from '../../hooks/useAuth';
 import { registerSchema, type RegisterFormData } from './schemas';
@@ -70,6 +71,7 @@ const RegisterPage = () => {
         password: data.password,
       });
 
+      if (!invite) markPartnerInvitePending();
       // Seed the auth cache before navigating, otherwise `ProtectedRoute` still
       // sees the cached anonymous session and sends the user back to /login.
       finishSignIn(result.user);
@@ -87,6 +89,7 @@ const RegisterPage = () => {
         code,
         timezone: deviceTimezone(),
       });
+      if (!invite) markPartnerInvitePending();
       finishSignIn(result.user);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('שגיאה בהרשמה עם Google'));
