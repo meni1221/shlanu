@@ -1,4 +1,4 @@
-import { invitationMessage, passwordResetMessage } from './messages';
+import { invitationMessage, passwordResetMessage, welcomeMessage } from './messages';
 
 const LINK = 'https://shlanu.app/reset-password?token=abc123';
 
@@ -56,5 +56,30 @@ describe('invitationMessage', () => {
     expect(message.html).not.toContain('<script>');
     expect(message.html).toContain('&lt;script&gt;');
     expect(message.html).toContain('דנה &amp; שותפה');
+  });
+});
+
+
+describe('welcomeMessage', () => {
+  const welcome = () =>
+    welcomeMessage({
+      displayName: 'דנה <b>',
+      inviteLink: 'https://shlanu.com/invite/abc123',
+      appLink: 'https://shlanu.com/app',
+    });
+
+  it('explains the system and carries the personal invite link', () => {
+    const message = welcome();
+    expect(message.subject).toContain('ברוכים הבאים');
+    expect(message.text).toContain('יומן');
+    expect(message.text).toContain('קניות');
+    expect(message.text).toContain('https://shlanu.com/invite/abc123');
+    expect(message.text).toContain('שבעה ימים');
+    expect(message.html).toContain('href="https://shlanu.com/invite/abc123"');
+  });
+
+  it('escapes the display name in html', () => {
+    expect(welcome().html).not.toContain('דנה <b>');
+    expect(welcome().html).toContain('דנה &lt;b&gt;');
   });
 });
