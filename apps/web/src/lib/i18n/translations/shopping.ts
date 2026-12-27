@@ -34,6 +34,9 @@ export const EN_SHOPPING: Record<string, string> = {
   "נווט באמצעות": "Navigate with",
   "פירוט מחירים בכל הרשתות": "Price breakdown at every chain",
   "לא נמצא": "Not found",
+  "הסר חנות": "Remove store",
+  "הצג חנויות שהוסרו": "Show removed stores",
+  "כל החנויות הוסרו מהרשימה": "All stores were removed from the list",
   "ק״מ": "km",
   "מיקום מעוגל, רק אם אישרתם במפורש, כדי להשוות מחירי סל בסניפים בישראל; המיקום אינו נשמר": "Rounded location, only if you explicitly allow it, to compare basket prices at stores in Israel; location is not stored",
 };
