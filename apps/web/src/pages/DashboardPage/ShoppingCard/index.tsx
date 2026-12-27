@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { IconShoppingCart } from '@tabler/icons-react';
 import { api } from '../../../lib/api';
@@ -5,6 +6,7 @@ import { useToast } from '../../../hooks/useToast';
 import type { ListResponse, ShoppingItem } from '../../../lib/types';
 import AddItemForm from './AddItemForm';
 import ShoppingItemRow from './ShoppingItemRow';
+import EditItemModal, { type ShoppingItemEdit } from './EditItemModal';
 import { t } from '../../../lib/i18n';
 
 const fetchItems = async (): Promise<ShoppingItem[]> => {
@@ -21,6 +23,7 @@ const fetchItems = async (): Promise<ShoppingItem[]> => {
  * the supermarket updates this screen live.
  */
 const ShoppingCard = () => {
+  const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
   const queryClient = useQueryClient();
   const toast = useToast();
 
@@ -51,6 +54,16 @@ const ShoppingCard = () => {
     onError: reportError(t('עדכון הפריט נכשל')),
   });
 
+  const editItem = useMutation({
+    mutationFn: ({ item, edit }: { item: ShoppingItem; edit: ShoppingItemEdit }) =>
+      api.patch(`/api/v1/shopping/${item.id}`, edit),
+    onSuccess: () => {
+      setEditingItem(null);
+      void refresh();
+    },
+    onError: reportError(t('עדכון הפריט נכשל')),
+  });
+
   const deleteItem = useMutation({
     mutationFn: (item: ShoppingItem) => api.del(`/api/v1/shopping/${item.id}`),
     onSuccess: refresh,
@@ -67,7 +80,8 @@ const ShoppingCard = () => {
   });
 
   const boughtCount = items.filter((item) => item.isBought).length;
-  const isBusy = toggleItem.isPending || deleteItem.isPending || clearBought.isPending;
+  const isBusy =
+    toggleItem.isPending || editItem.isPending || deleteItem.isPending || clearBought.isPending;
 
   return (
     <div className="card">
@@ -105,6 +119,7 @@ const ShoppingCard = () => {
               isBusy={isBusy}
               onToggle={(target) => toggleItem.mutate(target)}
               onDelete={(target) => deleteItem.mutate(target)}
+              onEdit={setEditingItem}
             />
           ))}
         </ul>
@@ -113,6 +128,13 @@ const ShoppingCard = () => {
           {t('הרשימה ריקה — הוסיפו את הפריט הראשון')}
         </p>
       )}
+
+      <EditItemModal
+        item={editingItem}
+        isPending={editItem.isPending}
+        onClose={() => setEditingItem(null)}
+        onSave={(item, edit) => editItem.mutate({ item, edit })}
+      />
     </div>
   );
 };

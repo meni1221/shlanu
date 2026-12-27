@@ -1,4 +1,4 @@
-import { IconCheck, IconTrash } from '@tabler/icons-react';
+import { IconCheck, IconPencil, IconTrash } from '@tabler/icons-react';
 import type { ShoppingItem } from '../../../../lib/types';
 import { t } from '../../../../lib/i18n';
 
@@ -8,10 +8,11 @@ interface ShoppingItemRowProps {
   isBusy: boolean;
   onToggle: (item: ShoppingItem) => void;
   onDelete: (item: ShoppingItem) => void;
+  onEdit: (item: ShoppingItem) => void;
 }
 
 /** One shopping-list line: tick it off at the shelf, or remove it. */
-const ShoppingItemRow = ({ item, isBusy, onToggle, onDelete }: ShoppingItemRowProps) => {
+const ShoppingItemRow = ({ item, isBusy, onToggle, onDelete, onEdit }: ShoppingItemRowProps) => {
   return (
     <li className="flex items-center gap-2">
       <button
@@ -41,6 +42,16 @@ const ShoppingItemRow = ({ item, isBusy, onToggle, onDelete }: ShoppingItemRowPr
         {item.name}
         {item.quantity && <span className="text-ink-secondary"> · {item.quantity}</span>}
       </span>
+
+      <button
+        type="button"
+        onClick={() => onEdit(item)}
+        disabled={isBusy}
+        aria-label={t('עריכת {0}', [item.name])}
+        className="btn-ghost btn-sm shrink-0 text-forest-text"
+      >
+        <IconPencil className="h-4 w-4" />
+      </button>
 
       <button
         type="button"
