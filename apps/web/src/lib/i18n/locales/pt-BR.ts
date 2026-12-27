@@ -1204,4 +1204,5 @@ export const PT_BR_TRANSLATIONS: Record<string, string> = {
   "שליחה ב־WhatsApp": "Enviar no WhatsApp",
   "הצטרפו אליי ל־shlanu, ננהל את הבית יחד:": "Junte-se a mim no shlanu, vamos cuidar da casa juntos:",
   "אולי אחר כך": "Talvez depois",
+  "עם פתיחת החשבון נשלח לכתובת הדוא״ל שלכם מייל ברוך הבא חד־פעמי עם מידע כללי על המערכת וקישור הזמנה אישי לשיתוף בן או בת הזוג במשפחה. הקישור חד־פעמי ותקף שבעה ימים. זו הודעת שירות, לא דיוור שיווקי, ואיננו שולחים פרסומות.": "Ao abrir uma conta, um e-mail de boas-vindas único é enviado para o seu endereço com informações gerais sobre o sistema e um link de convite pessoal para compartilhar sua família com seu parceiro ou parceira. O link é de uso único e válido por sete dias. Esta é uma mensagem de serviço, não um e-mail de marketing, e não enviamos propagandas.",
 };

@@ -60,4 +60,5 @@ export const EN_NOTIFICATIONS: Record<string, string> = {
     "The notification server hasn't been set up yet, so notifications can't be turned on on this device right now.",
   'תקציב, התראות והגדרות': 'Budget, notifications, and settings',
   'בוקר טוב': 'Good morning',
+  "עם פתיחת החשבון נשלח לכתובת הדוא״ל שלכם מייל ברוך הבא חד־פעמי עם מידע כללי על המערכת וקישור הזמנה אישי לשיתוף בן או בת הזוג במשפחה. הקישור חד־פעמי ותקף שבעה ימים. זו הודעת שירות, לא דיוור שיווקי, ואיננו שולחים פרסומות.": "When you open an account, a one-time welcome email is sent to your email address with general information about the system and a personal invitation link to share your family with your partner. The link is single-use and valid for seven days. This is a service message, not marketing mail, and we do not send advertisements.",
 };

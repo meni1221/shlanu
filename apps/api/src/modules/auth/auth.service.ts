@@ -16,8 +16,11 @@ import { hashToken, sessionStore } from './session.store';
 import { RegisterDto, LoginDto, GoogleLoginDto, GoogleCodeDto } from './dto';
 import { countryFromTimezone, knownTimezone } from './country-from-timezone';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
+import { MailService } from '../../mail/mail.service';
+import { welcomeMessage } from '../../mail/messages';
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const WELCOME_INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class AuthService {
@@ -26,6 +29,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly googleCalendar: GoogleCalendarService,
+    private readonly mail: MailService,
     @Optional() private readonly realtime?: RealtimeGateway
   ) {}
 
@@ -71,6 +75,7 @@ export class AuthService {
       return { user: createdUser, family: createdFamily };
     });
 
+    await this.sendWelcomeEmail(user, family.id);
     return this.createSession(user, family.id);
   }
 
@@ -266,7 +271,43 @@ export class AuthService {
     });
 
     const familyId = invitation?.familyId ?? (await this.resolveFamilyId(user.id));
+    if (!invitation && familyId) {
+      await this.sendWelcomeEmail(user, familyId);
+    }
     return { user, familyId };
+  }
+
+  private async sendWelcomeEmail(user: User, familyId: string): Promise<void> {
+    try {
+      const rawToken = randomBytes(32).toString('hex');
+      await this.prisma.familyInvitation.create({
+        data: {
+          familyId,
+          email: null,
+          channel: 'LINK',
+          role: 'MEMBER',
+          tokenHash: hashToken(rawToken),
+          expiresAt: new Date(Date.now() + WELCOME_INVITATION_TTL_MS),
+          createdByUserId: user.id,
+        },
+      });
+      const base = (process.env.FRONTEND_URL ?? 'http://localhost:5173').replace(/\/+$/, '');
+      const sent = await this.mail.send(
+        user.email,
+        welcomeMessage({
+          displayName: user.displayName,
+          inviteLink: `${base}/invite/${rawToken}`,
+          appLink: `${base}/app`,
+        })
+      );
+      if (!sent) {
+        this.logger.warn('Welcome email was not sent: mail is not configured or was refused.');
+      }
+    } catch (error) {
+      this.logger.warn(
+        `Sending the welcome email failed: ${error instanceof Error ? error.message : 'unknown error'}`
+      );
+    }
   }
 
   private async verifyGoogleCredential(credential: string, clientId: string) {
