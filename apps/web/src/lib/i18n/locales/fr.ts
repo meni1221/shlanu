@@ -1191,4 +1191,13 @@ export const FR_TRANSLATIONS: Record<string, string> = {
   "על שינוי מהותי בתנאים נודיע מראש באופן סביר, באתר או בדוא״ל, לפני כניסתו לתוקף.": "Nous annoncerons à l’avance, de manière raisonnable, toute modification importante de ces conditions, sur le site ou par e-mail, avant son entrée en vigueur.",
   "איש הקשר לנושא נגישות הוא Meni Levi, ואפשר לפנות אליו בדוא״ל support@shlanu.com או בטלפון המופיע למטה. השירות מקוון בלבד ואין קבלת קהל פיזית.": "La personne de contact pour l'accessibilité est Meni Levi, joignable par e-mail à support@shlanu.com ou au numéro de téléphone ci-dessous. Le Service est uniquement en ligne et il n'y a pas d'accueil physique.",
   "מומלץ להשתמש בגרסאות עדכניות של Chrome, Safari, Edge או Firefox. תוכן שהוזן על ידי משתמשים ותכנים של צדדים שלישיים עשויים שלא להיות נגישים במלואם; אם נתקלתם בקושי, פנו אלינו ונסייע.": "Nous recommandons d’utiliser les versions actuelles de Chrome, Safari, Edge ou Firefox. Le contenu saisi par les utilisateurs et le contenu de tiers peuvent ne pas être entièrement accessibles ; en cas de difficulté, contactez-nous et nous vous aiderons.",
+  "רוצים לנהל את הבית יחד?": "Vous voulez gérer la maison ensemble ?",
+  "הזמינו את בן או בת הזוג ל־shlanu — היומן, הקניות והמשימות יתעדכנו אצל שניכם.": "Invitez votre partenaire sur shlanu — le calendrier, les courses et les tâches resteront synchronisés pour vous deux.",
+  "יומן משותף": "Calendrier partagé",
+  "קניות בזמן אמת": "Courses en temps réel",
+  "משימות יחד": "Tâches ensemble",
+  "סרקו עם המצלמה כדי להצטרף": "Scannez avec l’appareil photo pour rejoindre",
+  "שליחה ב־WhatsApp": "Envoyer sur WhatsApp",
+  "הצטרפו אליי ל־shlanu, ננהל את הבית יחד:": "Rejoins-moi sur shlanu, gérons la maison ensemble :",
+  "אולי אחר כך": "Peut-être plus tard",
 };

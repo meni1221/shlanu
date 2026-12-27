@@ -1195,4 +1195,13 @@ export const PT_BR_TRANSLATIONS: Record<string, string> = {
   "על שינוי מהותי בתנאים נודיע מראש באופן סביר, באתר או בדוא״ל, לפני כניסתו לתוקף.": "Avisaremos com antecedência razoável sobre uma alteração material nestes termos, no site ou por e-mail, antes de ela entrar em vigor.",
   "איש הקשר לנושא נגישות הוא Meni Levi, ואפשר לפנות אליו בדוא״ל support@shlanu.com או בטלפון המופיע למטה. השירות מקוון בלבד ואין קבלת קהל פיזית.": "A pessoa de contato de acessibilidade é Meni Levi, disponível pelo e-mail support@shlanu.com ou pelo telefone abaixo. O Serviço é somente online e não há atendimento físico.",
   "מומלץ להשתמש בגרסאות עדכניות של Chrome, Safari, Edge או Firefox. תוכן שהוזן על ידי משתמשים ותכנים של צדדים שלישיים עשויים שלא להיות נגישים במלואם; אם נתקלתם בקושי, פנו אלינו ונסייע.": "Recomendamos usar versões atuais do Chrome, Safari, Edge ou Firefox. Conteúdo inserido por usuários e conteúdo de terceiros podem não estar totalmente acessíveis; se encontrar dificuldade, entre em contato e ajudaremos.",
+  "רוצים לנהל את הבית יחד?": "Querem cuidar da casa juntos?",
+  "הזמינו את בן או בת הזוג ל־shlanu — היומן, הקניות והמשימות יתעדכנו אצל שניכם.": "Convide seu parceiro ou parceira para o shlanu — o calendário, as compras e as tarefas ficarão atualizados para os dois.",
+  "יומן משותף": "Calendário compartilhado",
+  "קניות בזמן אמת": "Compras em tempo real",
+  "משימות יחד": "Tarefas juntos",
+  "סרקו עם המצלמה כדי להצטרף": "Escaneie com a câmera para entrar",
+  "שליחה ב־WhatsApp": "Enviar no WhatsApp",
+  "הצטרפו אליי ל־shlanu, ננהל את הבית יחד:": "Junte-se a mim no shlanu, vamos cuidar da casa juntos:",
+  "אולי אחר כך": "Talvez depois",
 };

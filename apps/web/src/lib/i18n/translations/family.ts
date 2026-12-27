@@ -159,4 +159,13 @@ export const EN_FAMILY: Record<string, string> = {
     'Yes. Start on your own, and invite more family members whenever you like.',
   'מהפרופיל אפשר להוריד עותק של הנתונים כקובץ JSON ולמחוק את החשבון. אם עוד חברים במשפחה, הנתונים נשארים אצלם.':
     'From your profile you can download a copy of the data and delete the account. If other members are in the family, the data stays with them.',
+  "רוצים לנהל את הבית יחד?": "Want to run the home together?",
+  "הזמינו את בן או בת הזוג ל־shlanu — היומן, הקניות והמשימות יתעדכנו אצל שניכם.": "Invite your partner to shlanu — the calendar, shopping and tasks will stay in sync for both of you.",
+  "יומן משותף": "Shared calendar",
+  "קניות בזמן אמת": "Real-time shopping",
+  "משימות יחד": "Tasks together",
+  "סרקו עם המצלמה כדי להצטרף": "Scan with the camera to join",
+  "שליחה ב־WhatsApp": "Send on WhatsApp",
+  "הצטרפו אליי ל־shlanu, ננהל את הבית יחד:": "Join me on shlanu, let’s run the home together:",
+  "אולי אחר כך": "Maybe later",
 };
