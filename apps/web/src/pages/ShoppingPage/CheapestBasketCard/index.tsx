@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../../lib/api';
 import { t } from '../../../lib/i18n';
 import { TEXT } from './constants';
@@ -10,7 +10,8 @@ interface BasketResponse { data: { available: boolean; stores: StoreBasket[] } }
 const CheapestBasketCard = () => {
   const [state, setState] = useState<'idle' | 'loading' | 'denied' | 'unavailable' | 'done'>('idle');
   const [stores, setStores] = useState<StoreBasket[]>([]);
-  const check = () => {
+  const startedRef = useRef(false);
+  const check = useCallback(() => {
     if (!navigator.geolocation) { setState('denied'); return; }
     setState('loading');
     navigator.geolocation.getCurrentPosition(async (position) => {
@@ -22,7 +23,19 @@ const CheapestBasketCard = () => {
         setState(response.data.available ? 'done' : 'unavailable');
       } catch { setState('unavailable'); }
     }, () => setState('denied'), { timeout: 10000 });
-  };
+  }, []);
+  useEffect(() => {
+    if (startedRef.current || !navigator.permissions) return;
+    startedRef.current = true;
+    let status: PermissionStatus | undefined;
+    const onChange = () => { if (status?.state === 'granted') check(); };
+    navigator.permissions.query({ name: 'geolocation' }).then((result) => {
+      status = result;
+      if (result.state === 'granted') check();
+      result.addEventListener('change', onChange);
+    }).catch(() => undefined);
+    return () => status?.removeEventListener('change', onChange);
+  }, [check]);
   const best = stores[0];
   return (
     <section className="cheapest-basket" aria-label={t(TEXT.title)}>
