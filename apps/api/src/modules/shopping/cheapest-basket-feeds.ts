@@ -45,7 +45,7 @@ export const decodeFeedBuffer = (buffer: Buffer): string => {
   const raw = buffer[0] === 0x1f && buffer[1] === 0x8b ? gunzipSync(buffer) : buffer;
   if (raw[0] === 0xff && raw[1] === 0xfe) return raw.toString('utf16le');
   if (raw[1] === 0 && raw[3] === 0) return raw.toString('utf16le');
-  return raw.toString('utf8').replace(/^﻿/, '');
+  return raw.toString('utf8').replace(/^\uFEFF/, '');
 };
 
 const tag = (block: string, name: string): string =>
