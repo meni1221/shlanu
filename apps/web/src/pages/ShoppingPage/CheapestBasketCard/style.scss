@@ -4,4 +4,15 @@
 .cheapest-basket button, .cheapest-basket a { display: inline-block; margin-top: .75rem; background: #fff; color: #21483c; border-radius: 999px; padding: .5rem 1rem; font-weight: 700; }
 .cheapest-basket .total { font-size: 1.6rem; font-weight: 800; }
 .cheapest-basket .others { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .5rem; font-size: .85rem; }
+.cheapest-basket .actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.cheapest-basket .actions .ghost { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / .65); }
+.cheapest-basket .basket-details { display: flex; flex-direction: column; gap: 1rem; color: var(--color-ink); }
+.cheapest-basket .basket-details article { border: 1px solid var(--color-border); border-radius: .75rem; padding: .75rem; }
+.cheapest-basket .basket-details header { display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.cheapest-basket .basket-details p { opacity: .7; }
+.cheapest-basket .basket-details ul { margin-top: .5rem; display: flex; flex-direction: column; gap: .35rem; }
+.cheapest-basket .basket-details li { display: flex; justify-content: space-between; gap: .75rem; font-size: .875rem; }
+.cheapest-basket .basket-details li small { display: block; opacity: .65; }
+.cheapest-basket .nav-apps { display: flex; flex-direction: column; gap: .5rem; }
+.cheapest-basket .nav-apps a { margin-top: 0; text-align: center; border: 1px solid #21483c; }
 @media (max-width: 390px) { .cheapest-basket { padding: .85rem; } }

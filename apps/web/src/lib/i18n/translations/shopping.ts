@@ -30,6 +30,10 @@ export const EN_SHOPPING: Record<string, string> = {
   "נמצאו {0} מתוך {1} פריטים": "Found {0} of {1} items",
   "עודכן היום · מחירי הרשתות הרשמיים": "Updated today · official chain prices",
   "ניווט": "Navigate",
+  "לפריטים שנמצאו": "for the items found",
+  "נווט באמצעות": "Navigate with",
+  "פירוט מחירים בכל הרשתות": "Price breakdown at every chain",
+  "לא נמצא": "Not found",
   "ק״מ": "km",
   "מיקום מעוגל, רק אם אישרתם במפורש, כדי להשוות מחירי סל בסניפים בישראל; המיקום אינו נשמר": "Rounded location, only if you explicitly allow it, to compare basket prices at stores in Israel; location is not stored",
 };

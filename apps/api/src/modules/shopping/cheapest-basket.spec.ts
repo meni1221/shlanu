@@ -13,6 +13,29 @@ describe('cheapest basket', () => {
     expect(ranked[0].total).toBe(21);
     expect(matchCatalogItem('טונה', stores[0].catalog)).toBeNull();
   });
+  it('ignores truncated one-letter catalog tokens, coupons and derived products', () => {
+    const catalog = [
+      { name: 'רוטב עגבניות מרוכז מ', price: 1.9 },
+      { name: 'מטרנה מחית תפוח בננה', price: 5.5 },
+      { name: 'קופון חבר מטרנה', price: 0.01 },
+      { name: 'מטרנה שלב 3 700 גרם', price: 54.9 },
+      { name: 'מטרנה אקסטרה שלב 1 700 גרם', price: 63.9 },
+      { name: 'תן צאפ כריות בטעם ט', price: 3.9 },
+      { name: 'טונה בשמן 140 גרם', price: 6.9 },
+    ];
+    expect(matchCatalogItem('מטרנה', catalog)?.price).toBe(54.9);
+    expect(matchCatalogItem('טונה', catalog)?.name).toContain('טונה בשמן');
+    expect(matchCatalogItem('טיטולים', catalog)).toBeNull();
+  });
+  it('keeps unmatched items in the per-item breakdown', () => {
+    const stores = [{ config: { chain: 'A', store: 'One', address: 'x', latitude: 32.08, longitude: 34.83, priceFileUrl: 'https://example.com/a.gz' }, catalog: [{ name: 'חלב 3% 1 ליטר', price: 7 }], updatedAt: '2026-12-27T06:00:00.000Z' }];
+    const ranked = rankBaskets(stores, [{ name: 'חלב' }, { name: 'טיטולים' }], 32.08, 34.83);
+    expect(ranked[0].matchedItems).toBe(1);
+    expect(ranked[0].items).toEqual([
+      { name: 'חלב', matchedName: 'חלב 3% 1 ליטר', price: 7 },
+      { name: 'טיטולים', matchedName: null, price: null },
+    ]);
+  });
   it('parses gzipped PriceFull XML', () => {
     const xml = '<Root><Items><Item><ItemName>חלב &amp; גבינה</ItemName><ItemPrice>9.90</ItemPrice></Item></Items></Root>';
     expect(parsePriceFile(gzipSync(xml))).toEqual([{ name: 'חלב & גבינה', price: 9.9 }]);
