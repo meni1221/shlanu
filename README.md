@@ -46,6 +46,11 @@ document are in English.
   timezone, two-letter code only — no IP, no precise location, no user
   content). Public stats stay aggregate-only; see
   [https://shlanu.com/stats.json](https://shlanu.com/stats.json).
+- **Cheapest basket nearby (Israel)** — the shopping screen compares your
+  unbought list against official daily price-transparency files of nearby
+  stores and shows the cheapest store, basket total, honest item coverage
+  and navigation. Location only with consent, rounded to about 1 km and
+  not stored; see https://shlanu.com/articles/cheapest-basket
 - **Legal and accessibility completed** — operator details, expanded
   privacy policy (subprocessors, retention, children, cookies), terms
   (age, responsibility for data about others, Israeli law) and a full

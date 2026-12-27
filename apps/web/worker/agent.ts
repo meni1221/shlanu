@@ -50,8 +50,9 @@ const PUBLIC_PAGES: Array<{ path: string; title: string; keywords: string[]; sum
   {
     path: '/family-shopping',
     title: 'רשימת קניות משותפת',
-    keywords: ['קניות', 'shopping'],
-    summary: 'רשימת קניות אחת חיה לכל הבית, מתעדכנת אצל כולם מיד.',
+    keywords: ['קניות', 'shopping', 'הסל הכי זול', 'השוואת מחירי סופר', 'cheapest basket'],
+    summary:
+      'רשימת קניות אחת חיה לכל הבית, מתעדכנת אצל כולם מיד, עם השוואת הסל הכי זול בסביבה בישראל ממחירי שקיפות רשמיים שמתעדכנים כל יום.',
   },
   {
     path: '/roommates',
@@ -107,6 +108,19 @@ const PUBLIC_PAGES: Array<{ path: string; title: string; keywords: string[]; sum
     title: 'ניהול משפחה עם AI: איך Shlanu מחברת את הבית לעוזר החכם',
     keywords: ['ניהול משפחה', 'Shlanu', 'MCP', 'AI'],
     summary: 'חיבור ניהול המשפחה ב-Shlanu לעוזרי AI דרך MCP עם טוקן אישי, בלי לוותר על פרטיות.',
+  },
+  {
+    path: '/articles/cheapest-basket',
+    title: 'הסל הכי זול בסביבה: איך משווים מחירי סופר לפי רשימת הקניות שלכם',
+    keywords: ['הסל הכי זול', 'השוואת מחירי סופר', 'איפה הכי זול', 'cheapest basket'],
+    summary:
+      'shlanu משווה את רשימת הקניות המשותפת מול מחירי שקיפות רשמיים בישראל ומראה איפה הסל הכי זול ליד הבית, עם כיסוי פריטים כן ובלי מחירים מומצאים.',
+  },
+  {
+    path: '/articles/save-on-groceries',
+    title: 'איך לחסוך בקניות בסופר בלי לרדוף אחרי מבצעים',
+    keywords: ['לחסוך בקניות', 'חיסכון בסופר', 'קניות שבועיות'],
+    summary: 'רשימה משותפת אחת, השוואת הסל שלכם בין סניפים קרובים ותקציב בזמן אמת — חיסכון שבועי בלי עלוני מבצעים.',
   },
   {
     path: '/articles/organize-family-week',
