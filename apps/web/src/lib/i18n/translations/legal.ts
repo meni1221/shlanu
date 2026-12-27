@@ -38,6 +38,8 @@ export const EN_LEGAL: Record<string, string> = {
     'The family owner is responsible for managing members. Removing a family member does not delete the information they entered.',
   'בעת השימוש בשירות נאסף מידע אישי הנמסר מרצון על ידי המשתמש, כגון:':
     'When using the service, personal information voluntarily provided by the user is collected, such as:',
+  'מדינה כללית הנגזרת מאזור הזמן של המכשיר בעת ההרשמה או ההתחברות, לסטטיסטיקה מצטברת בלבד וללא מיקום מדויק':
+    'A coarse country derived from the device timezone at sign-up or sign-in, for aggregate statistics only and with no precise location',
   'גודל גופן': 'Font size',
   'גיבוי המידע': 'Data backup',
   'דין וסמכות שיפוט': 'Governing law and jurisdiction',

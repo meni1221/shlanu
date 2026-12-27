@@ -47,7 +47,7 @@ export class AnalyticsController {
   @ApiOperation({
     summary: 'Aggregate user, family, activity and MCP connection counts',
     description:
-      'Operator view with counts only: registered and new users, recent sessions, families and memberships, invitations, content volume, push and Google Calendar connections, and MCP/OAuth connections. No names, content or per-user data. Guarded by the same shared secret as the scheduler routes.',
+      'Operator view with counts only: registered and new users, recent sessions, families and memberships, invitations, content volume, push and Google Calendar connections, MCP/OAuth connections, and users per coarse country (from the device timezone; unknown until an older account signs in again). No names, content or per-user data, and the country breakdown is never in the public stats. Guarded by the same shared secret as the scheduler routes.',
   })
   @ApiHeader({
     name: 'x-digest-secret',

@@ -146,6 +146,7 @@ export const PT_BR_TRANSLATIONS: Record<string, string> = {
   "שלנו נעול": "O Shlanu está bloqueado",
   "שלנו שומרת עוגיית התחברות חיונית, ובדפים הציבוריים בלבד גם מדידת כניסות של Google Analytics. בלי פרסום. פרטים ב": "O Shlanu armazena um cookie essencial de login e, apenas nas páginas públicas, também a medição de visitas do Google Analytics. Sem publicidade. Detalhes na ",
   "שם מלא": "Nome completo",
+  "מדינה כללית הנגזרת מאזור הזמן של המכשיר בעת ההרשמה או ההתחברות, לסטטיסטיקה מצטברת בלבד וללא מיקום מדויק": "Um país geral derivado do fuso horário do dispositivo no cadastro ou login, apenas para estatísticas agregadas e sem localização precisa",
   "שם צריך להכיל לפחות 2 תווים": "O nome deve ter pelo menos 2 caracteres",
   "שפה": "Idioma",
   "שפה חייבת להיות he או en": "O idioma deve ser he ou en",

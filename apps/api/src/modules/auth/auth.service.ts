@@ -14,6 +14,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { GoogleCalendarService } from '../calendar/google-calendar.service';
 import { hashToken, sessionStore } from './session.store';
 import { RegisterDto, LoginDto, GoogleLoginDto, GoogleCodeDto } from './dto';
+import { countryFromTimezone, knownTimezone } from './country-from-timezone';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
@@ -48,6 +49,8 @@ export class AuthService {
           displayName: dto.displayName,
           passwordHash,
           preferredLocale: dto.preferredLocale ?? 'he',
+          timezone: knownTimezone(dto.timezone) ?? 'Asia/Jerusalem',
+          countryCode: countryFromTimezone(dto.timezone),
         },
       });
 
@@ -57,7 +60,7 @@ export class AuthService {
           name: `המשפחה של ${dto.displayName}`,
           defaultLocale: dto.preferredLocale ?? 'he',
           defaultCurrency: 'ILS',
-          timezone: 'Asia/Jerusalem',
+          timezone: knownTimezone(dto.timezone) ?? 'Asia/Jerusalem',
         },
       });
 
@@ -83,8 +86,23 @@ export class AuthService {
       throw new UnauthorizedException('אימייל או סיסמה שגויים');
     }
 
+    await this.fillCountryIfUnknown(user, dto.timezone);
     const familyId = await this.resolveFamilyId(user.id);
     return this.createSession(user, familyId);
+  }
+
+  /**
+   * Records the coarse country once, from the device timezone, so the
+   * operator can see aggregate users per country. Existing accounts fill in
+   * on their next sign-in; a known country is never overwritten, and no IP
+   * address or precise location is stored.
+   */
+  private async fillCountryIfUnknown(user: User, timezone?: string): Promise<void> {
+    if (user.countryCode) return;
+    const countryCode = countryFromTimezone(timezone);
+    if (!countryCode) return;
+    await this.prisma.user.update({ where: { id: user.id }, data: { countryCode } });
+    user.countryCode = countryCode;
   }
 
   /**
@@ -102,7 +120,7 @@ export class AuthService {
     }
 
     const payload = await this.verifyGoogleCredential(dto.credential, clientId);
-    const { user, familyId } = await this.signInWithGooglePayload(payload);
+    const { user, familyId } = await this.signInWithGooglePayload(payload, dto.timezone);
     return this.createSession(user, familyId);
   }
 
@@ -131,7 +149,7 @@ export class AuthService {
     }
 
     const payload = await this.verifyGoogleCredential(tokens.idToken, clientId);
-    const { user, familyId } = await this.signInWithGooglePayload(payload);
+    const { user, familyId } = await this.signInWithGooglePayload(payload, dto.timezone);
 
     let calendarConnected = false;
     if (familyId) {
@@ -157,7 +175,8 @@ export class AuthService {
   }
 
   private async signInWithGooglePayload(
-    payload: TokenPayload
+    payload: TokenPayload,
+    timezone?: string
   ): Promise<{ user: User; familyId?: string }> {
     const email = payload.email?.toLowerCase().trim();
     if (!email || payload.email_verified !== true) {
@@ -188,6 +207,7 @@ export class AuthService {
           }),
         ]);
       }
+      await this.fillCountryIfUnknown(existing, timezone);
       const familyId = await this.resolveFamilyId(existing.id);
       return { user: existing, familyId };
     }
@@ -209,7 +229,14 @@ export class AuthService {
 
     const user = await this.prisma.$transaction(async (tx) => {
       const createdUser = await tx.user.create({
-        data: { email, displayName, preferredLocale: 'he', emailVerifiedAt: new Date() },
+        data: {
+            email,
+            displayName,
+            preferredLocale: 'he',
+            emailVerifiedAt: new Date(),
+            timezone: knownTimezone(timezone) ?? 'Asia/Jerusalem',
+            countryCode: countryFromTimezone(timezone),
+          },
       });
 
       if (invitation) {
@@ -228,7 +255,7 @@ export class AuthService {
           name: `המשפחה של ${displayName}`,
           defaultLocale: 'he',
           defaultCurrency: 'ILS',
-          timezone: 'Asia/Jerusalem',
+          timezone: knownTimezone(timezone) ?? 'Asia/Jerusalem',
         },
       });
       await tx.familyMembership.create({

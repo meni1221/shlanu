@@ -11,6 +11,7 @@ import { useSeo } from '../../hooks/useSeo';
 import { api, ApiError } from '../../lib/api';
 import { isServerDestination, postAuthDestination } from '../../lib/postAuth';
 import { completePinResetAfterSignIn } from '../../lib/appLock';
+import { deviceTimezone } from '../../lib/deviceTimezone';
 import { useToast } from '../../hooks/useToast';
 import type { AuthUser } from '../../hooks/useAuth';
 import { registerSchema, type RegisterFormData } from './schemas';
@@ -65,6 +66,7 @@ const RegisterPage = () => {
       const result = await api.post<{ user: AuthUser }>('/api/v1/auth/register', {
         displayName: data.displayName,
         email: data.email,
+        timezone: deviceTimezone(),
         password: data.password,
       });
 
@@ -81,7 +83,10 @@ const RegisterPage = () => {
   const registerWithGoogle = async (code: string) => {
     setError('');
     try {
-      const result = await api.post<{ user: AuthUser }>('/api/v1/auth/google/code', { code });
+      const result = await api.post<{ user: AuthUser }>('/api/v1/auth/google/code', {
+        code,
+        timezone: deviceTimezone(),
+      });
       finishSignIn(result.user);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('שגיאה בהרשמה עם Google'));

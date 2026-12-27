@@ -16,6 +16,7 @@ describe('statsResponse', () => {
         usersWhoUsedToken: 1,
         usersWithOauth: 0,
         usersWithActiveOauth: 0,
+        usersByCountry: [{ countryCode: 'IL', users: 30 }],
         users: [{ displayName: 'First User', email: 'first@example.com' }],
         secretLeak: 'nope',
       }),
@@ -36,6 +37,7 @@ describe('statsResponse', () => {
     expect(body.averageFamilyMembers).toBe(1.55);
     expect(body.tasksTotal).toBe(100);
     expect(body).not.toHaveProperty('users');
+    expect(body).not.toHaveProperty('usersByCountry');
     expect(body).not.toHaveProperty('secretLeak');
     expect(JSON.stringify(body)).not.toContain('First User');
     expect(JSON.stringify(body)).not.toContain('first@example.com');

@@ -11,6 +11,7 @@ import { useSeo } from '../../hooks/useSeo';
 import { api, ApiError } from '../../lib/api';
 import { isServerDestination, postAuthDestination } from '../../lib/postAuth';
 import { completePinResetAfterSignIn } from '../../lib/appLock';
+import { deviceTimezone } from '../../lib/deviceTimezone';
 import { useToast } from '../../hooks/useToast';
 import type { AuthUser } from '../../hooks/useAuth';
 import { loginSchema, type LoginFormData } from './schemas';
@@ -62,7 +63,10 @@ const LoginPage = () => {
   const onSubmit = async (data: LoginFormData) => {
     setError('');
     try {
-      const result = await api.post<{ user: AuthUser }>('/api/v1/auth/login', data);
+      const result = await api.post<{ user: AuthUser }>('/api/v1/auth/login', {
+        ...data,
+        timezone: deviceTimezone(),
+      });
 
       // Seed the auth cache before navigating: `ProtectedRoute` reads it
       // immediately, and a stale `null` would bounce the user back here.
@@ -77,6 +81,7 @@ const LoginPage = () => {
     try {
       const result = await api.post<{ user: AuthUser }>('/api/v1/auth/google', {
         credential,
+        timezone: deviceTimezone(),
       });
       finishSignIn(result.user);
     } catch (err) {

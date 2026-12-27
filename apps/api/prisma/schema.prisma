@@ -33,6 +33,10 @@ model User {
   emailVerifiedAt         DateTime?
   preferredLocale         String  @default("he")
   timezone                String  @default("Asia/Jerusalem")
+  /// Coarse country (ISO 3166-1 alpha-2) derived from the device timezone
+  /// at sign-up or first sign-in, for aggregate operator statistics only.
+  /// Null until known; never shown publicly and never precise location.
+  countryCode             String?
   /// The six notification switches. Read through `withNotificationDefaults()`
   /// so a row written before a new switch existed still answers in full.
   notificationPreferences Json    @default("{}")

@@ -14,6 +14,11 @@ const makeService = () => {
         .mockResolvedValueOnce(34)
         .mockResolvedValueOnce(2)
         .mockResolvedValueOnce(5),
+      groupBy: vi.fn().mockResolvedValue([
+        { countryCode: 'IL', _count: { _all: 30 } },
+        { countryCode: null, _count: { _all: 3 } },
+        { countryCode: 'BR', _count: { _all: 1 } },
+      ]),
       findMany: vi.fn().mockResolvedValue([
         {
           id: 'a',
@@ -143,6 +148,11 @@ describe('AnalyticsService', () => {
       usersWhoUsedToken: 1,
       usersWithOauth: 2,
       usersWithActiveOauth: 1,
+      usersByCountry: [
+        { countryCode: 'IL', users: 30 },
+        { countryCode: 'unknown', users: 3 },
+        { countryCode: 'BR', users: 1 },
+      ],
     });
   });
 
