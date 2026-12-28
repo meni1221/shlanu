@@ -7,6 +7,7 @@ import type { ListResponse, ShoppingItem } from '../../../lib/types';
 import AddItemForm from './AddItemForm';
 import ShoppingItemRow from './ShoppingItemRow';
 import EditItemModal, { type ShoppingItemEdit } from './EditItemModal';
+import FinishShoppingModal, { type ShoppingExpense } from './FinishShoppingModal';
 import { t } from '../../../lib/i18n';
 
 const fetchItems = async (): Promise<ShoppingItem[]> => {
@@ -24,6 +25,7 @@ const fetchItems = async (): Promise<ShoppingItem[]> => {
  */
 const ShoppingCard = () => {
   const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
+  const [isFinishing, setIsFinishing] = useState(false);
   const queryClient = useQueryClient();
   const toast = useToast();
 
@@ -79,9 +81,36 @@ const ShoppingCard = () => {
     onError: reportError(t('ניקוי הרשימה נכשל')),
   });
 
-  const boughtCount = items.filter((item) => item.isBought).length;
+  const finishShopping = useMutation({
+    mutationFn: async (expense: ShoppingExpense) => {
+      await api.post('/api/v1/budget/expenses', {
+        amount: expense.amount,
+        currency: 'ILS',
+        category: t('סופר'),
+        description: expense.description || undefined,
+        occurredAt: new Date().toISOString(),
+      });
+      if (expense.clearBought) {
+        await api.post('/api/v1/shopping/clear-bought');
+      }
+    },
+    onSuccess: () => {
+      setIsFinishing(false);
+      void refresh();
+      void queryClient.invalidateQueries({ queryKey: ['budget'] });
+      toast.success(t('ההוצאה נוספה'));
+    },
+    onError: reportError(t('רישום ההוצאה נכשל')),
+  });
+
+  const boughtItems = items.filter((item) => item.isBought);
+  const boughtCount = boughtItems.length;
   const isBusy =
-    toggleItem.isPending || editItem.isPending || deleteItem.isPending || clearBought.isPending;
+    toggleItem.isPending ||
+    editItem.isPending ||
+    deleteItem.isPending ||
+    clearBought.isPending ||
+    finishShopping.isPending;
 
   return (
     <div className="card">
@@ -91,14 +120,24 @@ const ShoppingCard = () => {
           {t('רשימת קניות')}
         </h2>
         {boughtCount > 0 && (
-          <button
-            type="button"
-            onClick={() => clearBought.mutate()}
-            disabled={isBusy}
-            className="text-xs text-forest-text hover:underline disabled:opacity-50"
-          >
-            {t('ניקוי שנקנו ({0})', [boughtCount])}
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsFinishing(true)}
+              disabled={isBusy}
+              className="btn-primary btn-sm disabled:opacity-50"
+            >
+              {t('סיימתי קניות')}
+            </button>
+            <button
+              type="button"
+              onClick={() => clearBought.mutate()}
+              disabled={isBusy}
+              className="text-xs text-forest-text hover:underline disabled:opacity-50"
+            >
+              {t('ניקוי שנקנו ({0})', [boughtCount])}
+            </button>
+          </div>
         )}
       </div>
 
@@ -128,6 +167,14 @@ const ShoppingCard = () => {
           {t('הרשימה ריקה — הוסיפו את הפריט הראשון')}
         </p>
       )}
+
+      <FinishShoppingModal
+        open={isFinishing}
+        boughtItems={boughtItems}
+        isPending={finishShopping.isPending}
+        onClose={() => setIsFinishing(false)}
+        onSave={(expense) => finishShopping.mutate(expense)}
+      />
 
       <EditItemModal
         item={editingItem}
