@@ -50,7 +50,9 @@ document are in English.
   list, enter the receipt total (or photograph the receipt — free on-device
   OCR reads the total, the photo is never uploaded), and the expense is added to the budget
   (Groceries category) with the bought items filled into its description;
-  the bought items can be cleared in the same step.
+  the bought items can be cleared in the same step, and items named on the
+  scanned receipt are matched against the list, shown in the popup and
+  removed from the list when the expense is saved.
 - **Cheapest basket nearby (Israel)** — a card on the home and shopping
   screens compares your unbought list against the official daily
   price-transparency files of nearby stores (about 570 branches discovered

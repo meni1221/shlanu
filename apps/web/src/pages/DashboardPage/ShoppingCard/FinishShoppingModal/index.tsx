@@ -2,17 +2,19 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Modal from '../../../../components/ui/Modal';
 import type { ShoppingItem } from '../../../../lib/types';
 import { t } from '../../../../lib/i18n';
-import { readReceiptTotal } from '../../../../lib/receiptOcr';
+import { matchReceiptItems, readReceipt } from '../../../../lib/receiptOcr';
 
 export interface ShoppingExpense {
   amount: number;
   description: string;
   clearBought: boolean;
+  removeItemIds: string[];
 }
 
 interface FinishShoppingModalProps {
   open: boolean;
   boughtItems: ShoppingItem[];
+  allItems: ShoppingItem[];
   isPending: boolean;
   onClose: () => void;
   onSave: (expense: ShoppingExpense) => void;
@@ -30,6 +32,7 @@ const describeItems = (items: ShoppingItem[]): string => {
 const FinishShoppingModal = ({
   open,
   boughtItems,
+  allItems,
   isPending,
   onClose,
   onSave,
@@ -38,6 +41,7 @@ const FinishShoppingModal = ({
   const [description, setDescription] = useState('');
   const [clearBought, setClearBought] = useState(true);
   const [ocrState, setOcrState] = useState<'idle' | 'reading' | 'failed'>('idle');
+  const [matchedItems, setMatchedItems] = useState<ShoppingItem[]>([]);
 
   useEffect(() => {
     if (open) {
@@ -45,6 +49,7 @@ const FinishShoppingModal = ({
       setDescription(describeItems(boughtItems));
       setClearBought(true);
       setOcrState('idle');
+      setMatchedItems([]);
     }
   }, [open, boughtItems]);
 
@@ -52,7 +57,11 @@ const FinishShoppingModal = ({
     if (!file) return;
     setOcrState('reading');
     try {
-      const total = await readReceiptTotal(file);
+      const { total, text } = await readReceipt(file);
+      const matchedNames = new Set(matchReceiptItems(text, allItems.map((item) => item.name)));
+      const matched = allItems.filter((item) => matchedNames.has(item.name));
+      setMatchedItems(matched);
+      if (matched.length) setDescription(describeItems(matched));
       if (total === null) {
         setOcrState('failed');
         return;
@@ -70,7 +79,12 @@ const FinishShoppingModal = ({
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!isValid) return;
-    onSave({ amount: parsedAmount, description: description.trim(), clearBought });
+    onSave({
+      amount: parsedAmount,
+      description: description.trim(),
+      clearBought,
+      removeItemIds: matchedItems.map((item) => item.id),
+    });
   };
 
   return (
@@ -148,6 +162,13 @@ const FinishShoppingModal = ({
             {t('מולא אוטומטית מהמוצרים שנקנו')}
           </p>
         </div>
+        {matchedItems.length > 0 && (
+          <p className="text-xs text-ink-secondary">
+            {t('נמצאו {0} מתוך {1} פריטים', [matchedItems.length, allItems.length])}
+            {': '}
+            {matchedItems.map((item) => item.name).join(', ')}
+          </p>
+        )}
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"

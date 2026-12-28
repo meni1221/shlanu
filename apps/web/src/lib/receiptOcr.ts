@@ -53,13 +53,50 @@ export const parseReceiptTotal = (text: string): number | null => {
   return all.length ? Math.max(...all) : null;
 };
 
+const STOP_WORDS = new Set(['של', 'עם', 'את', 'the', 'and', 'for']);
+
+const wordsOf = (value: string): string[] =>
+  value
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter((word) => word.length >= 2 && !STOP_WORDS.has(word));
+
+const sameWord = (left: string, right: string): boolean => {
+  if (left === right) return true;
+  const shared = Math.min(left.length, right.length);
+  return shared >= 4 && left.slice(0, shared) === right.slice(0, shared);
+};
+
+/**
+ * Which of the given item names appear on the receipt. Every meaningful
+ * word of a name must be found (a shared 4+ letter prefix counts, so
+ * truncated receipt names still match), which keeps false matches rare:
+ * the matched items are shown to the user before anything is removed.
+ */
+export const matchReceiptItems = (text: string, names: string[]): string[] => {
+  const receiptWords = wordsOf(text);
+  return names.filter((name) => {
+    const words = wordsOf(name);
+    return (
+      words.length > 0 &&
+      words.every((word) => receiptWords.some((receiptWord) => sameWord(word, receiptWord)))
+    );
+  });
+};
+
+export interface ReceiptReading {
+  total: number | null;
+  text: string;
+}
+
 /**
  * Reads a receipt photo entirely on the device. The OCR engine and its
  * Hebrew/English data are fetched once from a public CDN and cached by the
  * browser; the photo itself is never uploaded anywhere.
  */
-export const readReceiptTotal = async (file: File): Promise<number | null> => {
+export const readReceipt = async (file: File): Promise<ReceiptReading> => {
   const tesseract = await loadTesseract();
   const result = await tesseract.recognize(file, 'heb+eng', {});
-  return parseReceiptTotal(result.data.text);
+  return { total: parseReceiptTotal(result.data.text), text: result.data.text };
 };

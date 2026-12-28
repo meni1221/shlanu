@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseReceiptTotal } from './receiptOcr';
+import { matchReceiptItems, parseReceiptTotal } from './receiptOcr';
 
 describe('parseReceiptTotal', () => {
   it('prefers the line naming the total', () => {
@@ -12,5 +12,21 @@ describe('parseReceiptTotal', () => {
 
   it('returns null without amounts', () => {
     expect(parseReceiptTotal('תודה שקניתם')).toBeNull();
+  });
+});
+
+describe('matchReceiptItems', () => {
+  const receipt = 'מטרנה מהדרין שלב 1 54.90\nעגבניה 9.17\nסבון כלים טאצ 6.90\nסה"כ 71.97';
+
+  it('matches items named on the receipt, including truncated forms', () => {
+    expect(matchReceiptItems(receipt, ['מטרנה שלב 1', 'עגבניות', 'סבון כלים', 'חלב'])).toEqual([
+      'מטרנה שלב 1',
+      'עגבניות',
+      'סבון כלים',
+    ]);
+  });
+
+  it('does not match when only part of a name appears', () => {
+    expect(matchReceiptItems(receipt, ['סבון גוף'])).toEqual([]);
   });
 });
