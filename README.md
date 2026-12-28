@@ -46,6 +46,10 @@ document are in English.
   timezone, two-letter code only — no IP, no precise location, no user
   content). Public stats stay aggregate-only; see
   [https://shlanu.com/stats.json](https://shlanu.com/stats.json).
+- **Expense after shopping** — tap "Finished shopping" on the shopping
+  list, enter the receipt total, and the expense is added to the budget
+  (Groceries category) with the bought items filled into its description;
+  the bought items can be cleared in the same step.
 - **Cheapest basket nearby (Israel)** — a card on the home and shopping
   screens compares your unbought list against the official daily
   price-transparency files of nearby stores (about 570 branches discovered
