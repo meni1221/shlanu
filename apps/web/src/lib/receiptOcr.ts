@@ -64,8 +64,11 @@ const wordsOf = (value: string): string[] =>
 
 const sameWord = (left: string, right: string): boolean => {
   if (left === right) return true;
-  const shared = Math.min(left.length, right.length);
-  return shared >= 4 && left.slice(0, shared) === right.slice(0, shared);
+  let shared = 0;
+  while (shared < Math.min(left.length, right.length) && left[shared] === right[shared]) {
+    shared += 1;
+  }
+  return shared >= 4;
 };
 
 /**
