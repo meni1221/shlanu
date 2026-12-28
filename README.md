@@ -46,11 +46,18 @@ document are in English.
   timezone, two-letter code only — no IP, no precise location, no user
   content). Public stats stay aggregate-only; see
   [https://shlanu.com/stats.json](https://shlanu.com/stats.json).
-- **Cheapest basket nearby (Israel)** — the shopping screen compares your
-  unbought list against official daily price-transparency files of nearby
-  stores and shows the cheapest store, basket total, honest item coverage
-  and navigation. Location only with consent, rounded to about 1 km and
-  not stored; see https://shlanu.com/articles/cheapest-basket
+- **Cheapest basket nearby (Israel)** — a card on the home and shopping
+  screens compares your unbought list against the official daily
+  price-transparency files of nearby stores (about 570 branches discovered
+  nationwide) and shows the cheapest store, basket total and honest item
+  coverage. It runs automatically on entry once location is approved and
+  recalculates whenever the list changes, including a partner's realtime
+  edits. Tapping the card opens every nearby basket with a per-item price
+  breakdown; stores can be removed from the comparison (remembered on the
+  device, restorable), and navigation opens a "navigate with" popup
+  (Waze / Google Maps / Apple Maps). Location only with consent, rounded
+  to about 1 km and not stored; see
+  https://shlanu.com/articles/cheapest-basket
 - **Legal and accessibility completed** — operator details, expanded
   privacy policy (subprocessors, retention, children, cookies), terms
   (age, responsibility for data about others, Israeli law) and a full
@@ -123,7 +130,8 @@ Production notes and split timings: [stories-vertical.md](docs/videos/03-stories
 - **Family Calendar** — Coordinate events and schedules
 - **Baby Tracker** — Log feeding, sleep, and diaper changes
 - **Family Budget** — Track shared budgets and per-person budgets, naming who each expense belongs to
-- **Shared shopping list** — One live list for the whole household, updated in real time
+- **Shared shopping list** — One live list for the whole household, updated in real time; items can be edited (name and quantity) from the dashboard and the shopping screen
+- **Cheapest basket nearby (Israel)** — The unbought list is priced against official daily price-transparency files of nearby stores (about 570 branches nationwide); the cheapest store shows on the home and shopping screens, auto-refreshes as the list changes, and tapping it opens all nearby baskets with per-item prices, removable stores and Waze / Google Maps / Apple Maps navigation. Location is consent-only, rounded to about 1 km and never stored
 - **QR partner invite** — A one-time QR code (valid 15 minutes) lets a partner join the family by scanning, with any email
 - **Share to Shlanu** — Share text or links from other apps straight into Shlanu (Web Share Target on Android/Chrome)
 - **Google Calendar sync** — Optional two-way sync with a family Google Calendar, managed by the owner and synced periodically every 15 minutes
