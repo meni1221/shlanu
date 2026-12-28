@@ -99,6 +99,16 @@ const Footer = () => {
         <p className="text-caption">
           © <span dir="ltr">{year}</span> {t('שלנו')}
         </p>
+
+        <a href="https://saascity.io" target="_blank" rel="noopener">
+          <img
+            src="https://saascity.io/badges/featured-dark.svg"
+            alt="Featured on SaaSCity"
+            width="105"
+            height="40"
+            loading="lazy"
+          />
+        </a>
       </div>
     </footer>
   );

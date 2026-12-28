@@ -138,6 +138,7 @@ ${paragraphs}
       </main>
       <footer dir="rtl" style="font-family:Heebo,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:0 24px 24px;color:#26352F">
         <p>שלנו | Shlanu — ניהול משפחה חכם במקום אחד. חינם, בלי כרטיס אשראי.</p>
+        <p><a href="https://saascity.io" target="_blank" rel="noopener"><img src="https://saascity.io/badges/featured-dark.svg" alt="Featured on SaaSCity" width="105" height="40" loading="lazy" /></a></p>
       </footer>
     </div>`;
 };
@@ -349,6 +350,7 @@ ${JSON.stringify(graph, null, 2)}
         <a href="/">שלנו — ניהול משפחה חכם</a> · <a href="/privacy">מדיניות פרטיות</a> ·
         <a href="/terms">תנאי שימוש</a> · <a href="/accessibility">הצהרת נגישות</a>
       </nav>
+      <p><a href="https://saascity.io" target="_blank" rel="noopener"><img src="https://saascity.io/badges/featured-dark.svg" alt="Featured on SaaSCity" width="105" height="40" loading="lazy" /></a></p>
     </footer>
   </body>
 </html>
@@ -475,6 +477,7 @@ ${main}
         <a href="/privacy">מדיניות פרטיות</a> · <a href="/terms">תנאי שימוש</a> ·
         <a href="/accessibility">הצהרת נגישות</a>
       </nav>
+      <p><a href="https://saascity.io" target="_blank" rel="noopener"><img src="https://saascity.io/badges/featured-dark.svg" alt="Featured on SaaSCity" width="105" height="40" loading="lazy" /></a></p>
     </footer>
   </body>
 </html>
