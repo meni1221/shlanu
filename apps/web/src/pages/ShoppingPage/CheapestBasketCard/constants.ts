@@ -13,6 +13,9 @@ export const TEXT = {
   navigateWith: 'נווט באמצעות',
   details: 'פירוט מחירים בכל הרשתות',
   notFound: 'לא נמצא',
+  removeStore: 'הסר חנות',
+  restoreStores: 'הצג חנויות שהוסרו',
+  allRemoved: 'כל החנויות הוסרו מהרשימה',
 } as const;
 
 export const NAV_APPS = [
