@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Modal from '../../../../components/ui/Modal';
 import type { ShoppingItem } from '../../../../lib/types';
 import { t } from '../../../../lib/i18n';
+import { readReceiptTotal } from '../../../../lib/receiptOcr';
 
 export interface ShoppingExpense {
   amount: number;
@@ -36,14 +37,32 @@ const FinishShoppingModal = ({
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [clearBought, setClearBought] = useState(true);
+  const [ocrState, setOcrState] = useState<'idle' | 'reading' | 'failed'>('idle');
 
   useEffect(() => {
     if (open) {
       setAmount('');
       setDescription(describeItems(boughtItems));
       setClearBought(true);
+      setOcrState('idle');
     }
   }, [open, boughtItems]);
+
+  const handleReceipt = async (file: File | undefined) => {
+    if (!file) return;
+    setOcrState('reading');
+    try {
+      const total = await readReceiptTotal(file);
+      if (total === null) {
+        setOcrState('failed');
+        return;
+      }
+      setAmount(String(total));
+      setOcrState('idle');
+    } catch {
+      setOcrState('failed');
+    }
+  };
 
   const parsedAmount = Number(amount);
   const isValid = Number.isFinite(parsedAmount) && parsedAmount > 0;
@@ -95,6 +114,22 @@ const FinishShoppingModal = ({
           />
           <p className="mt-1 text-xs text-ink-secondary">
             {t('הסכום מהקבלה, בקטגוריית סופר')}
+          </p>
+          <label className="btn-secondary btn-sm mt-2 inline-block cursor-pointer">
+            {ocrState === 'reading' ? t('קוראים את הקבלה…') : t('צילום קבלה')}
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              disabled={ocrState === 'reading'}
+              onChange={(event) => void handleReceipt(event.target.files?.[0])}
+            />
+          </label>
+          <p className="mt-1 text-xs text-ink-secondary">
+            {ocrState === 'failed'
+              ? t('לא הצלחנו לקרוא את הסכום, אפשר להקליד אותו')
+              : t('הקריאה מתבצעת במכשיר, התמונה לא נשלחת לשום מקום')}
           </p>
         </div>
         <div>
