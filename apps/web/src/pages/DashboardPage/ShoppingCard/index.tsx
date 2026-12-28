@@ -90,6 +90,9 @@ const ShoppingCard = () => {
         description: expense.description || undefined,
         occurredAt: new Date().toISOString(),
       });
+      await Promise.all(
+        expense.removeItemIds.map((id) => api.del(`/api/v1/shopping/${id}`)),
+      );
       if (expense.clearBought) {
         await api.post('/api/v1/shopping/clear-bought');
       }
@@ -119,7 +122,7 @@ const ShoppingCard = () => {
           <IconShoppingCart className="h-5 w-5 text-forest-text" aria-hidden="true" />
           {t('רשימת קניות')}
         </h2>
-        {boughtCount > 0 && (
+        {items.length > 0 && (
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -129,6 +132,7 @@ const ShoppingCard = () => {
             >
               {t('סיימתי קניות')}
             </button>
+            {boughtCount > 0 && (
             <button
               type="button"
               onClick={() => clearBought.mutate()}
@@ -137,6 +141,7 @@ const ShoppingCard = () => {
             >
               {t('ניקוי שנקנו ({0})', [boughtCount])}
             </button>
+            )}
           </div>
         )}
       </div>
@@ -171,6 +176,7 @@ const ShoppingCard = () => {
       <FinishShoppingModal
         open={isFinishing}
         boughtItems={boughtItems}
+        allItems={items}
         isPending={finishShopping.isPending}
         onClose={() => setIsFinishing(false)}
         onSave={(expense) => finishShopping.mutate(expense)}
