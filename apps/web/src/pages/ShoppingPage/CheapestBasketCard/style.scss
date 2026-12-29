@@ -19,3 +19,8 @@
 .cheapest-basket .nav-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
 .cheapest-basket .nav-apps a { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 1rem; padding: 0; }
 .cheapest-basket .basket-details .remove-store, .cheapest-basket .basket-details .restore-stores { background: transparent; color: var(--color-ink); border: 1px solid var(--color-border); font-size: .8rem; padding: .3rem .8rem; }
+.cheapest-basket button { align-items: center; gap: .5rem; }
+.cheapest-basket button:disabled { opacity: .75; cursor: wait; }
+.cheapest-basket .basket-spinner { display: inline-block; width: .95rem; height: .95rem; border-radius: 50%; border: 2px solid rgb(33 72 60 / .3); border-top-color: #21483c; animation: basket-spin .7s linear infinite; vertical-align: -.15rem; margin-inline-end: .45rem; }
+@keyframes basket-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cheapest-basket .basket-spinner { animation-duration: 2s; } }

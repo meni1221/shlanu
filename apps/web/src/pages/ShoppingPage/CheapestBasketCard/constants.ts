@@ -16,6 +16,13 @@ export const TEXT = {
   removeStore: 'הסר חנות',
   restoreStores: 'הצג חנויות שהוסרו',
   allRemoved: 'כל החנויות הוסרו מהרשימה',
+  checkingPermission: 'בודקים הרשאת מיקום…',
+  permissionTitle: 'צריך אישור מיקום',
+  permissionBody: 'כדי להשוות מחירים בסניפים לידכם, shlanu צריך את המיקום שלכם. המיקום מעוגל לכ־1 ק״מ, משמש רק להשוואת המחירים ולא נשמר.',
+  permissionAllow: 'אישור מיקום',
+  permissionBlockedTitle: 'המיקום חסום בדפדפן',
+  permissionBlockedBody: 'הדפדפן לא יבקש אישור שוב בעצמו. פתחו את הגדרות האתר בדפדפן, אפשרו מיקום עבור shlanu.com, חזרו לכאן ולחצו ״נסו שוב״.',
+  permissionRetry: 'נסו שוב',
 } as const;
 
 export const NAV_APPS = [
