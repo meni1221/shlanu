@@ -292,7 +292,7 @@ const featurePage = (feature, all) => {
     <link rel="icon" type="image/x-icon" sizes="32x32 64x64 192x192" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="שלנו" />
+    <meta property="og:site_name" content="שלנו | shlanu" />
     <meta property="og:locale" content="he_IL" />
     <meta property="og:title" content="${escapeHtml(fullTitle)}" />
     <meta property="og:description" content="${escapeHtml(feature.description)}" />
@@ -428,7 +428,7 @@ ${keywords ? `    <meta name="keywords" content="${escapeHtml(keywords)}" />\n` 
     <link rel="icon" type="image/x-icon" sizes="32x32 64x64 192x192" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <meta property="og:type" content="${ogType}" />
-    <meta property="og:site_name" content="שלנו" />
+    <meta property="og:site_name" content="שלנו | shlanu" />
     <meta property="og:locale" content="he_IL" />
     <meta property="og:title" content="${escapeHtml(fullTitle)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
