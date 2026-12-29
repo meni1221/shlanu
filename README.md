@@ -62,8 +62,11 @@ document are in English.
   edits. Tapping the card opens every nearby basket with a per-item price
   breakdown; stores can be removed from the comparison (remembered on the
   device, restorable), and navigation opens a "navigate with" popup
-  (Waze / Google Maps / Apple Maps). Location only with consent, rounded
-  to about 1 km and not stored; see
+  (Waze / Google Maps / Apple Maps). Tapping the card without location
+  permission opens a centered explanation popup first (with how to
+  unblock a previously denied permission in the browser settings), so
+  the tap never silently does nothing. Location only with consent,
+  rounded to about 1 km and not stored; see
   https://shlanu.com/articles/cheapest-basket
 - **Legal and accessibility completed** — operator details, expanded
   privacy policy (subprocessors, retention, children, cookies), terms

@@ -5,6 +5,8 @@ import type { ListResponse, ShoppingItem } from '../../../lib/types';
 import Modal from '../../../components/ui/Modal';
 import { api } from '../../../lib/api';
 import { t } from '../../../lib/i18n';
+import LocationPermissionModal from './LocationPermissionModal';
+import { basketTapAction, type LocationPermission } from './permission';
 import { NAV_APPS, TEXT } from './constants';
 import './style.scss';
 
@@ -31,6 +33,9 @@ const CheapestBasketCard = () => {
   const [navOpen, setNavOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [removed, setRemoved] = useState<string[]>(loadRemoved);
+  const [permission, setPermission] = useState<LocationPermission>('unknown');
+  const [permissionModal, setPermissionModal] = useState<'ask' | 'blocked' | null>(null);
+  const [checkingPermission, setCheckingPermission] = useState(false);
   const startedRef = useRef(false);
   const sequenceRef = useRef(0);
   const hasCheckedRef = useRef(false);
@@ -41,12 +46,13 @@ const CheapestBasketCard = () => {
     : null;
   const signatureRef = useRef<string | null>(null);
   signatureRef.current = signature;
-  const check = useCallback((silent = false) => {
-    if (!navigator.geolocation) { setState('denied'); return; }
+  const check = useCallback((silent = false, showBlocked = false) => {
+    if (!navigator.geolocation) { setPermission('denied'); setState('denied'); if (showBlocked) setPermissionModal('blocked'); return; }
     const sequence = ++sequenceRef.current;
     const signatureAtStart = signatureRef.current;
     if (silent) setRefreshing(true); else setState('loading');
     navigator.geolocation.getCurrentPosition(async (position) => {
+      setPermission('granted');
       try {
         const latitude = Math.round(position.coords.latitude * 100) / 100;
         const longitude = Math.round(position.coords.longitude * 100) / 100;
@@ -62,10 +68,14 @@ const CheapestBasketCard = () => {
       } finally {
         if (sequence === sequenceRef.current) setRefreshing(false);
       }
-    }, () => {
+    }, (error) => {
       if (sequence !== sequenceRef.current) return;
       setRefreshing(false);
       setState('denied');
+      if (error.code === error.PERMISSION_DENIED) {
+        setPermission('denied');
+        if (showBlocked) setPermissionModal('blocked');
+      }
     }, { timeout: 10000, maximumAge: 60000 });
   }, []);
   useEffect(() => {
@@ -79,9 +89,14 @@ const CheapestBasketCard = () => {
     if (startedRef.current || !navigator.permissions) return;
     startedRef.current = true;
     let status: PermissionStatus | undefined;
-    const onChange = () => { if (status?.state === 'granted') check(); };
+    const onChange = () => {
+      if (!status) return;
+      setPermission(status.state);
+      if (status.state === 'granted') { setPermissionModal(null); check(); }
+    };
     navigator.permissions.query({ name: 'geolocation' }).then((result) => {
       status = result;
+      setPermission(result.state);
       if (result.state === 'granted') check();
       result.addEventListener('change', onChange);
     }).catch(() => undefined);
@@ -90,6 +105,37 @@ const CheapestBasketCard = () => {
   const visibleStores = stores.filter((store) => !removed.includes(storeKey(store)));
   const removeStore = (store: StoreBasket) => setRemoved((prev) => { const next = [...prev, storeKey(store)]; localStorage.setItem(REMOVED_KEY, JSON.stringify(next)); return next; });
   const restoreStores = () => { localStorage.removeItem(REMOVED_KEY); setRemoved([]); };
+  const queryPermission = async (): Promise<LocationPermission | null> => {
+    if (!navigator.permissions) return null;
+    try {
+      const result = await navigator.permissions.query({ name: 'geolocation' });
+      setPermission(result.state);
+      return result.state;
+    } catch {
+      return null;
+    }
+  };
+  const onFindTap = async () => {
+    setCheckingPermission(true);
+    const current = await queryPermission();
+    setCheckingPermission(false);
+    const action = basketTapAction(current ?? permission);
+    if (action === 'check') check(false, true);
+    else setPermissionModal(action);
+  };
+  const onAllowTap = () => {
+    setPermissionModal(null);
+    check(false, true);
+  };
+  const onRetryTap = async () => {
+    setCheckingPermission(true);
+    const current = await queryPermission();
+    setCheckingPermission(false);
+    if (current === null || basketTapAction(current) !== 'blocked') {
+      setPermissionModal(null);
+      check(false, true);
+    }
+  };
   const best = visibleStores[0];
   const navQuery = best ? `${best.chain} ${best.store} ${best.address}` : '';
   return (
@@ -109,7 +155,10 @@ const CheapestBasketCard = () => {
         <button type="button" onClick={(event) => { event.stopPropagation(); restoreStores(); }}>{t(TEXT.restoreStores)}</button>
       </>) : (<>
         <p>{state === 'denied' ? t(TEXT.denied) : state === 'unavailable' ? t(TEXT.unavailable) : t(TEXT.prompt)}</p>
-        <button type="button" onClick={() => check()} disabled={state === 'loading'}>{state === 'loading' ? t(TEXT.loading) : t(TEXT.button)}</button>
+        <button type="button" onClick={(event) => { event.stopPropagation(); void onFindTap(); }} disabled={state === 'loading' || checkingPermission} aria-busy={state === 'loading' || checkingPermission}>
+          {state === 'loading' || checkingPermission ? <span className="basket-spinner" aria-hidden="true" /> : null}
+          {checkingPermission ? t(TEXT.checkingPermission) : state === 'loading' ? t(TEXT.loading) : t(TEXT.button)}
+        </button>
       </>)}
       <div onClick={(event) => event.stopPropagation()}><Modal open={detailsOpen} title={t(TEXT.details)} onClose={() => setDetailsOpen(false)}>
         <div className="basket-details">
@@ -146,6 +195,15 @@ const CheapestBasketCard = () => {
           })}
         </div>
       </Modal></div>
+      <div onClick={(event) => event.stopPropagation()}>
+        <LocationPermissionModal
+          mode={permissionModal}
+          checking={checkingPermission}
+          onAllow={onAllowTap}
+          onRetry={() => void onRetryTap()}
+          onClose={() => setPermissionModal(null)}
+        />
+      </div>
     </section>
   );
 };
