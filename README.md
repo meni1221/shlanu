@@ -29,7 +29,9 @@ document are in English.
 - **Agent-ready, measured** — [Ora](https://ora.ai/score/shlanu.com) scores
   shlanu.com **96/100, grade A+ (Leading), #86 worldwide** out of more than
   308,000 scanned sites, and AgentGrade scores it **100/100, A+ (53/53
-  checks)**. The only scored Ora gap left is brand-name search visibility.
+  checks)**. The only scored Ora gap left is brand-name search visibility;
+  the site schema names the brand `shlanu` (שלנו) and links its real
+  profiles and listings via `sameAs`.
 - **AI / MCP connection** — connect Muse, ChatGPT (manual connector) or any
   MCP client to your own family workspace: ask "what's on tomorrow?" or add
   shopping items, tasks and baby logs in plain conversation. OAuth 2.1 or a

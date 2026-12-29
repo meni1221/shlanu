@@ -395,6 +395,11 @@ describe('discoverability truthfulness (2026-12-22)', () => {
     expect(index).toContain('<link rel="alternate" hreflang="en" href="https://shlanu.com/en" />');
     expect(index).toContain('https://www.instagram.com/shlanu.il/');
     expect(index).toContain('https://www.producthunt.com/products/shlanu');
+    expect(index).toContain('"alternateName": ["shlanu", "שלנו", "Shlanu"]');
+    expect(index).toContain('https://www.reddit.com/user/shlanu/');
+    expect(index).toContain('https://ainave.com/products/shlanu');
+    expect(index).toContain('https://techloghub.com/products/shlanu');
+    expect(index).toContain('https://www.directree.io/tool/-42');
     expect(index).not.toContain('קוד פתוח');
   });
 
