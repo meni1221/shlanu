@@ -1258,6 +1258,7 @@ export const FR_TRANSLATIONS: Record<string, string> = {
   "רישום ההוצאה נכשל": "Échec de l'enregistrement de la dépense",
   "קניות: {0}": "Courses : {0}",
   "צילום קבלה": "Photographier le ticket",
+  "העלאה מהמכשיר": "Importer depuis l'appareil",
   "קוראים את הקבלה…": "Lecture du ticket…",
   "לא הצלחנו לקרוא את הסכום, אפשר להקליד אותו": "Impossible de lire le total ; vous pouvez le saisir",
   "הקריאה מתבצעת במכשיר, התמונה לא נשלחת לשום מקום": "La lecture se fait sur votre appareil ; la photo n'est jamais envoyée",

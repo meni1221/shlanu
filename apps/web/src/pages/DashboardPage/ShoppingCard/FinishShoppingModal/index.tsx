@@ -2,7 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Modal from '../../../../components/ui/Modal';
 import type { ShoppingItem } from '../../../../lib/types';
 import { t } from '../../../../lib/i18n';
-import { matchReceiptItems, readReceipt } from '../../../../lib/receiptOcr';
+import {
+  isReceiptImageFile,
+  matchReceiptItems,
+  readReceipt,
+} from '../../../../lib/receiptOcr';
 
 export interface ShoppingExpense {
   amount: number;
@@ -55,6 +59,10 @@ const FinishShoppingModal = ({
 
   const handleReceipt = async (file: File | undefined) => {
     if (!file) return;
+    if (!isReceiptImageFile(file)) {
+      setOcrState('failed');
+      return;
+    }
     setOcrState('reading');
     try {
       const { total, text } = await readReceipt(file);
@@ -129,17 +137,43 @@ const FinishShoppingModal = ({
           <p className="mt-1 text-xs text-ink-secondary">
             {t('הסכום מהקבלה, בקטגוריית סופר')}
           </p>
-          <label className="btn-secondary btn-sm mt-2 inline-block cursor-pointer">
-            {ocrState === 'reading' ? t('קוראים את הקבלה…') : t('צילום קבלה')}
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="hidden"
-              disabled={ocrState === 'reading'}
-              onChange={(event) => void handleReceipt(event.target.files?.[0])}
-            />
-          </label>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <label
+              className={`btn-secondary btn-sm inline-block ${
+                ocrState === 'reading' ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+              }`}
+            >
+              {ocrState === 'reading' ? t('קוראים את הקבלה…') : t('צילום קבלה')}
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                disabled={ocrState === 'reading'}
+                onChange={(event) => {
+                  void handleReceipt(event.target.files?.[0]);
+                  event.target.value = '';
+                }}
+              />
+            </label>
+            <label
+              className={`btn-secondary btn-sm inline-block ${
+                ocrState === 'reading' ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+              }`}
+            >
+              {t('העלאה מהמכשיר')}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                disabled={ocrState === 'reading'}
+                onChange={(event) => {
+                  void handleReceipt(event.target.files?.[0]);
+                  event.target.value = '';
+                }}
+              />
+            </label>
+          </div>
           <p className="mt-1 text-xs text-ink-secondary">
             {ocrState === 'failed'
               ? t('לא הצלחנו לקרוא את הסכום, אפשר להקליד אותו')

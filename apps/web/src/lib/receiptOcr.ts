@@ -88,6 +88,11 @@ export const matchReceiptItems = (text: string, names: string[]): string[] => {
   });
 };
 
+const RECEIPT_IMAGE_EXTENSIONS = /\.(?:avif|bmp|gif|heic|heif|jpe?g|png|webp)$/i;
+
+export const isReceiptImageFile = (file: Pick<File, 'name' | 'type'>): boolean =>
+  file.type.startsWith('image/') || RECEIPT_IMAGE_EXTENSIONS.test(file.name);
+
 export interface ReceiptReading {
   total: number | null;
   text: string;

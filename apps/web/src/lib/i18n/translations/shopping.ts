@@ -57,6 +57,7 @@ export const EN_SHOPPING: Record<string, string> = {
   'רישום ההוצאה נכשל': 'Recording the expense failed',
   'קניות: {0}': 'Shopping: {0}',
   'צילום קבלה': 'Photograph the receipt',
+  'העלאה מהמכשיר': 'Upload from device',
   'קוראים את הקבלה…': 'Reading the receipt…',
   'לא הצלחנו לקרוא את הסכום, אפשר להקליד אותו': 'We could not read the total; you can type it',
   'הקריאה מתבצעת במכשיר, התמונה לא נשלחת לשום מקום': 'Reading happens on your device; the photo is never uploaded',
