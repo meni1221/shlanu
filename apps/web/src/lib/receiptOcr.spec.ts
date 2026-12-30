@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchReceiptItems, parseReceiptTotal } from './receiptOcr';
+import { isReceiptImageFile, matchReceiptItems, parseReceiptTotal } from './receiptOcr';
 
 describe('parseReceiptTotal', () => {
   it('prefers the line naming the total', () => {
@@ -28,5 +28,18 @@ describe('matchReceiptItems', () => {
 
   it('does not match when only part of a name appears', () => {
     expect(matchReceiptItems(receipt, ['סבון גוף'])).toEqual([]);
+  });
+});
+
+describe('isReceiptImageFile', () => {
+  it('accepts photos and image files from the device', () => {
+    expect(isReceiptImageFile({ name: 'receipt.jpg', type: 'image/jpeg' })).toBe(true);
+    expect(isReceiptImageFile({ name: 'receipt.HEIC', type: '' })).toBe(true);
+    expect(isReceiptImageFile({ name: 'screenshot.png', type: 'image/png' })).toBe(true);
+  });
+
+  it('rejects files the on-device OCR cannot read as an image', () => {
+    expect(isReceiptImageFile({ name: 'receipt.pdf', type: 'application/pdf' })).toBe(false);
+    expect(isReceiptImageFile({ name: 'notes.txt', type: 'text/plain' })).toBe(false);
   });
 });

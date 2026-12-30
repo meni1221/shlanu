@@ -1258,6 +1258,7 @@ export const DE_TRANSLATIONS: Record<string, string> = {
   "רישום ההוצאה נכשל": "Ausgabe konnte nicht eingetragen werden",
   "קניות: {0}": "Einkauf: {0}",
   "צילום קבלה": "Beleg fotografieren",
+  "העלאה מהמכשיר": "Vom Gerät hochladen",
   "קוראים את הקבלה…": "Beleg wird gelesen…",
   "לא הצלחנו לקרוא את הסכום, אפשר להקליד אותו": "Gesamtbetrag nicht lesbar; bitte eingeben",
   "הקריאה מתבצעת במכשיר, התמונה לא נשלחת לשום מקום": "Das Lesen erfolgt auf dem Gerät; das Foto wird nie hochgeladen",

@@ -56,8 +56,9 @@ document are in English.
   content). Public stats stay aggregate-only; see
   [https://shlanu.com/stats.json](https://shlanu.com/stats.json).
 - **Expense after shopping** — tap "Finished shopping" on the shopping
-  list, enter the receipt total (or photograph the receipt — free on-device
-  OCR reads the total, the photo is never uploaded), and the expense is added to the budget
+  list, enter the receipt total (or photograph the receipt, or upload an image
+  of it from the device — free on-device OCR reads the total, the image is
+  never uploaded), and the expense is added to the budget
   (Groceries category) with the bought items filled into its description;
   the bought items can be cleared in the same step, and items named on the
   scanned receipt are matched against the list, shown in the popup and
