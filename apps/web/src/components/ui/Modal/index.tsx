@@ -65,7 +65,7 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+    <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
       {/* Backdrop: presentational, the dialog itself is the actionable element. */}
       <div className="absolute inset-0" aria-hidden="true" onClick={onClose} />
 

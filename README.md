@@ -39,9 +39,10 @@ document are in English.
 - **Dark mode** — full dark palette with a Settings → Appearance choice:
   light, dark, or follow the system, synced across tabs with no white flash.
 - **Glass theme** — an optional glassmorphism surface in Settings →
-  Appearance (classic or glass), independent of light/dark: translucent
-  blurred cards, chips, fields and navigation over a soft forest, sage and
-  gold backdrop, with an opaque fallback on devices without backdrop blur
+  Appearance (classic or glass), independent of light/dark: milky
+  translucent blurred cards, chips, fields and navigation over a soft
+  forest, sage and gold backdrop, with near-opaque popups over a dimmed
+  backdrop and an opaque fallback on devices without backdrop blur
   and reduced transparency. Classic stays the default. The favicon and
   apple-touch icon switch to a matching glass version of the logo with the
   theme, in every size the site ships.

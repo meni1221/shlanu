@@ -77,20 +77,26 @@
 }
 
 :root[data-surface='glass'] {
-  --color-surface: rgba(255, 255, 255, 0.82);
-  --color-cream: rgba(255, 255, 255, 0.62);
-  --color-sand: rgba(232, 213, 184, 0.72);
-  --color-sand-light: rgba(245, 237, 227, 0.66);
-  --color-sage-light: rgba(232, 237, 232, 0.68);
-  --color-gold-light: rgba(245, 230, 211, 0.7);
-  --color-success-light: rgba(232, 240, 235, 0.72);
-  --color-warning-light: rgba(245, 237, 227, 0.72);
-  --color-error-light: rgba(245, 232, 232, 0.78);
-  --color-border: rgba(255, 255, 255, 0.72);
+  --color-surface: rgba(255, 255, 255, 0.92);
+  --color-cream: rgba(255, 255, 255, 0.8);
+  --color-sand: rgba(232, 213, 184, 0.85);
+  --color-sand-light: rgba(245, 237, 227, 0.82);
+  --color-sage-light: rgba(232, 237, 232, 0.84);
+  --color-gold-light: rgba(245, 230, 211, 0.85);
+  --color-success-light: rgba(232, 240, 235, 0.88);
+  --color-warning-light: rgba(245, 237, 227, 0.88);
+  --color-error-light: rgba(245, 232, 232, 0.9);
+  --color-border: rgba(33, 72, 60, 0.16);
+  --color-ink-secondary: #5d6b62;
 
-  --shadow-card: 0 8px 32px rgba(33, 72, 60, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  --shadow-card-hover: 0 12px 40px rgba(33, 72, 60, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  --shadow-modal: 0 16px 48px rgba(33, 72, 60, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --glass-popup-surface: rgba(255, 255, 255, 0.92);
+  --glass-popup-border: rgba(255, 255, 255, 0.95);
+  --glass-backdrop: rgba(23, 57, 47, 0.42);
+
+  --shadow-card: 0 8px 32px rgba(33, 72, 60, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-card-hover: 0 12px 40px rgba(33, 72, 60, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --shadow-modal: 0 24px 64px rgba(23, 57, 47, 0.28), 0 4px 16px rgba(23, 57, 47, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
 
   --radius-4: 10px;
   --radius-8: 14px;
@@ -99,41 +105,50 @@
 }
 
 :root[data-theme='dark'][data-surface='glass'] {
-  --color-surface: rgba(28, 47, 39, 0.78);
-  --color-cream: rgba(36, 58, 48, 0.66);
-  --color-sand: rgba(46, 70, 58, 0.72);
-  --color-sand-light: rgba(36, 58, 48, 0.66);
-  --color-sage-light: rgba(36, 58, 48, 0.7);
-  --color-gold-light: rgba(58, 51, 36, 0.72);
-  --color-success-light: rgba(30, 58, 46, 0.76);
-  --color-warning-light: rgba(58, 51, 36, 0.76);
-  --color-error-light: rgba(61, 40, 38, 0.8);
-  --color-border: rgba(255, 255, 255, 0.16);
+  --color-surface: rgba(28, 47, 39, 0.9);
+  --color-cream: rgba(36, 58, 48, 0.8);
+  --color-sand: rgba(46, 70, 58, 0.85);
+  --color-sand-light: rgba(36, 58, 48, 0.8);
+  --color-sage-light: rgba(36, 58, 48, 0.82);
+  --color-gold-light: rgba(58, 51, 36, 0.84);
+  --color-success-light: rgba(30, 58, 46, 0.88);
+  --color-warning-light: rgba(58, 51, 36, 0.88);
+  --color-error-light: rgba(61, 40, 38, 0.9);
+  --color-border: rgba(255, 255, 255, 0.22);
+  --color-ink-secondary: #c7d2c8;
 
-  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-  --shadow-card-hover: 0 12px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.11);
-  --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --glass-popup-surface: rgba(24, 42, 34, 0.94);
+  --glass-popup-border: rgba(255, 255, 255, 0.26);
+  --glass-backdrop: rgba(4, 12, 9, 0.6);
+
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --shadow-card-hover: 0 12px 40px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.62), 0 4px 16px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root[data-surface='glass'] {
-    --color-surface: rgba(255, 255, 255, 0.52);
-    --color-cream: rgba(255, 255, 255, 0.4);
-    --color-sand-light: rgba(245, 237, 227, 0.48);
-    --color-sage-light: rgba(232, 237, 232, 0.5);
-    --color-gold-light: rgba(245, 230, 211, 0.52);
+    --color-surface: rgba(255, 255, 255, 0.74);
+    --color-cream: rgba(255, 255, 255, 0.6);
+    --color-sand-light: rgba(245, 237, 227, 0.66);
+    --color-sage-light: rgba(232, 237, 232, 0.68);
+    --color-gold-light: rgba(245, 230, 211, 0.7);
   }
 
   :root[data-theme='dark'][data-surface='glass'] {
-    --color-surface: rgba(28, 47, 39, 0.52);
-    --color-cream: rgba(36, 58, 48, 0.46);
-    --color-sand-light: rgba(36, 58, 48, 0.48);
-    --color-sage-light: rgba(36, 58, 48, 0.5);
-    --color-gold-light: rgba(58, 51, 36, 0.52);
+    --color-surface: rgba(28, 47, 39, 0.74);
+    --color-cream: rgba(36, 58, 48, 0.62);
+    --color-sand-light: rgba(36, 58, 48, 0.64);
+    --color-sage-light: rgba(36, 58, 48, 0.66);
+    --color-gold-light: rgba(58, 51, 36, 0.68);
   }
 }
 
 :root[data-contrast='dark'] {
+  --glass-popup-surface: var(--color-surface);
+  --glass-popup-border: var(--color-border);
+  --glass-backdrop: rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 
   --color-forest: #4A7C59;
@@ -169,6 +184,9 @@
 }
 
 :root[data-contrast='high'] {
+  --glass-popup-surface: var(--color-surface);
+  --glass-popup-border: var(--color-border);
+  --glass-backdrop: rgba(0, 0, 0, 0.5);
   color-scheme: light;
 
   --color-forest: #006400;
@@ -204,6 +222,9 @@
 }
 
 :root[data-contrast='monochrome'] {
+  --glass-popup-surface: var(--color-surface);
+  --glass-popup-border: var(--color-border);
+  --glass-backdrop: rgba(0, 0, 0, 0.5);
   color-scheme: light;
 
   --color-forest: #000000;
