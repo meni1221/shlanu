@@ -66,6 +66,11 @@
             (preference !== 'light' &&
               window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+          var surface = window.localStorage.getItem('shlanu:surface');
+          document.documentElement.setAttribute(
+            'data-surface',
+            surface === 'glass' ? 'glass' : 'classic',
+          );
           document.documentElement.style.backgroundColor = dark ? '#12211B' : '#FAF7F0';
           var themeColor = document.querySelector('meta[name="theme-color"]');
           if (themeColor) themeColor.content = dark ? '#12211B' : '#21483C';

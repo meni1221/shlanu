@@ -316,3 +316,63 @@
     font-size: max(1rem, 16px);
   }
 }
+
+:root[data-surface='glass'] body {
+  background:
+    radial-gradient(60rem 40rem at 88% -12%, rgba(130, 153, 138, 0.5), transparent 62%),
+    radial-gradient(48rem 34rem at -12% 28%, rgba(217, 160, 95, 0.38), transparent 62%),
+    radial-gradient(46rem 34rem at 112% 78%, rgba(63, 128, 99, 0.3), transparent 62%),
+    linear-gradient(160deg, #faf7f0, #eef2ea 55%, #f5ede3);
+  background-attachment: fixed;
+}
+
+:root[data-theme='dark'][data-surface='glass'] body {
+  background:
+    radial-gradient(60rem 40rem at 88% -12%, rgba(46, 107, 82, 0.55), transparent 62%),
+    radial-gradient(48rem 34rem at -12% 28%, rgba(217, 160, 95, 0.22), transparent 62%),
+    radial-gradient(46rem 34rem at 112% 78%, rgba(23, 57, 47, 0.7), transparent 62%),
+    linear-gradient(160deg, #12211b, #16281f 55%, #1a2b21);
+  background-attachment: fixed;
+}
+
+:root[data-surface='glass'] .bg-canvas {
+  background-color: transparent;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-surface='glass'] .card,
+  :root[data-surface='glass'] .input,
+  :root[data-surface='glass'] .btn-secondary,
+  :root[data-surface='glass'] header.bg-surface,
+  :root[data-surface='glass'] aside.bg-surface,
+  :root[data-surface='glass'] .mobile-nav,
+  :root[data-surface='glass'] .shadow-modal {
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-surface='glass'] {
+    --color-surface: #ffffff;
+    --color-cream: #f2ebdd;
+    --color-border: #e5e0d6;
+  }
+
+  :root[data-theme='dark'][data-surface='glass'] {
+    --color-surface: #1c2f27;
+    --color-cream: #243a30;
+    --color-border: #364c40;
+  }
+
+  :root[data-surface='glass'] .card,
+  :root[data-surface='glass'] .input,
+  :root[data-surface='glass'] .btn-secondary,
+  :root[data-surface='glass'] header.bg-surface,
+  :root[data-surface='glass'] aside.bg-surface,
+  :root[data-surface='glass'] .mobile-nav,
+  :root[data-surface='glass'] .shadow-modal {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

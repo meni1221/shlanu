@@ -38,6 +38,11 @@ document are in English.
   personal token, scoped and revocable; see *AI agents and developers* below.
 - **Dark mode** — full dark palette with a Settings → Appearance choice:
   light, dark, or follow the system, synced across tabs with no white flash.
+- **Glass theme** — an optional glassmorphism surface in Settings →
+  Appearance (classic or glass), independent of light/dark: translucent
+  blurred cards, chips, fields and navigation over a soft forest, sage and
+  gold backdrop, with an opaque fallback on devices without backdrop blur
+  and reduced transparency. Classic stays the default.
 - **8 full languages** — Hebrew (RTL), English, Spanish, French, German,
   Arabic (RTL), Russian and Brazilian Portuguese, including the legal pages.
 - **Demo videos in every language** — a 24-second vertical (1080×1920)
