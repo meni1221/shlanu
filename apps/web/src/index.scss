@@ -339,6 +339,20 @@
   background-color: transparent;
 }
 
+/* Popups sit above a busy page, so in glass they get a milkier, near-opaque
+   surface than cards, plus a dimmed backdrop behind them. Classic is
+   untouched: its panels are already opaque. */
+:root[data-surface='glass'] .bg-surface.shadow-modal {
+  background-color: var(--glass-popup-surface);
+  border-color: var(--glass-popup-border);
+}
+
+:root[data-surface='glass'] .modal-backdrop,
+:root[data-surface='glass'] .prompt-shell,
+:root[data-surface='glass'] .partner-invite {
+  background-color: var(--glass-backdrop);
+}
+
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root[data-surface='glass'] .card,
   :root[data-surface='glass'] .input,
@@ -349,6 +363,13 @@
   :root[data-surface='glass'] .shadow-modal {
     -webkit-backdrop-filter: blur(18px) saturate(1.5);
     backdrop-filter: blur(18px) saturate(1.5);
+  }
+
+  :root[data-surface='glass'] .modal-backdrop,
+  :root[data-surface='glass'] .prompt-shell,
+  :root[data-surface='glass'] .partner-invite {
+    -webkit-backdrop-filter: blur(6px) saturate(1.15);
+    backdrop-filter: blur(6px) saturate(1.15);
   }
 }
 
@@ -372,6 +393,17 @@
   :root[data-surface='glass'] aside.bg-surface,
   :root[data-surface='glass'] .mobile-nav,
   :root[data-surface='glass'] .shadow-modal {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root[data-surface='glass'] .bg-surface.shadow-modal {
+    background-color: var(--color-surface);
+  }
+
+  :root[data-surface='glass'] .modal-backdrop,
+  :root[data-surface='glass'] .prompt-shell,
+  :root[data-surface='glass'] .partner-invite {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
