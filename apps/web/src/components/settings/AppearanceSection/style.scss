@@ -1,6 +1,10 @@
 .appearance-section {
   &__options {
     @apply grid grid-cols-3 gap-1 rounded-8 bg-cream p-1;
+
+    &--surface {
+      @apply grid-cols-2;
+    }
   }
 
   &__option {
@@ -9,5 +13,13 @@
     &--selected {
       @apply bg-forest font-semibold text-white hover:text-white;
     }
+  }
+
+  &__surface-title {
+    @apply mt-5 text-sm font-semibold text-ink;
+  }
+
+  &__surface-description {
+    @apply mb-2 mt-1 text-sm text-ink-secondary;
   }
 }
