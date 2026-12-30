@@ -53,17 +53,39 @@ describe('surface style', () => {
     const storage = fakeStorage();
     const attributes = new Map<string, string>();
     vi.stubGlobal('window', { localStorage: storage });
+    const links = ['/favicon.svg', '/favicon.png', '/apple-touch-icon.png'].map((href) => {
+      const values = new Map([['href', href]]);
+      return {
+        getAttribute: (name: string) => values.get(name) ?? null,
+        setAttribute: (name: string, value: string) => {
+          values.set(name, value);
+        },
+      };
+    });
     vi.stubGlobal('document', {
       documentElement: {
         setAttribute: (name: string, value: string) => {
           attributes.set(name, value);
         },
       },
+      querySelectorAll: () => links,
     });
 
     expect(setSurfaceStyle('glass')).toBe('glass');
     expect(storage.getItem('shlanu:surface')).toBe('glass');
     expect(attributes.get('data-surface')).toBe('glass');
     expect(loadSurfaceStyle()).toBe('glass');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/favicon-glass.svg',
+      '/favicon-glass.png',
+      '/apple-touch-icon-glass.png',
+    ]);
+
+    setSurfaceStyle('classic');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/favicon.svg',
+      '/favicon.png',
+      '/apple-touch-icon.png',
+    ]);
   });
 });

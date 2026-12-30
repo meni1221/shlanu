@@ -42,7 +42,9 @@ document are in English.
   Appearance (classic or glass), independent of light/dark: translucent
   blurred cards, chips, fields and navigation over a soft forest, sage and
   gold backdrop, with an opaque fallback on devices without backdrop blur
-  and reduced transparency. Classic stays the default.
+  and reduced transparency. Classic stays the default. The favicon and
+  apple-touch icon switch to a matching glass version of the logo with the
+  theme, in every size the site ships.
 - **8 full languages** — Hebrew (RTL), English, Spanish, French, German,
   Arabic (RTL), Russian and Brazilian Portuguese, including the legal pages.
 - **Demo videos in every language** — a 24-second vertical (1080×1920)

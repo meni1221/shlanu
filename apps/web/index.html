@@ -71,6 +71,22 @@
             'data-surface',
             surface === 'glass' ? 'glass' : 'classic',
           );
+          if (surface === 'glass') {
+            var glassIcons = {
+              '/favicon.svg': '/favicon-glass.svg',
+              '/favicon.ico': '/favicon-glass.ico',
+              '/icon-192.png': '/icon-glass-192.png',
+              '/favicon.png': '/favicon-glass.png',
+              '/favicon-32.png': '/favicon-glass-32.png',
+              '/apple-touch-icon.png': '/apple-touch-icon-glass.png',
+            };
+            document
+              .querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')
+              .forEach(function (link) {
+                var next = glassIcons[link.getAttribute('href')];
+                if (next) link.setAttribute('href', next);
+              });
+          }
           document.documentElement.style.backgroundColor = dark ? '#12211B' : '#FAF7F0';
           var themeColor = document.querySelector('meta[name="theme-color"]');
           if (themeColor) themeColor.content = dark ? '#12211B' : '#21483C';

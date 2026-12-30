@@ -75,8 +75,33 @@ export const loadSurfaceStyle = (): SurfaceStyle => {
   }
 };
 
+const FAVICONS: Record<SurfaceStyle, Record<string, string>> = {
+  classic: {
+    '/favicon-glass.svg': '/favicon.svg',
+    '/favicon-glass.ico': '/favicon.ico',
+    '/icon-glass-192.png': '/icon-192.png',
+    '/favicon-glass.png': '/favicon.png',
+    '/favicon-glass-32.png': '/favicon-32.png',
+    '/apple-touch-icon-glass.png': '/apple-touch-icon.png',
+  },
+  glass: {
+    '/favicon.svg': '/favicon-glass.svg',
+    '/favicon.ico': '/favicon-glass.ico',
+    '/icon-192.png': '/icon-glass-192.png',
+    '/favicon.png': '/favicon-glass.png',
+    '/favicon-32.png': '/favicon-glass-32.png',
+    '/apple-touch-icon.png': '/apple-touch-icon-glass.png',
+  },
+};
+
 export const applySurfaceStyle = (style: SurfaceStyle): SurfaceStyle => {
   document.documentElement.setAttribute('data-surface', style);
+  document
+    .querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .forEach((link) => {
+      const next = FAVICONS[style][link.getAttribute('href') ?? ''];
+      if (next) link.setAttribute('href', next);
+    });
   return style;
 };
 
