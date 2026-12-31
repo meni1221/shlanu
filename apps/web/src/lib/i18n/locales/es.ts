@@ -557,6 +557,8 @@ export const ES_TRANSLATIONS: Record<string, string> = {
   "לכם. הנתונים משמשים רק כדי שהאפליקציה תעבוד, ואינם נמכרים או משמשים לפרסום.": "Tú. Los datos se usan solo para que la aplicación funcione, y nunca se venden ni se usan para publicidad.",
   "אפשר להשתמש לבד, בלי בן או בת זוג?": "¿Puedo usarla solo, sin pareja?",
   "מה קורה למי שרוצה לעזוב?": "¿Qué pasa si alguien quiere salir?",
+  "האתר חסום אצלי בסינון כשר. מה עושים?": "El sitio está bloqueado por mi filtro kosher. ¿Qué puedo hacer?",
+  "בחלק מחברות הסינון, למשל Techloq, לא פותחים אתר מראש לכל המשתמשים. במסך החסימה לוחצים על Request Access ומבקשים גישה. shlanu הוא אתר נקי לניהול משפחה — קניות, יומן, משימות ותקציב — בלי פרסומות ובלי תוכן לא הולם, אז הבקשה אמורה לעבור בלי בעיה. אחרי האישור נכנסים כרגיל.": "Algunos servicios de filtrado, como Techloq, no abren un sitio para todos los usuarios de antemano. En la pantalla de bloqueo, pulsa Request Access para pedir acceso. shlanu es un sitio limpio de gestión familiar — compras, calendario, tareas y presupuesto — sin publicidad y sin contenido inapropiado, así que la solicitud debería aprobarse sin problema. Una vez aprobada, podrás entrar como siempre.",
   "{0} שמח": "Feliz {0}",
   "שיתוף לשלנו": "Compartir en Shlanu",
   "מה לעשות עם מה ששיתפת?": "¿Qué te gustaría hacer con lo que compartiste?",
