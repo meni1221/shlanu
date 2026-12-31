@@ -113,6 +113,9 @@ export const EN_COMMON: Record<string, string> = {
     'You do. The data is used only to make the app work, and is never sold or used for advertising.',
   'אפשר להשתמש לבד, בלי בן או בת זוג?': 'Can I use it alone, without a partner?',
   'מה קורה למי שרוצה לעזוב?': 'What happens if someone wants to leave?',
+  'האתר חסום אצלי בסינון כשר. מה עושים?': 'The site is blocked by my kosher filter. What can I do?',
+  'בחלק מחברות הסינון, למשל Techloq, לא פותחים אתר מראש לכל המשתמשים. במסך החסימה לוחצים על Request Access ומבקשים גישה. shlanu הוא אתר נקי לניהול משפחה — קניות, יומן, משימות ותקציב — בלי פרסומות ובלי תוכן לא הולם, אז הבקשה אמורה לעבור בלי בעיה. אחרי האישור נכנסים כרגיל.':
+    'Some filtering services, such as Techloq, do not open a site for all users in advance. On the block screen, press Request Access to ask for access. shlanu is a clean family-management site — shopping, calendar, tasks and budget — with no ads and no inappropriate content, so the request should go through without a problem. Once approved, you can enter as usual.',
   '{0} שמח': 'Happy {0}',
   'שיתוף לשלנו': 'Share to Shlanu',
   'מה לעשות עם מה ששיתפת?': 'What would you like to do with what you shared?',

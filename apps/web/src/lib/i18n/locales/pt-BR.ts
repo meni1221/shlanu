@@ -561,6 +561,8 @@ export const PT_BR_TRANSLATIONS: Record<string, string> = {
   "לכם. הנתונים משמשים רק כדי שהאפליקציה תעבוד, ואינם נמכרים או משמשים לפרסום.": "Você. Os dados são usados apenas para fazer o aplicativo funcionar, e nunca são vendidos ou usados para publicidade.",
   "אפשר להשתמש לבד, בלי בן או בת זוג?": "Posso usar sozinho, sem um parceiro?",
   "מה קורה למי שרוצה לעזוב?": "O que acontece se alguém quiser sair?",
+  "האתר חסום אצלי בסינון כשר. מה עושים?": "O site está bloqueado pelo meu filtro kosher. O que posso fazer?",
+  "בחלק מחברות הסינון, למשל Techloq, לא פותחים אתר מראש לכל המשתמשים. במסך החסימה לוחצים על Request Access ומבקשים גישה. shlanu הוא אתר נקי לניהול משפחה — קניות, יומן, משימות ותקציב — בלי פרסומות ובלי תוכן לא הולם, אז הבקשה אמורה לעבור בלי בעיה. אחרי האישור נכנסים כרגיל.": "Alguns serviços de filtragem, como o Techloq, não abrem um site para todos os usuários de antemão. Na tela de bloqueio, toque em Request Access para pedir acesso. O shlanu é um site limpo de gestão familiar — compras, calendário, tarefas e orçamento — sem anúncios e sem conteúdo impróprio, então o pedido deve ser aprovado sem problema. Depois da aprovação, você entra normalmente.",
   "{0} שמח": "Feliz {0}",
   "שיתוף לשלנו": "Compartilhar no Shlanu",
   "מה לעשות עם מה ששיתפת?": "O que você gostaria de fazer com o que compartilhou?",
