@@ -94,50 +94,52 @@ const LockScreen = ({ onUnlocked }: LockScreenProps) => {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 bg-canvas px-6"
+      className="fixed inset-0 z-[60] flex h-[100dvh] overflow-y-auto overscroll-contain bg-canvas px-6 py-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="lock-title"
     >
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-light text-forest-text">
-        <IconLock className="h-6 w-6" />
-      </span>
+      <div className="m-auto flex flex-col items-center gap-5">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-light text-forest-text">
+          <IconLock className="h-6 w-6" />
+        </span>
 
-      <div className="text-center">
-        <h1 id="lock-title" className="text-lg font-semibold text-ink">
-          {t(t('שלנו נעול'))}
-        </h1>
-        <p className="mt-1 text-sm text-ink-secondary">
-          {t(t('הקוד מונע לחיצות בטעות. הזינו'))} {PIN_LENGTH} {t(t('ספרות.'))}
-        </p>
-      </div>
+        <div className="text-center">
+          <h1 id="lock-title" className="text-lg font-semibold text-ink">
+            {t(t('שלנו נעול'))}
+          </h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            {t(t('הקוד מונע לחיצות בטעות. הזינו'))} {PIN_LENGTH} {t(t('ספרות.'))}
+          </p>
+        </div>
 
-      <PinInput
-        length={PIN_LENGTH}
-        value={pin}
-        onChange={changePin}
-        error={error}
-        disabled={busy}
-      />
+        <PinInput
+          length={PIN_LENGTH}
+          value={pin}
+          onChange={changePin}
+          error={error}
+          disabled={busy}
+        />
 
-      {biometric && (
-        <button
-          type="button"
-          onClick={() => void tryBiometric(false)}
-          className="btn-primary btn-sm"
-        >
-          <IconFingerprint className="h-4 w-4" />
-          {t('פתיחה עם זיהוי ביומטרי')}
-        </button>
-      )}
+        {biometric && (
+          <button
+            type="button"
+            onClick={() => void tryBiometric(false)}
+            className="btn-primary btn-sm"
+          >
+            <IconFingerprint className="h-4 w-4" />
+            {t('פתיחה עם זיהוי ביומטרי')}
+          </button>
+        )}
 
-      <div className="text-center">
-        <button type="button" onClick={signOut} className="btn-ghost btn-sm">
-          {t('שכחתי את הקוד — התנתקות')}
-        </button>
-        <p className="mx-auto mt-1 max-w-xs text-xs text-ink-secondary">
-          {t('אחרי התחברות מחדש עם סיסמת החשבון, הקוד הישן יבוטל ותוכלו להגדיר קוד חדש בהגדרות.')}
-        </p>
+        <div className="text-center">
+          <button type="button" onClick={signOut} className="btn-ghost btn-sm">
+            {t('שכחתי את הקוד — התנתקות')}
+          </button>
+          <p className="mx-auto mt-1 max-w-xs text-xs text-ink-secondary">
+            {t('אחרי התחברות מחדש עם סיסמת החשבון, הקוד הישן יבוטל ותוכלו להגדיר קוד חדש בהגדרות.')}
+          </p>
+        </div>
       </div>
     </div>
   );

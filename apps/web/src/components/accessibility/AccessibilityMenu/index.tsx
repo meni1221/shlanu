@@ -55,9 +55,9 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
         role="dialog"
         aria-modal="false"
         aria-labelledby="accessibility-menu-title"
-        className="absolute bottom-full end-0 mb-3 flex max-h-[calc(100vh-7rem)] w-80 max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-12 border border-border bg-surface shadow-modal"
+        className="absolute bottom-full end-0 mb-3 flex max-h-[calc(100dvh-7rem)] w-80 max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-12 border border-border bg-surface shadow-modal"
       >
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
           <h2 id="accessibility-menu-title" className="text-base font-semibold text-ink">
             {t('תפריט נגישות')}
           </h2>
@@ -71,7 +71,7 @@ const AccessibilityMenu = forwardRef<HTMLDivElement, AccessibilityMenuProps>(
           </button>
         </div>
 
-        <div className="space-y-3 overflow-y-auto p-4">
+        <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain p-4">
           <div className="space-y-2">
             <label htmlFor="accessibility-language" className="text-sm font-medium text-ink">
               {t('שפה')}

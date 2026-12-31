@@ -1,8 +1,8 @@
 .partner-invite {
-  @apply fixed inset-0 z-[70] flex items-center justify-center p-4;
+  @apply fixed inset-0 z-[70] flex h-[100dvh] items-center justify-center overscroll-contain p-4;
 
   &__card {
-    @apply relative flex w-full max-w-md flex-col items-center gap-3 rounded-12 bg-surface px-6 py-8 text-center shadow-modal;
+    @apply relative flex max-h-full w-full max-w-md flex-col items-center gap-3 overflow-y-auto overscroll-contain rounded-12 bg-surface px-6 py-8 text-center shadow-modal;
   }
 
   &__close {

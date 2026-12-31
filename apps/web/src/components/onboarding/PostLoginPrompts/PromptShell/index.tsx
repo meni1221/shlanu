@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useScrollLock } from '../../../../hooks/useScrollLock';
 import { PROMPT_TITLE_ID } from './constants';
 import './style.scss';
 
@@ -10,7 +11,10 @@ interface PromptShellProps {
 }
 
 /** The full-screen dialog both post-login offers share. */
-const PromptShell = ({ icon, title, body, children }: PromptShellProps) => (
+const PromptShell = ({ icon, title, body, children }: PromptShellProps) => {
+  useScrollLock(true);
+
+  return (
   <div className="prompt-shell" role="dialog" aria-modal="true" aria-labelledby={PROMPT_TITLE_ID}>
     <div className="prompt-shell__card">
       <span className="prompt-shell__icon-badge">{icon}</span>
@@ -21,6 +25,7 @@ const PromptShell = ({ icon, title, body, children }: PromptShellProps) => (
       <div className="prompt-shell__actions">{children}</div>
     </div>
   </div>
-);
+  );
+};
 
 export default PromptShell;

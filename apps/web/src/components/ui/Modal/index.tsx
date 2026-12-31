@@ -65,7 +65,7 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+    <div className="modal-backdrop fixed inset-0 z-50 flex h-[100dvh] items-center justify-center overscroll-contain bg-ink/40 p-4">
       {/* Backdrop: presentational, the dialog itself is the actionable element. */}
       <div className="absolute inset-0" aria-hidden="true" onClick={onClose} />
 
@@ -74,9 +74,9 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-12 border border-border bg-surface shadow-modal ${className}`}
+        className={`relative flex max-h-full min-h-0 w-full max-w-lg flex-col overflow-hidden rounded-12 border border-border bg-surface shadow-modal ${className}`}
       >
-        <div className="flex items-center justify-between border-b border-border px-5 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
           <h2 id="modal-title" className="text-base font-semibold text-ink">
             {title}
           </h2>
@@ -90,10 +90,10 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
 
         {footer && (
-          <div className="flex flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-start">
+          <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-start">
             {footer}
           </div>
         )}
