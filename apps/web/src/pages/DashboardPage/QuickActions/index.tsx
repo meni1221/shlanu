@@ -96,7 +96,7 @@ const QuickActions = () => {
         {menuOpen && (
           <div
             role="menu"
-            className="absolute end-0 top-full z-30 mt-2 w-52 overflow-hidden rounded-12 border border-border bg-surface shadow-modal"
+            className="absolute end-0 top-full z-30 mt-2 max-h-[calc(100dvh-10rem)] w-52 max-w-[calc(100vw-32px)] overflow-y-auto overscroll-contain rounded-12 border border-border bg-surface shadow-modal"
           >
             <Link
               to="/app/calendar?new=1"

@@ -46,6 +46,9 @@ document are in English.
   and reduced transparency. Classic stays the default. The favicon and
   apple-touch icon switch to a matching glass version of the logo with the
   theme, in every size the site ships.
+- **Centered popups** — every dialog opens in the center of the screen
+  with the page behind it locked; when a popup is taller than the screen,
+  only the popup itself scrolls, in classic and glass, light and dark.
 - **8 full languages** — Hebrew (RTL), English, Spanish, French, German,
   Arabic (RTL), Russian and Brazilian Portuguese, including the legal pages.
 - **Demo videos in every language** — a 24-second vertical (1080×1920)

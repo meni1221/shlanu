@@ -107,7 +107,7 @@ const Header = () => {
           {menuOpen && (
             <div
               role="menu"
-              className="absolute end-0 top-full z-30 mt-2 w-[240px] max-w-[calc(100vw-32px)] overflow-hidden rounded-12 border border-border bg-surface shadow-modal"
+              className="absolute end-0 top-full z-30 mt-2 max-h-[calc(100dvh-7rem)] w-[240px] max-w-[calc(100vw-32px)] overflow-y-auto overscroll-contain rounded-12 border border-border bg-surface shadow-modal"
             >
               <div className="border-b border-border px-4 py-3">
                 <p className="truncate text-base font-semibold text-ink">

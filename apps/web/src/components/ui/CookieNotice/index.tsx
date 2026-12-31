@@ -76,7 +76,7 @@ const CookieNotice = () => {
       // A compact strip, not a card: the previous tall card covered the hero
       // and hid the submit button on the sign-in and sign-up screens until it
       // was dismissed.
-      className={`fixed start-4 end-20 z-[950] mx-auto max-w-md rounded-12 border border-border bg-surface p-3 shadow-modal lg:end-4 lg:bottom-6 print:hidden ${
+      className={`fixed start-4 end-20 z-[950] mx-auto max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-12 border border-border bg-surface p-3 shadow-modal lg:end-4 lg:bottom-6 print:hidden ${
         isApp ? 'bottom-20' : 'bottom-4'
       }`}
     >
