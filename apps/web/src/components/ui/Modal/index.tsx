@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { IconX } from '@tabler/icons-react';
 import { useScrollLock } from '../../../hooks/useScrollLock';
 import { t } from '../../../lib/i18n';
@@ -64,7 +65,8 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
 
   if (!open) return null;
 
-  return (
+  // card would center on the card instead of the screen.
+  return createPortal(
     <div className="modal-backdrop fixed inset-0 z-50 flex h-[100dvh] items-center justify-center overscroll-contain bg-ink/40 p-4">
       {/* Backdrop: presentational, the dialog itself is the actionable element. */}
       <div className="absolute inset-0" aria-hidden="true" onClick={onClose} />
@@ -98,7 +100,8 @@ const Modal = ({ open, title, onClose, children, footer, className = '' }: Modal
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

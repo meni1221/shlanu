@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { renderSVG } from 'uqr';
 import { IconBrandWhatsapp, IconCopy, IconX } from '@tabler/icons-react';
 import { useCreateQrInvitation } from '../../../../hooks/useFamily';
@@ -48,7 +49,7 @@ const PartnerInvitePrompt = ({ onDone }: PartnerInvitePromptProps) => {
     `${PARTNER_INVITE_TEXT.shareText} ${inviteUrl}`,
   )}`;
 
-  return (
+  return createPortal(
     <div
       className="partner-invite"
       role="dialog"
@@ -116,7 +117,8 @@ const PartnerInvitePrompt = ({ onDone }: PartnerInvitePromptProps) => {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
