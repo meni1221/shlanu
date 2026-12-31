@@ -12,6 +12,8 @@ describe('popup layout', () => {
     expect(modal).toContain('max-h-full min-h-0');
     expect(modal).toContain('min-h-0 flex-1 overflow-y-auto overscroll-contain');
     expect(modal).toContain('useScrollLock(open)');
+    expect(modal).toContain('createPortal(');
+    expect(modal).toContain('document.body');
   });
 
   it('locks the page and scrolls inside post-login prompts', () => {
@@ -21,6 +23,11 @@ describe('popup layout', () => {
       'components/onboarding/PostLoginPrompts/PartnerInvitePrompt/style.scss'
     );
     expect(shell).toContain('useScrollLock(true)');
+    expect(shell).toContain('createPortal(');
+    const invite = source(
+      'components/onboarding/PostLoginPrompts/PartnerInvitePrompt/index.tsx'
+    );
+    expect(invite).toContain('createPortal(');
     for (const style of [shellStyle, inviteStyle]) {
       expect(style).toContain('items-center justify-center');
       expect(style).toContain('max-h-full');

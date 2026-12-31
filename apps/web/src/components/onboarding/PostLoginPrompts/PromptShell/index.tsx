@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useScrollLock } from '../../../../hooks/useScrollLock';
 import { PROMPT_TITLE_ID } from './constants';
 import './style.scss';
@@ -14,7 +15,7 @@ interface PromptShellProps {
 const PromptShell = ({ icon, title, body, children }: PromptShellProps) => {
   useScrollLock(true);
 
-  return (
+  return createPortal(
   <div className="prompt-shell" role="dialog" aria-modal="true" aria-labelledby={PROMPT_TITLE_ID}>
     <div className="prompt-shell__card">
       <span className="prompt-shell__icon-badge">{icon}</span>
@@ -24,7 +25,8 @@ const PromptShell = ({ icon, title, body, children }: PromptShellProps) => {
       <p className="prompt-shell__body">{body}</p>
       <div className="prompt-shell__actions">{children}</div>
     </div>
-  </div>
+  </div>,
+  document.body
   );
 };
 
