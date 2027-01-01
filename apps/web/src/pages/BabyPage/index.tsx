@@ -1,9 +1,11 @@
-import { IconPlus, IconUsers } from '@tabler/icons-react';
+import { useState } from 'react';
+import { IconBabyBottle, IconPlus, IconUsers } from '@tabler/icons-react';
 import LoadMore from '../../components/ui/LoadMore';
 import PageHeader from '../../components/ui/PageHeader';
 import QueryError from '../../components/ui/QueryError';
 import BabyLogForm from './BabyLogForm';
 import BabyManagerModal from '../../components/baby/BabyManagerModal';
+import CaregiverModal from '../../components/baby/CaregiverModal';
 import BabySwitcher from './BabySwitcher';
 import BabyTimeline from './BabyTimeline';
 import { useBabyPage } from './useBabyPage';
@@ -46,6 +48,7 @@ const BabyPage = () => {
     heading,
     summary,
   } = useBabyPage();
+  const [isCaregiverOpen, setIsCaregiverOpen] = useState(false);
 
   return (
     <div>
@@ -58,6 +61,14 @@ const BabyPage = () => {
           >
             <IconUsers className="h-4 w-4" />
             {t('תינוקות')}
+          </button>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => setIsCaregiverOpen(true)}
+          >
+            <IconBabyBottle className="h-4 w-4" />
+            {t('מטפלת')}
           </button>
           <button
             type="button"
@@ -127,6 +138,11 @@ const BabyPage = () => {
         </>
       )}
 
+      <CaregiverModal
+        open={isCaregiverOpen}
+        profiles={profiles}
+        onClose={() => setIsCaregiverOpen(false)}
+      />
       <BabyManagerModal
         open={isManagerOpen}
         profiles={profiles}

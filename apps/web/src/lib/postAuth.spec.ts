@@ -11,6 +11,10 @@ describe('postAuthDestination', () => {
     expect(postAuthDestination('?invite=abc123')).toBe('/app/settings?invite=abc123');
   });
 
+  it('keeps the caregiver token on the way to its approval screen', () => {
+    expect(postAuthDestination('?caregiver=abc123')).toBe('/caregiver-invite/abc123');
+  });
+
   it('re-encodes a token that arrived encoded', () => {
     expect(postAuthDestination('?invite=a%2Fb%3D')).toBe('/app/settings?invite=a%2Fb%3D');
   });

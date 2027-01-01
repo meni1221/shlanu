@@ -42,6 +42,8 @@ export type {
 } from '@shlanu/shared-types';
 
 import type {
+  BabyLog,
+  BabyProfile,
   DashboardData as SharedDashboardData,
   Expense as SharedExpense,
 } from '@shlanu/shared-types';
@@ -63,4 +65,39 @@ export interface Page<T> {
 /** `GET /api/v1/dashboard` — the shared shape plus the recent-expense list. */
 export interface DashboardPayload extends Omit<SharedDashboardData, 'budget'> {
   budget: SharedDashboardData['budget'] & { recentExpenses: SharedExpense[] };
+}
+
+/** One baby a caregiver was invited to, across families. */
+export interface CaregiverBaby {
+  accessId: string;
+  familyId: string;
+  familyName: string;
+  baby: BabyProfile;
+  lastLog: BabyLog | null;
+}
+
+export interface CaregiverAccessInfo {
+  id: string;
+  babyProfileId: string;
+  babyName: string;
+  caregiverName: string;
+  caregiverEmail: string;
+  createdAt: string;
+}
+
+export interface CaregiverInvitationInfo {
+  id: string;
+  babyProfileId: string;
+  babyName: string;
+  email: string | null;
+  expiresAt: string;
+  createdAt: string;
+}
+
+export interface CaregiverInvitationPreview {
+  status: 'PENDING' | 'ACCEPTED' | 'EXPIRED';
+  email: string | null;
+  babyName: string;
+  familyName: string;
+  expiresAt: string;
 }

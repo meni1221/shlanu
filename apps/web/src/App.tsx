@@ -13,6 +13,7 @@ import AccessibilityPage from './pages/AccessibilityPage';
 import PrivacyPage from './pages/PrivacyPage';
 import TermsPage from './pages/TermsPage';
 import InvitePage from './pages/InvitePage';
+import CaregiverInvitePage from './pages/CaregiverInvitePage';
 import SharePage from './pages/SharePage';
 import LoadingSpinner from './components/ui/LoadingSpinner';
 import ErrorBoundary from './components/ui/ErrorBoundary';
@@ -34,6 +35,7 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const TasksPage = lazy(() => import('./pages/TasksPage'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 const BabyPage = lazy(() => import('./pages/BabyPage'));
+const CaregiverPage = lazy(() => import('./pages/CaregiverPage'));
 const ShoppingPage = lazy(() => import('./pages/ShoppingPage'));
 const BudgetPage = lazy(() => import('./pages/BudgetPage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
@@ -163,6 +165,7 @@ const App = () => {
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/invite/:token" element={<InvitePage />} />
+            <Route path="/caregiver-invite/:token" element={<CaregiverInvitePage />} />
             <Route path="/share" element={<SharePage />} />
             <Route
               path="/app"
@@ -176,6 +179,7 @@ const App = () => {
               <Route path="tasks" element={withSuspense(<TasksPage />)} />
               <Route path="calendar" element={withSuspense(<CalendarPage />)} />
               <Route path="baby" element={withSuspense(<BabyPage />)} />
+              <Route path="caregiver" element={withSuspense(<CaregiverPage />)} />
               <Route path="shopping" element={withSuspense(<ShoppingPage />)} />
               <Route path="budget" element={withSuspense(<BudgetPage />)} />
               <Route path="notifications" element={withSuspense(<NotificationsPage />)} />

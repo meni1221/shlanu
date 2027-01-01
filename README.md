@@ -153,6 +153,7 @@ Production notes and split timings: [stories-vertical.md](docs/videos/03-stories
 - **Task Management** — Create, assign, and track family tasks
 - **Family Calendar** — Coordinate events and schedules
 - **Baby Tracker** — Log feeding, sleep, and diaper changes
+- **Caregiver access** — Parents invite a caregiver to one baby's routine only (never shopping, budget, calendar or tasks); a caregiver can follow babies from several families beside their own home, and parents revoke access in one tap
 - **Family Budget** — Track shared budgets and per-person budgets, naming who each expense belongs to
 - **Shared shopping list** — One live list for the whole household, updated in real time; items can be edited (name and quantity) from the dashboard and the shopping screen
 - **Cheapest basket nearby (Israel)** — The unbought list is priced against official daily price-transparency files of nearby stores (about 570 branches nationwide); the cheapest store shows on the home and shopping screens, auto-refreshes as the list changes, and tapping it opens all nearby baskets with per-item prices, removable stores and Waze / Google Maps / Apple Maps navigation. Location is consent-only, rounded to about 1 km and never stored

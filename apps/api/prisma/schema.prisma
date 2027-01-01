@@ -62,6 +62,8 @@ model User {
   oauthCodes         OAuthAuthorizationCode[]
   oauthRefreshTokens OAuthRefreshToken[]
   oauthClaims        OAuthClaimAttempt[]
+  caregiverAccesses  CaregiverAccess[]
+  createdCaregiverInvitations CaregiverInvitation[] @relation("CaregiverInvitationCreator")
 
   @@map("users")
 }
@@ -91,6 +93,8 @@ model Family {
   expenses     Expense[]
   babyProfiles BabyProfile[]
   babyLogs     BabyLog[]
+  caregiverAccesses CaregiverAccess[]
+  caregiverInvitations CaregiverInvitation[]
   shoppingItems  ShoppingItem[]
   notifications Notification[]
   googleCalendarConnection GoogleCalendarConnection?
@@ -237,6 +241,8 @@ model BabyProfile {
 
   family Family    @relation(fields: [familyId], references: [id], onDelete: Cascade)
   logs   BabyLog[]
+  caregiverAccesses CaregiverAccess[]
+  caregiverInvitations CaregiverInvitation[]
 
   @@index([familyId, createdAt])
   @@map("baby_profiles")
@@ -546,4 +552,52 @@ model OAuthClaimAttempt {
 
   @@index([expiresAt])
   @@map("oauth_claim_attempts")
+}
+
+/// A caregiver's access to exactly one baby. Deliberately NOT a family
+/// membership: a caregiver never joins the family, so shopping, budget,
+/// calendar and tasks stay unreachable — the only door is the baby routine
+/// of the baby named here. One user can hold accesses to babies from many
+/// families (a kindergarten caregiver), beside their own family.
+model CaregiverAccess {
+  id            String    @id @default(cuid())
+  userId        String
+  familyId      String
+  babyProfileId String
+  revokedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  family      Family      @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  babyProfile BabyProfile @relation(fields: [babyProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, babyProfileId])
+  @@index([userId, revokedAt])
+  @@index([familyId])
+  @@map("caregiver_accesses")
+}
+
+/// A parent's invitation for a caregiver to follow one baby. Single use,
+/// token stored only as a hash, like family invitations.
+model CaregiverInvitation {
+  id              String    @id @default(cuid())
+  familyId        String
+  babyProfileId   String
+  email           String?
+  tokenHash       String    @unique
+  expiresAt       DateTime
+  acceptedAt      DateTime?
+  acceptedByUserId String?
+  revokedAt       DateTime?
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  family        Family      @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  babyProfile   BabyProfile @relation(fields: [babyProfileId], references: [id], onDelete: Cascade)
+  createdByUser User?       @relation("CaregiverInvitationCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([familyId, babyProfileId])
+  @@map("caregiver_invitations")
 }
