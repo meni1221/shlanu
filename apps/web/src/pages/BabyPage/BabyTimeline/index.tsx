@@ -23,6 +23,8 @@ interface BabyTimelineProps {
   isDeleting: boolean;
   onDelete: (id: string) => void;
   onEdit: (log: BabyLog) => void;
+  /** Caregiver view: the routine is visible, editing stays with the parents. */
+  readOnly?: boolean;
 }
 
 /** The recorded activity, grouped by day, newest first. */
@@ -35,6 +37,7 @@ const BabyTimeline = ({
   isDeleting,
   onDelete,
   onEdit,
+  readOnly = false,
 }: BabyTimelineProps) => {
   const groupedLogs = useMemo(() => {
     const groups = new Map<string, BabyLog[]>();
@@ -124,6 +127,7 @@ const BabyTimeline = ({
                     )}
                   </div>
 
+                  {!readOnly && (
                   <button
                     type="button"
                     className="btn-ghost btn-sm shrink-0"
@@ -133,11 +137,14 @@ const BabyTimeline = ({
                     <IconPencil className="h-4 w-4" />
                     {t('עריכה')}
                   </button>
+                  )}
+                  {!readOnly && (
                   <DeleteButton
                     itemLabel={t(t('הרשומה מ-{0}'), [formatTime(log.occurredAt)])}
                     disabled={isDeleting}
                     onConfirm={() => onDelete(log.id)}
                   />
+                  )}
                 </li>
               );
             })}

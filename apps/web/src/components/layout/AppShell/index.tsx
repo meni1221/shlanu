@@ -5,6 +5,7 @@ import Header from '../Header';
 import Greeting from '../Greeting';
 import JewishDayBanner from '../JewishDayBanner';
 import MobileNav from '../MobileNav';
+import ModeSwitch from '../ModeSwitch';
 import PageTransition from '../PageTransition';
 import PostLoginPrompts from '../../onboarding/PostLoginPrompts';
 import { AppTour } from '../../onboarding';
@@ -22,6 +23,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/app/tasks': t('משימות'),
   '/app/calendar': t('יומן'),
   '/app/baby': t('התינוק'),
+  '/app/caregiver': t('התינוקות שלי'),
   '/app/shopping': t('קניות'),
   '/app/budget': t('תקציב'),
   '/app/notifications': t('התראות'),
@@ -84,6 +86,7 @@ const AppShell = () => {
                 <JewishDayBanner />
                 {/* Time-of-day greeting, on every signed-in screen. */}
                 <Greeting />
+                <ModeSwitch />
                 {/* Only the page content transitions. Animating a wrapper
                     around the whole shell moved the sticky header on every
                     route change. */}

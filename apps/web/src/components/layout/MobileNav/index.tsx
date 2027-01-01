@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   IconHome,
   IconCheck,
@@ -6,6 +6,7 @@ import {
   IconBabyBottle,
   IconShoppingCart,
   IconWallet,
+  IconSettings,
 } from '@tabler/icons-react';
 import { useBabyProfiles } from '../../../hooks/useBabyProfiles';
 import { t } from '../../../lib/i18n';
@@ -41,9 +42,19 @@ const MobileNav = () => {
     lastItem,
   ];
 
+  // Caregiver mode: only the babies and settings. The family's shopping,
+  // budget, calendar and tasks are not part of this mode at all.
+  const { pathname } = useLocation();
+  const visibleItems = pathname.startsWith('/app/caregiver')
+    ? [
+        { to: '/app/caregiver', icon: IconBabyBottle, label: t('התינוקות שלי') },
+        { to: '/app/settings', icon: IconSettings, label: t('הגדרות') },
+      ]
+    : navItems;
+
   return (
     <nav className="mobile-nav fixed inset-x-0 bottom-0 z-30 flex w-full max-w-full border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
-      {navItems.map((item) => (
+      {visibleItems.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}

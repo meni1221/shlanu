@@ -9,6 +9,7 @@ import { FamiliesModule } from './modules/families/families.module';
 import { TasksModule } from './modules/tasks/tasks.module';
 import { CalendarModule } from './modules/calendar/calendar.module';
 import { BabyModule } from './modules/baby/baby.module';
+import { CaregiverModule } from './modules/caregiver/caregiver.module';
 import { BudgetModule } from './modules/budget/budget.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PushModule } from './modules/push/push.module';
@@ -36,6 +37,7 @@ import { OAuthModule } from './modules/oauth/oauth.module';
     TasksModule,
     CalendarModule,
     BabyModule,
+    CaregiverModule,
     BudgetModule,
     PushModule,
     NotificationsModule,

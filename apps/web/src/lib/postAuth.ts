@@ -23,8 +23,14 @@ export const postAuthDestination = (search: string): string => {
     return share;
   }
   const invite = params.get('invite');
+  if (invite) return `/app/settings?invite=${encodeURIComponent(invite)}`;
 
-  return invite ? `/app/settings?invite=${encodeURIComponent(invite)}` : '/app';
+  // A caregiver invitation link: back to its approval screen, so the
+  // token survives signing in and accepting stays a deliberate click.
+  const caregiver = params.get('caregiver');
+  if (caregiver) return `/caregiver-invite/${encodeURIComponent(caregiver)}`;
+
+  return '/app';
 };
 
 /** True when the destination is a server page, not an SPA route. */
