@@ -256,7 +256,8 @@ export const isSpaRoute = (pathname: string): boolean =>
   pathname === '/app' ||
   pathname.startsWith('/app/') ||
   pathname === '/share' ||
-  pathname.startsWith('/invite/');
+  pathname.startsWith('/invite/') ||
+  pathname.startsWith('/caregiver-invite/');
 
 export const notFoundResponse = (request: Request, pathname: string): Response => {
   const accept = request.headers.get('Accept') ?? '';
